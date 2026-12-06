@@ -1,0 +1,38 @@
+{
+  "methods": {
+    "M-1": ["02-kuznetsov-prediction/02-the-rock-factor.ipynb", "02-kuznetsov-prediction/04-a-rock-factor-that-uses-nothing-from-the-target-site.ipynb"],
+    "M-2": ["03-size-distribution/02-swebrec-crush-zone-and-the-block-cap.ipynb"],
+    "M-3": ["03-size-distribution/02-swebrec-crush-zone-and-the-block-cap.ipynb"],
+    "M-4": ["05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb", "05-learned-arms/03-reproducing-the-published-network.ipynb"],
+    "M-5": ["05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb", "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"],
+    "BS-1": ["04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb", "04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb"],
+    "BS-2": ["01-the-data/02-geometry-reconstruction.ipynb", "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb"],
+    "BS-3": ["01-the-data/03-integrity-gate-and-negative-controls.ipynb"],
+    "BS-4": ["02-kuznetsov-prediction/04-a-rock-factor-that-uses-nothing-from-the-target-site.ipynb"],
+    "BS-5": ["06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"]
+  },
+  "contracts": {
+    "blast-record": ["01-the-data/01-the-corpus-and-the-cases.ipynb", "01-the-data/03-integrity-gate-and-negative-controls.ipynb"],
+    "case-index": ["01-the-data/01-the-corpus-and-the-cases.ipynb", "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"],
+    "case-manifest": ["01-the-data/01-the-corpus-and-the-cases.ipynb"],
+    "case-artifact": ["03-size-distribution/01-from-a-mean-size-to-a-curve.ipynb", "03-size-distribution/02-swebrec-crush-zone-and-the-block-cap.ipynb"],
+    "models-file": ["06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"],
+    "benchmark": ["04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb", "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb"]
+  },
+  "stages": {
+    "ingest": ["01-the-data/01-the-corpus-and-the-cases.ipynb"],
+    "preprocess": ["01-the-data/02-geometry-reconstruction.ipynb"],
+    "dataset": ["04-benchmark-protocol/01-three-ways-to-split-the-same-97-blasts.ipynb"],
+    "feature_extraction": ["05-learned-arms/01-fitting-a-learned-arm-on-nine-sites.ipynb"],
+    "train": ["05-learned-arms/01-fitting-a-learned-arm-on-nine-sites.ipynb", "05-learned-arms/03-reproducing-the-published-network.ipynb"],
+    "infer": ["05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb", "06-design-response/02-a-burden-and-spacing-surface.ipynb"],
+    "evaluate": ["04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb"],
+    "models": ["06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"],
+    "export": ["06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"],
+    "validate": ["01-the-data/03-integrity-gate-and-negative-controls.ipynb"],
+    "benchmark": ["04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb", "05-learned-arms/03-reproducing-the-published-network.ipynb"]
+  },
+  "packages": {
+    "blastfrag": ["01-the-data/02-geometry-reconstruction.ipynb", "02-kuznetsov-prediction/02-the-rock-factor.ipynb", "03-size-distribution/02-swebrec-crush-zone-and-the-block-cap.ipynb", "04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb", "05-learned-arms/01-fitting-a-learned-arm-on-nine-sites.ipynb", "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"]
+  }
+}
