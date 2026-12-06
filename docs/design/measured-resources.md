@@ -13,7 +13,7 @@ allocated blocks.
 
 ```
 $ find data/derived -type f | xargs du -cb | tail -1
-4168041	total
+4168041    total
 $ find data/derived -type f | wc -l
 48
 $ du -sk data/derived | cut -f1
@@ -200,7 +200,7 @@ On the `git archive` copy, with a warm npm cache (the cold-cache time is longer 
 ```
 $ cd frontend && time npm ci
 added 131 packages, and audited 132 packages in 11s
-real	0m10.865s
+real    0m10.865s
 $ du -sk node_modules | cut -f1
 191110
 $ find node_modules -type f | wc -l
@@ -210,12 +210,12 @@ $ time npm test
 ℹ pass 141
 ℹ fail 0
 ℹ duration_ms 1083.4121
-real	0m1.498s
+real    0m1.498s
 $ time npm run build
 [copy-data] 16 cases + benchmark copied, 3710 kB
 ✓ built in 2.59s
 [spa-404] 404.html + 6 routes materialised for 200 responses
-real	0m5.849s
+real    0m5.849s
 ```
 
 `npm ci` takes 10.9 s and installs 131 packages (191 MB, 13,146 files in `node_modules`), `npm test` runs 141 tests in 1.1 s,
@@ -228,17 +228,17 @@ The deploy uploads `frontend/dist` (`path: frontend/dist` of the Pages upload in
 
 ```
 $ find dist -type f | xargs du -cb | tail -1
-7089412	total
+7089412    total
 $ find dist -type f | wc -l
 122
 $ find dist/data -type f | xargs du -cb | tail -1      (the artifacts the site serves)
-4168041	total
+4168041    total
 $ find dist -type f -not -path 'dist/data/*' | xargs du -cb | tail -1      (the site itself)
-2921371	total
+2921371    total
 $ find dist -name '*.woff*' -o -name '*.ttf' | xargs du -cb | tail -1      (the KaTeX fonts)
-1072948	total
+1072948    total
 $ find dist/assets -name 'index-*.js' | xargs du -cb | tail -1      (the main script)
-1690887	total
+1690887    total
 $ du -sk dist | cut -f1
 7209
 ```
