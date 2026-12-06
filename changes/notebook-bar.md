@@ -1,0 +1,5 @@
+- Notebooks: every equation is display mathematics with its symbols defined; level 2 and above carry a sensitivity section and an own-data section computed with `blastfrag`, and every notebook reaches the source, word and figure floors (English and Spanish).
+- Notebooks: the published-network notebook is retitled as a lesson (how the network behaves) and gains the Marquardt and Cybenko sources.
+- Notebooks: a level 3 notebook on the published claims about the curve forms (topic 03), and `caos.methods` on the level 3 notebooks, so that every published method of the ladder is run by one.
+- Notebooks: `notebooks/coverage.json` maps every method, contract, stage and package to the notebooks that teach them; the portable-document notebook gains a section on the readiness document and the API routes.
+- Docs: the mathematics of 13 pages is written as fenced `math` blocks and backtick inline math, so GitHub renders it as written.
