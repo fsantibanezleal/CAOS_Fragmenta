@@ -15,9 +15,9 @@ The sentence the engine evaluates, verbatim:
 > halves are required: a margin over a null that is itself deeply negative is not skill, it is two
 > models failing by different amounts.
 
-$$
+```math
 \text{generalises} \iff R^2_{\mathrm{LOSO}}(\text{best learned}) > 0 \ \wedge\ R^2_{\mathrm{LOSO}}(\text{best learned}) - R^2_{\mathrm{LOSO}}(\text{null}) \ge 0.10
-$$
+```
 
 **Its history, as it happened.** It was first written before the first run as a margin over the null
 alone. That run produced a best learned arm at -0.034 against a null at -0.216, and the margin-only

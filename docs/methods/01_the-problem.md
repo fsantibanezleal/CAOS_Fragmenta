@@ -58,17 +58,17 @@ recovers from the ratios and the hole diameters stated in the source prose.
 
 | Symbol | Meaning |
 |---|---|
-| $x_{50}$ | mean size, the mesh that 50 percent of the fragments pass |
-| $P_{80}$ | mesh that 80 percent pass, the figure a crusher is specified against |
-| $B, S, H, T$ | burden, spacing, bench height, stemming, in metres |
-| $D$ | hole diameter, in millimetres |
-| $P_f$ or $K$ | powder factor, kg of explosive per m3 of rock |
-| $V, Q$ | rock volume broken by one hole (m3) and the explosive mass in it (kg) |
-| $A$ | rock factor, dimensionless, published valid range 0.8 to 22 |
+| $`x_{50}`$ | mean size, the mesh that 50 percent of the fragments pass |
+| $`P_{80}`$ | mesh that 80 percent pass, the figure a crusher is specified against |
+| $`B, S, H, T`$ | burden, spacing, bench height, stemming, in metres |
+| $`D`$ | hole diameter, in millimetres |
+| $`P_f`$ or $`K`$ | powder factor, kg of explosive per m3 of rock |
+| $`V, Q`$ | rock volume broken by one hole (m3) and the explosive mass in it (kg) |
+| $`A`$ | rock factor, dimensionless, published valid range 0.8 to 22 |
 | RWS | weight strength relative to ANFO; ANFO 100, TNT 115 |
-| $E$ | Young modulus, GPa |
-| $X_B$ | in-situ block size, m |
-| $n$ | uniformity index of the size distribution |
+| $`E`$ | Young modulus, GPa |
+| $`X_B`$ | in-situ block size, m |
+| $`n`$ | uniformity index of the size distribution |
 
 ## 5. The question this product asks
 

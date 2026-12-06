@@ -35,16 +35,16 @@ and the guard that refuses a design whose stemming swallows the bench.
 point for point on every blast of every case: the mean size, the regression, the router, both curves
 across the size grid, the reconstruction and the refusals. The criterion is the artifacts' own rounding:
 
-$$
+```math
 \left|\,x_{50}^{\mathrm{TS}} - x_{50}^{\mathrm{py}}\right| < 5\times 10^{-4}\ \mathrm{m}
-$$
+```
 
 A divergence fails the build. A design built with the App's controls has no baked number to compare
 with; what holds it is that the same functions passed parity on every baked blast.
 
-**One trap the test is aimed at.** The uniformity index's leading term is $2.2 - 14B/d$ with the burden
+**One trap the test is aimed at.** The uniformity index's leading term is $`2.2 - 14B/d`$ with the burden
 in metres and the diameter in millimetres. Read as the tabulated burden-to-diameter ratio, which is a
-thousand times larger, the term becomes about $-380$. The test asserts the index lands in a physical
+thousand times larger, the term becomes about $`-380`$. The test asserts the index lands in a physical
 band on every real blast, and that the degenerate control, which has no charge column, returns exactly
 zero.
 

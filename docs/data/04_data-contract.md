@@ -101,7 +101,7 @@ catalog version 2.0.0, where every reason is a text in English and Spanish (`{"e
 
 - **Content-addressed.** Each file stores the SHA-256 of its canonical serialisation (keys sorted),
   computed without the digest field, and the index repeats it:
-  $d = \mathrm{SHA256}(\mathrm{json}_{\mathrm{sorted}}(\text{payload}))$.
+  $`d = \mathrm{SHA256}(\mathrm{json}_{\mathrm{sorted}}(\text{payload}))`$.
 - **Every predicted cell carries a number or a reason.** An abstention without a reason fails the
   bake.
 - **No non-finite floats.** Python writes `NaN` and `Infinity` into JSON, neither is valid JSON, and a

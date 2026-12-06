@@ -37,9 +37,9 @@ recomputes a benchmark.
    fonts on Windows or macOS; `GATE_FONTS=dejavu` runs the same gate with those fonts on any machine.
 4. **Publishes** the build only if all of that passed:
 
-$$
+```math
 \text{publish} \iff \text{gate}(\text{artifacts}) \wedge \text{tests} \wedge \text{build} \wedge \text{browser gate}(\text{site})
-$$
+```
 
 ## 3. CI is cheaper than the deploy, on purpose
 

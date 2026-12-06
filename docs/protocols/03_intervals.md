@@ -13,10 +13,10 @@ cluster (Field and Welsh 2007): draw ten sites with replacement, keep every blas
 (a site drawn twice contributes its blasts twice), recompute the pooled score from the out-of-fold
 predictions already made, and repeat.
 
-$$
+```math
 \left[\,q_{0.025},\ q_{0.975}\,\right]\ \text{of}\ \left\{R^2_{\mathrm{LOSO}}\big(\mathcal S^{*}_k\big)\right\}_{k=1}^{B},
 \qquad \mathcal S^{*}_k \sim \text{ten sites drawn with replacement},\quad B = 2000
-$$
+```
 
 The out-of-fold predictions are not refitted inside the bootstrap: each blast's prediction already
 comes from a model fitted without its site, and the interval measures how much the pooled score

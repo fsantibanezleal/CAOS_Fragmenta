@@ -90,14 +90,12 @@ summary table. The paper had printed a checksum and nothing was reading it.
 and does two independent things:
 
 1. **It reproduces the source's summary table.** Minimum, maximum, mean and standard deviation of all
-   seven features, recomputed from the shipped rows and compared at the precision each was printed to:
-
-   $$
-   \left|\,\hat\theta - \theta^{\mathrm{pub}}\right| \le u_k,\qquad \theta \in \{\min, \max, \bar x, s\}
-   $$
+   seven features, recomputed from the shipped rows and compared at the precision each was printed to,
+   $`\lvert\hat\theta - \theta^{\mathrm{pub}}\rvert \le u_k`$ for $`\theta`$ among the minimum, the maximum, the mean and the
+   standard deviation:
 
    Minima and maxima are gated exactly, because they are values read straight off the data tables.
-   Means and standard deviations get one unit of the last printed digit ($u_k = 10^{-k}$ at $k$ printed
+   Means and standard deviations get one unit of the last printed digit ($`u_k = 10^{-k}`$ at $`k`$ printed
    decimals), which is the measured internal inconsistency of the source: all fourteen minima and maxima
    reproduce exactly, and four of the twenty-eight cells are one unit off at the last digit (the powder
    factor's and the block size's standard deviations one low, the stiffness ratio's and the block

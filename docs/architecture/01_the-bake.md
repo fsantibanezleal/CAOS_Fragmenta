@@ -76,9 +76,9 @@ goes through one writer that fixes LF).
 a different order; the last bits differ at about 1e-16, an iterative solver amplifies that, and no pin
 removes it. The cross-environment check therefore compares numbers, not hashes:
 
-$$
+```math
 \frac{|a - b|}{\max(|a|, |b|)} \le 10^{-6}\quad \text{for every number in every artifact}
-$$
+```
 
 At version 0.04 this was measured by baking all sixteen cases on Windows and on Linux (Python 3.13,
 numpy 2.5.3, scikit-learn 1.9.0, xgboost 3.4.1): the worst relative difference was 2.7e-08, on
