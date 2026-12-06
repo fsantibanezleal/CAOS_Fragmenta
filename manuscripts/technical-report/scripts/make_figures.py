@@ -135,7 +135,7 @@ def protocol_gap(b: dict) -> None:
     ax.set_xlabel("variance explained about the identity line (axis cut at $-4.3$; longer intervals run off the left edge)")
     ax.plot([], [], "o", color=INK, ms=4.5, label="random 80/20: median and 5th to 95th percentile")
     ax.plot([], [], "s", mfc="white", mec=INK, ms=4.5, label="held out by site: pooled score and site-resampled 95% interval")
-    ax.legend(loc="lower left", frameon=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
     save(fig, "fig-protocol-gap")
 
 
