@@ -1,0 +1,26 @@
+{
+  "kind": "technical-report",
+  "title_support": ["tab:verdict", "tab:every-arm", "tab:sensitivity", "fig:intervals", "fig:protocol-gap"],
+  "methods": {
+    "M-1": "sec:kuznetsov",
+    "M-2": "sec:rockfactor",
+    "M-3": "sec:shapes",
+    "M-4": "sec:regressions",
+    "M-5": "sec:network",
+    "M-6": "sec:svr",
+    "M-7": "sec:trees",
+    "M-8": "sec:stacking",
+    "M-9": "sec:controls"
+  },
+  "contracts": {
+    "blast-record": "sec:data-blast-record",
+    "case-index": "sec:data-case-index",
+    "case-manifest": "sec:data-case-manifest",
+    "case-artifact": "sec:data-case-artifact",
+    "models-file": "sec:data-models-file",
+    "benchmark": "sec:data-benchmark",
+    "readiness": "sec:data-readiness",
+    "api": "sec:data-api"
+  },
+  "claims": {}
+}

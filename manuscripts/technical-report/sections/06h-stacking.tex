@@ -4,9 +4,10 @@ Stacked generalisation, in its original formulation~\cite{wolpert1992}, trains t
 
 \paragraph{The model and its fit.}
 The ensemble predicts a weighted sum of the two base predictions plus a constant, and the three coefficients solve an ordinary least-squares problem on the training rows:
-\begin{equation}\label{eq:stack}
-\hat y_{\mathrm{stack}} = w_B\,\hat y_{\mathrm{XGB}} + w_F\,\hat y_{\mathrm{RF}} + c,\qquad (w_B,w_F,c) = \arg\min\sum_{i\in\mathrm{train}}\bigl(y_i - w_B\hat y_{\mathrm{XGB}}(\mathbf z_i) - w_F\hat y_{\mathrm{RF}}(\mathbf z_i) - c\bigr)^2 .
-\end{equation}
+\begin{gather}
+\hat y_{\mathrm{stack}} = w_B\,\hat y_{\mathrm{XGB}} + w_F\,\hat y_{\mathrm{RF}} + c, \label{eq:stack}\
+(w_B,w_F,c) = \arg\min\sum_{i\in\mathrm{train}}\bigl(y_i - w_B\hat y_{\mathrm{XGB}}(\mathbf z_i) - w_F\hat y_{\mathrm{RF}}(\mathbf z_i) - c\bigr)^2 . \notag
+\end{gather}
 With $\mathbf{u}_i = (\hat y_{\mathrm{XGB}}(\mathbf z_i),\,\hat y_{\mathrm{RF}}(\mathbf z_i),\,1)^{\top}$ stacked as the rows of a matrix $U$, the solution is the normal-equation solution
 \begin{equation}\label{eq:stack-normal}
 (w_B,w_F,c)^{\top} = (U^{\top}U)^{-1}U^{\top}\mathbf{y},
@@ -20,7 +21,7 @@ That reading is the engine's and the source does not spell out the mechanism; th
 \paragraph{Consequence of the in-sample fit.}
 The boosting model reproduces its training rows almost exactly, so a meta-learner trained on those rows gives it almost all the weight.
 Fitted on the whole corpus, the weights are about 1.02 on the boosting model and $-0.02$ on the forest, and the ensemble behaves like its boosting learner under every protocol.
-The benchmark shows this directly: the ensemble and the boosting model have nearly equal whole-site scores, \lsoStack{} and \lsoBoost{}, nearly equal medians over random draws, \rndStack{} and \rndBoost{}, and nearly equal gaps, \gapStack{} and \gapBoost{} (Table~\ref{tab:arms}).
+The benchmark shows this directly: the ensemble and the boosting model have nearly equal whole-site scores, \lsoStack{} and \lsoBoost{}, nearly equal medians over random draws, \rndStack{} and \rndBoost{}, and nearly equal gaps, \gapStack{} and \gapBoost{} (Table~\ref{tab:sensitivity}).
 The ensemble is therefore not an independent method in the empirical sense: its prediction is nearly the prediction of its boosting learner, and a reader should not count it as a second confirmation of the boosting result.
 
 \paragraph{Placement of the published figure.}

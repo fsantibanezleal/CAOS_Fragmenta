@@ -24,7 +24,7 @@ The loss of Equation~\ref{eq:eps-loss} makes the fit robust to a few large resid
 
 \paragraph{Why the two kernels part under whole-site hold-out.}
 The radial kernel decays with distance and so degrades gracefully when a site lies outside the training cloud, while the degree-5 polynomial grows without bound.
-The benchmark confirms both behaviours (Section~\ref{sec:results-verdict}): the radial arm scores \lsoSvrRbf{} and the polynomial arm \lsoSvrPoly{} under whole-site hold-out, and the polynomial kernel has the largest gap between the random-split score and the whole-site score of all arms, \gapSvrPoly{} (Table~\ref{tab:arms}).
+The benchmark confirms both behaviours (Section~\ref{sec:results-verdict}): the radial arm scores \lsoSvrRbf{} and the polynomial arm \lsoSvrPoly{} under whole-site hold-out, and the polynomial kernel has the largest gap between the random-split score and the whole-site score of all arms, \gapSvrPoly{} (Table~\ref{tab:sensitivity}).
 The polynomial kernel also abstains most among the learned arms under whole-site hold-out, on \abstSvrPoly{} blasts against \abstSvrRbf{} for the radial kernel; the arms refuse a prediction outside the plausible size range of 0.001 to 3 m and carry the value in the reason.
 The two published parameterisations were selected on random splits of this corpus, which is the regime in which the radial kernel's advantage appears small and the polynomial kernel's failure is hidden.
 

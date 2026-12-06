@@ -1,0 +1,36 @@
+\section{Validation}\label{sec:validation}
+This section states how the numbers of the report are known to be correct, by the checks that guard each result: reconciliation with published values, dimensional and geometric constraints, a harness check that a perfect predictor scores exactly 1, the content check of the corpus, the parity of the closed forms between two languages, and the counts of cells and refusals in the committed artifacts.
+
+\subsection{Reconciliation with published values}\label{sec:validation-published}
+Three published quantities are reproduced from the engine, and each reproduction has a stated outcome.
+The router reproduces the published stiffness group of all 109 labelled blasts with no error, and its two groups do not overlap (Section~\ref{sec:regressions}).
+The published regression, recomputed from its printed equations, scores more than the tables printed in both papers (\repHudAgain{} against \repHudPaper{} and \repKulAgain{} against \repKulPaper{}), and the five rows on which the two papers disagree with each other are matched to the 2010 figure on four of them; the remaining disagreements (one row by about 0.02 m and the row Db10 by a factor of two) are carried with the published inputs and recorded.
+The reproduced network does not reproduce the published score of \seedPublished{} on any of the \nSeeds{} seeds, and the reproduction is not claimed to refute the source (Section~\ref{sec:network}).
+The Kuznetsov arm reproduces the printed Kuznetsov column of the 2012 paper almost exactly on its hold-out, and that agreement is circular, because the rock factors were back-solved from that very column; the evidence that the geometry and the form of the equation are right is different, namely that the recovered factor varies by at most 3.7 percent within each site (Section~\ref{sec:rockfactor}).
+
+\subsection{Geometry and units}\label{sec:validation-geometry}
+The reconstruction of the absolute pattern is asserted against every dimension that the source prose states, and \nGeomChecksOk{} of \nGeomChecks{} constraints hold within a tolerance derived from the printed precision (Table~\ref{tab:geometry-checks}).
+The derived diameter of Reocin underground is checked six times, since two bench-height ratios and two burden-to-diameter ratios return the same 91.2 mm on all six rows.
+The field set publishes its absolute pattern, and the reconstruction on its ratios agrees with the published burden, spacing, bench height and stemming to the printed precision.
+The unit trap in the uniformity index (metres over millimetres) is guarded by a test that asserts a physical band on every reconstructable blast, and the same guard fixes the degenerate control at exactly zero.
+The units of the target are checked by the data contract bounds of Table~\ref{tab:features}: a modulus of 60000 is rejected as MPa entered as GPa and is not read as an unusual rock.
+
+\subsection{Controls and cell counts}\label{sec:validation-cells}
+The four controls of Section~\ref{sec:controls} run on every bake and the release check fails the bake if one fails.
+The geometry control confirms that none of the geometry-needing arms answered on the six Miami blasts; the degenerate control confirms that all 13 arms refused all 6 designs (78 of 78 cells); the extrapolation control confirms that none of the \fieldNPred{} predictions on the field set is unstamped (\fieldUnstamped{} unstamped); and the positive control recovers the truth that it was given with a largest error of zero over 8 blasts.
+Over the \nCases{} cases the artifacts hold \cellsTotal{} prediction cells, of which \cellsAnswered{} are answers and \cellsAbstained{} are refusals, and every refusal carries its reason; a refusal without a reason fails the bake (Table~\ref{tab:cases}).
+The oracle scores \lsoOracle{} under every protocol and on every row set, which is the check that the scoring code is wired correctly.
+
+\subsection{Parity of the closed forms and the portable models}\label{sec:validation-parity}
+The closed forms exist twice, in Python for the bake and in TypeScript for the browser, and the parity test of Equation~\ref{eq:parity} compares them at every baked blast, the regression, the router and both curves over the size grid, the reconstruction and the refusals.
+The portable learned models are compared with the fixtures of the original models at all 116 shipped blasts, with more than 8000 fixtures checked, and abstentions must agree as well, including the refusal of a design whose output leaves the plausible range.
+A second test checks that every learned prediction that a case artifact replays is what the models file of that case returns, so that the replayed and the live numbers cannot come from two different fits.
+
+\subsection{Integrity of the artifacts}\label{sec:validation-integrity}
+Every artifact stores the SHA-256 of its canonical serialisation, computed without the digest field and with sorted keys,
+\begin{equation}\label{eq:digest}
+d = \mathrm{SHA256}\bigl(\mathrm{json}_{\mathrm{sorted}}(\text{payload})\bigr),
+\end{equation}
+and the index repeats it.
+The release check re-reads every file, recomputes each digest and compares it with the file's own and the index's, compares the corpus digest with the installed engine, searches the written text for the three non-finite tokens, confirms that the withheld site of each real case is its own and that each case points at the models file of its own scope, and stops the release on any failure.
+The leakage assertion of Section~\ref{sec:arch-cases} and the five transcription defects of Section~\ref{sec:data-defects} are the two checks that protect the inputs of every score.

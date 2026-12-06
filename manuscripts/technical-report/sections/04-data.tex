@@ -13,12 +13,12 @@ The two rock parameters were chosen by the source because they were the two avai
 
 \begin{table}[t]\centering
 \caption{The seven inputs and the target of the corpus of 97 blasts: unit, the bounds outside which the data contract rejects a row, and the observed range, mean and standard deviation.}\label{tab:features}
-\input{generated/features.tex}
+\fittable{\input{generated/features.tex}}
 \end{table}
 
 \begin{table}[t]\centering
 \caption{The ten sites of the corpus: mine, rock, Young modulus $E$, hole diameter $D$, number of blasts, mean measured size and how fragment size was measured where the source states it.}\label{tab:sites}
-\input{generated/sites.tex}
+\fittable{\input{generated/sites.tex}}
 \end{table}
 
 Sieving a muckpile is impractical, so the corpus relies on image analysis.
@@ -42,7 +42,7 @@ The Young modulus takes \nEValues{} distinct values over the \nSites{} sites, on
 
 \begin{table}[t]\centering
 \caption{Between-site decomposition of $\ln x_{50}$: for each site the number of blasts, the modulus, the geometric mean size and the contribution to the between-site sum of squares, which is \betweenShare{} percent of the total.}\label{tab:variance}
-\input{generated/variance.tex}
+\fittable{\input{generated/variance.tex}}
 \end{table}
 
 \begin{figure}[t]\centering
@@ -97,7 +97,7 @@ The 2012 paper also states a cross-set duplicate: En13 (validation) has the same
 
 \begin{table}[t]\centering
 \caption{Variance explained of the printed predictions of the 2012 hold-out with and without blast Rc1, which is in both the training and the validation tables of the source papers.}\label{tab:rc1}
-\input{generated/rc1.tex}
+\fittable{\input{generated/rc1.tex}}
 \end{table}
 
 \paragraph{Five field blasts outside the envelope.}
@@ -110,9 +110,10 @@ In the application they are the case \texttt{real-granite-ne}, whose predictions
 \subsection{Recovering the absolute geometry}\label{sec:data-geometry}
 The corpus records seven ratios and no dimension, and the Kuznetsov law needs a rock volume and a charge mass per hole.
 A hole diameter $D$ in metres closes the system:
-\begin{equation}\label{eq:geometry}
-B = \tfrac{B}{D}\,D,\quad S = \tfrac{S}{B}\,B,\quad H = \tfrac{H}{B}\,B,\quad T = \tfrac{T}{B}\,B,\qquad V = B\,S\,H,\quad Q = P_f\,V,\quad L = \max(0,\,H+J-T),
-\end{equation}
+\begin{gather}
+B = \tfrac{B}{D}\,D,\quad S = \tfrac{S}{B}\,B,\quad H = \tfrac{H}{B}\,B,\quad T = \tfrac{T}{B}\,B, \label{eq:geometry}\
+V = B\,S\,H,\quad Q = P_f\,V,\quad L = \max(0,\,H+J-T), \notag
+\end{gather}
 where $L$ is the charge length and the subdrill $J$ is zero because no source publishes it.
 The powder factor is carried as a field and not derived from a charge geometry, because the corpus publishes it and does not publish the charge geometry.
 The prose of the source gives a hole diameter for eight of the ten sites: 165 mm at Enusa and Murgul, 229 mm at Reocin, 76 mm at Mrica, 210 mm at Soma, 100 mm at Dongri-Buzurg and 89 mm at Akdaglar and Ozmert.
@@ -135,7 +136,7 @@ Table~\ref{tab:geometry-checks} lists the checks that the reconstruction passes,
 
 \begin{table}[t]\centering
 \caption{The dimensional constraints stated in the source prose against the reconstructed values, by site; every one of the 15 constraints holds within the tolerance derived from the printed precision.}\label{tab:geometry-checks}
-\input{generated/geometry_checks.tex}
+\fittable{\input{generated/geometry_checks.tex}}
 \end{table}
 
 \begin{figure}[t]\centering
@@ -145,10 +146,12 @@ Table~\ref{tab:geometry-checks} lists the checks that the reconstruction passes,
 
 \begin{table}[t]\centering
 \caption{The five granite field blasts outside the corpus envelope: measured mean size, and for each arm the number of blasts answered, the mean prediction, the root-mean-square error and the bias.}\label{tab:field}
-\input{generated/field.tex}
+\fittable{\input{generated/field.tex}}
 \end{table}
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.78\textwidth]{fig-field.pdf}
 \caption{Predictions of each arm against the measured mean size of the five field blasts at a modulus of 5.6 GPa; every prediction carries the extrapolation stamp because the modulus lies below the corpus minimum of 9.57 GPa.}\label{fig:field}
 \end{figure}
+
+\input{sections/04b-contracts.tex}

@@ -21,6 +21,11 @@ from _artifacts import NAMES, ORDER, STEM, esc, interval, num, tabular, write
 YR = {"2010": "Hud", "2012": "Kul"}
 
 
+def brk(text: str) -> str:
+    """Allow a line break after a dot or a slash (identifiers such as schema names are long)."""
+    return text.replace(".", ".\\allowbreak{}").replace("/", "/\\allowbreak{}")
+
+
 def cite(arm: str) -> str:
     return {
         "null": "--",
@@ -505,11 +510,11 @@ def main() -> None:
             ref = prop["$ref"].split("/")[-1]
             prop = {**defs.get(ref, {}), **{k: x for k, x in prop.items() if k != "$ref"}}
         if "const" in prop:
-            return "constant", f"\\texttt{{{esc(str(prop['const']))}}}"
+            return "constant", f"\\texttt{{{brk(esc(str(prop['const'])))}}}"
         kind = prop.get("type")
         if isinstance(kind, list):
             kind = " or ".join(kind)
-        kind = kind or (ref and f"\\texttt{{{esc(ref)}}}") or "any"
+        kind = kind or (ref and f"\\texttt{{{brk(esc(ref))}}}") or "any"
         parts = []
         if "enum" in prop:
             parts.append("one of " + ", ".join(esc(str(x)) for x in prop["enum"]))

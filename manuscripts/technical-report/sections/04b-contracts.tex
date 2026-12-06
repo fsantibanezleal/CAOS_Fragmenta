@@ -1,0 +1,125 @@
+\subsection{Contract of a blast record}\label{sec:data-blast-record}
+The first contract decides what a row must be to enter the system and what happens to a row outside the data.
+A blast is its seven inputs, optionally its measured size, and its identity (a blast id and a site); Table~\ref{tab:contract-blast-record} lists its \nFieldsBlastRecord{} fields with their types, bounds and meaning.
+The bounds live in the engine, because they are properties of the published corpus and a model and its admissible inputs should not drift apart.
+Two bands are deliberately different.
+A value outside the contract bounds is an error and the row is rejected with the field, the value and the bounds, because a modulus of 60000 is a unit error and not an unusual rock.
+A value outside the training envelope (Table~\ref{tab:features}) is an extrapolation: it is refused by default, admitted only on request, and every prediction made on such a row carries an extrapolation stamp and the list of fields outside.
+Nothing is clipped anywhere, since a clipped input produces a confident prediction for a design nobody entered.
+A missing input is rejected and never imputed, a missing measurement makes the row a design that every arm predicts and nothing scores, a missing pattern makes the closed-form arms abstain with the reason, and a missing rock property makes a rock-factor scheme raise.
+The producer is the ingestion module of the data pipeline and the consumers are the engine and the bake; the first contract is at its initial release, and the static site never reads it.
+
+\begin{table}[t]\centering
+\caption{Fields of the blast-record contract: name, type, constraint, whether required and meaning; the bounds are the rejection bounds of the contract and not the corpus ranges.}\label{tab:contract-blast-record}
+\fittable{\input{generated/contract_blast-record.tex}}
+\end{table}
+
+\subsection{Contract of the case index}\label{sec:data-case-index}
+The case index is the flat inventory of everything that the bake wrote: every case, the benchmark and every models file, each with its path, byte size and digest, together with the version of the application that baked it, the version of the pinned engine and the digest of the corpus.
+Its \nFieldsCaseIndex{} fields are in Table~\ref{tab:contract-case-index}.
+The bake writes it last, from the pipeline runner, and the application and the API read it first, so that a consumer can verify any other document against the digest that the index holds.
+The two versions play different roles: the application version is compared with the current product version and marks a bake stale when it is older, whereas the engine version is the pinned engine and never makes a bake stale.
+When the index is absent, the site build stops at the copy step because a site without an inventory is not published, the API answers that the document is missing, and the readiness document says so; when the application version is older than the product, the views show a note with both versions.
+
+\begin{table}[t]\centering
+\caption{Fields of the case-index contract: schema constant, versions, corpus digest, case count, the entries per case, the benchmark entry and the models files.}\label{tab:contract-case-index}
+\fittable{\input{generated/contract_case-index.tex}}
+\end{table}
+
+\subsection{Contract of the case manifest}\label{sec:data-case-manifest}
+Each case has a manifest that describes the case without its bulk: category, whether it is real or synthetic, the expected band of its results, the engine and application versions, the seed, the path and digest of its artifact, the lane in which it runs and the numbers behind that choice, the flags, the provenance, the withheld site, the number of training rows, the scope of its models file, the arms that failed to fit with their reasons, the controls that apply and the number of scoreable blasts.
+Table~\ref{tab:contract-case-manifest} lists its \nFieldsCaseManifest{} fields.
+The manifest records budgets and a lane decision and not a measured run time, because a wall-clock number would make two identical bakes differ.
+The pipeline writes it and the case selector of the application reads it.
+If a manifest that the index lists is absent, the state is partial: the case selector marks that case as not available yet, the other cases work, and the API answers that the path is absent.
+
+\begin{table}[t]\centering
+\caption{Fields of the case-manifest contract: identity, category, engine and application versions, seed, artifact digest, lane and its check, provenance, withheld site, training rows, controls and scoreable blasts.}\label{tab:contract-case-manifest}
+\fittable{\input{generated/contract_case-manifest.tex}}
+\end{table}
+
+\subsection{Contract of the case artifact}\label{sec:data-case-artifact}
+The case artifact holds the bulk of a case: its blasts and patterns, the answer or refusal of every arm for every blast, the predicted mean size of every arm at the representative blast over the eight design variants, the size distributions of the arms that predict one, the scores, the mean of the null, the controls, the geometry report per site and the models that the live lane uses.
+Table~\ref{tab:contract-case-artifact} lists its \nFieldsCaseArtifact{} fields.
+The contract is at its second major step: every reason, whether an abstention, a score note, a geometry reason or the degenerate reason, is a bilingual text with an English and a Spanish member and not a plain string.
+The export stage writes it, and the web and the parity tests read it.
+Every predicted cell carries either a number or a reason, non-finite floats are converted to null and the writer refuses to emit them, and a missing artifact that the index lists leaves that case with its views showing not available yet with the reason, while the API answers that the path is absent.
+
+\begin{table}[t]\centering
+\caption{Fields of the case-artifact contract: digest, case description, provenance, blasts, variants, predictions per arm and blast, curves, distributions, scores, controls, geometry report and live models.}\label{tab:contract-case-artifact}
+\fittable{\input{generated/contract_case-artifact.tex}}
+\end{table}
+
+\subsection{Contract of the models file}\label{sec:data-models-file}
+A models file holds the fitted learned arms of one training scope in the portable format of the engine.
+Its \nFieldsModelsFile{} fields (Table~\ref{tab:contract-models-file}) name the scope (the withheld site or the whole corpus), the held-out site, the number of training rows, the engine and application versions, the seven arms that the live lane runs, the fixtures of the original models' predictions at the 116 shipped blasts at full precision, and the digest.
+The live arms are the published network, the radial support-vector arm, the random forest, the boosting model, the stacking model, the refitted power law and the transfer line; the polynomial kernel is left out by choice, because the live lane shows one kernel model and the radial one is the better of the two under every protocol.
+The stacking model stores the forest and the boosting model as references to the standalone arms after the stage asserts that the trees are identical, which keeps each file near 240 kB.
+Each document is stored by kind: a network stores the router and, per group, the input bounds, the target range, the width and eight weight sets; a forest and a boosting model store each tree as four arrays; and a kernel model stores the standardisation, the kernel, its parameters, the support vectors, the dual coefficients and the intercept.
+If a models file that the index lists is absent, the live lane keeps the closed-form arms and says that the fitted arms are not available yet for that scope.
+
+\begin{table}[t]\centering
+\caption{Fields of the models-file contract: scope, withheld site, training rows, versions, the fitted live arms, the fixtures of the original models and the digest.}\label{tab:contract-models-file}
+\fittable{\input{generated/contract_models-file.tex}}
+\end{table}
+
+\subsection{Contract of the benchmark}\label{sec:data-benchmark}
+The benchmark document carries the cross-case evidence of Section~\ref{sec:results}: the three protocols with their draws, spreads, pooled scores on two row sets and intervals; the score of every arm on the rows that every size-predicting arm answers; the per-site errors; the outcome of the acceptance criterion with its sentence; the provenance of each arm; the diagnostics; the published reproductions, the seed sweep and the width sweep of the network; and the corpus, hold-out and field rows.
+Table~\ref{tab:contract-benchmark} lists its \nFieldsBenchmark{} fields.
+It is produced by the benchmark stage of the pipeline and consumed by the benchmark page, the introduction facts and the documentation pages, all of which read every figure from it.
+It is at its second major step: the abstention reason per site is a bilingual text or null.
+When it is absent those pages say not available yet with the reason and never draw an empty chart, the API answers that the document is missing, and when it is stale the views show the note.
+
+\begin{table}[t]\centering
+\caption{Fields of the benchmark contract: versions, digests, seed and repetitions, the criterion, its outcome, provenance, protocols, reproductions, sweeps, sites, diagnostics and the corpus and hold-out rows.}\label{tab:contract-benchmark}
+\fittable{\input{generated/contract_benchmark.tex}}
+\end{table}
+
+\subsection{Contract of the readiness document}\label{sec:data-readiness}
+The readiness document states what is real in a build, row by row of the contract catalog, in one of six declared states (Table~\ref{tab:states}), so that a missing or stale document is named on the page and never drawn as an empty chart.
+Its \nFieldsReadiness{} fields (Table~\ref{tab:contract-readiness}) are the product version, the SHA-256 of the catalog from which it was computed and the list of entries.
+It is computed from the catalog and the repository state by the readiness module and read by the frontend and the dormant API, and it becomes stale when the catalog is edited until it is recomputed, which a check enforces.
+If it cannot be loaded at run time the views keep working and each says that readiness is unknown, and at build time its absence stops the site build.
+Rules are applied in order and the first match wins: a row whose status is active is served by a provider; an index that is absent makes the case, manifest, artifact, models and benchmark rows missing; an absent listed manifest, artifact or models file makes the row partial; an application version older than the product makes it stale; the API row is missing while the lane is dormant; and anything else is available.
+
+\begin{table}[t]\centering
+\caption{Fields of the readiness contract: product version, digest of the catalog and the entries per contract.}\label{tab:contract-readiness}
+\fittable{\input{generated/contract_readiness.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{The six declared states of the missing-data vocabulary, what the frontend shows and what the API answers in each; the product has no model slot, so no row takes the training state.}\label{tab:states}
+\small
+\begin{tabular}{p{1.8cm}p{7.6cm}p{3.6cm}}
+\toprule
+State & The frontend shows & The API answers \\
+\midrule
+available & the result & 200 \\
+partial & the result for what exists; each absent case or file says not available yet & 200 for what exists, 404 for absent paths \\
+stale & the result and a note with the version that baked it & 200 \\
+provider & the result and a note naming the provider kind & 200 \\
+training & the result and a note that a newer model is training & 200 \\
+missing & an explicit not available yet with the reason, never an empty chart & 503 with the state and the reason \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contract of the read-only API}\label{sec:data-api}
+The interface contract is a read-only API that serves the committed documents and is dormant on the static site; the site reads the files directly.
+Its routes are in Table~\ref{tab:contract-api}, and there are \nApiRoutes{} of them, all served with GET.
+Each route that serves a document names the catalog row of that document, an unknown case, scope or artifact is answered with 404, and a document that is absent is answered with 503 and a body that carries the state missing and the reason in both languages, never an empty body.
+The consumer test compares every response with the OpenAPI description, and a swap test runs the same assertions against a small fixture tree and against the baked tree, so that a provider can stand in for the real producer and be replaced without changing the consumer.
+The readiness document says missing for this row while the lane is dormant, and the API route for readiness reports it as available.
+
+\begin{table}[t]\centering
+\caption{Routes of the read-only API contract: path, what each serves and the status codes it answers.}\label{tab:contract-api}
+\fittable{\input{generated/contract_api.tex}}
+\end{table}
+
+\subsection{Rules that every artifact follows}\label{sec:data-rules}
+Four rules hold across the documents above.
+Each artifact is content-addressed by Equation~\ref{eq:digest}, and the index repeats the digest.
+Every predicted cell carries a number or a reason, and an abstention without a reason fails the bake.
+No non-finite float is written: the export converts them to null, the writer refuses to emit them, and the release check searches the written text for the three tokens that a browser cannot parse.
+One writer with a fixed line ending is used, so that a bake on Windows and a bake on Linux write the same bytes for the same numbers.
+The types of the web are generated from the schema files, the build fails when they are not current, and a test reads every committed document against its schema; a contract version moves with its schema by a semantic-version rule, and a check fails when a schema changes under the same version.

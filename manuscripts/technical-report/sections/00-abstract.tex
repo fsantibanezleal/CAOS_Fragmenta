@@ -1,0 +1,11 @@
+\begin{abstract}
+A prediction of the mean fragment size $x_{50}$ of a bench blast is an input to loading, crushing and grinding decisions, and published predictors are scored mostly on random splits of data in which several rows come from one site.
+We ask what such a prediction is worth at a mine that the model has not seen.
+We run the Kuznetsov energy law with its in-situ cap and a rock factor predicted from the Young modulus, the Lilly rating schemes, Rosin-Rammler, Swebrec and crush-zone curves, a discriminant router with published and refitted group regressions, the published seven-input network, two support-vector regressions, a random forest, gradient-boosted trees, a stacking ensemble, a null predictor and an oracle on \nBlasts{} published blasts at \nSites{} sites, with \nGeom{} blasts that have reconstructable geometry.
+Each method is scored by variance explained about the identity line under \nDraws{} random splits, \nDraws{} deduplicated splits and a pooled whole-site hold-out with a site-resampled interval from \nBoot{} resamples.
+\betweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and the Young modulus takes one value per site.
+The learned arms score a median of \rndBoost{} (boosting) and \rndRandForest{} (forest) under random splits and \lsoBoost{} and \lsoRandForest{} under whole-site hold-out, with intervals that include zero, while the Kuznetsov law with a transferred rock factor scores \lsoKuzTransfer{} (interval \lsoKuzTransferLo{} to \lsoKuzTransferHi{}).
+A published stacking figure of \pubStack{} lies above all \nDraws{} reproduced draws, whose median is \pubStackMedian{}.
+The acceptance criterion, a positive score and a margin of 0.10 over the null, is not met on all \nBlasts{} blasts and is met on the \nGeom{} blasts with geometry (margin \marginGeom{}), so the outcome depends on the row set.
+The system replays committed artifacts, recomputes the closed forms in the browser, and walks the exported learned models with tested parity.
+\end{abstract}

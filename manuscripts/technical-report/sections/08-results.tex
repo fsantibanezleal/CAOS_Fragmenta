@@ -1,0 +1,153 @@
+\section{Results}\label{sec:results}
+The results are read from the committed benchmark and the case artifacts by the scripts that generate every table and figure of this section.
+Scores are variance explained about the identity line (Equation~\ref{eq:r2id}); the random protocols give the median and the 5th to 95th percentile over \nDraws{} draws, and the whole-site protocol gives the pooled score with its site-resampled 95 percent interval.
+
+\subsection{Outcome of the acceptance criterion}\label{sec:results-verdict}
+Table~\ref{tab:verdict} states the outcome of the criterion of Equation~\ref{eq:criterion} on both row sets.
+Over all \nBlasts{} blasts the best learned arm under whole-site hold-out is \bestAllArm{}, at \bestAllScore{} with an interval of \bestAllLo{} to \bestAllHi{}, and the criterion is not met: the score is not positive.
+Over the \nGeom{} blasts with resolvable geometry the best learned arm is the \bestGeomArm{}, at \bestGeomScore{} with an interval of \bestGeomLo{} to \bestGeomHi{}, which is \marginGeom{} above the null, and the criterion is met.
+The outcome therefore depends on the row set, and both are reported.
+The two outcomes differ because of six blasts: the Miami site, whose fragments are the finest in the corpus, is in the first set and not in the second, and the tree models make some of their largest errors there.
+The null is at \lsoNull{} on every blast and \lsgNull{} on the geometry set, and its held-out predictions correlate with the measurements at \nullCorrAll{} and \nullCorrGeom{}, so the margin over the null (\marginAll{} and \marginGeom{}) is larger than the skill it seems to measure; this is why the criterion has a positivity half.
+Among the arms that do not rest on a coefficient fitted by its source on this corpus, \nAboveZero{} have a site-resampled interval above zero, and the interval of the best learned arm spans zero on both sets.
+The point estimate of the closed-form arms is about 0.30 and the point estimate of the best learned arm is near zero, and their intervals overlap almost entirely, so a statement that the closed form transfers and the learned arms do not is a reading of point estimates; it is not reported as a finding, and a difference between two arms is a finding only when it exceeds what their intervals allow.
+
+\begin{table}[t]\centering
+\caption{Outcome of the acceptance criterion on both row sets: the best learned arm under whole-site hold-out with its interval, the null, the correlation of the null with the measurements, the margin over the null and whether the criterion is met.}\label{tab:verdict}
+\fittable{\input{generated/verdict.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\textwidth]{fig-intervals.pdf}
+\caption{Variance explained of each arm under the random protocol (median and 5th to 95th percentile of 100 draws) and under whole-site hold-out (pooled score and site-resampled 95 percent interval), for every blast and for the blasts with geometry; intervals longer than the axis run off the left edge.}\label{fig:intervals}
+\end{figure}
+
+\subsection{Every arm under every protocol}\label{sec:results-arms}
+Table~\ref{tab:every-arm} gives the score of every arm under the three protocols and Figure~\ref{fig:intervals} draws them with their intervals.
+Under random 80/20 splits the learned arms look strong: the forest has a median of \rndRandForest{}, the boosting model \rndBoost{}, the stack \rndStack{} and the published regression \rndPubReg{}, while the Kuznetsov arms stay near 0.30 to 0.40 (\rndKuzSite{} for the site factor, \rndKuzTransfer{} for the transferred factor and \rndKuzCapped{} for the capped arm).
+Under whole-site hold-out the learned arms fall to \lsoRandForest{} (forest), \lsoBoost{} (boosting), \lsoStack{} (stack), \lsoSvrRbf{} (radial kernel), \lsoPubNet{} (published network), \lsoSvrPoly{} (polynomial kernel) and \lsoRefReg{} (refitted regression), while the Kuznetsov arms stay at \lsoKuzSite{}, \lsoKuzTransfer{} and \lsoKuzCapped{}.
+The only arm that scores high under every protocol is the published regression, at \lsoPubReg{} with an interval of \lsoPubRegLo{} to \lsoPubRegHi{}, and its score is its in-sample fit, since the source fitted it on the whole corpus (Section~\ref{sec:protocol-provenance}).
+The deduplicated protocol changes the medians by less than 0.04 for every arm except the published network, which loses \ddpPubNet{} against \rndPubNet{} (a difference of $-0.180$), so duplicate input vectors are not what inflates the random scores, with the network the one partial exception.
+Table~\ref{tab:common} repeats the comparison on the \commonRows{} rows, in \commonSites{} sites, that every size-predicting arm answers, so that no arm is scored on a denominator the others do not share; on those rows the boosting model and the stack score 0.212 and 0.215 under whole-site hold-out, the closed-form arms stay near 0.3 and no interval lies above zero except that of the published regression.
+
+\begin{table}[t]\centering
+\caption{Variance explained of every arm: median of 100 random 80/20 draws with its 5th to 95th percentile, median of 100 deduplicated draws, and the pooled whole-site score with its site-resampled interval on every blast and on the blasts with geometry.}\label{tab:every-arm}
+\fittable{\input{generated/every_arm.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Variance explained of every arm on the rows that every size-predicting arm answers: median of the random draws, pooled whole-site score and its site-resampled 95 percent interval; the denominator is the same for all arms.}\label{tab:common}
+\fittable{\input{generated/common.tex}}
+\end{table}
+
+\subsection{Protocol sensitivity}\label{sec:results-sensitivity}
+Table~\ref{tab:sensitivity} reports two differences for each arm: the deduplicated minus the random median, which measures how much of the random score the duplicates carry, and the random median minus the whole-site score, which measures how much of the random score does not survive the loss of a site.
+The second difference is small for the closed forms and for the published regression (\gapKuzSite{}, \gapKuzTransfer{}, \gapKuzCapped{} and \gapPubReg{}), whose parameters do not depend on the training rows or were fitted on all of them, and large for every learned arm: \gapBoost{} for the boosting model and \gapStack{} for the stack, which is the smallest, \gapRandForest{} for the forest, \gapPubNet{} for the published network, \gapSvrRbf{} for the radial kernel, and \gapRefReg{} and \gapSvrPoly{} for the refit and the polynomial kernel.
+The median over all arms with a gap is \gapMedian{}, the minimum is \gapMin{} (\gapMinArm{}) and the maximum \gapMax{} (\gapMaxArm{}).
+Figure~\ref{fig:protocol-gap} draws the two scores of each arm together and Figure~\ref{fig:parity} the held-out predictions against the measurements for the arms that matter most.
+The reading is that a random split of this corpus measures recognition of a site, and the whole-site protocol measures the transfer that a user at a new mine needs.
+
+\begin{table}[t]\centering
+\caption{Protocol sensitivity of each arm: random median, the difference between the deduplicated and the random median, and the difference between the random median and the whole-site score.}\label{tab:sensitivity}
+\fittable{\input{generated/sensitivity.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-protocol-gap.pdf}
+\caption{Random-split median and whole-site score of every arm, joined by a segment whose length is the protocol gap; the learned arms lose most of their random-split score while the closed forms and the in-sample regression do not.}\label{fig:protocol-gap}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\textwidth]{fig-parity.pdf}
+\caption{Held-out predictions against measured mean size on logarithmic axes for the selected arms, one point per blast predicted by a model fitted without its site; points on the diagonal are exact predictions.}\label{fig:parity}
+\end{figure}
+
+\subsection{Errors by held-out site}\label{sec:results-per-site}
+Table~\ref{tab:per-site} gives the root-mean-square error of each arm on each site that it did not see, and Figure~\ref{fig:per-site} shades it.
+The error is read against the mean size of the site, which ranges from 0.08 m at Miami to 0.62 m at Reocin, and against the null, whose error is \rmseNull{} m over all rows.
+The two Reocin sites, the coarsest in the corpus, are where the clamp of the network bites, and the Murgul site is where the boosting model and the stack make their largest held-out error, about six times the error of the null on that site.
+The refitted regression fails at two sites by more than a metre (Murgul and Reocin-UG), where its group fit extrapolates, and the polynomial kernel fails at Reocin-UG by more than a metre for the same reason.
+The published regression has the lowest error nearly everywhere because it was fitted on these rows.
+Apart from the published regression, the Kuznetsov arms have the lowest error at Akdaglar and Murgul, and the site-factor arm has its highest error at Dongri-Buzurg, the weakest rock and the lowest recovered rock factor.
+
+\begin{table}[t]\centering
+\caption{Root-mean-square error in metres of each arm on each held-out site, with the mean measured size of the site; a dash is an abstention.}\label{tab:per-site}
+\fittable{\input{generated/per_site.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\textwidth]{fig-per-site.pdf}
+\caption{Root-mean-square error of each arm on each held-out site, shaded to a cap of 0.6 m; dark cells mark the site and arm pairs in which the transfer fails.}\label{fig:per-site}
+\end{figure}
+
+\subsection{Published results reproduced}\label{sec:results-published}
+The two source papers print predictions next to measurements, and the engine scores them as printed (Table~\ref{tab:holdout2012}).
+On the 12 blasts of the 2012 hold-out the printed Kuznetsov column explains \hoClassR{} of the variance (squared correlation \hoClassRsq{}, RMSE \hoClassRmse{} m), the printed regression \hoRegR{} and the printed network \hoNetR{}; the null scores \hoNullR{} with an RMSE of \hoNullRmse{} m.
+Recomputing the published regression from its printed equations gives more than the printed tables of both papers (Table~\ref{tab:recomputed}): \repHudAgain{} against \repHudPaper{} on the 13 rows of the 2010 paper, and \repKulAgain{} against \repKulPaper{} on the 12 rows of the 2012 paper.
+The reproduced network is not seed-robust: over \nSeeds{} seeds it explains \seedMin{} to \seedMax{} of the variance, below the published \seedPublished{} on every seed (Table~\ref{tab:seeds}), and the reproduced width selection picks widths that differ from the published ones (Table~\ref{tab:width-protocol}).
+Held out by site, every width scores from \widthMin{} to \widthMax{} (Table~\ref{tab:width-loso}), so no width rescues the network across sites.
+Figure~\ref{fig:published-draws} places the single published figures of the stacking ensemble and the polynomial kernel among the reproduced draws: the published \pubStack{} of the ensemble lies above all \nDraws{} reproduced draws, whose median is \pubStackMedian{}, and the published \pubPoly{} of the polynomial kernel lies above \pubPolyShare{} of them (median \pubPolyMedian{}).
+
+\begin{table}[t]\centering
+\caption{The 2012 hold-out scored as printed: variance explained, squared correlation, root-mean-square error and mean absolute percentage error of each printed model and of the null.}\label{tab:holdout2012}
+\fittable{\input{generated/holdout2012.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Variance explained of the published regression recomputed from its printed equations against the value computed from the predictions printed in the paper, for the two published hold-outs.}\label{tab:recomputed}
+\fittable{\input{generated/recomputed.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Reproduced network on each 2012 hold-out blast: measured size, size printed in the paper and the range of the prediction over 30 seeds; the rows Db10, Mr12 and Ru7 show the instability.}\label{tab:seeds}
+\fittable{\input{generated/seeds.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Hidden width selected by the published procedure reproduced on the 2012 hold-out for each stiffness group, against the printed width, with the root-mean-square error at each width.}\label{tab:width-protocol}
+\fittable{\input{generated/width_protocol.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Variance explained under whole-site hold-out of the network at each hidden width from 6 to 15 (the same width in both groups) and of the printed pair, on every blast and on the blasts with geometry.}\label{tab:width-loso}
+\fittable{\input{generated/width_loso.tex}}
+\end{table}
+
+\subsection{Log-space scores, abstentions and importance}\label{sec:results-diagnostics}
+Variance explained of the size itself is dominated by the coarse sites, so Table~\ref{tab:logspace} scores the logarithm of the size.
+In that space the published regression explains \logRPubReg{} and has a typical error factor of $e^{0.180}$, about 1.20, the Kuznetsov arms explain \logRKuzSite{}, \logRKuzTransfer{} and \logRKuzCapped{}, and every other learned arm is below the null at \logRNull{} or close to it, the boosting model at \logRBoost{} with a mean absolute error of \logMaeBoost{} against \logMaeNull{} for the null.
+Every learned arm other than the published regression has a negative score in logarithmic space, so the loss of transfer is not an artifact of the coarse sites dominating the sum of squares.
+
+Abstentions are counted and not scored.
+Under whole-site hold-out the arms abstain on the following numbers of blasts: the router on \abstRouter{} (every blast, by construction), the polynomial kernel on \abstSvrPoly{}, each Kuznetsov arm on \abstKuzSite{} (the six Miami blasts), the refitted regression on \abstRefReg{} and the radial kernel on \abstSvrRbf{}; the null, the oracle, the forest, the boosting model, the stack, the published regression and the published network abstain on none.
+The outlier screen, an isolation forest on the seven inputs and the logarithm of the size with the contamination set to the share flagged in a 2025 study of a superset of this corpus (5 of 105)~\cite{liu2008,huan2025}, flags \nFlagged{} blasts (\flaggedIds{}); the screen is reported and is not applied as a filter, because a blast that is unusual within ten sites is the kind that a model meets at an eleventh.
+Table~\ref{tab:importance} gives the importance of each input: for the forest and the boosting model, the modulus carries \impRFE{} and \impXGBE{}, and under resampling of held-out sites the modulus share stays the largest for the forest, the boosting model and the published regression.
+
+\begin{table}[t]\centering
+\caption{Number of blasts on which each arm abstains under whole-site hold-out: the router on every blast because it predicts a group, the closed-form arms on the six blasts without geometry, and the arms that refuse a prediction outside the plausible size range.}\label{tab:abstentions}
+\small
+\begin{tabular}{lr}
+\toprule
+Arm & Abstentions \\
+\midrule
+group router & \abstRouter{} \\
+Kuznetsov, site rock factor & \abstKuzSite{} \\
+Kuznetsov, transferred rock factor & \abstKuzTransfer{} \\
+Kuznetsov, capped at block & \abstKuzCapped{} \\
+refitted regression & \abstRefReg{} \\
+SVR, radial kernel & \abstSvrRbf{} \\
+SVR, polynomial kernel & \abstSvrPoly{} \\
+published regression, published network, random forest, boosting, stacking, null, oracle & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Scores in logarithmic space for every arm: rows scored, variance explained of $\ln x_{50}$, mean absolute error of $\ln x_{50}$ and the typical multiplicative error factor.}\label{tab:logspace}
+\fittable{\input{generated/logspace.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Importance of each input for the learned arms: native importance fitted on all blasts and share of importance under resampling of held-out sites for the closed-form and learned arms.}\label{tab:importance}
+\fittable{\input{generated/importance.tex}}
+\end{table}

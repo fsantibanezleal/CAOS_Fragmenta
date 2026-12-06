@@ -129,4 +129,4 @@ None & everything used is fitted on the training rows of the fold & transferred 
 \subsection{Settings, seeds and cost}\label{sec:protocol-settings}
 The benchmark runs with $K=\nDraws{}$ random draws per random protocol, $B=\nBoot{}$ site resamples per interval and seed \benchSeed{}, on the corpus with digest \texttt{\corpusDigest{}}.
 The learned arms use the published settings of Sections~\ref{sec:network} to~\ref{sec:stacking}, with seeds 27 and 42 for the forest and the boosting model, eight simulations per network and \nSeeds{} seeds for the network seed sweep.
-The published hold-outs are scored as printed: \rep2010N{} rows for the 2010 paper and \rep2012N{} rows for the 2012 paper, with the null and the recomputed arms beside each printed column.
+The published hold-outs are scored as printed: \repHudN{} rows for the 2010 paper and \repKulN{} rows for the 2012 paper, with the null and the recomputed arms beside each printed column.

@@ -10,6 +10,8 @@
 \input{../shared/base.tex}
 \input{generated/numbers.tex}
 \graphicspath{{figures/}}
+\newsavebox{\fitbox}
+\newcommand{\fittable}[1]{\sbox{\fitbox}{#1}\ifdim\wd\fitbox>\textwidth\resizebox{\textwidth}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
 \title{Closed-form and learned predictors of mean fragment size in bench blasts, compared under random and whole-site validation on 97 published blasts}
 \author{Felipe Santib\'a\~nez-Leal\,\orcidlink{0000-0002-0150-3246}}
 \date{\docdate}
@@ -33,5 +35,5 @@
 \input{sections/13-conclusions.tex}
 \input{sections/14-appendices.tex}
 \bibliographystyle{plain}
-\bibliography{references}
+\bibliography{fragmenta-references}
 \end{document}

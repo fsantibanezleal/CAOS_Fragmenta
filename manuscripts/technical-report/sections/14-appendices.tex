@@ -1,0 +1,44 @@
+\appendix
+\section{Parameters of the methods}\label{sec:app-parameters}
+Table~\ref{tab:parameters} collects the parameters of every method with the value used and its origin, so that the ladder can be rerun without reading the code.
+A value that a source prints is marked as published, a value that the engine or this work chooses is marked as chosen, and a value that no source prints and that the user may change is marked as a user parameter.
+The learned arms use only these values; no hyperparameter was tuned on a test score.
+The transfer line has no fixed parameter, since its two coefficients are refitted on the training sites of each split, and the values reported in Section~\ref{sec:kuznetsov} are those fitted on all nine sites that have a recovered factor.
+
+\begin{table}[t]\centering
+\caption{Parameters of each method with the value used and its origin: published by a source, chosen by the engine, or a user parameter whose value no source prints.}\label{tab:parameters}
+\small
+\begin{tabular}{p{3.6cm}p{5.6cm}p{3.4cm}}
+\toprule
+Method & Parameter and value & Origin \\
+\midrule
+Kuznetsov law & strength exponent $-19/30$ on $\mathrm{RWS}/115$; ANFO $\mathrm{RWS}=100$ & published \\
+In-situ cap & $\min(\hat x_{50},X_B)$, clamp of the curve above $X_B$ & chosen \\
+Rosin-Rammler & $\ln 2$ in the exponent; $n$ from Equation~\ref{eq:uniformity} with $W=0$, subdrill 0 & published, chosen \\
+Swebrec & $x_{\max}=\max(B,S)$, $b=2$ & published convention, user parameter \\
+Crush-zone & $x_c=0.01$ m, $n_f=0.8$, $w=0.05$ & user parameters \\
+Timing factor and 2005 multipliers & all four equal to 1 & user parameters \\
+Router & coefficients of Equation~\ref{eq:router}, threshold 11.821 & published \\
+Group regressions & coefficients of Equations~\ref{eq:reg1} and~\ref{eq:reg2} & published \\
+Refit & least squares in logarithms; refuses 7 or fewer rows per group; size range 0.001 to 3 m & chosen \\
+Network & 9 hidden units (group 1), 7 (group 2); 8 simulations; Levenberg-Marquardt; min-max scaling; clamp to $[0,1]$ & published, chosen \\
+Radial support-vector regression & $C=5.25$, $\varepsilon=0.04$, library defaults otherwise & published \\
+Polynomial support-vector regression & degree 5, $C=1$, library defaults otherwise & published \\
+Random forest & 76 trees, seed 27 & published \\
+Boosting & learning rate 0.5, seed 42, 100 trees & published, library default \\
+Stacking & forest and boosting above, linear meta-learner on in-sample predictions & published, chosen \\
+Protocols & 100 random draws, seeds 0 to 99; 2000 site resamples, seed 0; criterion margin 0.10 & chosen \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Arms, sources and what each was fitted on}\label{sec:app-arms}
+Table~\ref{tab:arms} lists every arm of the benchmark with the source of its method and the statement of what it was fitted on, as the benchmark artifact records it.
+The statement matters for reading a score: an arm that was fitted by its source on the whole corpus, or that reads a constant derived from the held-out site, is flagged so that its whole-site score is not read as transfer, and the arms that share a mean size with another arm are counted once.
+The same flags are carried by the provenance block of the benchmark and by every table of results of the application.
+The names in the first column are the names used in all tables of Section~\ref{sec:results}.
+
+\begin{table}[t]\centering
+\caption{The arms of the benchmark: the source of each method and what it was fitted on, as recorded in the benchmark artifact; the two controls are the null and the oracle.}\label{tab:arms}
+\fittable{\input{generated/arms.tex}}
+\end{table}
