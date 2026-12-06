@@ -31,6 +31,8 @@ async function fetchJson<T>(path: string): Promise<T> {
   const pending = (async () => {
     const response = await fetch(bust(path));
     if (!response.ok) {
+      // The body of a 404 (the site's 404 page) is read and dropped, so the response completes and the page can go idle.
+      await response.text().catch(() => '');
       throw new Error(`${path} returned ${response.status}`);
     }
     // A missing artifact on Pages comes back as the SPA fallback page with a 200, so the status
