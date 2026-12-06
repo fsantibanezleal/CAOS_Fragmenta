@@ -18,6 +18,7 @@ import {
   type BiText,
 } from '@fasl-work/caos-app-shell';
 import { useMemo } from 'react';
+import { Link, useLocation } from 'react-router';
 
 import { DESIGN_ARMS, designOf } from '../engine/design';
 import {
@@ -888,12 +889,20 @@ export function ContextView({ sel }: { sel: Selection }) {
   const lang = useShellLang();
   const a = sel.artifact;
   const arm = ARM_BY_ID.get(sel.armId);
+  const location = useLocation();
   const controls = Object.entries(a.controls);
   const report = a.geometry_report[a.case.site ?? ''];
+  // the story reads a real campaign; the link carries the case and the App state to come back to (exitTarget in pages/story)
+  const storyHref = `/story/measure?${new URLSearchParams({ case: a.case.id, from: `${location.pathname}${location.search}` }).toString()}`;
   return (
     <div className="fr-context">
       <h2>{a.case.title[lang]}</h2>
       <p>{a.case.reason[lang]}</p>
+      {a.case.real_or_synthetic === 'real' ? (
+        <p>
+          <Link to={storyHref}>{t(lang, 'Open the guided story of this campaign', 'Abrir el recorrido guiado de esta campaña')}</Link>
+        </p>
+      ) : null}
       <table className="fr-table caos-table">
         <tbody>
           <tr>
