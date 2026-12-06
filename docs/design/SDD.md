@@ -152,7 +152,7 @@ where none is recorded it says so.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
-| engine | blastfrag | 0.4.0 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
+| engine | blastfrag | 0.5.0 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
 | engine | numpy | 2.5.4 | arrays in the bake and in the runtime lane | none recorded |
 | engine | scikit-learn | 1.9.1 | the learned arms fitted in the bake | none recorded |
 | engine | xgboost | 3.4.1 | the gradient-boosted arm and the stacking base learner | none recorded |
