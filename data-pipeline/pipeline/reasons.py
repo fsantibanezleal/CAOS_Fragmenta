@@ -279,6 +279,30 @@ ENTRIES: tuple[Entry, ...] = (
         "the transfer rock factor needs at least 3 training sites with a recovered factor, got 2",
     ),
     Entry(
+        "pooled-unfitted",
+        re.compile(r"the pooled rock factor has not been fitted"),
+        lambda m: "el factor de roca parcialmente agrupado no se ha ajustado",
+        "the pooled rock factor has not been fitted",
+    ),
+    Entry(
+        "residual-unfitted",
+        re.compile(r"the site-centred residual has not been fitted"),
+        lambda m: "el residuo centrado por sitio no se ha ajustado",
+        "the site-centred residual has not been fitted",
+    ),
+    Entry(
+        "pooled-too-few-sites",
+        re.compile(
+            r"the pooled rock factor needs at least (?P<need>\d+) training sites with resolvable geometry, "
+            r"got (?P<got>\d+)"
+        ),
+        lambda m: (
+            f"el factor de roca parcialmente agrupado necesita al menos {m['need']} sitios de entrenamiento "
+            f"con geometría resoluble y recibió {m['got']}"
+        ),
+        "the pooled rock factor needs at least 3 training sites with resolvable geometry, got 2",
+    ),
+    Entry(
         "fit-failure",
         re.compile(r"could not fit on the (?P<protocol>\S+) training rows: (?P<inner>.+)"),
         _fit_failure,

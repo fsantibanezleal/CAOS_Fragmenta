@@ -159,6 +159,16 @@ def _blast(site: str) -> bf.Blast:
     return next(b for b in bf.load_training_corpus() if b.site == site)
 
 
+def _pooled_refusal() -> str:
+    """The text the engine raises when the pooled rock factor is fitted on fewer than three sites."""
+    rows = [b for b in bf.load_training_corpus() if b.site in {"Akdaglar", "Ozmert"}]
+    try:
+        bf.PooledRockFactor().fit(rows)
+    except ValueError as exc:
+        return str(exc)
+    raise AssertionError("the pooled rock factor fitted on two sites")
+
+
 def _engine_examples() -> list[str]:
     """Reasons the engine itself produces, one call per template it has."""
     akdaglar, miami = _blast("Akdaglar"), _blast("Miami")
@@ -173,6 +183,13 @@ def _engine_examples() -> list[str]:
         bf.Oracle().predict_one(dataclasses.replace(akdaglar, x50_m=None)).abstain_reason,
         bf.KuznetsovTransfer().predict_one(akdaglar).abstain_reason,
         bf.default_arms()["xgboost"]().predict_one(akdaglar).abstain_reason,
+        # The four arms of engine 0.5.0: the two methods of the engine that attack the site level and the two
+        # published interval methods, unfitted, and the pooled fit refused on too few sites.
+        bf.PooledRockFactor().predict_one(akdaglar).abstain_reason,
+        bf.default_arms()["site-centred-residual"]().predict_one(akdaglar).abstain_reason,
+        bf.default_arms()["gaussian-process"]().predict_one(akdaglar).abstain_reason,
+        bf.default_arms()["quantile-boosting"]().predict_one(akdaglar).abstain_reason,
+        _pooled_refusal(),
     ]
     for blast in (miami, dataclasses.replace(akdaglar, site="Nowhere")):
         try:
@@ -198,7 +215,7 @@ def test_every_catalogue_entry_round_trips_a_real_example():
 
 def test_every_reason_the_engine_produces_is_in_the_catalogue():
     examples = _engine_examples()
-    assert len(examples) >= 12
+    assert len(examples) >= 16
     for text in examples:
         pair = reasons.from_engine(text)
         assert pair["en"] == text
