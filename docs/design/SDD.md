@@ -38,7 +38,7 @@ Non-goals, each something a reader could reasonably assume:
 The executive view of the Introduction is data, kept apart from this document. One file frames the problem space of
 blast fragmentation for a decision maker, in English and Spanish, with a linked source for every figure and claim.
 It was written from the problem-context research before the view was built, is valid against the shell's
-`executive.schema.json` 2.0.0, and is rendered by the shell as the first view of the Introduction, where the product
+`executive.schema.json` 2.1.0, and is rendered by the shell as the first view of the Introduction, where the product
 lands. This document names the file and restates nothing of it.
 
 Data file: content/executive.json
@@ -168,7 +168,7 @@ where none is recorded it says so.
 | API | pydantic | 2.14.1 | the dormant API's models | none recorded |
 | API | uvicorn | 0.54.0 | the server the dormant API would use, never deployed | none recorded |
 | API | httpx2 | 2.16.0 | the test client of the dormant API (Starlette's `TestClient` runs on it) | httpx 0.28.1, replaced: Starlette deprecates it for its test client |
-| shell | @fasl-work/caos-app-shell | 0.18.0 | the shared app shell, pinned exactly (ADR-0078) | a hand-rolled shell, forbidden by ADR-0078 |
+| shell | @fasl-work/caos-app-shell | 0.26.4 | the shared app shell, pinned exactly (ADR-0078) | a hand-rolled shell, forbidden by ADR-0078 |
 | web | react | 19.3.1 | the UI | none recorded |
 | web | react-dom | 19.3.1 | the UI renderer | none recorded |
 | web | react-router | 8.5.0 | the routes | none recorded |
@@ -235,13 +235,41 @@ The committed artifacts come to about 4.2 MB: 2.7 MB of portable models, 370 kB 
   workstation (2026-10-05), and at most 24 ms on the first call, which reads the models into the walk's cache;
   so it recomputes on every change, with no worker.
 
+## Visualization catalog
+
+The six view purposes of ADR-0082 for this product. The data contracts are the baked artifacts of `docs/contracts/`
+(`fragmenta.case/v1`, `fragmenta.benchmark/v1`); every view reads a committed artifact and names a missing number with its reason.
+
+| id | question | data contract | kind | interactions | linked views | placement |
+|---|---|---|---|---|---|---|
+| V1 | What blast is this, as a pattern of holes? | `fragmenta.case/v1` blasts: pattern, burden, spacing, bench height, stemming, charge column, hole count, per blast | The system: the plan and the bench elevation of the blast pattern, from the dimensions recovered from the source | Select a blast; inspect each dimension with its source and its unit; Focus mode | V2 charge and rock detail, V3 predicted against measured, V4 size curves | App Design group (bench and charge views) and story step 1 (measure) |
+| V2 | Which part of the design moves the predicted size? | Case design and rock factor, `fragmenta.case/v1` design response surface | Component detail: the charge column and the stemming of one hole, with the response of the mean size to the burden and the powder factor | Move burden and powder factor on the rail; read the response of every arm; select an arm | V1 pattern, V3 prediction, V4 size curves | App Design group (response surface) and Rock view |
+| V3 | How close is the predicted mean size to the measured one? | `fragmenta.case/v1` predictions per arm and measured x50 per blast; scores with their interval | Domain diagram: predicted against measured mean size per blast, with the identity line and the score | Select a blast or an arm; the same blast stays selected in every view; keyboard stepping | V1 pattern, V4 size curves, V5 benchmark | App Predict group and story step 2 (predict) |
+| V4 | What size distribution does each curve shape give for this blast? | `fragmenta.case/v1` distributions: sizes, passing fractions, x50, P80 per curve shape | Dynamics over size: the cumulative passing curves of the Kuz-Ram, three-parameter and crush-zone shapes against the in-situ block | Scrub the size cursor; read passing fraction per curve; select a curve | V3 prediction, V6 decision, V1 pattern | App Distribution view and story step 3 (distribute) |
+| V5 | Does any learned model beat the null on a campaign it never saw? | `fragmenta.benchmark/v1`: per arm, random-split and held-out-by-site scores, intervals, verdict | Method at work: the benchmark protocol, each learned arm scored with the campaign held out against the null and the oracle | Select an arm; switch the protocol; read the interval resampled over campaigns | V3 prediction, V6 decision | Benchmark page and story step 4 (decide) |
+| V6 | Does the design meet the crusher target? | `fragmenta.case/v1` P80 of the selected curve against a target and an oversize limit set on the rail | Decision comparison: the selected curve's P80 and oversize fraction against the target, in centimetres | Set the target P80 and the oversize limit; select an arm; read the verdict with its score | V4 size curves, V5 benchmark | App Against a target view and story step 4 (decide) |
+
 ## Method ladder
 
-The ladder and one acceptance criterion per method are the engine's (its `features/ladder/`). The product's
-criterion per method is that it appears on every case with a number or a stated reason
-(`features/bake-and-cases/`), that its live lane matches the bake (`features/live-lanes/`), and that its
-benchmark entry carries its provenance (`features/benchmark-artifact/`). Three arms reuse the classical mean size
-and add only a curve shape (Kuz-Ram, Swebrec, the crush zone); they are counted once.
+Every method of the product is a row with its tier: `classical` (the established equations), `sota` (the current learned
+and curve-shape methods, replicated) or `beyond` (the product's own proposals, listed under "Beyond the state of the art").
+The engine's `features/ladder/` holds the full roster per arm; the product's criterion per method is that it appears on
+every case with a number or a stated reason (`features/bake-and-cases/`), that its live lane matches the bake
+(`features/live-lanes/`), and that its benchmark entry carries its provenance (`features/benchmark-artifact/`). Three
+arms reuse the classical mean size and add only a curve shape (Kuz-Ram, Swebrec, the crush zone); they are counted once.
+
+| id | tier | method | acceptance criterion | gate |
+|---|---|---|---|---|
+| M-1 | classical | Kuznetsov mean size with the site rock factor, the transferred rock factor and the in-situ cap | Every case carries a number or a stated reason for each variant, and the live lane equals the bake to the artifact rounding | `frontend/test/parity.test.ts` |
+| M-2 | classical | The Kuz-Ram Rosin-Rammler size distribution on the Kuznetsov mean size | The curve passes through the mean size and its uniformity index, on every case with a mean size | `frontend/test/plots.test.ts` |
+| M-3 | sota | The Swebrec and crush-zone curve shapes on the same mean size | The three curve shapes share one mean size and differ only in shape, and the decide view reads the same P80 as the artifact | `frontend/test/learned.test.ts` |
+| M-4 | sota | The published statistical and neural predictors (discriminant, regression, neural network, support vector machines) | Each is scored on a random split and held out by site with a bootstrap over sites, from its documented provenance | `frontend/test/benchmark.test.ts` |
+| M-5 | sota | The ensemble learners (random forest, gradient boosting, stacking) | Each is scored on the same three protocols against the null and the oracle, and its portable document is evaluated in the browser to floating-point rounding | `frontend/test/learned.test.ts` |
+| BS-1 | beyond | Whole campaigns held out, with site-resampled intervals and a pre-declared pinned criterion | The criterion hash in the benchmark artifact matches the declaration made before the run | `frontend/test/benchmark.test.ts` |
+| BS-2 | beyond | Refusal as a first-class result: the geometry is reconstructed or refused, designs that are not blasts are refused | The two negative controls pass in the committed artifacts, with a stated reason per refused arm | `frontend/test/reasons.test.ts` |
+| BS-3 | beyond | The corpus held to the paper at every load: printed statistics and a pinned digest | Four planted defects: the statistics catch two and the digest catches all four | `tests/adversarial/test_adv_pipeline.py` |
+| BS-4 | beyond | A rock factor predicted from the Young modulus over the other sites | The classical score uses nothing from the held-out site, and both intervals are reported | `frontend/test/benchmark.test.ts` |
+| BS-5 | beyond | Learned arms exported to portable documents that a browser evaluates, with fixtures and a content address | Parity with a fresh fit to floating-point rounding, and a digest that changes with the document | `frontend/test/learned.test.ts` |
 
 ## Cases
 
@@ -289,15 +317,16 @@ Sans), and only then publishes.
 |---|---|---|---|
 | ADR-0057 | two contracts, named stages, no internal package | yes: `data-pipeline/`, the contract catalog, the engine on PyPI | none |
 | ADR-0069 | method vertical with its acceptance criterion | yes, split with the engine | none |
-| ADR-0016, ADR-0017 | routes on the shared shell; documentation depth | yes, on shell 0.18.0 pinned exactly: the landing on the Introduction (executive view first), the App at `/app`, five documentation pages declaring their areas (`features/base-0-08/`) | none |
+| ADR-0016, ADR-0017 | routes on the shared shell; documentation depth | yes, on shell 0.26.4 pinned exactly: the landing on the Introduction (executive view first), the App at `/app`, five documentation pages declaring their areas (`features/base-0-08/`) | none |
 | ADR-0056 | the `docs/` wiki | yes | none |
 | ADR-0058 | architecture modal, five themed bilingual tabs | yes, generated from the artifacts | none |
 | ADR-0070 | Focus mode for the App: the open group in the full viewport, `?focus=1`, Escape or the exit button returns | yes: the App sets the shell's `focus`, an old `/focus/<id>` link forwards, and the shell gate runs with `--require-focus` (`features/base-0-08/`) | none |
 | ADR-0071 | the page is the viewport; one nav row; instrument at least half the App route | yes: rules 1 to 7 and 9 by the product's gate, rule 8 by the base's (G6) | none |
 | ADR-0074 | CI runs cheap checks only | yes: `scripts/check_ci_budget.py`; the one pytest command CI runs is the planted-defect suite | none |
-| ADR-0075 | design before code, every requirement gated | from 0.06.000, retroactively before; 0.08.000 designed from its sizing and catalog, this document completed after its units | `scripts/check_sdd.py`, `scripts/check_tech_matrix.py`, `scripts/check_notebooks.py` and `scripts/check_readme_areas.py` (template 0.11.000, verbatim) in the guards job |
-| ADR-0078 | rules live in the base | yes: the App is the base's `CaseWorkbench`, measured by `caos-shell-gate`; the template's guards run in CI | `.template-version` reads 0.11.000 (the base-integrity, documents, contracts, content-standards, residue, SDD, technology-table, notebooks and README-areas guards, the notebook runner and the gate runner taken verbatim) |
+| ADR-0075 | design before code, every requirement gated | from 0.06.000, retroactively before; 0.08.000 designed from its sizing and catalog, this document completed after its units | `scripts/check_sdd.py`, `scripts/check_tech_matrix.py`, `scripts/check_notebooks.py` and `scripts/check_readme_areas.py` (template 0.15.017, verbatim) in the guards job |
+| ADR-0078 | rules live in the base | yes: the App is the base's `CaseWorkbench`, measured by `caos-shell-gate`; the template's guards run in CI | `.template-version` reads 0.15.017 (the base-integrity, documents, contracts, content-standards, residue, SDD, technology-table, notebooks, README-areas, manuscript and story guards, the notebook runner and the gate runner taken verbatim) |
 | ADR-0080 | contract-first parallel delivery: catalog, one schema per boundary, providers, declared states, readiness | yes: `docs/contracts/`, `tests/contracts/`, `frontend/src/readiness/`, the template's contract guards | none |
+| ADR-0082 | showcase bar: the six views V1 to V6 in the SDD, and a guided story of three to six linked steps | yes: the catalog above; four steps on one real campaign at `/story/measure`, `/story/predict`, `/story/distribute`, `/story/decide`, declared in `product.json` `showcase.story_routes`, each a stage with three sourced callouts and a docked panel on one shared cursor (`frontend/src/pages/story/`); `frontend/scripts/check_story_mode.mjs` and the shell gate G21 measure it | none |
 | ADR-0067 | no em-dash, no emoji | yes: `scripts/check_content_standards.py` | none |
 
 ## Beyond the state of the art
