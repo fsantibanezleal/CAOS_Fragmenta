@@ -1,6 +1,6 @@
 /**
  * The executive view's data file (content/executive.json, boundary B10, contract `executive`): valid against the shell's
- * schema 2.0.0 and its writing limits through the installed shell's own validator, the 4 C's in their order, the cause
+ * schema 2.1.0 and its writing limits through the installed shell's own validator, the 4 C's in their order, the cause
  * weights, the owners as roles, the sources by id, the illustrations under frontend/public/, and the four flip groups as
  * small cards in both languages (shell 0.14.0, gate check G16). The words the shell prints on the back of a card are counted.
  */
@@ -69,7 +69,7 @@ const cards = (): Card[] => {
   return out;
 };
 
-test('the executive data is valid against schema 2.0.0 and its writing limits', () => {
+test('the executive data is valid against schema 2.1.0 and its writing limits', () => {
   const problems = validateExecutive(executive);
   assert.deepEqual(problems, [], problems.map((p: { path: string; message: string }) => `${p.path}: ${p.message}`).join('\n'));
 });

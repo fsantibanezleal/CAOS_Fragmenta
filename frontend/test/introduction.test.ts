@@ -73,7 +73,7 @@ for (const lang of LANGS) {
     assert.deepEqual(labels.slice(0, 2), lang === 'en' ? ['Executive', 'Technical'] : ['Ejecutiva', 'Técnica']);
     assert.ok(html.indexOf('data-executive-view') > 0);
     assert.match(html, /data-executive-valid="true"/);
-    assert.match(html, /data-executive-schema="2\.0\.0"/);
+    assert.match(html, /data-executive-schema="2\.1\.0"/);
     assert.ok(text(html).includes(executive.title[lang]), 'the executive title is on the page');
   });
 
