@@ -1,0 +1,11 @@
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}c>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Field & Type & Constraint & Req. & Meaning \\
+\midrule
+\texttt{schema} & constant & \texttt{fragmenta.readiness/v1} & yes & -- \\
+\texttt{product\_\allowbreak{}version} & string & pattern & yes & The product version format X.XX.XXX \\
+\texttt{catalog\_\allowbreak{}sha256} & string & pattern & yes & SHA-256 of docs/contracts/catalog.md (its UTF-8 bytes with CRLF normalised to LF) the document \\
+\texttt{contracts} & array & at least 1 items; items entry & yes & -- \\
+\bottomrule
+\end{tabular}

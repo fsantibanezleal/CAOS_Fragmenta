@@ -1,0 +1,21 @@
+\small
+\begin{tabular}{p{4.2cm}p{3.6cm}p{5.4cm}}
+\toprule
+Arm & Source & What it was fitted on \\
+\midrule
+null (training mean) & -- & fitted on each fold's training rows \\
+oracle (measurement) & -- & fitted on each fold's training rows \\
+Kuznetsov, site rock factor & \cite{kuznetsov1973,hudaverdi2010} & reads a constant of the held-out site \\
+Kuznetsov, transferred rock factor & \cite{hudaverdi2010} & fitted on each fold's training rows \\
+Kuznetsov, capped at block & declared choice & reads a constant of the held-out site; declared, not published \\
+group router & \cite{hudaverdi2010} & fitted by its source on the corpus \\
+published regression & \cite{hudaverdi2010} & fitted by its source on the corpus \\
+refitted regression & \cite{hudaverdi2010} & router fitted on the corpus \\
+published network & \cite{kulatilake2012} & router fitted on the corpus \\
+SVR, radial kernel & \cite{amoako2022} & fitted on each fold's training rows \\
+SVR, polynomial kernel & \cite{sui2025} & fitted on each fold's training rows \\
+random forest & \cite{sui2025} & fitted on each fold's training rows \\
+gradient boosting & \cite{sui2025} & fitted on each fold's training rows \\
+stacking ensemble & \cite{sui2025} & fitted on each fold's training rows \\
+\bottomrule
+\end{tabular}

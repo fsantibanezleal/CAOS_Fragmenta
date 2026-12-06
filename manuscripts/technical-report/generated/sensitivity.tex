@@ -1,0 +1,18 @@
+\small
+\begin{tabular}{lrrr}
+\toprule
+Arm & Random median & Deduplicated minus random & Random minus held out by site \\
+\midrule
+published network & 0.362 & $-$0.180 & 0.988 \\
+SVR, radial kernel & 0.665 & $-$0.015 & 1.052 \\
+SVR, polynomial kernel & 0.395 & +0.001 & 4.940 \\
+random forest & 0.749 & +0.003 & 0.981 \\
+gradient boosting & 0.704 & $-$0.002 & 0.738 \\
+stacking ensemble & 0.703 & $-$0.004 & 0.738 \\
+Kuznetsov, site rock factor & 0.303 & +0.008 & $-$0.009 \\
+Kuznetsov, transferred rock factor & 0.312 & +0.018 & 0.014 \\
+Kuznetsov, capped at block & 0.399 & $-$0.039 & 0.047 \\
+published regression & 0.805 & +0.032 & 0.003 \\
+refitted regression & 0.686 & +0.029 & 4.760 \\
+\bottomrule
+\end{tabular}

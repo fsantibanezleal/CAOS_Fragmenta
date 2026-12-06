@@ -1,0 +1,18 @@
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}c>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Field & Type & Constraint & Req. & Meaning \\
+\midrule
+\texttt{blast\_\allowbreak{}id} & string & -- & yes & The row's id \\
+\texttt{site} & string & -- & yes & The site the row belongs to \\
+\texttt{S\_\allowbreak{}over\_\allowbreak{}B} & number & 0.5 to 3.0 & yes & spacing / burden; \\
+\texttt{H\_\allowbreak{}over\_\allowbreak{}B} & number & 0.5 to 15.0 & yes & bench height / burden; \\
+\texttt{B\_\allowbreak{}over\_\allowbreak{}D} & number & 5.0 to 80.0 & yes & burden / hole diameter; \\
+\texttt{T\_\allowbreak{}over\_\allowbreak{}B} & number & 0.1 to 8.0 & yes & stemming / burden; \\
+\texttt{Pf\_\allowbreak{}kg\_\allowbreak{}m3} & number & 0.05 to 3.0 & yes & powder factor, kg/m3; \\
+\texttt{XB\_\allowbreak{}m} & number & 0.005 to 10.0 & yes & in situ block size, m; \\
+\texttt{E\_\allowbreak{}GPa} & number & 0.5 to 150.0 & yes & Young modulus, GPa; \\
+\texttt{x50\_\allowbreak{}m} & number or null & -- & no & The measured mean fragment size in metres; \\
+\texttt{group} & any & one of 1, 2, None & no & The rock-stiffness group of the published two-group split; \\
+\bottomrule
+\end{tabular}

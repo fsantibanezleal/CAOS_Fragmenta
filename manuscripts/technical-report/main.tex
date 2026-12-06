@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{Technical report}
+\newcommand{\docversion}{v0.01}
+\newcommand{\docdate}{6 December 2026}
+\newcommand{\versiondoi}{}
+\newcommand{\conceptdoi}{}
+\newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_Fragmenta}
+\newcommand{\docscope}{problem \texttt{fragmenta}: mean fragment size of bench blasts}
+\newcommand{\shorttitle}{Fragmenta technical report}
+\input{../shared/base.tex}
+\input{generated/numbers.tex}
+\graphicspath{{figures/}}
+\title{Closed-form and learned predictors of mean fragment size in bench blasts, compared under random and whole-site validation on 97 published blasts}
+\author{Felipe Santib\'a\~nez-Leal\,\orcidlink{0000-0002-0150-3246}}
+\date{\docdate}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\headerblock
+\input{sections/00-abstract.tex}
+\input{sections/01-introduction.tex}
+\input{sections/02-problem.tex}
+\input{sections/03-notation.tex}
+\input{sections/04-data.tex}
+\input{sections/05-architecture.tex}
+\input{sections/06-methods.tex}
+\input{sections/07-protocol.tex}
+\input{sections/08-results.tex}
+\input{sections/09-validation.tex}
+\input{sections/10-discussion.tex}
+\input{sections/11-limitations.tex}
+\input{sections/12-reproducibility.tex}
+\input{sections/13-conclusions.tex}
+\input{sections/14-appendices.tex}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

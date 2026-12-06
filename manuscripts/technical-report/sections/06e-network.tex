@@ -1,0 +1,50 @@
+\subsection{The published seven-input neural network}\label{sec:network}
+The network of Kulatilake, Hudaverdi and Wu~\cite{kulatilake2012} is specified completely in its source, and the engine reproduces it from that specification: seven inputs, one hidden layer of $N$ logistic units and one linear output, trained separately on each stiffness group with the group chosen by the router of Equation~\ref{eq:router}.
+A single hidden layer is justified in the source by the universal-approximation result for sigmoidal networks~\cite{cybenko1989}.
+Inputs and target are min-max normalised, the training algorithm is Levenberg-Marquardt~\cite{marquardt1963}, chosen in the source after comparing four algorithms for stability and for reaching the minimum in fewer cycles, and the hidden width was swept from 6 to 15 with eight simulations at each width.
+The published optima are 9 hidden units for the high-modulus group and 7 for the low-modulus group, which are the widths used here.
+
+\paragraph{Forward pass.}
+With $\sigma$ the logistic function, $N$ hidden units, first-layer weights $w^{(1)}_{ij}$ and biases $b^{(1)}_j$, and output weights $w^{(2)}_j$ with bias $b^{(2)}$, the prediction in normalised units is
+\begin{equation}\label{eq:net}
+\hat y = \sum_{j=1}^{N} w^{(2)}_j\,\sigma\!\Bigl(\sum_{i=1}^{7} w^{(1)}_{ij} z_i + b^{(1)}_j\Bigr) + b^{(2)},\qquad z_i = \frac{x_i - x_i^{\min}}{x_i^{\max}-x_i^{\min}},
+\end{equation}
+where $x_i^{\min}$ and $x_i^{\max}$ are the bounds of the training rows of the group.
+The target is normalised onto the unit interval in the same way, so $\hat y$ is clamped to $[0,1]$ before it is denormalised to a size in metres.
+Without the clamp the wildest simulations on row Ru7 average to zero and drag the variance explained of the arm on that row from positive to $-1.18$.
+\paragraph{Training by Levenberg-Marquardt.}
+No mainstream Python library ships Levenberg-Marquardt for neural networks, and gradient descent would not be the published method, so the engine implements the algorithm in numpy.
+Each step solves a damped Gauss-Newton system for the weight update $\delta$:
+\begin{equation}\label{eq:lm}
+\left(J^{\top}J + \lambda I\right)\delta = -J^{\top}r,
+\end{equation}
+where $J$ is the Jacobian of the residual vector $r$ with respect to the weights.
+The damping $\lambda$ rises when a step increases the loss, which moves the step toward gradient descent, and falls when it decreases it, which moves the step toward Gauss-Newton~\cite{marquardt1963}.
+The Jacobian is derived by hand and the engine's tests check it against a central finite difference to better than $10^{-7}$.
+The seed is drawn before any training, so the initial weights of a network do not depend on how many models were fitted earlier in the same process.
+
+\paragraph{What this product sets.}
+Each prediction is the mean of eight networks, and every prediction carries the eight values, their median and their coefficient of variation.
+The architecture is generous relative to the data: seven hidden units on 62 blasts is 64 free parameters, and nine on 35 blasts is 82, so the reproduction fits its training rows above 0.95 of variance explained, which is what over-parameterisation looks like.
+The weights of each training scope are exported as JSON, with both groups, the eight simulations, the normalisation bounds and the clamp, and the browser runs the forward pass of Equation~\ref{eq:net} in TypeScript; the browser test reproduces the prediction of the original network at all 116 published blasts to a relative difference below $10^{-12}$.
+
+\paragraph{Reproduction against the published figure.}
+On the published hold-out of twelve blasts, ten rows reproduce the published network closely, often within 0.01 to 0.03 m.
+The two that do not, Ru7 and Db10, are the two rows that the source itself reports as its most unstable, with coefficients of variation of 0.56 and 0.76 across its eight simulations.
+Over \nSeeds{} seeds the reproduced network explains \seedMin{} to \seedMax{} of the variance on the 2012 hold-out (median \seedMedian{}), while the published figure is \seedPublished{}, above every seed (Table~\ref{tab:seeds} and the left panel of Figure~\ref{fig:network}).
+On Ru7 the reproduction spans the published value across seeds, so that row is seed luck, and on Db10 it stays far above the printed 0.33 m on every seed, a systematic disagreement on the same row where the printed regression column disagrees with its own equation.
+The published result is not claimed to be wrong, since unrecorded details, an initialisation scheme or a different simulation draw could account for it; what the sweep establishes is that the published score is not robust to the seed, for a method that its source shows to be unstable between adjacent widths: in the low-modulus group, the correlation in its Table~7 goes from 0.11 with six hidden units to 0.81 with seven and 0.49 with eight.
+
+\paragraph{The hidden width, reproduced and held out by site.}
+The source chose the width on its own hold-out, the rows it then reported.
+The width sweep of the engine asks whether the source's procedure, reproduced, lands on the published widths, and whether any width transfers to a site the network has not seen.
+Reproduced on the 2012 hold-out, the procedure picks \widthOneBest{} hidden units for the high-modulus group and \widthTwoBest{} for the low-modulus group, against the published \widthOnePub{} and \widthTwoPub{}.
+Held out by site, every width from 6 to 15 scores from \widthMin{} to \widthMax{}, and the published pair scores \widthPubPair{}, while the null that predicts the training mean scores \lsoNull{}.
+Neither the width nor the seed rescues the network across sites: the wider networks fail hardest, and the published pair scores as the benchmark arm does (the right panel of Figure~\ref{fig:network}).
+The clamp has a further consequence under whole-site hold-out: a network trained without a coarse site cannot predict a size above the coarsest training blast, and the two Reocin sites, the coarsest in the corpus, are where that bites (Section~\ref{sec:results-per-site}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-network.pdf}
+\caption{Left, variance explained on the published 12-blast hold-out by the reproduced network over 
+Seeds{} seeds against the printed figure; right, variance explained under whole-site hold-out for every hidden width from 6 to 15, the printed width pair and the null, which shows that neither the seed nor the width rescues the network.}\label{fig:network}
+\end{figure}

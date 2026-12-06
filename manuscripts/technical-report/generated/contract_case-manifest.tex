@@ -1,0 +1,27 @@
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}c>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Field & Type & Constraint & Req. & Meaning \\
+\midrule
+\texttt{schema} & constant & \texttt{fragmenta.manifest/v1} & yes & -- \\
+\texttt{case\_\allowbreak{}id} & string & pattern & yes & -- \\
+\texttt{category} & \texttt{category} & one of real-campaign, extrapolation-control, parameter-sweep, structural-control, negative-control, positive-control & yes & -- \\ % voice-ok: schema field names and descriptions
+\texttt{real\_\allowbreak{}or\_\allowbreak{}synthetic} & \texttt{realOrSynthetic} & one of real, synthetic & yes & -- \\
+\texttt{expected\_\allowbreak{}band} & object & -- & yes & Every reader-facing string is bilingual at the source \\
+\texttt{engine} & object & -- & yes & -- \\
+\texttt{app\_\allowbreak{}version} & string & pattern & yes & A version in the product format X.XX.XXX \\
+\texttt{seed} & integer & at least 0 & yes & -- \\
+\texttt{artifact} & object & -- & yes & -- \\
+\texttt{digest} & string & pattern & yes & A SHA-256 hex digest \\
+\texttt{lane} & \texttt{lane} & one of live, precompute & yes & -- \\
+\texttt{gate} & object & -- & yes & The measured live-versus-precompute verdict and the numbers behind it (core/gate.py \\ % voice-ok: schema field names and descriptions
+\texttt{flags} & array & -- & yes & -- \\
+\texttt{provenance} & object & -- & yes & -- \\
+\texttt{held\_\allowbreak{}out\_\allowbreak{}site} & string or null & -- & yes & -- \\
+\texttt{n\_\allowbreak{}training\_\allowbreak{}rows} & integer & at least 1 & yes & -- \\
+\texttt{models\_\allowbreak{}scope} & string & -- & yes & -- \\
+\texttt{arms\_\allowbreak{}that\_\allowbreak{}failed\_\allowbreak{}to\_\allowbreak{}fit} & object & -- & yes & arm -> the reason it did not fit; \\
+\texttt{controls} & object & -- & yes & The control checks that apply to the case; \\
+\texttt{n\_\allowbreak{}scoreable} & integer & at least 0 & yes & -- \\
+\bottomrule
+\end{tabular}

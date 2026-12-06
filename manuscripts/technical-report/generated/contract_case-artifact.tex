@@ -1,0 +1,22 @@
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}c>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Field & Type & Constraint & Req. & Meaning \\
+\midrule
+\texttt{schema} & constant & \texttt{fragmenta.case/v1} & yes & -- \\
+\texttt{digest} & string & pattern & yes & A SHA-256 hex digest \\
+\texttt{case} & object & -- & yes & -- \\
+\texttt{provenance} & object & -- & yes & -- \\
+\texttt{blasts} & array & at least 1 items; items blastRow & yes & -- \\
+\texttt{variants} & array & at least 1 items & yes & -- \\
+\texttt{predictions} & object & -- & yes & arm -> blast\_\allowbreak{}id -> the arm's answer or refusal \\
+\texttt{variant\_\allowbreak{}curves} & object & -- & yes & arm -> variant id -> the predicted mean size at the representative blast, null where the arm \\
+\texttt{distributions} & object & -- & yes & The size distributions of the arms that predict one (present where the representative blast has \\
+\texttt{representative\_\allowbreak{}blast\_\allowbreak{}id} & string or null & -- & yes & The blast the What-if tab and the distributions are drawn for \\
+\texttt{scores} & object & -- & yes & arm -> metric block; \\
+\texttt{null\_\allowbreak{}mean\_\allowbreak{}m} & number & -- & yes & -- \\
+\texttt{controls} & object & -- & yes & The control checks that apply to the case; \\
+\texttt{geometry\_\allowbreak{}report} & object & -- & yes & site -> what the pattern reconstruction could recover and check \\
+\texttt{live\_\allowbreak{}models} & any & -- & yes & The fitted models this case's learned predictions came from, for the live lane \\
+\bottomrule
+\end{tabular}

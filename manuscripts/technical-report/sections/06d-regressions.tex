@@ -1,0 +1,56 @@
+\subsection{Discriminant router, published group regressions and their refit}\label{sec:regressions}
+Three methods of the ladder share one structure: a router assigns a blast to one of two stiffness groups, and a power law in the seven ratios predicts the mean size within the group.
+They are the published router and regressions of the corpus source~\cite{hudaverdi2010,kulatilake2012}, and the same functional form refitted on each split's training rows.
+All three work on the seven ratios alone and need no absolute geometry, so they answer on the six Miami blasts where the Kuznetsov law abstains.
+
+\paragraph{Two stiffness groups.}
+The corpus source split the 97 blasts by hierarchical average-linkage clustering on the Pearson correlation distance over standardised features~\cite{hudaverdi2010}.
+Two groups came out: \routerHigh{} high-modulus blasts averaging 51.14 GPa and \routerLow{} low-modulus blasts averaging 17.22 GPa.
+A discriminant analysis identifies the modulus as the dominant separator (Wilks' lambda 0.161, $F$ of 540.8) and finds that the spacing-to-burden ratio has no effect on membership (lambda 0.988, $F$ of 0.971, significance 0.280).
+
+\paragraph{The router.}
+The discriminant function of the source (its Equation~8, canonical correlation 0.973) is
+\begin{equation}\label{eq:router}
+L = 4.467\,\tfrac{S}{B} - 0.551\,\tfrac{H}{B} - 0.123\,\tfrac{B}{D} + 1.642\,\tfrac{T}{B} - 3.005\,P_f + 0.309\,X_B + 0.208\,E + 3.577,
+\end{equation}
+and a blast goes to the high-modulus group when $L > 11.821$, the midpoint between the two group centroids measured on the corpus.
+Recomputed from the committed corpus, the router assigns \routerHigh{} blasts to the high-modulus group and \routerLow{} to the low-modulus group; the two groups do not overlap, since the largest score of the low group is \routerLowMax{} and the smallest of the high group is \routerHighMin{}.
+The source's membership of all 109 labelled blasts (the 97 corpus blasts and the 12 hold-out blasts) is reproduced with no error.
+Because the router is a function of the inputs and not a site label, it routes designs that the corpus does not contain.
+It predicts a group and not a size, so as a size predictor it abstains on every blast with that reason (Table~\ref{tab:abstentions}); it is in the ladder because the regressions and the network depend on it and its accuracy bounds theirs.
+Figure~\ref{fig:router} plots the discriminant score of every corpus blast against the threshold.
+
+\paragraph{The two published power laws.}
+Each group has its own power law in the seven ratios, printed in Equations~9 and~10 of the corpus source and again as Equations~15 and~16 of the later paper~\cite{kulatilake2012}, with $x_{50}$ in metres:
+\begin{align}
+x_{50}^{(1)} &= 208\left(\tfrac{S}{B}\right)^{2.788}\left(\tfrac{H}{B}\right)^{0.112}\left(\tfrac{B}{D}\right)^{0.027}\left(\tfrac{T}{B}\right)^{-0.321}P_f^{-0.360}X_B^{0.233}E^{-1.802}, \label{eq:reg1}\\
+x_{50}^{(2)} &= 0.60\left(\tfrac{S}{B}\right)^{0.547}\left(\tfrac{H}{B}\right)^{0.535}\left(\tfrac{B}{D}\right)^{0.427}\left(\tfrac{T}{B}\right)^{-0.101}P_f^{-0.115}X_B^{0.434}E^{-1.202}. \label{eq:reg2}
+\end{align}
+The high-modulus law has $R$ of 0.841, $R^2$ of 0.708 and an adjusted $R^2$ of 0.632 on 35 blasts, with a standard error of 0.0916 and $F$ of 9.356; the low-modulus law has 0.859, 0.739 and 0.705 on 62 blasts, with 0.1119 and 22.808.
+The size rises with the spacing ratio, the burden-to-diameter ratio and the block size, and falls with the stemming ratio, the powder factor and the modulus in both groups.
+The two leading coefficients differ by a factor of 347 and both equations return metres; the apparent unit error is absorbed by the modulus exponents, which differ by 0.6 over a modulus range of 9.57 to 60 GPa, and this was checked numerically before the coefficients were accepted.
+Both papers also print a table of predictions made with these equations, and recomputing the equations on the same rows scores higher than the printed tables (Section~\ref{sec:results-published}).
+The two papers print different values for five rows (Mr12, Sm8, Oz9, Ad23 and Ad24) despite using the same equations, the recomputation matches the 2010 figure on four of them and never the 2012 one, and Ad24 matches neither by about 0.02 m.
+A sixth row, Db10, matches neither paper by a factor of two (0.324 m recomputed against 0.16 m printed in both), and the reproduced network disagrees with its printed figure there in the same direction; the engine tested whether one input cell is wrong, no single cell reconciles both models, and the row is carried with its published inputs and the inconsistency recorded.
+
+\paragraph{The refit.}
+The refit keeps the functional form and fits it on each split's training rows.
+In logarithms the form is linear, so the fit is ordinary least squares with no optimiser:
+\begin{equation}\label{eq:refit}
+\ln x_{50} = \ln c_g + \sum_{j=1}^{7}\beta_{g,j}\,\ln z_j,\qquad g\in\{1,2\}\ \text{chosen by the router},
+\end{equation}
+where $z_j$ are the seven inputs, $c_g$ is the group's scale and $\beta_{g,j}$ its exponents.
+The fit refuses a group with seven or fewer training rows, because seven exponents from seven rows is an interpolation.
+A prediction outside the plausible size range of 0.001 to 3 m is refused with the value in the reason; with Murgul held out, for example, the high-modulus refit returns 10.48 m for blast Mg1 and the arm abstains there, in the bake and in the browser alike.
+The Murgul fold puts an exponent of about $-13.7$ on the spacing ratio, which is the extrapolation that the plausibility guard catches.
+
+\paragraph{The two regression arms answer different questions.}
+The source fitted the router and both power laws on the same 97 blasts, so no protocol that splits this corpus hides a blast from them: the score of the published regression under any split is its in-sample fit, and its provenance carries that label.
+Its out-of-sample evidence is the two published hold-outs, which come from the same sites.
+The transfer test of this functional form is the refit, which also inherits the in-sample router.
+The gap between the two arms measures what the published coefficients know about the held-out site, and Section~\ref{sec:results-verdict} reports it.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-router.pdf}
+\caption{Discriminant score of Equation~\ref{eq:router} for each of the 97 corpus blasts sorted by value, marked by stiffness group, with the threshold of 11.821; the two groups are separated by a gap, so the router reproduces the published membership.}\label{fig:router}
+\end{figure}

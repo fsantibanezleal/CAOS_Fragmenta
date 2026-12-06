@@ -1,0 +1,29 @@
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}c>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Field & Type & Constraint & Req. & Meaning \\
+\midrule
+\texttt{schema} & constant & \texttt{fragmenta.benchmark/v3} & yes & -- \\
+\texttt{digest} & string & pattern & yes & A SHA-256 hex digest \\
+\texttt{app\_\allowbreak{}version} & string & pattern & yes & A version in the product format X.XX.XXX \\
+\texttt{engine\_\allowbreak{}version} & string & pattern & yes & A version in the product format X.XX.XXX \\
+\texttt{corpus\_\allowbreak{}digest} & string & pattern & yes & A SHA-256 hex digest \\
+\texttt{seed} & integer & at least 0 & yes & -- \\
+\texttt{n\_\allowbreak{}repeats} & integer & at least 1 & yes & -- \\
+\texttt{n\_\allowbreak{}boot} & integer & at least 1 & yes & -- \\
+\texttt{kill\_\allowbreak{}criterion} & string & -- & yes & -- \\
+\texttt{verdict} & object & -- & yes & -- \\ % voice-ok: schema field names and descriptions
+\texttt{provenance} & object & -- & yes & arm -> what it is, what it was fitted on and what it shares with another arm \\
+\texttt{protocols} & object & -- & yes & -- \\
+\texttt{published\_\allowbreak{}reproduction} & object & -- & yes & -- \\
+\texttt{network\_\allowbreak{}seed\_\allowbreak{}sweep} & object & -- & yes & -- \\
+\texttt{network\_\allowbreak{}width\_\allowbreak{}sweep} & object & -- & yes & -- \\
+\texttt{duplicate\_\allowbreak{}groups} & array & -- & yes & -- \\
+\texttt{sites} & array & at least 1 items & yes & -- \\
+\texttt{site\_\allowbreak{}counts} & object & -- & yes & -- \\
+\texttt{site\_\allowbreak{}meta} & object & -- & yes & -- \\
+\texttt{diagnostics} & object & -- & yes & -- \\
+\texttt{corpus\_\allowbreak{}rows} & array & at least 1 items & yes & The corpus rows behind the pooled scores: \\
+\texttt{holdout\_\allowbreak{}rows} & array & -- & yes & The published hold-out and field blasts, with what each source printed for them \\
+\bottomrule
+\end{tabular}

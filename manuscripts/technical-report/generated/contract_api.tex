@@ -1,0 +1,15 @@
+\small
+\begin{tabular}{p{4.6cm}p{6.0cm}p{2.4cm}}
+\toprule
+Route (GET) & Serves & Responses \\
+\midrule
+\texttt{/health} & Liveness. & 200 \\
+\texttt{/healthz} & Liveness (alias of /health). & 200 \\
+\texttt{/api/cases} & The case index (catalog row case-index). & 200, 503 \\
+\texttt{/api/cases/\{case\_\allowbreak{}id\}/manifest} & One case manifest (catalog row case-manifest). & 200, 404, 503 \\
+\texttt{/api/artifacts/\{rel\_\allowbreak{}path\}} & A case artifact (catalog row case-artifact), by its path under data/derived. & 200, 404, 503 \\
+\texttt{/api/models/\{scope\}} & The fitted models of one training scope (catalog row models-file). & 200, 404, 503 \\
+\texttt{/api/benchmark} & The cross-case benchmark (catalog row benchmark). & 200, 503 \\
+\texttt{/api/readiness} & What is real in this build (catalog row readiness). & 200, 503 \\
+\bottomrule
+\end{tabular}

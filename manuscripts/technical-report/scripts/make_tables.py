@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""Write the report's result tables and number macros from the committed artifacts.
+
+    python manuscripts/technical-report/scripts/make_tables.py
+
+Reads ``data/derived/**`` and ``docs/contracts/schemas/*.json`` and writes ``booktabs`` fragments and
+``numbers.tex`` (zero-argument macros that the prose uses for every figure it quotes) to
+``manuscripts/technical-report/generated/``. Re-running it on unchanged artifacts changes no file.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+
+import _artifacts as A
+from _artifacts import NAMES, ORDER, STEM, esc, interval, num, tabular, write
+
+#: the two published hold-out papers, by year, as letters-only macro stems (TeX names cannot hold digits)
+YR = {"2010": "Hud", "2012": "Kul"}
+
+
+def cite(arm: str) -> str:
+    return {
+        "null": "--",
+        "oracle": "--",
+        "kuznetsov": "\\cite{kuznetsov1973,hudaverdi2010}",
+        "kuznetsov-transfer": "\\cite{hudaverdi2010}",
+        "kuznetsov-capped": "declared choice",
+        "group-discriminant": "\\cite{hudaverdi2010}",
+        "published-regression": "\\cite{hudaverdi2010}",
+        "refitted-regression": "\\cite{hudaverdi2010}",
+        "published-neural-net": "\\cite{kulatilake2012}",
+        "svr-rbf": "\\cite{amoako2022}",
+        "svr-poly": "\\cite{sui2025}",
+        "random-forest": "\\cite{sui2025}",
+        "xgboost": "\\cite{sui2025}",
+        "stacking": "\\cite{sui2025}",
+    }[arm]
+
+
+def flags(p: dict) -> str:
+    out = []
+    if p.get("in_sample_corpus"):
+        out.append("fitted by its source on the corpus")
+    if p.get("router_in_sample"):
+        out.append("router fitted on the corpus")
+    if p.get("uses_site_constant"):
+        out.append("reads a constant of the held-out site")
+    if p.get("declared_not_published"):
+        out.append("declared, not published")
+    return "; ".join(out) if out else "fitted on each fold's training rows"
+
+
+def sentence(text: str, limit: int = 96) -> str:
+    text = text.replace("campaign", "site").replace("Campaign", "Site")
+    first = re.split(r"(?<=[.;:])\s", text.strip())[0].rstrip(".")
+    if len(first) > limit:
+        first = first[: limit].rsplit(" ", 1)[0]
+    return first
+
+
+def main() -> None:
+    b = A.benchmark()
+    idx = A.index()
+    R = b["protocols"]["random-8020"]["arms"]
+    D = b["protocols"]["dedup-random"]["arms"]
+    L = b["protocols"]["leave-one-site-out"]["arms"]
+    v = b["verdict"]
+    prov = b["provenance"]
+    sites = b["sites"]
+    meta = b["site_meta"]
+    rows = b["corpus_rows"]
+    macros: dict[str, str] = {}
+
+    def m(name: str, value: str) -> None:
+        macros[name] = value
+
+    # ---------------------------------------------------------------- counts
+    dup_rows = sum(len(g) for g in b["duplicate_groups"])
+    holds = b["holdout_rows"]
+    m("nBlasts", str(len(rows)))
+    m("nSites", str(len(sites)))
+    m("nGeom", str(v["supports"]["geometry"]["n_blasts"]))
+    m("nNoGeom", str(len(rows) - v["supports"]["geometry"]["n_blasts"]))
+    m("nHoldoutTwelve", str(sum(1 for h in holds if h["set"] == "published-2012")))
+    m("nHoldoutTenOnly", str(sum(1 for h in holds if h["set"] == "published-2010-only")))
+    m("nField", str(sum(1 for h in holds if h["set"] == "field-2025")))
+    m("nDupRows", str(dup_rows))
+    m("nDupGroups", str(len(b["duplicate_groups"])))
+    m("nCases", str(idx["n_cases"]))
+    m("nModelFiles", str(len(idx["models"])))
+    m("nDraws", str(b["n_repeats"]))
+    m("nBoot", str(b["n_boot"]))
+    m("benchSeed", str(b["seed"]))
+    m("appVersion", b["app_version"])
+    m("engineProductVersion", b["engine_version"])
+    m("corpusDigest", b["corpus_digest"][:16])
+    m("nSeeds", str(b["network_seed_sweep"]["n_seeds"]))
+    m("maxSiteRows", str(max(b["site_counts"].values())))
+
+    # ---------------------------------------------------------------- variance between sites
+    share, ssb, sst, site_means = A.between_site_share(rows)
+    m("betweenShare", f"{100 * share:.1f}")
+    m("ssBetween", f"{ssb:.2f}")
+    m("ssTotal", f"{sst:.2f}")
+    lo_site = min(site_means, key=site_means.get)
+    hi_site = max(site_means, key=site_means.get)
+    m("siteGeoMin", f"{math.exp(site_means[lo_site]):.3f}")
+    m("siteGeoMax", f"{math.exp(site_means[hi_site]):.3f}")
+    m("siteGeoMinName", lo_site)
+    m("siteGeoMaxName", hi_site)
+    e_by_site: dict[str, set[float]] = {}
+    for r in rows:
+        e_by_site.setdefault(r["site"], set()).add(r["features"][6])
+    m("nEValues", str(len({next(iter(s)) for s in e_by_site.values()})))
+    m("eOnePerSite", "yes" if all(len(s) == 1 for s in e_by_site.values()) else "no")
+
+    # ---------------------------------------------------------------- the router, recomputed
+    scores = [(A.router_score(r["features"]), r["site"]) for r in rows]
+    high = [s for s, _ in scores if s > A.ROUTER_THRESHOLD]
+    low = [s for s, _ in scores if s <= A.ROUTER_THRESHOLD]
+    m("routerHigh", str(len(high)))
+    m("routerLow", str(len(low)))
+    m("routerLowMax", f"{max(low):.3f}")
+    m("routerHighMin", f"{min(high):.3f}")
+
+    # ---------------------------------------------------------------- per-arm macros
+    for arm in ORDER:
+        s = STEM[arm]
+        g = L.get(arm)
+        if not g:
+            continue
+        ga, gg = g["supports"]["all"], g["supports"]["geometry"]
+        m(f"lso{s}", num(ga["score"]["r2_identity"]))
+        ia, ig = ga["interval_95"], gg["interval_95"]
+        m(f"lso{s}Lo", num(ia[0] if ia else None, 2))
+        m(f"lso{s}Hi", num(ia[1] if ia else None, 2))
+        m(f"lsg{s}", num(gg["score"]["r2_identity"]))
+        m(f"lsg{s}Lo", num(ig[0] if ig else None, 2))
+        m(f"lsg{s}Hi", num(ig[1] if ig else None, 2))
+        m(f"rmse{s}", num(g.get("rmse_m")))
+        m(f"abst{s}", str(ga["score"]["n_abstained"]))
+        r = R[arm]["repeats"]
+        m(f"rnd{s}", num(r.get("median")) if r.get("n") else "n/a")
+        m(f"rnd{s}Lo", num(r.get("p05"), 2) if r.get("n") else "n/a")
+        m(f"rnd{s}Hi", num(r.get("p95"), 2) if r.get("n") else "n/a")
+        d = D[arm]["repeats"]
+        m(f"ddp{s}", num(d.get("median")) if d.get("n") else "n/a")
+        gap = v["protocol_gap_random_minus_grouped"].get(arm)
+        m(f"gap{s}", num(gap))
+    sa, sg = v["supports"]["all"], v["supports"]["geometry"]
+    m("marginAll", num(sa["margin_over_null"]))
+    m("marginGeom", num(sg["margin_over_null"]))
+    m("nullCorrAll", num(sa["null_pearson_r"], 2))
+    m("nullCorrGeom", num(sg["null_pearson_r"], 2))
+    m("bestAllScore", num(sa["best_learned_r2_identity"]))
+    m("bestGeomScore", num(sg["best_learned_r2_identity"]))
+    m("bestAllArm", NAMES[sa["best_learned_arm"]])
+    m("bestGeomArm", NAMES[sg["best_learned_arm"]])
+    m("bestAllLo", num(sa["best_learned_interval_95"][0], 2))
+    m("bestAllHi", num(sa["best_learned_interval_95"][1], 2))
+    m("bestGeomLo", num(sg["best_learned_interval_95"][0], 2))
+    m("bestGeomHi", num(sg["best_learned_interval_95"][1], 2))
+    m("gapMedian", num(v["median_protocol_gap"]))
+    gaps = {a: v["protocol_gap_random_minus_grouped"][a] for a in v["protocol_gap_random_minus_grouped"]
+            if prov.get(a, {}).get("tier") == "learned"}
+    m("gapMinArm", NAMES[min(gaps, key=gaps.get)])
+    m("gapMin", num(min(gaps.values())))
+    m("gapMaxArm", NAMES[max(gaps, key=gaps.get)])
+    m("gapMax", num(max(gaps.values())))
+    pub = v["published_random_split_figures"]
+    m("pubStack", num(pub["stacking"]["published"]))
+    m("pubStackMedian", num(pub["stacking"]["median_draw"]))
+    m("pubStackShare", f"{round(100 * pub['stacking']['share_of_draws_below'])}")
+    m("pubPoly", num(pub["svr-poly"]["published"]))
+    m("pubPolyMedian", num(pub["svr-poly"]["median_draw"]))
+    m("pubPolyShare", f"{round(100 * pub['svr-poly']['share_of_draws_below'])}")
+    m("nLearned", str(v["n_learned_arms"]))
+    # arms with an interval above zero, in-sample excluded
+    m("nAboveZero", str(len(v["arms_with_interval_above_zero"])))
+
+    # common-support rows
+    common = L["null"]["common"]
+    m("commonRows", str(common["n_rows"]))
+    m("commonSites", str(common["n_sites"]))
+    m("commonRandomRows", num(R["null"]["common"]["n_rows"].get("median"), 0))
+
+    # published reproductions
+    arms_pub = b["published_reproduction"]["published_holdout_arms"]
+    without = b["published_reproduction"]["without_the_leaked_row"]
+    for key, tag in (("classical", "Class"), ("regression", "Reg"), ("neural-net", "Net"), ("null", "Null")):
+        m(f"ho{tag}R", num(arms_pub[key].get("r2_identity")))
+        m(f"ho{tag}Rsq", num(arms_pub[key].get("pearson_r2")))
+        m(f"ho{tag}Rmse", num(arms_pub[key].get("rmse_m"), 4))
+    for key, tag in (("classical", "Class"), ("regression", "Reg"), ("neural-net", "Net")):
+        m(f"hoNoRc{tag}", num(without[key].get("r2_identity")))
+    for yr in ("2010", "2012"):
+        blk = b["published_reproduction"][yr]
+        m(f"rep{YR[yr]}Paper", num(blk["as_published"]["r2_identity"]))
+        m(f"rep{YR[yr]}Again", num(blk["recomputed"]["r2_identity"]))
+        m(f"rep{YR[yr]}N", str(blk["n_rows"]))
+    sw = b["network_seed_sweep"]
+    m("seedMin", num(sw["min"]))
+    m("seedMedian", num(sw["median"]))
+    m("seedMax", num(sw["max"]))
+    m("seedPublished", num(sw["published"]))
+    ws = b["network_width_sweep"]
+    loso_w = [row for row in ws["leave_one_site_out"] if not row.get("published")]
+
+    def _w(row: dict, key: str) -> float:
+        return row["supports"][key]["r2_identity"]
+
+    pub_pair = next(row for row in ws["leave_one_site_out"] if row.get("published"))
+    m("widthMin", num(min(_w(r, "all") for r in loso_w)))
+    m("widthMax", num(max(_w(r, "all") for r in loso_w)))
+    m("widthPubPair", num(_w(pub_pair, "all")))
+    for g, tag in (("1", "One"), ("2", "Two")):
+        e = ws["published_protocol"][g]
+        m(f"width{tag}Pub", str(e["published_optimum"]))
+        m(f"width{tag}Best", str(e["best_hidden"]))
+
+    # transfer line
+    tf = b["diagnostics"]["transfer_fit"]
+    m("tlIntercept", f"{tf['intercept']:.4f}")
+    m("tlSlope", f"{tf['slope']:.4f}")
+    m("tlSites", str(len(tf["fit_sites"])))
+    rf = [(s, meta[s]["rock_factor_recovered"]) for s in sites if meta[s]["rock_factor_recovered"] is not None]
+    m("rfMin", f"{min(x for _, x in rf):.2f}")
+    m("rfMax", f"{max(x for _, x in rf):.2f}")
+    # correlation of recovered factor with E over the nine sites
+    xs = [meta[s]["E_GPa"][0] for s, _ in rf]
+    ys = [x for _, x in rf]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    corr = sum((a - mx) * (c - my) for a, c in zip(xs, ys)) / math.sqrt(
+        sum((a - mx) ** 2 for a in xs) * sum((c - my) ** 2 for c in ys))
+    m("rfCorrE", f"{corr:.2f}")
+
+    # outliers and importance
+    out = b["diagnostics"]["outliers"]
+    m("nFlagged", str(len(out["flagged"])))
+    m("flaggedIds", ", ".join(out["flagged"]))
+    nat = b["diagnostics"]["native_importance"]
+    m("impRFE", num(nat["random-forest"]["values"]["E_GPa"]))
+    m("impXGBE", num(nat["xgboost"]["values"]["E_GPa"]))
+    pubimp = b["diagnostics"]["published_importance"]
+    m("impPubRF", num(pubimp["random-forest"]["E_GPa"], 4))
+    m("impPubXGB", num(pubimp["xgboost"]["E_GPa"], 4))
+
+    # cases
+    answered_total = abstained_total = 0
+    case_rows = []
+    for entry in idx["cases"]:
+        c = A.load(entry["artifact_path"])
+        mf = A.load(entry["manifest_path"])
+        cells = [cell for arm_cells in c["predictions"].values() for cell in arm_cells.values()]
+        ans = sum(1 for cell in cells if not cell["abstained"])
+        ab = len(cells) - ans
+        answered_total += ans
+        abstained_total += ab
+        controls = c.get("controls") or {}
+        verdict = ", ".join(f"{k.replace('_', ' ')}: {'passed' if val.get('passed') else 'FAILED'}" for k, val in controls.items()) or "none"
+        held = mf["held_out_site"] or "none"
+        case_rows.append([
+            f"\\texttt{{{esc(entry['case_id'])}}}", esc(entry["category"].replace("campaign", "site")), str(len(c["blasts"])), esc(held),
+            str(ans), str(ab), esc(verdict)])
+    m("cellsAnswered", str(answered_total))
+    m("cellsAbstained", str(abstained_total))
+    m("cellsTotal", str(answered_total + abstained_total))
+    write("cases.tex", tabular("llrlrrp{3.6cm}", ["Case", "Category", "Blasts", "Fitted without", "Answered", "Refused", "Control"],
+                               case_rows))
+
+    # cap: rows where the capped arm differs from the uncapped one, across the real cases
+    capped = []
+    for entry in idx["cases"]:
+        if entry["real_or_synthetic"] != "real" or not entry["site"]:
+            continue
+        c = A.load(entry["artifact_path"])
+        for bl in c["blasts"]:
+            a = c["predictions"]["kuznetsov"].get(bl["blast_id"])
+            k = c["predictions"]["kuznetsov-capped"].get(bl["blast_id"])
+            if a and k and not a["abstained"] and not k["abstained"] and abs(a["x50_m"] - k["x50_m"]) > 1e-9:
+                capped.append([bl["blast_id"], num(a["x50_m"]), num(bl["features"]["XB_m"], 2), num(bl["x50_measured_m"], 2)])
+    m("nCapBind", str(len(capped)))
+    write("cap.tex", tabular("lrrr", ["Blast", "Kuznetsov $\\hat x_{50}$ (m)", "Block $X_B$ (m)", "Measured $x_{50}$ (m)"], capped))
+
+    # ---------------------------------------------------------------- tables
+    # sites
+    srow = []
+    for s in sites:
+        mm = meta[s]
+        srow.append([esc(s), esc(mm["mine"] or "-"), num(mm["E_GPa"][0], 2), num(mm["hole_diameter_mm"], 1) if mm["hole_diameter_mm"] else "n/p",
+                     str(mm["n_blasts"]), num(mm["mean_x50_m"]), esc(mm["measurement"] or "not stated")])
+    write("sites.tex", tabular("llrrrrp{3.1cm}", ["Site", "Mine", "$E$ (GPa)", "$D$ (mm)", "Blasts", "Mean $x_{50}$ (m)", "Size measurement"], srow))
+
+    # features
+    bound = A.schema("blast-record")["properties"]
+    labels = {"S_over_B": ("$S/B$", "ratio"), "H_over_B": ("$H/B$", "ratio"), "B_over_D": ("$B/D$", "ratio"),
+              "T_over_B": ("$T/B$", "ratio"), "Pf_kg_m3": ("$P_f$", "kg/m$^3$"), "XB_m": ("$X_B$", "m"),
+              "E_GPa": ("$E$", "GPa")}
+    frow = []
+    for i, f in enumerate(A.FEATURES):
+        col = [r["features"][i] for r in rows]
+        mean = sum(col) / len(col)
+        sd = math.sqrt(sum((x - mean) ** 2 for x in col) / (len(col) - 1))
+        sym, unit = labels[f]
+        frow.append([f"\\texttt{{{esc(f)}}}", sym, unit, f"{bound[f]['minimum']:g} to {bound[f]['maximum']:g}",
+                     f"{min(col):.2f} to {max(col):.2f}", f"{mean:.2f}", f"{sd:.2f}"])
+    xs50 = [r["x50_m"] for r in rows]
+    mean50 = sum(xs50) / len(xs50)
+    sd50 = math.sqrt(sum((x - mean50) ** 2 for x in xs50) / (len(xs50) - 1))
+    frow.append(["\\texttt{x50\\_m}", "$x_{50}$", "m", "0.001 to 5", f"{min(xs50):.2f} to {max(xs50):.2f}", f"{mean50:.2f}", f"{sd50:.2f}"])
+    m("xMeanSize", f"{mean50:.3f}")
+    m("xMinSize", f"{min(xs50):.2f}")
+    m("xMaxSize", f"{max(xs50):.2f}")
+    write("features.tex", tabular("llllrrr", ["Field", "Symbol", "Unit", "Contract bound", "Corpus range", "Mean", "Sd"], frow))
+
+    # variance by site
+    vrow = []
+    grand = sum(math.log(r["x50_m"]) for r in rows) / len(rows)
+    for s in sites:
+        n = meta[s]["n_blasts"]
+        vrow.append([esc(s), str(n), num(meta[s]["E_GPa"][0], 2), num(math.exp(site_means[s]), 3),
+                     num(n * (site_means[s] - grand) ** 2, 3)])
+    vrow.append(["Total between sites", str(len(rows)), "--", "--", num(ssb, 3)])
+    write("variance.tex", tabular("lrrrr", ["Site", "Blasts", "$E$ (GPa)", "Geometric mean $x_{50}$ (m)", "Between-site sum of squares"], vrow))
+
+    # arms
+    arow = []
+    for arm in ORDER:
+        p = prov[arm]
+        arow.append([esc(NAMES[arm]), cite(arm), esc(flags(p))])
+    write("arms.tex", tabular("p{4.2cm}p{3.6cm}p{5.4cm}", ["Arm", "Source", "What it was fitted on"], arow))
+
+    # every arm, every protocol
+    erow = []
+    for arm in ORDER:
+        if arm not in L:
+            continue
+        g = L[arm]
+        r = R[arm]["repeats"]
+        rr = "refuses" if not r.get("n") else f"{num(r['median'])} ({num(r['p05'], 2)} to {num(r['p95'], 2)})"
+        ab = f" ({g['n_abstained']} refused)" if g.get("n_abstained") else ""
+        ga, gg = g["supports"]["all"], g["supports"]["geometry"]
+        erow.append([esc(NAMES[arm]), rr, num(D[arm]["repeats"].get("median")) if D[arm]["repeats"].get("n") else "n/a",
+                     num(ga["score"]["r2_identity"]) + ab, interval(ga["interval_95"]), num(gg["score"]["r2_identity"]),
+                     interval(gg["interval_95"])])
+    write("every_arm.tex", tabular("p{3.6cm}p{2.7cm}rrp{2.0cm}rp{2.0cm}",
+                                  ["Arm", "Random 80/20, median (5th to 95th)", "Deduplicated", "Held out by site, 97 blasts", "95\\% interval",
+                                   "Held out by site, 91 blasts", "95\\% interval"], erow))
+
+    # common rows
+    crow = []
+    for arm in ORDER:
+        if arm not in L or arm == "group-discriminant":
+            continue
+        c = L[arm]["common"]
+        crow.append([esc(NAMES[arm]), num(R[arm]["common"]["repeats"].get("median")), num(c["score"]["r2_identity"]), interval(c["interval_95"])])
+    write("common.tex", tabular("lrrr", ["Arm", "Random 80/20, median", "Held out by site", "95\\% interval"], crow))
+
+    # sensitivity
+    shift = v["dedup_minus_random_median"]
+    gp = v["protocol_gap_random_minus_grouped"]
+    learned = [a for a in ORDER if L.get(a, {}).get("tier") == "learned"]
+    srow2 = []
+    for arm in learned + ["kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "published-regression", "refitted-regression"]:
+        srow2.append([esc(NAMES[arm]), num(R[arm]["r2_identity"]), num(shift.get(arm), 3, True), num(gp.get(arm))])
+    write("sensitivity.tex", tabular("lrrr", ["Arm", "Random median", "Deduplicated minus random", "Random minus held out by site"], srow2))
+
+    # per site
+    ps_arms = ["null", "kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "published-regression", "refitted-regression"] + learned
+    short = {s: s.replace("Dongri-Buzurg", "Dongri").replace("Reocin-UG", "Reoc-UG").replace("Akdaglar", "Akdag.") for s in sites}
+    prow = []
+    for arm in ps_arms:
+        ps = L[arm]["per_site"]
+        prow.append([esc(NAMES[arm])] + ["--" if ps[s].get("rmse_m") is None else num(ps[s]["rmse_m"]) for s in sites])
+    prow.append(["mean measured $x_{50}$"] + [num(meta[s]["mean_x50_m"]) for s in sites])
+    write("per_site.tex", tabular("p{3.3cm}" + "r" * len(sites), ["Arm"] + [esc(short[s]) for s in sites], prow))
+
+    # verdict
+    vr = [["Blasts", str(sa["n_blasts"]), str(sg["n_blasts"])],
+          ["Best learned arm", esc(NAMES[sa["best_learned_arm"]]), esc(NAMES[sg["best_learned_arm"]])],
+          ["Its variance explained", num(sa["best_learned_r2_identity"]), num(sg["best_learned_r2_identity"])],
+          ["Site-resampled 95\\% interval", interval(sa["best_learned_interval_95"]), interval(sg["best_learned_interval_95"])],
+          ["Null", num(sa["null_r2_identity"]), num(sg["null_r2_identity"])],
+          ["Correlation of the null with the measurements", num(sa["null_pearson_r"], 2), num(sg["null_pearson_r"], 2)],
+          ["Margin over the null", num(sa["margin_over_null"]), num(sg["margin_over_null"])],
+          ["Criterion met", "yes" if sa["generalises_across_sites"] else "no", "yes" if sg["generalises_across_sites"] else "no"]]
+    write("verdict.tex", tabular("p{5.4cm}p{3.6cm}p{3.6cm}", ["Quantity", "Every blast", "Blasts with resolvable geometry"], vr))
+
+    # published hold-out 2012
+    hr = []
+    for key, name in (("classical", "Kuznetsov equation, as printed"), ("regression", "regression, as printed"),
+                      ("neural-net", "network, as printed"), ("null", "null, the training mean")):
+        a = arms_pub[key]
+        hr.append([name, num(a.get("r2_identity")), num(a.get("pearson_r2")), num(a.get("rmse_m"), 4), num(a.get("mape_pct"), 1)])
+    write("holdout2012.tex", tabular("lrrrr", ["Model", "Variance explained", "Squared correlation", "RMSE (m)", "MAPE (\\%)"], hr))
+
+    rc = []
+    for key, name in (("classical", "Kuznetsov equation"), ("regression", "regression"), ("neural-net", "network")):
+        rc.append([name, num(arms_pub[key].get("r2_identity")), num(without[key].get("r2_identity"))])
+    write("rc1.tex", tabular("lrr", ["Printed model", "With the shared blast", "Without it"], rc))
+
+    rp = []
+    for yr in ("2010", "2012"):
+        blk = b["published_reproduction"][yr]
+        rp.append([yr, str(blk["n_rows"]), num(blk["as_published"]["r2_identity"]), num(blk["recomputed"]["r2_identity"]),
+                   num(blk["gain_in_r2_identity"], 3, True)])
+    write("recomputed.tex", tabular("lrrrr", ["Hold-out", "Rows", "As printed", "Recomputed", "Gain"], rp))
+
+    # seed sweep per blast
+    sr = []
+    for k, row in sw["per_blast"].items():
+        sr.append([k, num(row["measured_m"], 2), num(row["published_m"], 2), f"{num(row['min_m'], 3)} to {num(row['max_m'], 3)}"])
+    write("seeds.tex", tabular("lrrr", ["Blast", "Measured (m)", "Printed (m)", "Range over 30 seeds (m)"], sr))
+
+    # width sweep
+    wr = []
+    for g, name in (("1", "1, high modulus"), ("2", "2, low modulus")):
+        e = ws["published_protocol"][g]
+        at = {row["hidden"]: row["rmse"] for row in e["table"]}
+        wr.append([name, str(e["published_optimum"]), str(e["best_hidden"]), num(e["best_rmse"], 3), num(at.get(e["published_optimum"]), 3)])
+    write("width_protocol.tex", tabular("lrrrr", ["Group", "Printed width", "Reproduced width", "RMSE at reproduced (m)", "RMSE at printed (m)"], wr))
+    wl = []
+    for row in ws["leave_one_site_out"]:
+        label = "9 and 7 (printed pair)" if row.get("published") else str(row["hidden"]["1"])
+        wl.append([label, num(_w(row, "all")), num(_w(row, "geometry"))])
+    write("width_loso.tex", tabular("lrr", ["Hidden width", "Every blast", "Blasts with geometry"], wl))
+
+    # log-space errors on the pooled held-out predictions
+    truth = {r["blast_id"]: r["x50_m"] for r in rows}
+    lrow = []
+    for arm in ORDER:
+        if arm in ("oracle", "group-discriminant"):
+            continue
+        pred = L[arm]["predictions"]
+        pairs = [(math.log(truth[k]), math.log(x)) for k, x in pred.items() if x is not None and x > 0 and k in truth]
+        ybar = sum(y for y, _ in pairs) / len(pairs)
+        sse = sum((y - p) ** 2 for y, p in pairs)
+        sst2 = sum((y - ybar) ** 2 for y, _ in pairs)
+        mae = sum(abs(y - p) for y, p in pairs) / len(pairs)
+        lrow.append([esc(NAMES[arm]), str(len(pairs)), num(1 - sse / sst2), num(mae), num(math.exp(mae), 2)])
+        m(f"logR{STEM[arm]}", num(1 - sse / sst2))
+        m(f"logMae{STEM[arm]}", num(mae))
+    write("logspace.tex", tabular("lrrrr", ["Arm", "Rows scored", "Variance explained of $\\ln x_{50}$", "Mean absolute error of $\\ln x_{50}$", "Typical factor $e^{\\mathrm{MAE}}$"], lrow))
+
+    # importance
+    imp = [["random forest, mean decrease in impurity"] + [num(nat["random-forest"]["values"][k]) for k in A.FEATURES],
+           ["gradient boosting, gain"] + [num(nat["xgboost"]["values"][k]) for k in A.FEATURES]]
+    for arm, name in (("kuznetsov-transfer", "Kuznetsov, transferred rock factor"), ("published-neural-net", "published network"),
+                      ("published-regression", "published regression"), ("random-forest", "random forest"), ("xgboost", "gradient boosting")):
+        share_ = b["diagnostics"]["resampling_importance"][arm]["share"]
+        imp.append([name + ", held-out resampling share"] + [num(share_.get(k)) for k in A.FEATURES])
+    write("importance.tex", tabular("p{4.6cm}rrrrrrr", ["Importance"] + ["$S/B$", "$H/B$", "$B/D$", "$T/B$", "$P_f$", "$X_B$", "$E$"], imp))
+
+    # rock factor routes
+    rr_ = []
+    for s in sites:
+        mm = meta[s]
+        rec = mm["rock_factor_recovered"]
+        k_site = L["kuznetsov"]["per_site"][s].get("rmse_m")
+        k_tr = L["kuznetsov-transfer"]["per_site"][s].get("rmse_m")
+        rr_.append([esc(s), num(mm["E_GPa"][0], 2), num(rec, 2) if rec else "n/a", num(mm["rock_factor_transfer"], 2),
+                    num(k_site) if k_site is not None else "--", num(k_tr) if k_tr is not None else "--"])
+    write("rockfactor.tex", tabular("lrrrrr", ["Held-out site", "$E$ (GPa)", "Recovered $A$", "Line over all sites", "RMSE, site factor (m)", "RMSE, transferred factor (m)"], rr_))
+
+    # field set (extrapolation control)
+    gf = A.load("real-granite-ne/case.json")
+    frows = []
+    for arm in ["kuznetsov-transfer", "published-regression", "published-neural-net", "svr-rbf", "random-forest", "xgboost", "stacking", "null"]:
+        sc = gf["scores"].get(arm) or {}
+        if not sc:
+            continue
+        preds = [gf["predictions"][arm][k["blast_id"]]["x50_m"] for k in gf["blasts"]
+                 if arm in gf["predictions"] and not gf["predictions"][arm][k["blast_id"]]["abstained"]]
+        frows.append([esc(NAMES[arm]), str(sc.get("n_scored")), (num(sum(preds) / len(preds), 3) if preds else "--"),
+                      num(sc.get("rmse_m")), num(sc.get("bias_m"), 3, True)])
+    meas = [k["x50_measured_m"] for k in gf["blasts"]]
+    m("fieldMeanMeasured", num(sum(meas) / len(meas), 3))
+    m("fieldE", num(gf["blasts"][0]["features"]["E_GPa"], 1))
+    m("fieldNPred", str(gf["controls"]["extrapolation_control"]["n_predictions"]))
+    m("fieldUnstamped", str(gf["controls"]["extrapolation_control"]["n_unstamped"]))
+    write("field.tex", tabular("lrrrr", ["Arm", "Blasts answered", "Mean prediction (m)", "RMSE (m)", "Bias (m)"], frows))
+
+    # geometry checks
+    grow = []
+    for entry in idx["cases"]:
+        if entry["real_or_synthetic"] != "real" or not entry["site"]:
+            continue
+        c = A.load(entry["artifact_path"])
+        for site, g in c["geometry_report"].items():
+            for ch in g.get("checks", []):
+                grow.append([esc(site), esc(ch["quantity"].replace("_m", "").replace("_", " ")),
+                             f"{ch['stated'][0]:g} to {ch['stated'][1]:g}", f"{ch['reconstructed'][0]:g} to {ch['reconstructed'][1]:g}",
+                             "yes" if ch["ok"] else "NO"])
+    m("nGeomChecks", str(len(grow)))
+    m("nGeomChecksOk", str(sum(1 for r in grow if r[-1] == "yes")))
+    write("geometry_checks.tex", tabular("llrrc", ["Site", "Quantity", "Stated (m)", "Reconstructed (m)", "Holds"], grow))
+
+    # ---------------------------------------------------------------- contracts
+    def describe(prop: dict, defs: dict) -> tuple[str, str]:
+        ref = None
+        if "$ref" in prop:
+            ref = prop["$ref"].split("/")[-1]
+            prop = {**defs.get(ref, {}), **{k: x for k, x in prop.items() if k != "$ref"}}
+        if "const" in prop:
+            return "constant", f"\\texttt{{{esc(str(prop['const']))}}}"
+        kind = prop.get("type")
+        if isinstance(kind, list):
+            kind = " or ".join(kind)
+        kind = kind or (ref and f"\\texttt{{{esc(ref)}}}") or "any"
+        parts = []
+        if "enum" in prop:
+            parts.append("one of " + ", ".join(esc(str(x)) for x in prop["enum"]))
+        if "pattern" in prop:
+            parts.append("pattern")
+        if "minimum" in prop and "maximum" in prop:
+            parts.append(f"{prop['minimum']} to {prop['maximum']}")
+        elif "minimum" in prop:
+            parts.append(f"at least {prop['minimum']}")
+        elif "maximum" in prop:
+            parts.append(f"at most {prop['maximum']}")
+        if "minItems" in prop:
+            parts.append(f"at least {prop['minItems']} items")
+        if prop.get("type") == "array" and isinstance(prop.get("items"), dict) and "$ref" in prop["items"]:
+            parts.append("items " + esc(prop["items"]["$ref"].split("/")[-1]))
+        return str(kind), "; ".join(parts) if parts else "--"
+
+    contract_stats: dict[str, int] = {}
+    for cid in ("blast-record", "case-index", "case-manifest", "case-artifact", "models-file", "benchmark", "readiness"):
+        sch = A.schema(cid)
+        defs = sch.get("$defs", {})
+        required = set(sch.get("required", []))
+        crow2 = []
+        for name, prop in sch["properties"].items():
+            kind, cons = describe(prop, defs)
+            text = sentence((prop.get("description") or defs.get(prop.get("$ref", "").split("/")[-1], {}).get("description") or "").strip()) or "--"
+            line = [f"\\texttt{{{esc(name)}}}", kind, cons, "yes" if name in required else "no", esc(text)]
+            crow2.append(line)
+        contract_stats[cid] = len(crow2)
+        body = tabular(">{\\raggedright\\arraybackslash}p{2.9cm}>{\\raggedright\\arraybackslash}p{1.7cm}>{\\raggedright\\arraybackslash}p{2.4cm}c>{\\raggedright\\arraybackslash}p{4.9cm}",
+                       ["Field", "Type", "Constraint", "Req.", "Meaning"], crow2)
+        body = "\n".join(l + " % voice-ok: schema field names and descriptions" if l.endswith("\\\\") and re.search(r"verdict|record|campaign", l, re.I) else l
+                         for l in body.split("\n"))
+        write(f"contract_{cid}.tex", body)
+        m("nFields" + "".join(w.capitalize() for w in cid.split("-")), str(len(crow2)))
+    api = json.loads((A.ROOT / "docs/contracts/api.openapi.json").read_text(encoding="utf-8"))
+    arow2 = []
+    for path, item in api["paths"].items():
+        get = item.get("get", {})
+        codes = ", ".join(sorted(get.get("responses", {}).keys()))
+        arow2.append([f"\\texttt{{{esc(path)}}}", esc(get.get("summary", get.get("operationId", "")).strip()), codes])
+    m("nApiRoutes", str(len(api["paths"])))
+    write("contract_api.tex", tabular("p{4.6cm}p{6.0cm}p{2.4cm}", ["Route (GET)", "Serves", "Responses"], arow2))
+
+    # ---------------------------------------------------------------- numbers.tex
+    lines = ["% Generated by scripts/make_tables.py from data/derived; do not edit by hand."]
+    for name in sorted(macros):
+        lines.append(f"\\newcommand{{\\{name}}}{{{macros[name]}}}")
+    write("numbers.tex", "\n".join(lines))
+    print(f"wrote {len(list(A.GENERATED.glob('*.tex')))} files, {len(macros)} macros")
+
+
+if __name__ == "__main__":
+    main()

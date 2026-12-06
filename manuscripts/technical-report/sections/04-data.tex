@@ -1,0 +1,154 @@
+\section{Data and data contracts}\label{sec:data}
+The data of this work are the \nBlasts{} bench blasts of a published multivariate study, two published hold-out sets from the same sites, and five production blasts at a granite mine that lies outside the corpus envelope.
+Section~\ref{sec:data-corpus} describes the corpus, its measurement and its structure; Section~\ref{sec:data-defects} the five transcription defects found by an integrity check; Section~\ref{sec:data-holdouts} the hold-out and field sets; Section~\ref{sec:data-geometry} the recovery of absolute geometry; and Sections~\ref{sec:data-blast-record} to~\ref{sec:data-api} the eight data contracts that carry the data from the source to the application, with the rules that every artifact follows.
+
+\subsection{The corpus of 97 blasts in ten sites}\label{sec:data-corpus}
+Hudaverdi, Kulatilake and Kuzu assembled the database from their own fieldwork at two quarries near Istanbul and from earlier published studies at eight other sites~\cite{hudaverdi2010}.
+The sites lie in Spain (Enusa, and Reocin open pit and underground), Turkey (Murgul, Soma, Akdaglar and Ozmert), India (Dongri-Buzurg), Indonesia (Mrica) and the United States (Miami, Arizona); Table~\ref{tab:sites} lists them with their rock, modulus, hole diameter, number of blasts and measurement method.
+The corpus is dimensionless by design, so that blasts at very different scales sit in one table.
+Table~\ref{tab:features} gives the seven inputs and the target with their units, the bounds that the data contract enforces, and the range, mean and standard deviation that the corpus shows.
+The source explains the ratios: the spacing over burden is set by the energy coverage of the bench and equals 1 for a square pattern; the stemming over burden is usually near 1, with early venting and flyrock below and boulders above; the burden over diameter is near 30 for average conditions and 25 for a low-density explosive such as ANFO; and the bench height over burden indicates the stiffness of the rock beam under blast-induced stress.
+Every blast used ANFO, which fixes the relative weight strength at 100 for the whole corpus, so the explosive type is not a variable.
+The two rock parameters were chosen by the source because they were the two available for the whole database: the modulus represents mechanical behaviour and the block size represents the rock-mass structure.
+
+\begin{table}[t]\centering
+\caption{The seven inputs and the target of the corpus of 97 blasts: unit, the bounds outside which the data contract rejects a row, and the observed range, mean and standard deviation.}\label{tab:features}
+\input{generated/features.tex}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{The ten sites of the corpus: mine, rock, Young modulus $E$, hole diameter $D$, number of blasts, mean measured size and how fragment size was measured where the source states it.}\label{tab:sites}
+\input{generated/sites.tex}
+\end{table}
+
+Sieving a muckpile is impractical, so the corpus relies on image analysis.
+The Istanbul quarries used WipFrag on several photographs per muckpile, combined, with the joint structure and the in-situ block size from WipJoint on images of the bench face taken before each blast, and Soma used image analysis software; for the other sites the corpus reuses the sizes of the original studies without restating the method.
+Image analysis carries its own scatter, which bounds how much variance any model can explain on this table, and a blind comparison of four image-analysis systems found them accurate in some cases and inaccurate in others~\cite{latham2003}.
+The corpus therefore combines at least three measurement conventions, and a site is also a measurement method.
+
+\paragraph{Rows are not independent.}
+One quarry supplies \maxSiteRows{} of the \nBlasts{} rows, and rows of one site share a rock, a rig, an explosive supply and a measurement method.
+\nDupRows{} rows duplicate another row's input vector, in \nDupGroups{} groups: En1 with En2, En3 with En5, En8 with En9, En11 with En12, Mr1 with Mr3, Sm1 to Sm3, and Sm4 to Sm7.
+Both facts are why the benchmark holds out whole sites, collapses duplicates in its second protocol and resamples sites for its intervals (Section~\ref{sec:protocol}).
+
+\paragraph{How much of the target lies between sites.}
+The sums of squares of $\ln x_{50}$ partition into a between-site and a within-site part.
+With $n_s$ blasts in site $s$, site mean $\bar u_s$ and grand mean $\bar u$ of $u=\ln x_{50}$,
+\begin{equation}\label{eq:between}
+\text{share}_{\mathrm{between}} = \frac{\sum_s n_s(\bar u_s-\bar u)^2}{\sum_i (u_i-\bar u)^2} = \frac{\ssBetween{}}{\ssTotal{}},
+\end{equation}
+that is, \betweenShare{} percent of the variance of $\ln x_{50}$ lies between sites (Table~\ref{tab:variance} and Figure~\ref{fig:between-site}).
+The Young modulus takes \nEValues{} distinct values over the \nSites{} sites, one value per site (the two Reocin sites share 45 GPa), so the modulus identifies the site in all but one pair of sites; Section~\ref{sec:discussion-between} draws the consequence for validation.
+
+\begin{table}[t]\centering
+\caption{Between-site decomposition of $\ln x_{50}$: for each site the number of blasts, the modulus, the geometric mean size and the contribution to the between-site sum of squares, which is \betweenShare{} percent of the total.}\label{tab:variance}
+\input{generated/variance.tex}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-between-site.pdf}
+\caption{Measured mean size $x_{50}$ of every blast by site, ordered by site mean, with the Young modulus of each site; the spread between sites is larger than the spread within them.}\label{fig:between-site}
+\end{figure}
+
+\subsection{Five transcription defects and the integrity check}\label{sec:data-defects}
+The corpus as first assembled disagreed with the published tables in five cells.
+Two independent copies of the paper, parsed separately, agree with each other and disagree with the working file in exactly these places (Table~\ref{tab:defects}).
+The tell was the powder-factor maximum, 1.47 in the working file against the 1.26 that the paper prints in its own summary table: the paper had printed a checksum and nothing was reading it.
+
+\begin{table}[t]\centering
+\caption{The five cells in which the working file disagreed with the source tables: blast, column, the published value, the value found and what happened.}\label{tab:defects}
+\small
+\begin{tabular}{llrrl}
+\toprule
+Blast & Column & Published & Found & What happened \\
+\midrule
+Db5 & $P_f$ & 0.39 & 0.33 & wrong digit \\
+Sm4 & $x_{50}$ & 0.22 & 0.24 & wrong digit, on the target \\
+Ad15 & $x_{50}$ & 0.15 & 0.22 & wrong digit, on the target \\
+Ad17 & $P_f$ & 1.24 & 1.07 & wrong digit \\
+Ad19 & $P_f$ & 1.26 & 1.47 & the row's own block size copied into the powder-factor column \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An integrity check now runs on every load of the corpus and does two independent things.
+It reproduces the summary table of the source: the minimum, maximum, mean and standard deviation $\theta$ of all seven features are recomputed from the shipped rows and compared with the published values $\theta^{\mathrm{pub}}$ at the precision each was printed to,
+\begin{equation}\label{eq:integrity}
+\bigl|\hat\theta - \theta^{\mathrm{pub}}\bigr| \le u_k,\qquad \theta\in\{\min,\max,\bar x,s\},\quad u_k = 10^{-k}\ \text{at}\ k\ \text{printed decimals}.
+\end{equation}
+Minima and maxima are checked exactly, because they are values read straight off the data tables; means and standard deviations get one unit of the last printed digit, which is the measured internal inconsistency of the source: all fourteen minima and maxima reproduce exactly, and four of the twenty-eight cells are one unit off at the last digit because the source truncated and did not round.
+The second check compares a content digest of the rows, because a mean over 97 rows detects a one-cell change poorly: correcting one powder factor by 0.06 moves the mean by 0.0006, inside any rounding step, whereas the digest catches any change at all.
+The summary statistics say that the file is still the published table and the digest says that it has not moved since it was corrected; the engine tests both, including a test that reintroduces the original defect and requires the check to fail.
+The benchmark artifact records the digest of the corpus it ran on, \texttt{\corpusDigest{}}.
+The check compares the file with the paper, so it cannot catch an error already in the paper.
+Two such cases are known and carried with their published inputs: the two papers print different predictions for the same blasts on five regression rows and ten Kuznetsov rows, and row Db10 matches neither paper's regression figure by a factor of two (Section~\ref{sec:regressions}).
+
+\subsection{Published hold-out sets and the field set}\label{sec:data-holdouts}
+The engine ships the union of two published validation sets, with flags that reproduce either one.
+The 2012 set holds 12 rows from the tables of Kulatilake, Hudaverdi and Wu, with the measurement and the predictions of three models on the same rows (the Kuznetsov equation, the regression and the network)~\cite{kulatilake2012}.
+The 2010 set holds 13 rows from the validation table of the corpus source with the measurement and the regression prediction~\cite{hudaverdi2010}.
+The union is 14 rows, and all of them come from sites in the corpus, so a score on them measures how a model does on new blasts at known sites, which is a weaker question than a new mine.
+
+\paragraph{One validation blast is also a training blast.}
+Blast Rc1 appears in the training table of the 2010 paper as one of the 35 high-modulus blasts and again in the 2012 validation table as one of five high-modulus blasts, with the same measured size of 0.46 m.
+The 2012 paper states that its high-modulus network was trained on those 35 blasts and validated on those five, and the 2010 set does not contain Rc1, so the substitution happened between the two papers and carried training membership with it.
+The effect was measured and not assumed: removing Rc1 and rescoring the remaining eleven printed predictions lowers the regression and network columns slightly (\hoRegR{} to \hoNoRcReg{} and \hoNetR{} to \hoNoRcNet{}) and raises the Kuznetsov column from \hoClassR{} to \hoNoRcClass{}, because Rc1 is one of the worst rows of that column (Table~\ref{tab:rc1}).
+The 2012 paper also states a cross-set duplicate: En13 (validation) has the same seven inputs as En4 (training) and almost the same prediction.
+
+\begin{table}[t]\centering
+\caption{Variance explained of the printed predictions of the 2012 hold-out with and without blast Rc1, which is in both the training and the validation tables of the source papers.}\label{tab:rc1}
+\input{generated/rc1.tex}
+\end{table}
+
+\paragraph{Five field blasts outside the envelope.}
+Five production blasts at a granite mine in north-east China, with fragment size measured by Split-Desktop against a one-metre scale on site, come from the open-access study of Sui and co-workers~\cite{sui2025}.
+Their Young modulus is \fieldE{} GPa against the corpus range of 9.57 to 60 GPa, so every prediction on them is an extrapolation on the input that both 2025 studies rank first; they are in no training scope.
+The source publishes the absolute pattern with the ratios, so the set is also the one real set where the geometry reconstruction is checked against a published answer and not against a narrative range.
+The mean measured size of the five blasts is \fieldMeanMeasured{} m (Figure~\ref{fig:field} and Table~\ref{tab:field}).
+In the application they are the case \texttt{real-granite-ne}, whose predictions carry the extrapolation stamp.
+
+\subsection{Recovering the absolute geometry}\label{sec:data-geometry}
+The corpus records seven ratios and no dimension, and the Kuznetsov law needs a rock volume and a charge mass per hole.
+A hole diameter $D$ in metres closes the system:
+\begin{equation}\label{eq:geometry}
+B = \tfrac{B}{D}\,D,\quad S = \tfrac{S}{B}\,B,\quad H = \tfrac{H}{B}\,B,\quad T = \tfrac{T}{B}\,B,\qquad V = B\,S\,H,\quad Q = P_f\,V,\quad L = \max(0,\,H+J-T),
+\end{equation}
+where $L$ is the charge length and the subdrill $J$ is zero because no source publishes it.
+The powder factor is carried as a field and not derived from a charge geometry, because the corpus publishes it and does not publish the charge geometry.
+The prose of the source gives a hole diameter for eight of the ten sites: 165 mm at Enusa and Murgul, 229 mm at Reocin, 76 mm at Mrica, 210 mm at Soma, 100 mm at Dongri-Buzurg and 89 mm at Akdaglar and Ozmert.
+The ninth site, Reocin underground, states no diameter but an 18 m bench, and inverting the chain gives
+\begin{equation}\label{eq:diameter}
+D = \frac{H}{(H/B)\,(B/D)},
+\end{equation}
+which returns 91.2 mm on all six rows from two different bench-height ratios (5.00 on one row and 6.00 on five) and two different burden-to-diameter ratios (39.47 and 32.89), a six-fold internal check and not an assumption.
+The tenth site, Miami, publishes no diameter and no absolute dimension, so its six rows are not reconstructed, the engine raises and does not return a pattern, and every arm that needs a volume abstains there with the reason.
+The prose of the source also states dimensions, and the reconstruction is asserted against every one of them: fifteen constraints at nine sites, all satisfied (Table~\ref{tab:geometry-checks} and Figure~\ref{fig:geometry}).
+Murgul is the strongest check, since one paragraph states three independent quantities and one rule reproduces all three exactly.
+The tolerance is derived and not chosen: the corpus prints every ratio to two decimals, so each ratio carries half a unit of the last digit, and the reconstruction inherits it through the multiplication, with relative uncertainties adding over a product,
+\begin{equation}\label{eq:tolerance}
+\frac{\delta(xy)}{xy}\approx\frac{\delta x}{x}+\frac{\delta y}{y},\qquad \delta x = 0.005 ,
+\end{equation}
+which is why a reconstructed bench of 5.984 m passes against a stated 6 m at Enusa and why a ten percent change in a diameter fails.
+The Soma paragraph states both a 5 m burden and a 21 cm diameter, and its burden-to-diameter ratio of 28.57 cannot hold both, since $5/0.21 = 23.8$.
+Taking the diameter gives a 6.00 m burden that reproduces the stated 7.5 m spacing and 15 m bench exactly, while a 175 mm diameter with a 5 m burden satisfies the ratio and then fails the bench height; two of three constraints select the diameter, so it is used, the burden constraint is not asserted, and the conflict is carried with the Soma case as unresolved.
+Table~\ref{tab:geometry-checks} lists the checks that the reconstruction passes, with \nGeomChecksOk{} of \nGeomChecks{} holding.
+
+\begin{table}[t]\centering
+\caption{The dimensional constraints stated in the source prose against the reconstructed values, by site; every one of the 15 constraints holds within the tolerance derived from the printed precision.}\label{tab:geometry-checks}
+\input{generated/geometry_checks.tex}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-geometry.pdf}
+\caption{Stated range (light) and reconstructed range (dark) of each dimension that the source prose gives, for the 15 constraints at nine sites on a logarithmic axis; overlapping bars show that the reconstruction reproduces the stated value.}\label{fig:geometry}
+\end{figure}
+
+\begin{table}[t]\centering
+\caption{The five granite field blasts outside the corpus envelope: measured mean size, and for each arm the number of blasts answered, the mean prediction, the root-mean-square error and the bias.}\label{tab:field}
+\input{generated/field.tex}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-field.pdf}
+\caption{Predictions of each arm against the measured mean size of the five field blasts at a modulus of 5.6 GPa; every prediction carries the extrapolation stamp because the modulus lies below the corpus minimum of 9.57 GPa.}\label{fig:field}
+\end{figure}

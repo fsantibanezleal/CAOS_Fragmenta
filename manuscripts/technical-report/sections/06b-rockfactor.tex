@@ -1,0 +1,74 @@
+\subsection{The rock factor: published rating schemes, recovery and transfer}\label{sec:rockfactor}
+One dimensionless number, $A$ in Equation~\ref{eq:kuznetsov}, carries everything the Kuznetsov law knows about the rock.
+Three published schemes compute it by different rules, a fourth route recovers it from published predictions, and a fifth predicts it from the modulus over training sites.
+The engine implements all five and names each with its source.
+
+\paragraph{From a lookup to a rating sum.}
+In its original form the factor was a lookup: 7 for medium rock, 10 for hard and highly fissured rock, 13 for very hard and weakly fissured rock.
+The corpus source~\cite{hudaverdi2010} observes that these categories are too wide and prints the route through Lilly's blastability index $\mathrm{BI}$:
+\begin{equation}\label{eq:lilly}
+A = 0.06\,\mathrm{BI},\qquad \mathrm{BI} = 0.5\,\bigl(\mathrm{RMD} + \mathrm{JPS} + \mathrm{JPO} + \mathrm{RDI} + S_{\mathrm{c}}\bigr).
+\end{equation}
+The five terms are ratings: the rock-mass description $\mathrm{RMD}$ is 10 for powdery, 20 for blocky and 50 for massive rock; the joint-plane spacing $\mathrm{JPS}$ is 10 below 0.1 m, 20 from 0.1 to 1.0 m and 50 above 1.0 m; the joint-plane orientation $\mathrm{JPO}$ is 10 for horizontal joints, 20 for joints dipping out of the face, 30 for joints normal to the face and 40 for joints dipping into the face; the density influence is $\mathrm{RDI} = 25\rho - 50$ with the density $\rho$ in t\,m$^{-3}$; and the strength term is $S_{\mathrm{c}} = 0.05\,\mathrm{UCS}$ with the uniaxial compressive strength in MPa.
+
+\paragraph{The same attribution, a different table.}
+A later source~\cite{babaeian2019} prints a second table attributed to Lilly that is not the same table.
+Its strength term is the compressive strength divided by 3 below a modulus of 50 GPa and divided by 5 above it:
+\begin{equation}\label{eq:lilly2019}
+S_{\mathrm{c}}^{(2019)} = \frac{\mathrm{UCS}}{3}\ \ (E < 50\ \mathrm{GPa}),\qquad S_{\mathrm{c}}^{(2019)} = \frac{\mathrm{UCS}}{5}\ \ (E \ge 50\ \mathrm{GPa}),
+\end{equation}
+against $0.05\,\mathrm{UCS}$ in Equation~\ref{eq:lilly}.
+At a strength of 100 MPa the three values are 5, 33.3 and 20, so the two tables move the index by up to 14 points and the factor by up to 0.85, and the predicted size is linear in the factor.
+The same source tabulates a third route attributed to Hustrulid, which maps the Protodyakonov strength index onto a factor in five bands, from 3 for very soft rock to 13 for rigid, homogeneous rock.
+A scheme that needs a compressive strength and is not given one raises an error instead of assuming a value, because an assumed strength would produce a rock factor, and therefore a fragment size, with no evidence behind it.
+None of the 97 blasts carries joint data or a strength, so none of the three schemes can be scored on the corpus; they are available live on a design the user specifies.
+
+\paragraph{Recovered from the published predictions.}
+Both source papers state that the rock factor was estimated for each blast and neither prints the value.
+Inverting Equation~\ref{eq:kuznetsov} on a published prediction $x_{50}^{\mathrm{pub}}$, with the reconstructed geometry, returns it:
+\begin{equation}\label{eq:recovery}
+A = \frac{x_{50}^{\mathrm{pub}}}{(V/Q)^{0.8}\,Q^{1/6}\,(\mathrm{RWS}/115)^{-19/30}},\qquad x_{50}^{\mathrm{pub}}\ \text{in centimetres}.
+\end{equation}
+The recovered values barely move within a site: the widest spread is 3.7 percent, which is what rounding the published predictions to two decimals produces, while an error in a reconstructed burden or bench height would scatter them.
+That one result therefore checks the geometry reconstruction, selects between the two published spellings of the strength exponent, and recovers a constant the literature omitted.
+Every recovered value lies inside the published range of 0.8 to 22, and the Young modulus correlates with the recovered factors at \rfCorrE{}.
+The ordering is by stiffness only in the main: the folded 60 GPa schist at Enusa sits below the 45 GPa carbonates at Reocin, and the structural terms of every rating scheme exist for that reason.
+The two source papers print different Kuznetsov predictions for the same blasts and therefore imply different factors; the recovery uses the 2012 column, which carries all three published arms, and says so.
+The recovery is circular as evidence of predictive skill, and the only claim it supports is the geometric consistency just described.
+Miami has no recoverable geometry, so no factor is recovered for it.
+
+\paragraph{Predicted from the modulus.}
+The transfer line of Equation~\ref{eq:transfer-line} removes the dependence on the held-out site.
+The modulus is used because it is the one rock property recorded for every blast, it is the property that the corpus source chose to represent mechanical behaviour, and both 2025 studies cited here rank it first among their inputs~\cite{sui2025,huan2025}.
+The line sees no rock-mass structure (block size and joint orientation enter the rating schemes and not the line), and below the training modulus range it extrapolates.
+The five granite field blasts at 5.6 GPa lie under the corpus minimum of 9.57 GPa and carry an extrapolation stamp for that reason.
+
+\begin{table}[t]\centering
+\caption{The rock-factor routes: what each needs, where it holds and where it fails, on the corpus of 97 blasts.}\label{tab:rock-routes}
+\small
+\begin{tabular}{p{2.6cm}p{3.7cm}p{3.2cm}p{4cm}}
+\toprule
+Route & Needs & Holds where & Fails where \\
+\midrule
+Lilly, 2010 table & rock-mass description, joint spacing and orientation, density, UCS & a site with mapped structure and laboratory strength & the corpus: no blast carries joint data \\
+Lilly, 2019 table & the same and the modulus & as above & as above; differs from the 2010 table by up to 0.85 in $A$ \\
+Hustrulid, Protodyakonov & the Protodyakonov index & a quick class-level estimate & resolution of five bands \\
+Recovered per site & a published prediction and the geometry & the nine corpus sites with geometry & any new site, and Miami \\
+Transfer line & the modulus & inside the training modulus range & below 9.57 GPa, and where structure dominates \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:rock-routes} summarises the five routes.
+Table~\ref{tab:rockfactor} gives, per held-out site, the factor each of the two scored routes yields and the error each arm makes; per site the two routes trade places, which is what one line across ten rocks is expected to do, and where the transfer factor is far from the recovered one the error moves with it.
+Figure~\ref{fig:rock-factor} plots the recovered factors against the modulus together with the fitted line.
+The probe that replaces the line by the median training factor loses about half of the score of the transfer arm in the engine tests, so the modulus carries most of what the recovered factor knew.
+
+\begin{table}[t]\centering
+\caption{Rock factor by route and prediction error per held-out site: the factor recovered for the site, the factor from the modulus line fitted on all sites with a recovered factor, and the root-mean-square error in metres of the site-factor and the transfer arms.}\label{tab:rockfactor}
+\input{generated/rockfactor.tex}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-rock-factor.pdf}
+\caption{Rock factor recovered for each site with a published prediction against its Young modulus, with the transfer line of Equation~\ref{eq:transfer-line} fitted on those sites; the line is a calibration of the engine and not a published relation.}\label{fig:rock-factor}
+\end{figure}

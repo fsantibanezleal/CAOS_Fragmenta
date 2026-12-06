@@ -1,0 +1,17 @@
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}c>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Field & Type & Constraint & Req. & Meaning \\
+\midrule
+\texttt{schema} & constant & \texttt{fragmenta.models/v1} & yes & -- \\
+\texttt{portable\_\allowbreak{}schema} & constant & \texttt{blastfrag.portable/v1} & yes & -- \\
+\texttt{scope} & string & -- & yes & -- \\
+\texttt{held\_\allowbreak{}out\_\allowbreak{}site} & string or null & -- & yes & -- \\
+\texttt{n\_\allowbreak{}training\_\allowbreak{}rows} & integer & at least 1 & yes & -- \\
+\texttt{engine} & object & -- & yes & -- \\
+\texttt{app\_\allowbreak{}version} & string & pattern & yes & A version in the product format X.XX.XXX \\
+\texttt{arms} & object & -- & yes & The seven fitted arms the live lane runs, keyed by the product's arm name (the portable arm \\
+\texttt{fixtures} & object & -- & yes & -- \\
+\texttt{digest} & string & pattern & yes & A SHA-256 hex digest \\
+\bottomrule
+\end{tabular}

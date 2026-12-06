@@ -1,0 +1,51 @@
+\subsection{The stacking ensemble}\label{sec:stacking}
+The ensemble of the most recent source for this corpus~\cite{sui2025} combines the random forest and the boosting model of Section~\ref{sec:trees} with a linear meta-learner, which the source chose to avoid overfitting from excess complexity.
+Stacked generalisation, in its original formulation~\cite{wolpert1992}, trains the meta-learner on out-of-sample predictions of the base learners, produced by cross-validation, so that the meta-learner learns how far to trust each base learner on rows the base learner has not seen.
+
+\paragraph{The model and its fit.}
+The ensemble predicts a weighted sum of the two base predictions plus a constant, and the three coefficients solve an ordinary least-squares problem on the training rows:
+\begin{equation}\label{eq:stack}
+\hat y_{\mathrm{stack}} = w_B\,\hat y_{\mathrm{XGB}} + w_F\,\hat y_{\mathrm{RF}} + c,\qquad (w_B,w_F,c) = \arg\min\sum_{i\in\mathrm{train}}\bigl(y_i - w_B\hat y_{\mathrm{XGB}}(\mathbf z_i) - w_F\hat y_{\mathrm{RF}}(\mathbf z_i) - c\bigr)^2 .
+\end{equation}
+With $\mathbf{u}_i = (\hat y_{\mathrm{XGB}}(\mathbf z_i),\,\hat y_{\mathrm{RF}}(\mathbf z_i),\,1)^{\top}$ stacked as the rows of a matrix $U$, the solution is the normal-equation solution
+\begin{equation}\label{eq:stack-normal}
+(w_B,w_F,c)^{\top} = (U^{\top}U)^{-1}U^{\top}\mathbf{y},
+\end{equation}
+where $\mathbf{y}$ is the vector of training measurements.
+The distinction that matters is which predictions populate $U$.
+The source states, in the paragraph that describes its construction, that it tried cross-validation and cancelled it because the cross-validated model predicted worse on the test set.
+In a stacked model, the cross-validation that can be cancelled is the one that produces the meta-learner's inputs out of sample, so the engine fits the meta-learner on the in-sample predictions of the base learners.
+That reading is the engine's and the source does not spell out the mechanism; the engine does not use the library class that always trains on out-of-fold predictions, because that class implements the cross-validation that the source says it cancelled.
+
+\paragraph{Consequence of the in-sample fit.}
+The boosting model reproduces its training rows almost exactly, so a meta-learner trained on those rows gives it almost all the weight.
+Fitted on the whole corpus, the weights are about 1.02 on the boosting model and $-0.02$ on the forest, and the ensemble behaves like its boosting learner under every protocol.
+The benchmark shows this directly: the ensemble and the boosting model have nearly equal whole-site scores, \lsoStack{} and \lsoBoost{}, nearly equal medians over random draws, \rndStack{} and \rndBoost{}, and nearly equal gaps, \gapStack{} and \gapBoost{} (Table~\ref{tab:arms}).
+The ensemble is therefore not an independent method in the empirical sense: its prediction is nearly the prediction of its boosting learner, and a reader should not count it as a second confirmation of the boosting result.
+
+\paragraph{Placement of the published figure.}
+The source reports one figure for its ensemble from one random 80/20 split, \pubStack{}.
+Reproducing the same protocol \nDraws{} times gives a median of \pubStackMedian{}, with \pubStackShare{} of \nDraws{} draws below the published figure (Figure~\ref{fig:published-draws}).
+That is a statement about the spread of a single split of 97 grouped rows and not a claim that the published figure is wrong, since the source's split, its row set and its seeds are not all stated.
+
+\begin{algorithm}[t]
+\caption{Stacking ensemble fitted on the in-sample predictions of its base learners.}\label{alg:stacking}
+\begin{algorithmic}[1]
+\Require training rows $\{(\mathbf z_i,y_i)\}_{i=1}^{m}$ with inputs standardised by the training rows
+\Ensure fitted forest, boosting model and meta-learner $(w_B,w_F,c)$
+\State fit the random forest ($76$ trees, seed $27$) on all $m$ rows
+\State fit the boosting model (learning rate $0.5$, seed $42$) on all $m$ rows
+\State $U_i \gets (\hat y_{\mathrm{XGB}}(\mathbf z_i),\ \hat y_{\mathrm{RF}}(\mathbf z_i),\ 1)$ for $i=1,\dots,m$ \Comment{in-sample predictions}
+\State $(w_B,w_F,c) \gets (U^{\top}U)^{-1}U^{\top}\mathbf{y}$ \Comment{Equation~\ref{eq:stack-normal}}
+\State predict a new row by $w_B\hat y_{\mathrm{XGB}} + w_F\hat y_{\mathrm{RF}} + c$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Export and cost.}
+The forest, the boosting model and the three meta-learner coefficients of each training scope are exported to the portable model files, and the browser reproduces the stack from the three parts.
+The cost of one prediction is the sum of the costs of the two tree ensembles and one multiply-add.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-published-draws.pdf}
+\caption{Variance explained over \nDraws{} random 80/20 draws for the stacking ensemble and the polynomial support-vector regression, with the single figure each source published from one split marked; most draws fall below the published figures.}\label{fig:published-draws}
+\end{figure}

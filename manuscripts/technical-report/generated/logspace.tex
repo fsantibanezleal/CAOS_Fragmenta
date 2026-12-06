@@ -1,0 +1,19 @@
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Arm & Rows scored & Variance explained of $\ln x_{50}$ & Mean absolute error of $\ln x_{50}$ & Typical factor $e^{\mathrm{MAE}}$ \\
+\midrule
+null (training mean) & 97 & $-$0.303 & 0.601 & 1.82 \\
+Kuznetsov, site rock factor & 91 & 0.044 & 0.389 & 1.48 \\
+Kuznetsov, transferred rock factor & 91 & 0.096 & 0.396 & 1.49 \\
+Kuznetsov, capped at block & 91 & 0.055 & 0.385 & 1.47 \\
+published regression & 97 & 0.857 & 0.180 & 1.20 \\
+refitted regression & 93 & $-$0.540 & 0.635 & 1.89 \\
+published network & 97 & $-$0.365 & 0.584 & 1.79 \\
+SVR, radial kernel & 96 & $-$0.385 & 0.609 & 1.84 \\
+SVR, polynomial kernel & 86 & $-$1.357 & 0.706 & 2.03 \\
+random forest & 97 & $-$0.316 & 0.561 & 1.75 \\
+gradient boosting & 97 & $-$0.087 & 0.500 & 1.65 \\
+stacking ensemble & 97 & $-$0.084 & 0.498 & 1.65 \\
+\bottomrule
+\end{tabular}
