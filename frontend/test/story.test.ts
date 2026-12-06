@@ -192,3 +192,18 @@ test('the scene says what it draws in both languages and names its axes with the
     }
   }
 });
+
+test('the targets of the objects of a step never overlap, so a pointer reaches the centre of each (G5)', () => {
+  for (const step of STORY_STEPS) {
+    for (const size of SIZES) {
+      const { objects } = layoutOf(step, data, defaultSelection(step, data), defaultCursor(step, data), size);
+      const spots = Object.values(objects);
+      for (let i = 0; i < spots.length; i += 1) {
+        for (let j = i + 1; j < spots.length; j += 1) {
+          const apart = step === 'decide' ? Math.abs(spots[i].y - spots[j].y) : Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y);
+          assert.ok(apart >= 18, `${step} ${size.width}x${size.height}: two targets ${apart.toFixed(1)} px apart`);
+        }
+      }
+    }
+  }
+});

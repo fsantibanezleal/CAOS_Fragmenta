@@ -27,10 +27,8 @@
 .fr-story-rowlabel.on { fill: var(--color-fg); font-weight: 700; }
 
 .fr-story-object { cursor: pointer; outline: none; }
-.fr-story-object:focus-visible .fr-story-dot,
-.fr-story-object:focus-visible .fr-story-curve { stroke: var(--color-fg); stroke-width: 3; }
+.fr-story-object:focus-visible .fr-story-hit { stroke: var(--color-fg); stroke-width: 3; fill: var(--color-accent-soft); }
 .fr-story-hit { fill: transparent; stroke: none; }
-.fr-story-hitline { fill: none; stroke: transparent; stroke-width: 16; }
 .fr-story-dot { fill: var(--color-fg-subtle); stroke: var(--color-bg); stroke-width: 2; transition: r 200ms ease, fill 200ms ease; }
 .fr-story-dot.on { fill: var(--color-accent); }
 .fr-story-open { fill: var(--color-bg); stroke: var(--color-fg-subtle); stroke-width: 2; }

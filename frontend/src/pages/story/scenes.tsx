@@ -38,6 +38,8 @@ export interface Layout {
   yOf: (value: number) => number;
 }
 
+/** Pixels between two points of the prediction scene that would otherwise lie on each other. */
+const NUDGE = 20;
 const cm = (m: number) => m * 100;
 const t = (lang: Lang, en: string, es: string) => (lang === 'es' ? es : en);
 
@@ -90,8 +92,15 @@ export function layoutOf(step: StepId, data: StoryData, selected: string, cursor
     const hi = Math.ceil(Math.max(...values) * 1.08 / 5) * 5;
     const xOf = (v: number) => plot.x0 + ((v - lo) / (hi - lo)) * (plot.x1 - plot.x0);
     const yOf = (v: number) => plot.y1 - ((v - lo) / (hi - lo)) * (plot.y1 - plot.y0);
+    const placed: Point[] = [];
     data.blasts.forEach((b) => {
-      const p = { x: xOf(cm(b.measuredM)), y: b.predictedM === null ? plot.y1 - 8 : yOf(cm(b.predictedM)) };
+      const home = { x: xOf(cm(b.measuredM)), y: b.predictedM === null ? plot.y1 - 8 : yOf(cm(b.predictedM)) };
+      // two blasts can have the same measured and predicted size: the second is drawn a few pixels aside, so both can be pointed at
+      let p = home;
+      for (let k = 1; placed.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < NUDGE); k += 1) {
+        p = { x: home.x + (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * NUDGE, y: home.y };
+      }
+      placed.push(p);
       objects[b.id] = p;
       anchors[`${b.id}:point`] = p;
       // the error is the distance from the point to the diagonal: its callout is anchored where the point's measured size meets it
@@ -107,14 +116,15 @@ export function layoutOf(step: StepId, data: StoryData, selected: string, cursor
     const hi = Math.log10(curve.sizesM[curve.sizesM.length - 1] * 1000);
     const xOf = (mm: number) => plot.x0 + ((Math.log10(Math.max(mm, 1e-4)) - lo) / (hi - lo)) * (plot.x1 - plot.x0);
     const yOf = (percent: number) => plot.y1 - (percent / 100) * (plot.y1 - plot.y0);
-    for (const c of data.curves) {
+    data.curves.forEach((c, k) => {
       anchors[`${c.id}:x50`] = { x: xOf(c.x50M * 1000), y: yOf(50) };
       anchors[`${c.id}:p80`] = { x: xOf(c.p80M * 1000), y: yOf(80) };
       anchors[`${c.id}:cursor`] = { x: xOf(c.sizesM[index] * 1000), y: yOf(c.passing[index] * 100) };
       // the label end of the curve is where its legend sits and where a reader can aim at it
-      const last = Math.round(c.sizesM.length * 0.62);
+      // one place per curve, at a different share of the way along it, so the three targets never overlap where the curves nearly coincide
+      const last = Math.round(c.sizesM.length * [0.4, 0.62, 0.84][k % 3]);
       objects[c.id] = { x: xOf(c.sizesM[last] * 1000), y: yOf(c.passing[last] * 100) };
-    }
+    });
     // the measured median stands on the size axis, a diamond clear of the curves' own median at the same size
     if (data.repMeasuredM !== null) anchors.measured = { x: xOf(data.repMeasuredM * 1000), y: plot.y1 - 12 };
     return { plot, anchors, objects, xOf, yOf };
@@ -160,6 +170,12 @@ function keyActivate(act: () => void) {
   };
 }
 
+/** A row name cut to what its column holds (about 6.4 px a character at 12 px), with an ellipsis; the full name stays in the label. */
+const fitName = (name: string, width: number) => {
+  const room = Math.max(4, Math.floor(width / 6.4));
+  return name.length <= room ? name : `${name.slice(0, room - 1).trimEnd()}…`;
+};
+
 /** The attributes of one linked object of the scene. */
 function linked(id: string, chosen: boolean, label: string, onSelect: (id: string) => void) {
   return {
@@ -173,6 +189,18 @@ function linked(id: string, chosen: boolean, label: string, onSelect: (id: strin
     onClick: () => onSelect(id),
     onKeyDown: keyActivate(() => onSelect(id)),
   };
+}
+
+/**
+ * The interactive layer: one transparent target per object, drawn after every visual so a neighbour's picture never covers it.
+ * The target is the whole of the linked element, so its centre is a point a pointer reaches (G5); the picture is a sibling.
+ */
+function Hit({ id, chosen, label, onSelect, x, y, r = 9, w, h }: { id: string; chosen: boolean; label: string; onSelect: (id: string) => void; x: number; y: number; r?: number; w?: number; h?: number }) {
+  return (
+    <g {...linked(id, chosen, label, onSelect)} className="fr-story-object">
+      {w !== undefined && h !== undefined ? <rect className="fr-story-hit" x={x - w / 2} y={y - h / 2} width={w} height={h} rx={4} /> : <circle className="fr-story-hit" cx={x} cy={y} r={r} />}
+    </g>
+  );
 }
 
 const marker = (position: number) => ({ 'data-linked-cursor-marker': '', 'data-linked-cursor-position': position });
@@ -254,16 +282,20 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         <g {...marker(at)} aria-hidden="true">
           <line className="fr-story-cursor" x1={objects[cursorBlast.id].x} x2={objects[cursorBlast.id].x} y1={plot.y0} y2={plot.y1} />
         </g>
-        {data.blasts.map((b, i) => (
-          <g key={b.id} {...linked(b.id, b.id === choice, `${b.id}: ${num(cm(b.measuredM), 1, lang)} cm`, onSelect)} className="fr-story-object">
-            <circle className="fr-story-hit" cx={objects[b.id].x} cy={objects[b.id].y} r={16} />
-            <circle className={b.id === choice ? 'fr-story-dot on' : 'fr-story-dot'} cx={objects[b.id].x} cy={objects[b.id].y} r={b.id === choice ? 8 : 6} />
-            {i % every === 0 ? (
-              <text className="fr-story-tick" x={objects[b.id].x} y={plot.y1 + 16} textAnchor="middle">
-                {b.id}
-              </text>
-            ) : null}
-          </g>
+        <g aria-hidden="true">
+          {data.blasts.map((b, i) => (
+            <g key={b.id}>
+              <circle className={b.id === choice ? 'fr-story-dot on' : 'fr-story-dot'} cx={objects[b.id].x} cy={objects[b.id].y} r={b.id === choice ? 8 : 6} />
+              {i % every === 0 ? (
+                <text className="fr-story-tick" x={objects[b.id].x} y={plot.y1 + 16} textAnchor="middle">
+                  {b.id}
+                </text>
+              ) : null}
+            </g>
+          ))}
+        </g>
+        {data.blasts.map((b) => (
+          <Hit key={b.id} id={b.id} chosen={b.id === choice} label={`${b.id}: ${num(cm(b.measuredM), 1, lang)} cm`} onSelect={onSelect} x={objects[b.id].x} y={objects[b.id].y} />
         ))}
         <AxisTitle plot={plot} rotate>
           {t(lang, 'Mean fragment size (cm)', 'Tamaño medio de fragmento (cm)')}
@@ -295,29 +327,38 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
             </text>
           </g>
         ) : null}
+        {data.blasts.some((b) => Math.abs(objects[b.id].x - xOf(cm(b.measuredM))) > 0.5) ? (
+          <text className="fr-story-note" x={plot.x1} y={plot.y0 - 8} textAnchor="end" aria-hidden="true">
+            {t(lang, 'Blasts with the same sizes are drawn a few pixels apart', 'Los tiros con los mismos tamaños se dibujan algo separados')}
+          </text>
+        ) : null}
         <g {...marker(at)} aria-hidden="true">
           <line className="fr-story-cursor" x1={cp.x} x2={cp.x} y1={cp.y} y2={plot.y1} />
           <line className="fr-story-cursor" x1={plot.x0} x2={cp.x} y1={cp.y} y2={cp.y} />
         </g>
+        <g aria-hidden="true">
+          {data.blasts.map((b) => {
+            const p = objects[b.id];
+            const on = b.id === choice;
+            return (
+              <g key={b.id}>
+                {b.predictedM === null ? (
+                  <path className="fr-story-miss" d={`M${p.x - 5} ${p.y - 5}L${p.x + 5} ${p.y + 5}M${p.x + 5} ${p.y - 5}L${p.x - 5} ${p.y + 5}`} />
+                ) : (
+                  <circle className={on ? 'fr-story-dot on' : 'fr-story-dot'} cx={p.x} cy={p.y} r={on ? 8 : 6} />
+                )}
+                {on ? (
+                  <text className="fr-story-label" x={p.x + 12} y={p.y - 10}>
+                    {b.id}
+                  </text>
+                ) : null}
+              </g>
+            );
+          })}
+        </g>
         {data.blasts.map((b) => {
-          const p = objects[b.id];
-          const on = b.id === choice;
           const label = b.predictedM === null ? `${b.id}: ${t(lang, 'no prediction', 'sin predicción')}` : `${b.id}: ${t(lang, 'measured', 'medido')} ${num(cm(b.measuredM), 1, lang)} cm, ${t(lang, 'predicted', 'predicho')} ${num(cm(b.predictedM), 1, lang)} cm`;
-          return (
-            <g key={b.id} {...linked(b.id, on, label, onSelect)} className="fr-story-object">
-              <circle className="fr-story-hit" cx={p.x} cy={p.y} r={16} />
-              {b.predictedM === null ? (
-                <path className="fr-story-miss" d={`M${p.x - 5} ${p.y - 5}L${p.x + 5} ${p.y + 5}M${p.x + 5} ${p.y - 5}L${p.x - 5} ${p.y + 5}`} />
-              ) : (
-                <circle className={on ? 'fr-story-dot on' : 'fr-story-dot'} cx={p.x} cy={p.y} r={on ? 8 : 6} />
-              )}
-              {on ? (
-                <text className="fr-story-label" x={p.x + 12} y={p.y - 10}>
-                  {b.id}
-                </text>
-              ) : null}
-            </g>
-          );
+          return <Hit key={b.id} id={b.id} chosen={b.id === choice} label={label} onSelect={onSelect} x={objects[b.id].x} y={objects[b.id].y} />;
         })}
         <AxisTitle plot={plot} rotate>
           {t(lang, 'Predicted mean size (cm)', 'Tamaño medio predicho (cm)')}
@@ -339,24 +380,28 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         <g {...marker(at)} aria-hidden="true">
           <line className="fr-story-cursor" x1={spots[0].x} x2={spots[0].x} y1={plot.y0} y2={plot.y1} />
         </g>
-        {data.curves.map((c, k) => {
-          const on = c.id === choice;
-          return (
-            <g key={c.id} {...linked(c.id, on, `${curveShort(c.id, lang)}: ${t(lang, 'half passes', 'la mitad pasa')} ${num(cm(c.x50M), 1, lang)} cm`, onSelect)} className="fr-story-object">
-              <path className="fr-story-hitline" d={path(c)} />
-              <path className={on ? 'fr-story-curve on' : 'fr-story-curve'} d={path(c)} stroke={CURVE_COLOUR[c.id]} />
-              <circle {...marker(at)} className="fr-story-curvedot" cx={spots[k].x} cy={spots[k].y} r={on ? 6 : 4} fill={CURVE_COLOUR[c.id]} />
-              <text className="fr-story-label" x={objects[c.id].x + 8} y={objects[c.id].y - 8} fill={CURVE_COLOUR[c.id]}>
-                {curveShort(c.id, lang)}
-              </text>
-            </g>
-          );
-        })}
+        <g aria-hidden="true">
+          {data.curves.map((c, k) => {
+            const on = c.id === choice;
+            return (
+              <g key={c.id}>
+                <path className={on ? 'fr-story-curve on' : 'fr-story-curve'} d={path(c)} stroke={CURVE_COLOUR[c.id]} />
+                <circle {...marker(at)} className="fr-story-curvedot" cx={spots[k].x} cy={spots[k].y} r={on ? 6 : 4} fill={CURVE_COLOUR[c.id]} />
+                <text className="fr-story-label" x={objects[c.id].x + 8} y={objects[c.id].y - 8} fill={CURVE_COLOUR[c.id]}>
+                  {curveShort(c.id, lang)}
+                </text>
+              </g>
+            );
+          })}
+        </g>
         {data.repMeasuredM === null ? null : (
           <g aria-hidden="true">
             <path className="fr-story-measured" d={`M${layout.anchors.measured.x} ${layout.anchors.measured.y - 8}l7 8l-7 8l-7 -8z`} />
           </g>
         )}
+        {data.curves.map((c) => (
+          <Hit key={c.id} id={c.id} chosen={c.id === choice} label={`${curveShort(c.id, lang)}: ${t(lang, 'half passes', 'la mitad pasa')} ${num(cm(c.x50M), 1, lang)} cm`} onSelect={onSelect} x={objects[c.id].x} y={objects[c.id].y} r={10} />
+        ))}
         <AxisTitle plot={plot} rotate>
           {t(lang, 'Passing (%)', 'Pasante (%)')}
         </AxisTitle>
@@ -383,27 +428,33 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
       <g {...marker(at)} aria-hidden="true">
         <rect className="fr-story-band" x={plot.x0} width={plot.x1 - plot.x0} y={yOf(at) - 13} height={26} />
       </g>
-      {rows.map((row, i) => {
-        const on = row.id === choice;
-        const y = yOf(i);
-        const label = `${armLabel(row.id, lang)}: ${t(lang, 'random split', 'partición al azar')} ${num(row.random, 2, lang)}, ${t(lang, 'held out by site', 'sitio retenido')} ${num(row.site, 2, lang)}`;
-        const off = row.site !== null && row.site < SCORE_DOMAIN[0];
-        return (
-          <g key={row.id} {...linked(row.id, on, label, onSelect)} className="fr-story-object">
-            <rect className="fr-story-hit" x={4} width={plot.x1 - 4} y={y - 12} height={24} />
-            <text className={on ? 'fr-story-rowlabel on' : 'fr-story-rowlabel'} x={labelW} y={y + 4} textAnchor="end">
-              {short(row.id)}
-            </text>
-            <line className="fr-story-link" x1={xOf(row.site ?? SCORE_DOMAIN[0])} x2={xOf(row.random ?? SCORE_DOMAIN[0])} y1={y} y2={y} />
-            <circle className="fr-story-open" cx={xOf(row.random ?? SCORE_DOMAIN[0])} cy={y} r={on ? 7 : 5} />
-            <circle className={on ? 'fr-story-dot on' : 'fr-story-dot'} cx={xOf(row.site ?? SCORE_DOMAIN[0])} cy={y} r={on ? 8 : 6} />
-            {off ? (
-              <text className="fr-story-note" x={xOf(SCORE_DOMAIN[0]) + 10} y={y - 8}>
-                {t(lang, `off scale: ${num(row.site, 1, lang)}`, `fuera de escala: ${num(row.site, 1, lang)}`)}
+      <g aria-hidden="true">
+        {rows.map((row, i) => {
+          const on = row.id === choice;
+          const y = yOf(i);
+          const off = row.site !== null && row.site < SCORE_DOMAIN[0];
+          const name = fitName(short(row.id), labelW - 4);
+          return (
+            <g key={row.id}>
+              <text className={on ? 'fr-story-rowlabel on' : 'fr-story-rowlabel'} x={labelW} y={y + 4} textAnchor="end">
+                {name}
               </text>
-            ) : null}
-          </g>
-        );
+              <line className="fr-story-link" x1={xOf(row.site ?? SCORE_DOMAIN[0])} x2={xOf(row.random ?? SCORE_DOMAIN[0])} y1={y} y2={y} />
+              <circle className="fr-story-open" cx={xOf(row.random ?? SCORE_DOMAIN[0])} cy={y} r={on ? 7 : 5} />
+              <circle className={on ? 'fr-story-dot on' : 'fr-story-dot'} cx={xOf(row.site ?? SCORE_DOMAIN[0])} cy={y} r={on ? 8 : 6} />
+              {off ? (
+                <text className="fr-story-note" x={xOf(SCORE_DOMAIN[0]) + 10} y={y - 8}>
+                  {t(lang, `off scale: ${num(row.site, 1, lang)}`, `fuera de escala: ${num(row.site, 1, lang)}`)}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+      </g>
+      {rows.map((row, i) => {
+        const label = `${armLabel(row.id, lang)}: ${t(lang, 'random split', 'partición al azar')} ${num(row.random, 2, lang)}, ${t(lang, 'held out by site', 'sitio retenido')} ${num(row.site, 2, lang)}`;
+        const pitch = (plot.y1 - plot.y0) / rows.length;
+        return <Hit key={row.id} id={row.id} chosen={row.id === choice} label={label} onSelect={onSelect} x={(plot.x0 + plot.x1) / 2} y={yOf(i)} w={plot.x1 - plot.x0 - 8} h={Math.max(10, Math.min(24, pitch - 2))} />;
       })}
       <g aria-hidden="true" className="fr-story-key">
         <circle className="fr-story-dot" cx={plot.x0 + 8} cy={plot.y1 + 28} r={5} />
