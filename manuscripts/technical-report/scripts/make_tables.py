@@ -352,7 +352,7 @@ def main() -> None:
         erow.append([esc(NAMES[arm]), rr, num(D[arm]["repeats"].get("median")) if D[arm]["repeats"].get("n") else "n/a",
                      num(ga["score"]["r2_identity"]) + ab, interval(ga["interval_95"]), num(gg["score"]["r2_identity"]),
                      interval(gg["interval_95"])])
-    write("every_arm.tex", tabular("p{3.6cm}p{2.7cm}rrp{2.0cm}rp{2.0cm}",
+    write("every_arm.tex", tabular("lrrrrrr",
                                   ["Arm", "Random 80/20, median (5th to 95th)", "Deduplicated", "Held out by site, 97 blasts", "95\\% interval",
                                    "Held out by site, 91 blasts", "95\\% interval"], erow))
 
