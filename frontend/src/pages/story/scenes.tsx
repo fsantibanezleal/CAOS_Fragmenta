@@ -268,14 +268,14 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         {nullY !== null && nullY >= plot.y0 ? (
           <g aria-hidden="true">
             <line className="fr-story-ref" x1={plot.x0} x2={plot.x1} y1={nullY} y2={nullY} />
-            <text className="fr-story-note" x={plot.x1} y={nullY - 5} textAnchor="end">
+            <text className="fr-story-note" x={plot.x1} y={nullY + (nullY >= meanY ? 14 : -5)} textAnchor="end">
               {t(lang, 'Null model: the training mean', 'Modelo nulo: la media de entrenamiento')} {num(cm(data.nullMeanM as number), 0, lang)} cm
             </text>
           </g>
         ) : null}
         <g aria-hidden="true">
           <line className="fr-story-mean" x1={plot.x0} x2={plot.x1} y1={meanY} y2={meanY} />
-          <text className="fr-story-note" x={plot.x1} y={meanY + 14} textAnchor="end">
+          <text className="fr-story-note" x={plot.x1} y={meanY + (nullY !== null && nullY >= meanY ? -5 : 14)} textAnchor="end">
             {t(lang, 'Campaign mean', 'Media de la campaña')}
           </text>
         </g>
