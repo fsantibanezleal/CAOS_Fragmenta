@@ -11,12 +11,12 @@ The source explains the ratios: the spacing over burden is set by the energy cov
 Every blast used ANFO, which fixes the relative weight strength at 100 for the whole corpus, so the explosive type is not a variable.
 The two rock parameters were chosen by the source because they were the two available for the whole database: the modulus represents mechanical behaviour and the block size represents the rock-mass structure.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The seven inputs and the target of the corpus of 97 blasts: unit, the bounds outside which the data contract rejects a row, and the observed range, mean and standard deviation.}\label{tab:features}
 \fittable{\input{generated/features.tex}}
 \end{table}
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The ten sites of the corpus: mine, rock, Young modulus $E$, hole diameter $D$, number of blasts, mean measured size and how fragment size was measured where the source states it.}\label{tab:sites}
 \fittable{\input{generated/sites.tex}}
 \end{table}
@@ -40,7 +40,7 @@ With $n_s$ blasts in site $s$, site mean $\bar u_s$ and grand mean $\bar u$ of $
 that is, \betweenShare{} percent of the variance of $\ln x_{50}$ lies between sites (Table~\ref{tab:variance} and Figure~\ref{fig:between-site}).
 The Young modulus takes \nEValues{} distinct values over the \nSites{} sites, one value per site (the two Reocin sites share 45 GPa), so the modulus identifies the site in all but one pair of sites; Section~\ref{sec:discussion-between} draws the consequence for validation.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Between-site decomposition of $\ln x_{50}$: for each site the number of blasts, the modulus, the geometric mean size and the contribution to the between-site sum of squares, which is \betweenShare{} percent of the total.}\label{tab:variance}
 \fittable{\input{generated/variance.tex}}
 \end{table}
@@ -55,10 +55,10 @@ The corpus as first assembled disagreed with the published tables in five cells.
 Two independent copies of the paper, parsed separately, agree with each other and disagree with the working file in exactly these places (Table~\ref{tab:defects}).
 The tell was the powder-factor maximum, 1.47 in the working file against the 1.26 that the paper prints in its own summary table: the paper had printed a checksum and nothing was reading it.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The five cells in which the working file disagreed with the source tables: blast, column, the published value, the value found and what happened.}\label{tab:defects}
 \small
-\begin{tabular}{llrrl}
+\begin{tabular}{llrrp{7.2cm}}
 \toprule
 Blast & Column & Published & Found & What happened \\
 \midrule
@@ -95,7 +95,7 @@ The 2012 paper states that its high-modulus network was trained on those 35 blas
 The effect was measured and not assumed: removing Rc1 and rescoring the remaining eleven printed predictions lowers the regression and network columns slightly (\hoRegR{} to \hoNoRcReg{} and \hoNetR{} to \hoNoRcNet{}) and raises the Kuznetsov column from \hoClassR{} to \hoNoRcClass{}, because Rc1 is one of the worst rows of that column (Table~\ref{tab:rc1}).
 The 2012 paper also states a cross-set duplicate: En13 (validation) has the same seven inputs as En4 (training) and almost the same prediction.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Variance explained of the printed predictions of the 2012 hold-out with and without blast Rc1, which is in both the training and the validation tables of the source papers.}\label{tab:rc1}
 \fittable{\input{generated/rc1.tex}}
 \end{table}
@@ -111,7 +111,7 @@ In the application they are the case \texttt{real-granite-ne}, whose predictions
 The corpus records seven ratios and no dimension, and the Kuznetsov law needs a rock volume and a charge mass per hole.
 A hole diameter $D$ in metres closes the system:
 \begin{gather}
-B = \tfrac{B}{D}\,D,\quad S = \tfrac{S}{B}\,B,\quad H = \tfrac{H}{B}\,B,\quad T = \tfrac{T}{B}\,B, \label{eq:geometry}\
+B = \tfrac{B}{D}\,D,\quad S = \tfrac{S}{B}\,B,\quad H = \tfrac{H}{B}\,B,\quad T = \tfrac{T}{B}\,B, \label{eq:geometry}\\
 V = B\,S\,H,\quad Q = P_f\,V,\quad L = \max(0,\,H+J-T), \notag
 \end{gather}
 where $L$ is the charge length and the subdrill $J$ is zero because no source publishes it.
@@ -134,7 +134,7 @@ The Soma paragraph states both a 5 m burden and a 21 cm diameter, and its burden
 Taking the diameter gives a 6.00 m burden that reproduces the stated 7.5 m spacing and 15 m bench exactly, while a 175 mm diameter with a 5 m burden satisfies the ratio and then fails the bench height; two of three constraints select the diameter, so it is used, the burden constraint is not asserted, and the conflict is carried with the Soma case as unresolved.
 Table~\ref{tab:geometry-checks} lists the checks that the reconstruction passes, with \nGeomChecksOk{} of \nGeomChecks{} holding.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The dimensional constraints stated in the source prose against the reconstructed values, by site; every one of the 15 constraints holds within the tolerance derived from the printed precision.}\label{tab:geometry-checks}
 \fittable{\input{generated/geometry_checks.tex}}
 \end{table}
@@ -144,7 +144,7 @@ Table~\ref{tab:geometry-checks} lists the checks that the reconstruction passes,
 \caption{Stated range (light) and reconstructed range (dark) of each dimension that the source prose gives, for the 15 constraints at nine sites on a logarithmic axis; overlapping bars show that the reconstruction reproduces the stated value.}\label{fig:geometry}
 \end{figure}
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The five granite field blasts outside the corpus envelope: measured mean size, and for each arm the number of blasts answered, the mean prediction, the root-mean-square error and the bias.}\label{tab:field}
 \fittable{\input{generated/field.tex}}
 \end{table}

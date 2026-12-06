@@ -30,3 +30,7 @@ The scope is exact for the data as published and for the geometry (arithmetic ch
 The objective of the work is twofold.
 For a user, it is to state for each predictor the score that a prediction can be expected to reach at a mine that was not used to fit it, with the uncertainty that ten sites allow, and to refuse where no defensible number exists.
 For the field, it is to decide whether the learned predictors generalise across sites, by the criterion of Equation~\ref{eq:criterion}, which requires a positive score and a margin of at least 0.10 over the null, so that a better score under a random split cannot be read as transfer.
+The work does not claim a better predictor of mean size: its claim is about what an existing predictor, fitted or published, is worth under a stated validation, and about the conditions under which the application should say nothing.
+A second objective follows from the first, which is that every number the application shows can be traced to an artifact, a protocol and a seed, so that a reader can check the claim without trusting the report.
+The sections that follow state the data, the system and the methods that serve both objectives, then the protocol and the results that test them.
+

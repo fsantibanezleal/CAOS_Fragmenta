@@ -31,7 +31,7 @@ One quarry supplies \maxSiteRows{} of the \nBlasts{} rows, and \nDupRows{} rows,
 A random split therefore places rows of the same site, and sometimes the same input vector, on both sides, and a model can score well by recognising the site and not by modelling the blast~\cite{roberts2017,kapoor2023}.
 Table~\ref{tab:protocols} lists the three protocols.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The three splitting protocols applied to the same 97 rows and the question each answers; the random protocols are repeated 100 times with seeds 0 to 99, and the whole-site protocol holds out each of the ten sites once.}\label{tab:protocols}
 \small
 \begin{tabular}{p{2.6cm}p{6.2cm}p{4.2cm}}
@@ -78,9 +78,10 @@ and the bake asserts Equation~\ref{eq:withhold} for every case.
 \subsection{Site-resampled intervals}\label{sec:protocol-intervals}
 Every pooled whole-site score carries a 95 percent interval obtained by resampling sites and not blasts.
 The bootstrap estimates the sampling distribution of a statistic by recomputing it on resamples of the data~\cite{efron1979}, and when the data come in clusters the resampling unit is the cluster~\cite{field2007}: draw ten sites with replacement, keep every blast of each drawn site, recompute the pooled score from the out-of-fold predictions already made, and repeat:
-\begin{equation}\label{eq:bootstrap}
-\bigl[q_{0.025},\,q_{0.975}\bigr]\ \text{of}\ \bigl\{R^2_{\mathrm{LOSO}}(\mathcal{S}^{*}_k)\bigr\}_{k=1}^{B},\qquad \mathcal{S}^{*}_k\sim\text{ten sites drawn with replacement},\quad B=\nBoot{} .
-\end{equation}
+\begin{gather}\label{eq:bootstrap}
+\bigl[q_{0.025},\,q_{0.975}\bigr]\ \text{of}\ \bigl\{R^2_{\mathrm{LOSO}}(\mathcal{S}^{*}_k)\bigr\}_{k=1}^{B},\notag\\
+\mathcal{S}^{*}_k\sim\text{ten sites with replacement},\quad B=\nBoot{} .
+\end{gather}
 The out-of-fold predictions are not refitted inside the bootstrap: each blast's prediction already comes from a model fitted without its site, and the interval measures how much the pooled score depends on which ten sites happen to be in the corpus.
 Resampling blasts would treat the 22 blasts of one quarry as 22 independent observations of how a model transfers to a new mine, and they are one observation repeated; with blasts as the unit the interval would come out narrower than the data support, and with sites it is wide and states what ten sites can support.
 The interval is not a prediction interval for one blast, it does not cover what the corpus does not contain (a rock softer than 9.57 GPa, a hole larger than 229 mm, an explosive other than ANFO), and it does not account for the two Reocin sites sharing a rock of 45 GPa, which makes them less independent than two sites usually are.
@@ -103,6 +104,9 @@ Comparing a closed-form score over 91 blasts with a learned score over 97 compar
 Every pooled score and the criterion are therefore reported on both row sets: the set \texttt{all} holds the \nBlasts{} corpus blasts and the set \texttt{geometry} holds the \nGeom{} blasts whose pattern geometry is resolvable, which are the rows that every arm can answer.
 The six blasts that separate the sets are the Miami site, the finest fragments in the corpus (mean 0.080 m against a corpus mean of about 0.30 m), where the tree models make some of their largest errors.
 When the outcome of the criterion differs between the row sets, the report states that it depends on the row set and does not choose one.
+The two sets are nested, since every one of the geometry blasts is also in the set all, so a difference between the two columns is attributable to the six Miami blasts alone.
+The tables of results carry both columns side by side so that the choice of a denominator never falls to the reader.
+
 
 \subsection{What each arm declares about what it was fitted on}\label{sec:protocol-provenance}
 Withholding rows is not enough for every arm, so each arm carries flags in the provenance block of the benchmark, and every table of results shows them (Table~\ref{tab:provenance}).
@@ -110,7 +114,7 @@ The published regression's whole-site score is its in-sample fit, and its out-of
 The Kuznetsov arm with the site factor reads a constant derived from the held-out site, and the transfer arm removes that constant and scores within about 0.01 of it, so the closed-form score is not borrowed.
 The acceptance criterion names the in-sample arms and the site-constant arms and excludes the in-sample ones from the line that lists arms whose interval lies above zero, so a source's own fit is never read as transfer.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Provenance flags of the arms: what each flag means and which arms carry it; arms with no flag use only the training rows of each fold.}\label{tab:provenance}
 \small
 \begin{tabular}{p{2.8cm}p{6.1cm}p{4cm}}
@@ -130,3 +134,8 @@ None & everything used is fitted on the training rows of the fold & transferred 
 The benchmark runs with $K=\nDraws{}$ random draws per random protocol, $B=\nBoot{}$ site resamples per interval and seed \benchSeed{}, on the corpus with digest \texttt{\corpusDigest{}}.
 The learned arms use the published settings of Sections~\ref{sec:network} to~\ref{sec:stacking}, with seeds 27 and 42 for the forest and the boosting model, eight simulations per network and \nSeeds{} seeds for the network seed sweep.
 The published hold-outs are scored as printed: \repHudN{} rows for the 2010 paper and \repKulN{} rows for the 2012 paper, with the null and the recomputed arms beside each printed column.
+Every random protocol is a pure function of its seed, so repeating the benchmark on the same corpus reproduces the same draws and the same resamples.
+Raising the number of draws or of resamples narrows the Monte Carlo error of a percentile but does not change the number of sites, which is ten, and the width of a site-resampled interval is limited by that number and not by the number of resamples.
+A different seed would move the ends of an interval only within the Monte Carlo error of the resampling.
+The network seed sweep is separate from these settings: it measures how far the score of the published network depends on its starting weights, which is the subject of Section~\ref{sec:network}, and it does not enter the pooled scores of the other protocols.
+

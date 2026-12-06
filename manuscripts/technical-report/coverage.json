@@ -1,16 +1,23 @@
 {
   "kind": "technical-report",
-  "title_support": ["tab:verdict", "tab:every-arm", "tab:sensitivity", "fig:intervals", "fig:protocol-gap"],
+  "title_support": [
+    "tab:outcome",
+    "tab:every-arm",
+    "tab:sensitivity",
+    "fig:intervals",
+    "fig:protocol-gap"
+  ],
   "methods": {
     "M-1": "sec:kuznetsov",
-    "M-2": "sec:rockfactor",
+    "M-2": "sec:rosin",
     "M-3": "sec:shapes",
     "M-4": "sec:regressions",
-    "M-5": "sec:network",
-    "M-6": "sec:svr",
-    "M-7": "sec:trees",
-    "M-8": "sec:stacking",
-    "M-9": "sec:controls"
+    "M-5": "sec:trees",
+    "BS-1": "sec:protocol",
+    "BS-2": "sec:controls",
+    "BS-3": "sec:data",
+    "BS-4": "sec:rockfactor",
+    "BS-5": "sec:arch-lanes"
   },
   "contracts": {
     "blast-record": "sec:data-blast-record",

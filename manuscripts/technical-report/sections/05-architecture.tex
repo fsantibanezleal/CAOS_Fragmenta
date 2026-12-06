@@ -13,7 +13,7 @@ The bake produces the evidence that the application shows.
 It runs deliberately, against pinned versions, and its output is committed; the deployment verifies that output and publishes it, and never trains or recomputes a benchmark, so every release has a reproducible artifact behind it and the numbers do not depend on which machine picked up a job.
 One runner bakes each case through nine stages (Table~\ref{tab:stages}), writes the fitted models of each training scope, builds the cross-case benchmark, writes the index and runs the release check over everything it wrote.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The nine stages of the bake for one case: what each does and what it refuses to do, so that a number or an abstention with a reason is the only possible output of a cell.}\label{tab:stages}
 \small
 \begin{tabular}{p{2.4cm}p{6.2cm}p{4.4cm}}
@@ -62,7 +62,7 @@ Table~\ref{tab:cases} lists the cases with their cells, and Figure~\ref{fig:case
 For a real site the bake asserts that none of the blasts of the case appears in its training rows and that the withheld site is absent, stamps the withheld site on the artifact, and points the case at the models file of that scope; a violation stops the bake.
 The assertion does not make sites independent: the two Reocin sites share a rock of 45 GPa and information that no protocol can remove.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The 16 cases of the bake: category, number of blasts, the site withheld from training, the number of prediction cells answered and refused over all arms, and the control that applies.}\label{tab:cases}
 \fittable{\input{generated/cases.tex}}
 \end{table}
@@ -73,7 +73,7 @@ The assertion does not make sites independent: the two Reocin sites share a rock
 \end{figure}
 
 \subsection{Live lanes, parity and portable models}\label{sec:arch-lanes}
-Four lanes keep the application honest about where each number comes from.
+Four lanes make explicit where each number comes from.
 The offline lane holds training, the per-case bake, the random protocols, the whole-site hold-outs, the intervals, the diagnostics and the seed sweep.
 The replay lane reads the committed case, benchmark and models files, each held to the bake by a content digest.
 The first live lane runs the closed forms rewritten in TypeScript: the Kuznetsov mean size, the uniformity index, the Rosin-Rammler and Swebrec curves and the crush-zone composition, the discriminant router, the two published power laws and the guard that refuses a design whose stemming swallows the bench.
@@ -94,6 +94,12 @@ z_j^{(32)} = \mathrm{fl}_{32}\!\Bigl(\frac{x_j-\mu_j}{\sigma_j}\Bigr),\qquad s_k
 The tests compare the walker with the fixtures at all 116 blasts: the forest, the boosting model and the stack agree exactly, and the network, the kernel and the power law agree to a relative difference below $10^{-12}$, since they call an exponential or a power whose last bits differ between libraries.
 A live learned number is therefore the number of the fitted model, and it is no more reliable outside the training envelope than the benchmark says the model is.
 Which lane a case runs in is recorded in its manifest with the numbers behind it (the size of its trace against a budget of 256 kB, whether it needs only numpy, and the time budget), and every case in this work runs in the live lane.
+The lanes differ in what each one guarantees.
+The replay lane guarantees that what is shown is what the bake wrote, by the content digest; the lane of closed forms guarantees that the same formulas evaluate to the same numbers within the rounding of Equation~\ref{eq:parity}; and the lane of portable models guarantees that a fitted model evaluates to the prediction of its library, by the fixtures.
+None of the three guarantees that a prediction is accurate, and that question belongs to the benchmark of Section~\ref{sec:protocol}, which is run offline and read by the other lanes.
+Each guarantee is stated in a form that a test can check, and the three are kept apart so that a failure names its lane.
+
+
 
 \subsection{Web application and deployment}\label{sec:arch-web}
 The application is a static site published from the main branch on a hosting service for static pages.

@@ -1,11 +1,13 @@
 \appendix
 \section{Parameters of the methods}\label{sec:app-parameters}
 Table~\ref{tab:parameters} collects the parameters of every method with the value used and its origin, so that the ladder can be rerun without reading the code.
+A value that no source publishes is marked as chosen, so that a reader can tell a published setting from a decision of the engine.
+
 A value that a source prints is marked as published, a value that the engine or this work chooses is marked as chosen, and a value that no source prints and that the user may change is marked as a user parameter.
 The learned arms use only these values; no hyperparameter was tuned on a test score.
 The transfer line has no fixed parameter, since its two coefficients are refitted on the training sites of each split, and the values reported in Section~\ref{sec:kuznetsov} are those fitted on all nine sites that have a recovered factor.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Parameters of each method with the value used and its origin: published by a source, chosen by the engine, or a user parameter whose value no source prints.}\label{tab:parameters}
 \small
 \begin{tabular}{p{3.6cm}p{5.6cm}p{3.4cm}}
@@ -38,7 +40,7 @@ The statement matters for reading a score: an arm that was fitted by its source 
 The same flags are carried by the provenance block of the benchmark and by every table of results of the application.
 The names in the first column are the names used in all tables of Section~\ref{sec:results}.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The arms of the benchmark: the source of each method and what it was fitted on, as recorded in the benchmark artifact; the two controls are the null and the oracle.}\label{tab:arms}
 \fittable{\input{generated/arms.tex}}
 \end{table}

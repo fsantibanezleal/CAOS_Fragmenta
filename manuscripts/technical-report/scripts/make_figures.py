@@ -54,9 +54,9 @@ def pipeline() -> None:
     ax.axis("off")
     ax.grid(False)
 
-    def box(x, y, w, h, text, fc="0.93", lw=0.8, bold=False):
+    def box(x, y, w, h, text, fc="0.93", lw=0.8, bold=False, fs=6.6):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=1.2", fc=fc, ec=INK, lw=lw))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=6.6, weight="bold" if bold else "normal")
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, weight="bold" if bold else "normal")
 
     def arrow(x1, y1, x2, y2, style="-"):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=7, lw=0.8, color=INK, linestyle=style))
@@ -64,7 +64,7 @@ def pipeline() -> None:
     ax.text(1, 54, "Offline lane (developer workstation)", fontsize=7.5, weight="bold")
     stages = ["ingest", "preprocess", "dataset", "features", "train", "infer", "evaluate", "export", "validate"]
     for i, s in enumerate(stages):
-        box(1 + i * 10.9, 41, 9.4, 7, s)
+        box(1 + i * 10.9, 41, 9.4, 7, s, fs=5.4)
         if i:
             arrow(1 + i * 10.9 - 1.5, 44.5, 1 + i * 10.9 - 0.1, 44.5)
     box(1, 27, 22, 8, "blastfrag 0.4.0\n(engine, PyPI)", fc="0.85", bold=True)
@@ -73,14 +73,16 @@ def pipeline() -> None:
     box(79, 27, 20, 8, "release gate\ndigests, controls", fc="0.85")
     arrow(12, 35.4, 12, 40.4)
     arrow(38, 35.4, 38, 40.4)
-    ax.text(1, 21.5, "Committed artifacts (data/derived): case artifacts, manifests, index, models files, benchmark, readiness",
-            fontsize=6.8, style="italic")
-    box(1, 12, 30, 7, "static site (GitHub Pages)", fc="0.93")
-    box(35, 12, 30, 7, "browser: closed forms in TypeScript", fc="0.93")
-    box(69, 12, 30, 7, "browser: walker over models files", fc="0.93")
-    arrow(50, 26.4, 16, 19.6)
-    arrow(50, 26.4, 50, 19.6)
-    arrow(50, 26.4, 84, 19.6)
+    box(1, 20.6, 98, 4.6, "Committed artifacts (data/derived): case artifacts, manifests, index, models files, benchmark, readiness", fc="1.0", fs=6.2)
+    arrow(12, 26.6, 12, 25.6)
+    arrow(38, 26.6, 38, 25.6)
+    arrow(64, 26.6, 64, 25.6)
+    box(1, 12, 30, 5.6, "static site (GitHub Pages)", fc="0.93")
+    box(35, 12, 30, 5.6, "browser: closed forms (TS)", fc="0.93")
+    box(69, 12, 30, 5.6, "browser: model walker", fc="0.93")
+    arrow(16, 20.2, 16, 18.2)
+    arrow(50, 20.2, 50, 18.2)
+    arrow(84, 20.2, 84, 18.2)
     ax.text(1, 6.5, "Live lanes recompute on a design the reader changes; parity tests hold them to the baked numbers.",
             fontsize=6.8)
     ax.text(1, 2.5, "Replay lane: the site reads the committed documents and computes nothing from raw data.", fontsize=6.8)
@@ -103,7 +105,7 @@ def between_site(b: dict) -> None:
     ax.set_yscale("log")
     ax.set_ylim(0.01, 1.4)
     ax.set_xticks(range(len(order)))
-    ax.set_xticklabels([f"{s}\n(n = {b['site_counts'][s]})" for s in order], fontsize=6)
+    ax.set_xticklabels([f"{s}\n(n = {b['site_counts'][s]})" for s in order], fontsize=6, rotation=30, ha="right")
     ax.set_ylabel("measured $x_{50}$ (m, log scale)")
     ax.set_title(f"{100 * share:.1f} percent of the variance of ln $x_{{50}}$ lies between the ten sites")
     save(fig, "fig-between-site")
@@ -261,11 +263,11 @@ def rock_factor(b: dict) -> None:
 def network(b: dict) -> None:
     sw = b["network_seed_sweep"]
     ws = b["network_width_sweep"]
-    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.8))
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.8), gridspec_kw={"wspace": 0.38})
     ax = axes[0]
     ax.hist(sw["r2_identity"], bins=10, color="0.7", edgecolor=INK, lw=0.5)
     ax.axvline(sw["published"], color=INK, lw=1.2, ls="--")
-    ax.text(sw["published"], ax.get_ylim()[1] * 0.92, " printed", fontsize=6.5, ha="right")
+    ax.text(sw["published"], ax.get_ylim()[1] * 0.92, " printed", fontsize=6.5, ha="right", bbox={"fc": "white", "ec": "none", "pad": 0.5})
     ax.set_xlabel("variance explained on the 12-blast hold-out")
     ax.set_ylabel(f"seeds (of {sw['n_seeds']})")
     ax.set_title("Reproduced network across seeds")
@@ -298,8 +300,8 @@ def published_draws(b: dict) -> None:
         ax.set_title(title)
         ax.set_xlabel("variance explained, 100 random 80/20 draws")
         if arm == "svr-poly":
-            ax.text(0.97, 0.9, f"held out by site: {L[arm]['supports']['all']['score']['r2_identity']:.2f}\n(off the axis)",
-                    transform=ax.transAxes, ha="right", fontsize=6.5)
+            ax.text(0.03, 0.62, f"held out by site: {L[arm]['supports']['all']['score']['r2_identity']:.2f}\n(off the axis)",
+                    transform=ax.transAxes, ha="left", fontsize=6.5)
     axes[0].set_ylabel("draws")
     axes[0].legend(frameon=False, loc="upper left")
     save(fig, "fig-published-draws")
@@ -367,7 +369,7 @@ def field(b: dict) -> None:
     fig, ax = plt.subplots(figsize=(5.4, 2.8))
     meas = [k["x50_measured_m"] for k in gf["blasts"]]
     ax.axvspan(min(meas), max(meas), color="0.85")
-    ax.text(sum(meas) / len(meas), len(arms) - 0.45, "measured range", ha="center", fontsize=6.5)
+    ax.text(sum(meas) / len(meas), -0.62, "measured range", ha="center", fontsize=6.5)
     for i, a in enumerate(arms):
         vals = [gf["predictions"][a][k["blast_id"]]["x50_m"] for k in gf["blasts"] if not gf["predictions"][a][k["blast_id"]]["abstained"]]
         ax.plot(vals, [i] * len(vals), "o", mfc="0.6", mec=INK, ms=4)

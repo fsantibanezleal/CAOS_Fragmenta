@@ -14,17 +14,24 @@ The derived diameter of Reocin underground is checked six times, since two bench
 The field set publishes its absolute pattern, and the reconstruction on its ratios agrees with the published burden, spacing, bench height and stemming to the printed precision.
 The unit trap in the uniformity index (metres over millimetres) is guarded by a test that asserts a physical band on every reconstructable blast, and the same guard fixes the degenerate control at exactly zero.
 The units of the target are checked by the data contract bounds of Table~\ref{tab:features}: a modulus of 60000 is rejected as MPa entered as GPa and is not read as an unusual rock.
+Together these checks tie the reconstruction of Section~\ref{sec:data-geometry} to the printed dimensions, on the corpus and on the field set.
+
 
 \subsection{Controls and cell counts}\label{sec:validation-cells}
 The four controls of Section~\ref{sec:controls} run on every bake and the release check fails the bake if one fails.
 The geometry control confirms that none of the geometry-needing arms answered on the six Miami blasts; the degenerate control confirms that all 13 arms refused all 6 designs (78 of 78 cells); the extrapolation control confirms that none of the \fieldNPred{} predictions on the field set is unstamped (\fieldUnstamped{} unstamped); and the positive control recovers the truth that it was given with a largest error of zero over 8 blasts.
 Over the \nCases{} cases the artifacts hold \cellsTotal{} prediction cells, of which \cellsAnswered{} are answers and \cellsAbstained{} are refusals, and every refusal carries its reason; a refusal without a reason fails the bake (Table~\ref{tab:cases}).
 The oracle scores \lsoOracle{} under every protocol and on every row set, which is the check that the scoring code is wired correctly.
+Together the four controls cover both directions of error: arms that answer where they must refuse (the degenerate, the geometry and the extrapolation controls) and an arm that must recover a truth it was given (the positive control).
+
 
 \subsection{Parity of the closed forms and the portable models}\label{sec:validation-parity}
 The closed forms exist twice, in Python for the bake and in TypeScript for the browser, and the parity test of Equation~\ref{eq:parity} compares them at every baked blast, the regression, the router and both curves over the size grid, the reconstruction and the refusals.
 The portable learned models are compared with the fixtures of the original models at all 116 shipped blasts, with more than 8000 fixtures checked, and abstentions must agree as well, including the refusal of a design whose output leaves the plausible range.
 A second test checks that every learned prediction that a case artifact replays is what the models file of that case returns, so that the replayed and the live numbers cannot come from two different fits.
+Parity is asked of numbers and of refusals alike, because a live lane that answered where the bake abstained, or the reverse, would show the reader two different products under one label.
+Section~\ref{sec:arch-lanes} describes the lanes, and this section states only what is compared.
+
 
 \subsection{Integrity of the artifacts}\label{sec:validation-integrity}
 Every artifact stores the SHA-256 of its canonical serialisation, computed without the digest field and with sorted keys,
@@ -34,3 +41,6 @@ d = \mathrm{SHA256}\bigl(\mathrm{json}_{\mathrm{sorted}}(\text{payload})\bigr),
 and the index repeats it.
 The release check re-reads every file, recomputes each digest and compares it with the file's own and the index's, compares the corpus digest with the installed engine, searches the written text for the three non-finite tokens, confirms that the withheld site of each real case is its own and that each case points at the models file of its own scope, and stops the release on any failure.
 The leakage assertion of Section~\ref{sec:arch-cases} and the five transcription defects of Section~\ref{sec:data-defects} are the two checks that protect the inputs of every score.
+The digest detects any change to the payload, down to a single digit of a single cell, because the serialisation is canonical (sorted keys and one line ending).
+It is an integrity check and not a signature: it shows that a file is the file the bake wrote, and it does not authenticate who wrote it, so the release check is the place where it is enforced.
+

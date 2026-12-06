@@ -59,6 +59,7 @@ def flags(p: dict) -> str:
 
 
 def sentence(text: str, limit: int = 96) -> str:
+    text = text.replace(" -> ", " to ")
     text = text.replace("campaign", "site").replace("Campaign", "Site")
     first = re.split(r"(?<=[.;:])\s", text.strip())[0].rstrip(".")
     if len(first) > limit:
@@ -265,11 +266,11 @@ def main() -> None:
         answered_total += ans
         abstained_total += ab
         controls = c.get("controls") or {}
-        verdict = ", ".join(f"{k.replace('_', ' ')}: {'passed' if val.get('passed') else 'FAILED'}" for k, val in controls.items()) or "none"
+        outcome = ", ".join(f"{k.replace('_', ' ')}: {'passed' if val.get('passed') else 'FAILED'}" for k, val in controls.items()) or "none"
         held = mf["held_out_site"] or "none"
         case_rows.append([
             f"\\texttt{{{esc(entry['case_id'])}}}", esc(entry["category"].replace("campaign", "site")), str(len(c["blasts"])), esc(held),
-            str(ans), str(ab), esc(verdict)])
+            str(ans), str(ab), esc(outcome)])
     m("cellsAnswered", str(answered_total))
     m("cellsAbstained", str(abstained_total))
     m("cellsTotal", str(answered_total + abstained_total))
@@ -383,7 +384,7 @@ def main() -> None:
     prow.append(["mean measured $x_{50}$"] + [num(meta[s]["mean_x50_m"]) for s in sites])
     write("per_site.tex", tabular("p{3.3cm}" + "r" * len(sites), ["Arm"] + [esc(short[s]) for s in sites], prow))
 
-    # verdict
+    # outcome
     vr = [["Blasts", str(sa["n_blasts"]), str(sg["n_blasts"])],
           ["Best learned arm", esc(NAMES[sa["best_learned_arm"]]), esc(NAMES[sg["best_learned_arm"]])],
           ["Its variance explained", num(sa["best_learned_r2_identity"]), num(sg["best_learned_r2_identity"])],
@@ -392,7 +393,7 @@ def main() -> None:
           ["Correlation of the null with the measurements", num(sa["null_pearson_r"], 2), num(sg["null_pearson_r"], 2)],
           ["Margin over the null", num(sa["margin_over_null"]), num(sg["margin_over_null"])],
           ["Criterion met", "yes" if sa["generalises_across_sites"] else "no", "yes" if sg["generalises_across_sites"] else "no"]]
-    write("verdict.tex", tabular("p{5.4cm}p{3.6cm}p{3.6cm}", ["Quantity", "Every blast", "Blasts with resolvable geometry"], vr))
+    write("outcome.tex", tabular("p{5.4cm}p{3.6cm}p{3.6cm}", ["Quantity", "Every blast", "Blasts with resolvable geometry"], vr))
 
     # published hold-out 2012
     hr = []
@@ -514,7 +515,7 @@ def main() -> None:
         kind = prop.get("type")
         if isinstance(kind, list):
             kind = " or ".join(kind)
-        kind = kind or (ref and f"\\texttt{{{brk(esc(ref))}}}") or "any"
+        kind = kind or (ref and f"\\texttt{{{brk(esc(ref)).replace("Or",'\\allowbreak{}Or')}}}") or "any"
         parts = []
         if "enum" in prop:
             parts.append("one of " + ", ".join(esc(str(x)) for x in prop["enum"]))
@@ -541,10 +542,10 @@ def main() -> None:
         for name, prop in sch["properties"].items():
             kind, cons = describe(prop, defs)
             text = sentence((prop.get("description") or defs.get(prop.get("$ref", "").split("/")[-1], {}).get("description") or "").strip()) or "--"
-            line = [f"\\texttt{{{esc(name)}}}", kind, cons, "yes" if name in required else "no", esc(text)]
+            line = [f"\\texttt{{{esc(name)}}}", kind, cons, "yes" if name in required else "no", esc(text.replace(" -> ", " to "))]
             crow2.append(line)
         contract_stats[cid] = len(crow2)
-        body = tabular(">{\\raggedright\\arraybackslash}p{2.9cm}>{\\raggedright\\arraybackslash}p{1.7cm}>{\\raggedright\\arraybackslash}p{2.4cm}c>{\\raggedright\\arraybackslash}p{4.9cm}",
+        body = tabular(">{\\raggedright\\arraybackslash}p{2.7cm}>{\\raggedright\\arraybackslash}p{2.5cm}>{\\raggedright\\arraybackslash}p{2.4cm}c>{\\raggedright\\arraybackslash}p{4.4cm}",
                        ["Field", "Type", "Constraint", "Req.", "Meaning"], crow2)
         body = "\n".join(l + " % voice-ok: schema field names and descriptions" if l.endswith("\\\\") and re.search(r"verdict|record|campaign", l, re.I) else l
                          for l in body.split("\n"))

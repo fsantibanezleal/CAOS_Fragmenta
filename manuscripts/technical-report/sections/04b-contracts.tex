@@ -9,7 +9,7 @@ Nothing is clipped anywhere, since a clipped input produces a confident predicti
 A missing input is rejected and never imputed, a missing measurement makes the row a design that every arm predicts and nothing scores, a missing pattern makes the closed-form arms abstain with the reason, and a missing rock property makes a rock-factor scheme raise.
 The producer is the ingestion module of the data pipeline and the consumers are the engine and the bake; the first contract is at its initial release, and the static site never reads it.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the blast-record contract: name, type, constraint, whether required and meaning; the bounds are the rejection bounds of the contract and not the corpus ranges.}\label{tab:contract-blast-record}
 \fittable{\input{generated/contract_blast-record.tex}}
 \end{table}
@@ -21,7 +21,7 @@ The bake writes it last, from the pipeline runner, and the application and the A
 The two versions play different roles: the application version is compared with the current product version and marks a bake stale when it is older, whereas the engine version is the pinned engine and never makes a bake stale.
 When the index is absent, the site build stops at the copy step because a site without an inventory is not published, the API answers that the document is missing, and the readiness document says so; when the application version is older than the product, the views show a note with both versions.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the case-index contract: schema constant, versions, corpus digest, case count, the entries per case, the benchmark entry and the models files.}\label{tab:contract-case-index}
 \fittable{\input{generated/contract_case-index.tex}}
 \end{table}
@@ -33,7 +33,7 @@ The manifest records budgets and a lane decision and not a measured run time, be
 The pipeline writes it and the case selector of the application reads it.
 If a manifest that the index lists is absent, the state is partial: the case selector marks that case as not available yet, the other cases work, and the API answers that the path is absent.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the case-manifest contract: identity, category, engine and application versions, seed, artifact digest, lane and its check, provenance, withheld site, training rows, controls and scoreable blasts.}\label{tab:contract-case-manifest}
 \fittable{\input{generated/contract_case-manifest.tex}}
 \end{table}
@@ -45,7 +45,7 @@ The contract is at its second major step: every reason, whether an abstention, a
 The export stage writes it, and the web and the parity tests read it.
 Every predicted cell carries either a number or a reason, non-finite floats are converted to null and the writer refuses to emit them, and a missing artifact that the index lists leaves that case with its views showing not available yet with the reason, while the API answers that the path is absent.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the case-artifact contract: digest, case description, provenance, blasts, variants, predictions per arm and blast, curves, distributions, scores, controls, geometry report and live models.}\label{tab:contract-case-artifact}
 \fittable{\input{generated/contract_case-artifact.tex}}
 \end{table}
@@ -58,7 +58,7 @@ The stacking model stores the forest and the boosting model as references to the
 Each document is stored by kind: a network stores the router and, per group, the input bounds, the target range, the width and eight weight sets; a forest and a boosting model store each tree as four arrays; and a kernel model stores the standardisation, the kernel, its parameters, the support vectors, the dual coefficients and the intercept.
 If a models file that the index lists is absent, the live lane keeps the closed-form arms and says that the fitted arms are not available yet for that scope.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the models-file contract: scope, withheld site, training rows, versions, the fitted live arms, the fixtures of the original models and the digest.}\label{tab:contract-models-file}
 \fittable{\input{generated/contract_models-file.tex}}
 \end{table}
@@ -70,7 +70,7 @@ It is produced by the benchmark stage of the pipeline and consumed by the benchm
 It is at its second major step: the abstention reason per site is a bilingual text or null.
 When it is absent those pages say not available yet with the reason and never draw an empty chart, the API answers that the document is missing, and when it is stale the views show the note.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the benchmark contract: versions, digests, seed and repetitions, the criterion, its outcome, provenance, protocols, reproductions, sweeps, sites, diagnostics and the corpus and hold-out rows.}\label{tab:contract-benchmark}
 \fittable{\input{generated/contract_benchmark.tex}}
 \end{table}
@@ -82,12 +82,12 @@ It is computed from the catalog and the repository state by the readiness module
 If it cannot be loaded at run time the views keep working and each says that readiness is unknown, and at build time its absence stops the site build.
 Rules are applied in order and the first match wins: a row whose status is active is served by a provider; an index that is absent makes the case, manifest, artifact, models and benchmark rows missing; an absent listed manifest, artifact or models file makes the row partial; an application version older than the product makes it stale; the API row is missing while the lane is dormant; and anything else is available.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Fields of the readiness contract: product version, digest of the catalog and the entries per contract.}\label{tab:contract-readiness}
 \fittable{\input{generated/contract_readiness.tex}}
 \end{table}
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{The six declared states of the missing-data vocabulary, what the frontend shows and what the API answers in each; the product has no model slot, so no row takes the training state.}\label{tab:states}
 \small
 \begin{tabular}{p{1.8cm}p{7.6cm}p{3.6cm}}
@@ -111,7 +111,7 @@ Each route that serves a document names the catalog row of that document, an unk
 The consumer test compares every response with the OpenAPI description, and a swap test runs the same assertions against a small fixture tree and against the baked tree, so that a provider can stand in for the real producer and be replaced without changing the consumer.
 The readiness document says missing for this row while the lane is dormant, and the API route for readiness reports it as available.
 
-\begin{table}[t]\centering
+\begin{table}[tbp]\centering
 \caption{Routes of the read-only API contract: path, what each serves and the status codes it answers.}\label{tab:contract-api}
 \fittable{\input{generated/contract_api.tex}}
 \end{table}
@@ -123,3 +123,5 @@ Every predicted cell carries a number or a reason, and an abstention without a r
 No non-finite float is written: the export converts them to null, the writer refuses to emit them, and the release check searches the written text for the three tokens that a browser cannot parse.
 One writer with a fixed line ending is used, so that a bake on Windows and a bake on Linux write the same bytes for the same numbers.
 The types of the web are generated from the schema files, the build fails when they are not current, and a test reads every committed document against its schema; a contract version moves with its schema by a semantic-version rule, and a check fails when a schema changes under the same version.
+A reader who consumes any artifact can therefore verify it without the engine: recompute the digest, read the number or the reason of every cell, parse the file with a strict JSON parser, and compare its version with the schema it names.
+
