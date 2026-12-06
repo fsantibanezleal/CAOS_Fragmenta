@@ -171,7 +171,7 @@ def test_deploy_place_a_pages_product_without_its_workflow_and_an_unknown_target
     assert r.returncode == 1 and "deploy-pages.yml is missing" in r.stdout, r.stdout
     (repo / "deploy" / "TARGET").write_text("both\n", encoding="utf-8")
     r = guard(repo, "check_deploy_place.py")
-    assert r.returncode == 1 and "not pages or vps" in r.stdout, r.stdout
+    assert r.returncode == 1 and "exactly one non-empty target field" in r.stdout, r.stdout
 
 
 # ---------------------------------------------------------------- check_version_coherence

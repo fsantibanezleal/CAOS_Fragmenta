@@ -429,7 +429,7 @@ def build_site(site: Path) -> None:
     """Build the copy's frontend with vite, with the installed packages linked in (left linked: the caller unlinks)."""
     frontend = site / "frontend"
     link_node_modules(frontend)
-    for args in (["copy-data.mjs"], [str(NODE_MODULES / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"], ["spa-404.mjs"]):
+    for args in (["copy-data.mjs"], [str(NODE_MODULES / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"], ["scripts/materialize-routes.mjs"]):
         r = subprocess.run([NODE, *args], cwd=frontend, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
     assert (frontend / "dist" / "index.html").is_file()

@@ -402,7 +402,7 @@ def build_and_gate(site: Path, env_extra: dict[str, str] | None = None) -> GateR
     fe_dir = site / "frontend"
     vite = fe_dir / "node_modules" / "vite" / "bin" / "vite.js"
     env = {**os.environ, **(env_extra or {})}
-    for cmd in ([NODE, "copy-data.mjs"], [NODE, str(vite), "build"], [NODE, "spa-404.mjs"]):
+    for cmd in ([NODE, "copy-data.mjs"], [NODE, str(vite), "build"], [NODE, "scripts/materialize-routes.mjs"]):
         r = subprocess.run(cmd, cwd=fe_dir, capture_output=True, encoding="utf-8", errors="replace", env=env, timeout=300)
         assert r.returncode == 0, f"{cmd[1]}: {r.stdout[-1500:]}{r.stderr[-1500:]}"
     assert not listening(), f"port {PORT} is already in use"

@@ -41,6 +41,8 @@ export interface Layout {
 /** Pixels between two points of the prediction scene that would otherwise lie on each other. */
 const NUDGE = 20;
 const cm = (m: number) => m * 100;
+/** A coordinate of an SVG path: one decimal, always a point (a path is not read in a locale). */
+const pt = (v: number) => String(Math.round(v * 10) / 10);
 const t = (lang: Lang, en: string, es: string) => (lang === 'es' ? es : en);
 
 /** Round a maximum up to a tick step of 1, 2 or 5 times a power of ten. */
@@ -370,7 +372,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
 
   if (step === 'distribute') {
     const yTicks = [0, 25, 50, 75, 100];
-    const path = (c: (typeof data.curves)[number]) => c.sizesM.map((s, k) => `${k === 0 ? 'M' : 'L'}${xOf(s * 1000).toFixed(1)} ${yOf(c.passing[k] * 100).toFixed(1)}`).join('');
+    const path = (c: (typeof data.curves)[number]) => c.sizesM.map((s, k) => `${k === 0 ? 'M' : 'L'}${pt(xOf(s * 1000))} ${pt(yOf(c.passing[k] * 100))}`).join('');
     const spots = data.curves.map((c) => layout.anchors[`${c.id}:cursor`]);
     return frame(
       t(lang, `Cumulative size distribution of blast ${data.repBlastId}: the percent of the muckpile passing each size, in millimetres on a log axis, for three curve shapes.`, `Distribución acumulada de tamaños del tiro ${data.repBlastId}: el porcentaje del material que pasa cada tamaño, en milímetros en eje logarítmico, para tres formas de curva.`),

@@ -39,6 +39,7 @@
 .fr-story-curve.on { stroke-width: 3.5; opacity: 1; }
 .fr-story-curvedot { stroke: var(--color-bg); stroke-width: 2; }
 
+.fr-story-key { pointer-events: none; }
 .fr-story-evidence { display: grid; align-content: start; gap: .55rem; }
 .fr-story-evidence h2 { margin: 0; font-size: 1.05rem; }
 .fr-story-evidence p { margin: 0; color: var(--color-fg-subtle); }
