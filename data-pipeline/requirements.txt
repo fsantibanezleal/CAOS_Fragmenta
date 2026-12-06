@@ -1,0 +1,3 @@
+# The pipeline lane: the bake, pinned once in the root file so the bake, CI and this folder install one set of versions
+# (the template keeps a copy here; this product keeps one pin list, and the layout item L21 finds this file).
+-r ../requirements-precompute.txt

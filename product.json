@@ -59,5 +59,14 @@
     "blastfrag.datasets.compute_dataset_digest",
     "blastfrag.has_absolute_geometry",
     "pipeline.model.blasts.apply_variant"
-  ]
+  ],
+  "showcase": {
+    "story_routes": [
+      "/story/measure",
+      "/story/predict",
+      "/story/distribute",
+      "/story/decide"
+    ]
+  },
+  "manuscripts": []
 }
