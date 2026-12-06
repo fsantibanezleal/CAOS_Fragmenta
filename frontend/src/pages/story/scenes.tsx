@@ -132,7 +132,7 @@ export function layoutOf(step: StepId, data: StoryData, selected: string, cursor
 
   const rows = orderedArms(data);
   const labelW = Math.min(168, Math.round(width * 0.3));
-  const plot = { x0: labelW + 10, x1: width - 28, y0: 22, y1: height - 40 };
+  const plot = { x0: labelW + 10, x1: width - 28, y0: 22, y1: height - 62 };
   const xOf = (v: number) => plot.x0 + ((clampScore(v) - SCORE_DOMAIN[0]) / (SCORE_DOMAIN[1] - SCORE_DOMAIN[0])) * (plot.x1 - plot.x0);
   const yOf = (i: number) => plot.y0 + ((i + 0.5) / rows.length) * (plot.y1 - plot.y0);
   rows.forEach((row, i) => {
@@ -457,16 +457,16 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         return <Hit key={row.id} id={row.id} chosen={row.id === choice} label={label} onSelect={onSelect} x={(plot.x0 + plot.x1) / 2} y={yOf(i)} w={plot.x1 - plot.x0 - 8} h={Math.max(10, Math.min(24, pitch - 2))} />;
       })}
       <g aria-hidden="true" className="fr-story-key">
-        <circle className="fr-story-dot" cx={plot.x0 + 8} cy={plot.y1 + 28} r={5} />
-        <text className="fr-story-note" x={plot.x0 + 18} y={plot.y1 + 32}>
+        <circle className="fr-story-dot" cx={plot.x0 + 8} cy={plot.y1 + 36} r={5} />
+        <text className="fr-story-note" x={plot.x0 + 18} y={plot.y1 + 40}>
           {t(lang, 'site held out', 'sitio retenido')}
         </text>
-        <circle className="fr-story-open" cx={plot.x0 + 112} cy={plot.y1 + 28} r={5} />
-        <text className="fr-story-note" x={plot.x0 + 122} y={plot.y1 + 32}>
+        <circle className="fr-story-open" cx={plot.x0 + 112} cy={plot.y1 + 36} r={5} />
+        <text className="fr-story-note" x={plot.x0 + 122} y={plot.y1 + 40}>
           {t(lang, 'random split', 'partición al azar')}
         </text>
       </g>
-      <AxisTitle plot={plot} x={String((plot.x0 + plot.x1) / 2 + 60)} y={String(plot.y1 + 32)}>
+      <AxisTitle plot={plot} y={String(plot.y1 + 56)}>
         {t(lang, 'Variance explained about the identity line', 'Varianza explicada respecto a la identidad')}
       </AxisTitle>
     </>,
