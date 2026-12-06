@@ -7,7 +7,7 @@ then built against the fixed catalog rows.
 - **Routes.** The product uses the shell's standard routes (`frontend/src/routes.ts`): the landing at `/` opens the
   Introduction, the App is at `/app`, the five documentation pages follow. The product's own focus page is gone: the
   App passes `focus` to the shell's workbench, and an old `/focus/<id>` link forwards to `/app?case=<id>&focus=1`.
-  A static host answers that old path with 404 and the app, which then forwards (`frontend/spa-404.mjs`).
+  A static host answers that old path with 404 and the app, which then forwards (the build's `frontend/scripts/materialize-routes.mjs`).
 - **Executive view.** `content/executive.json` and three SVG files under `frontend/public/executive/`; the
   Introduction has two top-level views, the executive one first and the technical one with its five areas.
 - **Pages.** The Methodology, Implementation, Experiments and Benchmark pages are shell documentation pages with
