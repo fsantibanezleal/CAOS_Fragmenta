@@ -22,6 +22,7 @@ from pathlib import Path
 import blastfrag as bf
 
 from .. import __version__, reasons
+from ..core import units_gate
 from ..core.jsonio import write_json
 from .export import digest, validate_document
 
@@ -355,4 +356,5 @@ def _serialisable(value):
 def write(root: Path, payload: dict) -> tuple[Path, int]:
     path = root / "benchmark.json"
     validate_document("benchmark", payload, where="benchmark.json")
+    units_gate.assert_clean(units_gate.benchmark_problems(payload, units_gate.engine_bounds()))
     return path, write_json(path, payload)

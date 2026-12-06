@@ -13,6 +13,7 @@ from pathlib import Path
 
 import blastfrag as bf
 
+from ..core import units_gate
 from .export import digest
 
 __all__ = ["ValidationReport", "run"]
@@ -41,6 +42,9 @@ def run(root: Path) -> ValidationReport:
             f"{index.get('corpus_digest')} against {bf.datasets.DATASET_DIGEST}"
         )
 
+    # The units gate (GUIDE R-B3): every shipped prediction is a size in the observable. It runs here over what is on
+    # disk as well as in the bake, so a cell baked before the gate existed cannot survive.
+    bounds = units_gate.engine_bounds()
     controls = {"passed": 0, "failed": 0}
     lanes: dict[str, int] = {}
     total_bytes = 0
@@ -64,6 +68,7 @@ def run(root: Path) -> ValidationReport:
                 )
         payload = json.loads(raw)
         stored = payload.pop("digest", None)
+        problems += [f"units gate: {p}" for p in units_gate.case_problems(payload, bounds, where=case_id)]
         if stored != digest(payload):
             problems.append(f"{case_id}: content digest does not match, the artifact was edited")
         if stored != entry.get("digest"):
@@ -116,6 +121,7 @@ def run(root: Path) -> ValidationReport:
                     problems.append(f"benchmark: contains {token}, which no browser can parse")
             payload = json.loads(raw)
             stored = payload.pop("digest", None)
+            problems += [f"units gate: {p}" for p in units_gate.benchmark_problems(payload, bounds)]
             if stored != digest(payload):
                 problems.append("benchmark: content digest does not match, the artifact was edited")
             if stored != bench_entry.get("digest"):
@@ -138,6 +144,7 @@ def run(root: Path) -> ValidationReport:
                 problems.append(f"models/{scope}: contains {token}, which no browser can parse")
         payload = json.loads(raw)
         stored = payload.pop("digest", None)
+        problems += [f"units gate: {p}" for p in units_gate.models_problems(payload, bounds, where=f"models/{scope}")]
         if stored != digest(payload) or stored != entry.get("digest"):
             problems.append(f"models/{scope}: digest does not match its content or its index entry")
         model_bytes += path.stat().st_size
@@ -165,6 +172,7 @@ def run(root: Path) -> ValidationReport:
             "engine_version": index.get("engine_version"),
             "model_scopes": len(listed),
             "model_bytes": model_bytes,
+            "units_gate": "inside the observed range widened by one range",
             "app_version": index.get("app_version"),
         },
     )

@@ -31,6 +31,7 @@ from pathlib import Path
 import blastfrag as bf
 
 from .. import __version__
+from ..core import units_gate
 from ..core.jsonio import write_json
 from .export import _serialisable, digest, validate_document
 from .train import TrainedArms
@@ -132,6 +133,9 @@ def build(trained: TrainedArms) -> dict:
 def write(root: Path, payload: dict) -> tuple[Path, int]:
     path = root / "models" / f"{payload['scope']}.json"
     validate_document("models-file", payload, where=f"models/{payload['scope']}.json")
+    units_gate.assert_clean(
+        units_gate.models_problems(payload, units_gate.engine_bounds(), where=f"models/{payload['scope']}")
+    )
     return path, write_json(path, payload, compact=True)
 
 
