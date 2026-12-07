@@ -100,5 +100,5 @@ The error of the correction-free anchor, $g\equiv0$, is computed on the same fol
 
 \paragraph{Cost and measured outcome.}
 One fit needs one inner pooled fit per training site and, in each inner fold, a boosted fit for each family of settings, so the nested search dominates the cost of the arm; the module is \texttt{blastfrag.residual} of the engine \engineVersionShort{}, and its criterion, with digest \texttt{\resDigest}, was fixed in advance of the first scored run.
-The criterion is not met when the score of the learner is not $0.05$ above the best arm of the Kuznetsov family scored on the same blasts and the site-resampled 95 percent interval of the difference includes zero, on both row sets.
+The learner is refuted when its score is not $0.05$ above the best arm of the Kuznetsov family scored on the same blasts and the site-resampled 95 percent interval of the difference includes zero, on both row sets.
 The learner scores \resScoreGeom{} against \resBest{} for \resBestArm{}, a difference of \resDiff{} with an interval from \resDiffLo{} to \resDiffHi{}, on both row sets, so it is refuted: the within-site response is not learnable from ten sites with these inputs (Table~\ref{tab:criteria}).

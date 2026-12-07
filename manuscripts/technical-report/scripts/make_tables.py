@@ -68,6 +68,8 @@ def sentence(text: str, limit: int = 96) -> str:
     first = re.split(r"(?<=[.;:])\s", text.strip())[0].rstrip(".")
     if len(first) > limit:
         first = first[: limit].rsplit(" ", 1)[0]
+        if first.count("(") > first.count(")"):
+            first = first[: first.rfind("(")].rstrip(" ,")
     return first
 
 
@@ -105,6 +107,18 @@ def main() -> None:
     fx_ = [A.load("models/" + f_.name)["fixtures"] for f_ in sorted((A.DERIVED / "models").glob("*.json"))]
     m("nFixtureValues", f"{sum(len(v_) for x_ in fx_ for v_ in x_['expected'].values()):,}".replace(",", "{,}"))
     m("nShippedBlasts", str(len(fx_[0]["inputs"])))
+    sm_ = b["site_meta"]
+    lo_s = min(sm_, key=lambda k_: sm_[k_]["mean_x50_m"])
+    hi_s = max(sm_, key=lambda k_: sm_[k_]["mean_x50_m"])
+    m("siteMeanMin", num(sm_[lo_s]["mean_x50_m"], 2))
+    m("siteMeanMinName", lo_s)
+    m("siteMeanMax", num(sm_[hi_s]["mean_x50_m"], 2))
+    m("siteMeanMaxName", hi_s)
+    m("corpusMeanSize", num(sum(v_["mean_x50_m"] * v_["n_blasts"] for v_ in sm_.values()) / sum(v_["n_blasts"] for v_ in sm_.values()), 2))
+    sizes_ = [p_.stat().st_size for p_ in (A.DERIVED / "models").glob("*.json")]
+    m("modelFileKBMin", num(min(sizes_) / 1000, 0))
+    m("modelFileKBMax", num(max(sizes_) / 1000, 0))
+    m("nModelsArms", str(len(A.load("models/" + sorted(p_.name for p_ in (A.DERIVED / "models").glob("*.json"))[0])["arms"])))
     m("nDerivedJson", str(sum(1 for _ in A.DERIVED.rglob("*.json"))))
     m("nDraws", str(b["n_repeats"]))
     m("nBoot", str(b["n_boot"]))
@@ -398,6 +412,11 @@ def main() -> None:
     for arm in ps_arms:
         ps = L[arm]["per_site"]
         prow.append([esc(NAMES[arm])] + ["--" if ps[s].get("rmse_m") is None else num(ps[s]["rmse_m"]) for s in sites])
+    for s_, tag_ in (("Akdaglar", "Akdaglar"), ("Murgul", "Murgul")):
+        cand_ = {a_: L[a_]["per_site"][s_]["rmse_m"] for a_ in ps_arms if a_ not in ("null", "published-regression") and L[a_]["per_site"][s_].get("rmse_m") is not None}
+        best_ = min(cand_, key=cand_.get)
+        m(f"lowestSite{tag_}Arm", NAMES[best_])
+        m(f"lowestSite{tag_}Value", num(cand_[best_]))
     prow.append(["mean measured $x_{50}$"] + [num(meta[s]["mean_x50_m"]) for s in sites])
     write("per_site.tex", tabular("p{3.3cm}" + "r" * len(sites), ["Arm"] + [esc(short[s]) for s in sites], prow))
 
@@ -466,6 +485,7 @@ def main() -> None:
         lrow.append([esc(NAMES[arm]), str(len(pairs)), num(1 - sse / sst2), num(mae), num(math.exp(mae), 2)])
         m(f"logR{STEM[arm]}", num(1 - sse / sst2))
         m(f"logMae{STEM[arm]}", num(mae))
+        m(f"logFactor{STEM[arm]}", num(math.exp(mae), 2))
     write("logspace.tex", tabular("lrrrr", ["Arm", "Rows scored", "Variance explained of $\\ln x_{50}$", "Mean absolute error of $\\ln x_{50}$", "Typical factor $e^{\\mathrm{MAE}}$"], lrow))
 
     # importance

@@ -1,7 +1,7 @@
 \section{Experimental protocol}\label{sec:protocol}
 The experiment answers one question: what is the prediction of a method worth at a mine that the method has not seen.
-Every method of Section~\ref{sec:methods} runs on the same \nBlasts{} rows under three splitting protocols, each scored with the same metric, and the learned arms use only the settings of their sources, so that the protocol and not the tuning is what differs between them.
-No hyperparameter of this work was tuned on any test score, and every arm takes the published setting of its source (Sections~\ref{sec:network} to~\ref{sec:stacking}).
+Every method of Section~\ref{sec:methods} runs on the same \nBlasts{} rows under three splitting protocols, each scored with the same metric, and the learned arms use only the settings of their sources or settings declared in the engine, so that the protocol and not the tuning is what differs between them.
+No hyperparameter of this work was tuned on any test score: the arms of Sections~\ref{sec:network} to~\ref{sec:stacking} take the published setting of their source, the Gaussian process and the residual learner choose among declared settings by validation grouped by site inside the training rows, and the quantile model and the pooled rock factor take one declared setting (Sections~\ref{sec:gp} to~\ref{sec:residual-method}).
 
 \subsection{Metrics}\label{sec:protocol-metrics}
 For measured sizes $y_i$ and predictions $\hat y_i$ over the scored rows, the primary statistic is the variance explained about the identity line,
@@ -21,7 +21,7 @@ The two statistics are carried side by side on every score, together with the er
 \begin{equation}\label{eq:errors}
 \mathrm{RMSE} = \sqrt{\frac1n\sum_i (y_i-\hat y_i)^2},\qquad \mathrm{MAPE} = \frac{100}{n}\sum_i \left|\frac{y_i-\hat y_i}{y_i}\right|,
 \end{equation}
-where the error per site is read next to the mean measured size of the site, because an error of 0.1 m means something different at Miami, where the mean is 0.08 m, and at Reocin, where it is 0.62 m.
+where the error per site is read next to the mean measured size of the site, because an error of 0.1 m means something different at Miami, where the mean is \siteMeanMin{} m, and at Reocin, where it is \siteMeanMax{} m.
 Abstentions are counted and not scored: an arm abstains where no absolute geometry exists, on every blast for the router (it predicts a group and not a size), where a group has too few training rows, where its output leaves the plausible range of 0.001 to 3 m, and on every degenerate design.
 Each abstention carries its reason in the artifact, an abstention is excluded from the score of its arm and is reported beside it, and over the \nCases{} cases of the application \cellsAbstained{} of \cellsTotal{} arm-by-blast cells abstain (Section~\ref{sec:validation-cells}).
 
@@ -152,7 +152,7 @@ The outcomes are applied by the benchmark whatever the numbers are, a method tha
 The closed-form arms need an absolute geometry and the Miami site publishes none, so they abstain on its six blasts.
 Comparing a closed-form score over 91 blasts with a learned score over 97 compares different denominators.
 Every pooled score and the criterion are therefore reported on both row sets: the set \texttt{all} holds the \nBlasts{} corpus blasts and the set \texttt{geometry} holds the \nGeom{} blasts whose pattern geometry is resolvable, which are the rows that every arm can answer.
-The six blasts that separate the sets are the Miami site, the finest fragments in the corpus (mean 0.080 m against a corpus mean of about 0.30 m), where the tree models make some of their largest errors.
+The six blasts that separate the sets are the Miami site, the finest fragments in the corpus (mean \siteMeanMin{} m against a corpus mean of \corpusMeanSize{} m), where the tree models make some of their largest errors.
 When the outcome of the criterion differs between the row sets, the report states that it depends on the row set and does not choose one; in the benchmark of this report it does not.
 The two sets are nested, since every one of the geometry blasts is also in the set all, so a difference between the two columns is attributable to the six Miami blasts alone.
 The tables of results carry both columns side by side so that the choice of a denominator never falls to the reader.
@@ -175,7 +175,7 @@ In-sample corpus & coefficients fitted by the source on these 97 blasts, so no s
 Router in sample & fits its own parameters per split but chooses the stiffness group with the published router & refitted regression, published network \\
 Site constant & reads a constant derived from the held-out site itself & Kuznetsov with the site factor \\
 Shared mean size & a curve shape around another arm's mean size, left out of the benchmark and counted once through the Kuznetsov arm & Kuz-Ram, Swebrec, crush-zone \\
-None & everything used is fitted on the training rows of the fold & transferred factor, both kernels, forest, boosting, stacking \\
+None & everything used is fitted on the training rows of the fold & transferred factor, both kernels, forest, boosting, stacking, Gaussian process, quantile boosting, pooled rock factor, residual learner \\
 \bottomrule
 \end{tabular}
 \end{table}

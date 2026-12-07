@@ -71,7 +71,7 @@ The quantile model is the narrowest and misses the nominal level by the most; th
 The residual learner has exactly the width of the pooled arm because the engine moves the pooled predictive distribution to the new point and keeps its limits relative to the median, so its interval carries no information of its own about the correction.
 Where a predictive distribution exists the continuous ranked probability score separates the arms little: \gpCrps{} for the Gaussian process, \poolCrps{} for the pooled rock factor and \resCrps{} for the residual learner.
 Under random 80/20 splits every interval covers more than it does held out by site (\gpRandCov{}, \qbRandCov{}, \poolRandCov{} and \resRandCov{} in the order above), which is the same loss of transfer that the point scores show, now visible in the calibration.
-The coverages are fractions of \nGeom{} blasts in ten sites and the blasts of a site share their rock, so a coverage is not a probability that a user at a new mine should read as one; the distance between a coverage of \qbCov{} and one of \poolCov{} is a few blasts.
+The coverages are fractions of \nGeom{} blasts in \poolNSites{} sites and the blasts of a site share their rock, so a coverage is not a probability that a user at a new mine should read as one; the distance between a coverage of \qbCov{} and one of \poolCov{} is a few blasts.
 
 \begin{table}[tbp]\centering
 \caption{The four arms that return a 90 percent interval on the three protocols: coverage held out by site on the blasts with geometry, mean log width of the interval, continuous ranked probability score of the predictive law (a dash where the arm returns two limits and no distribution), and the coverage under random 80/20 splits and under deduplicated splits.}\label{tab:interval-arms}
@@ -122,11 +122,11 @@ The reading the engine records is that the response inside a site is not learnab
 
 \subsection{Errors by held-out site}\label{sec:results-per-site}
 Table~\ref{tab:per-site} gives the root-mean-square error of each arm on each site that it did not see, and Figure~\ref{fig:per-site} shades it.
-The error is read against the mean size of the site, which ranges from 0.08 m at Miami to 0.62 m at Reocin, and against the null, whose error is \rmseNull{} m over all rows.
+The error is read against the mean size of the site, which ranges from \siteMeanMin{} m at \siteMeanMinName{} to \siteMeanMax{} m at \siteMeanMaxName{}, and against the null, whose error is \rmseNull{} m over all rows.
 The two Reocin sites, the coarsest in the corpus, are where the clamp of the network bites, and the Murgul site is where the boosting model and the stack make their largest held-out error, about six times the error of the null on that site.
 The refitted regression fails at two sites by more than a metre (Murgul and Reocin-UG), where its group fit extrapolates, and the polynomial kernel fails at Reocin-UG by more than a metre for the same reason.
 The published regression has the lowest error nearly everywhere because it was fitted on these rows.
-Apart from the published regression, the Kuznetsov arms have the lowest error at Akdaglar and Murgul, and the site-factor arm has its highest error at Dongri-Buzurg, the weakest rock and the lowest recovered rock factor.
+Apart from the published regression, the lowest error at Akdaglar belongs to the \lowestSiteAkdaglarArm{} (\lowestSiteAkdaglarValue{} m) and at Murgul to the \lowestSiteMurgulArm{} (\lowestSiteMurgulValue{} m), and the site-factor arm has its highest error at Dongri-Buzurg, the weakest rock and the lowest recovered rock factor.
 
 \begin{table}[tbp]\centering
 \caption{Root-mean-square error in metres of each arm on each held-out site, with the mean measured size of the site; a dash is an abstention.}\label{tab:per-site}
@@ -173,16 +173,16 @@ Figure~\ref{fig:published-draws} places the single published figures of the stac
 
 \subsection{Log-space scores, abstentions and importance}\label{sec:results-diagnostics}
 Variance explained of the size itself is dominated by the coarse sites, so Table~\ref{tab:logspace} scores the logarithm of the size.
-In that space the published regression explains \logRPubReg{} and has a typical error factor of $e^{0.180}$, about 1.20, the Kuznetsov arms explain \logRKuzSite{}, \logRKuzTransfer{} and \logRKuzCapped{}, and every other learned arm is below the null at \logRNull{} or close to it, the boosting model at \logRBoost{} with a mean absolute error of \logMaeBoost{} against \logMaeNull{} for the null.
+In that space the published regression explains \logRPubReg{} and has a typical error factor of \logFactorPubReg{}, the Kuznetsov arms explain \logRKuzSite{}, \logRKuzTransfer{} and \logRKuzCapped{}, and every other learned arm is below the null at \logRNull{} or close to it, the boosting model at \logRBoost{} with a mean absolute error of \logMaeBoost{} against \logMaeNull{} for the null.
 Every learned arm other than the published regression has a negative score in logarithmic space, so the loss of transfer is not an artifact of the coarse sites dominating the sum of squares.
 
 Abstentions are counted and not scored.
-Under whole-site hold-out the arms abstain on the following numbers of blasts: the router on \abstRouter{} (every blast, by construction), the polynomial kernel on \abstSvrPoly{}, each Kuznetsov arm on \abstKuzSite{} (the six Miami blasts), the refitted regression on \abstRefReg{} and the radial kernel on \abstSvrRbf{}; the null, the oracle, the forest, the boosting model, the stack, the published regression and the published network abstain on none.
+Under whole-site hold-out the arms abstain on the following numbers of blasts: the router on \abstRouter{} (every blast, by construction), the polynomial kernel on \abstSvrPoly{}, each Kuznetsov arm, the pooled rock factor and the residual learner on \abstKuzSite{} (the six Miami blasts), the refitted regression on \abstRefReg{} and the radial kernel on \abstSvrRbf{}; the null, the oracle, the forest, the boosting model, the stack, the Gaussian process, quantile boosting, the published regression and the published network abstain on none.
 The outlier screen, an isolation forest on the seven inputs and the logarithm of the size with the contamination set to the share flagged in a 2025 study of a superset of this corpus (5 of 105)~\cite{liu2008,huan2025}, flags \nFlagged{} blasts (\flaggedIds{}); the screen is reported and is not applied as a filter, because a blast that is unusual within ten sites is the kind that a model meets at an eleventh.
 Table~\ref{tab:importance} gives the importance of each input: for the forest and the boosting model, the modulus carries \impRFE{} and \impXGBE{}, and under resampling of held-out sites the modulus share stays the largest for the forest, the boosting model and the published regression.
 
 \begin{table}[tbp]\centering
-\caption{Number of blasts on which each arm abstains under whole-site hold-out: the router on every blast because it predicts a group, the closed-form arms on the six blasts without geometry, and the arms that refuse a prediction outside the plausible size range.}\label{tab:abstentions}
+\caption{Number of blasts on which each arm abstains under whole-site hold-out: the router on every blast because it predicts a group, the closed-form arms and the two arms built on the pooled rock factor on the six blasts without geometry, and the arms that refuse a prediction outside the plausible size range.}\label{tab:abstentions}
 \small
 \begin{tabular}{lr}
 \toprule
@@ -192,10 +192,12 @@ group router & \abstRouter{} \\
 Kuznetsov, site rock factor & \abstKuzSite{} \\
 Kuznetsov, transferred rock factor & \abstKuzTransfer{} \\
 Kuznetsov, capped at block & \abstKuzCapped{} \\
+partially pooled rock factor & \abstPooled{} \\
+site-centred residual learner & \abstResid{} \\
 refitted regression & \abstRefReg{} \\
 SVR, radial kernel & \abstSvrRbf{} \\
 SVR, polynomial kernel & \abstSvrPoly{} \\
-published regression, published network, random forest, boosting, stacking, null, oracle & 0 \\
+published regression, published network, random forest, boosting, stacking, Gaussian process, quantile boosting, null, oracle & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}

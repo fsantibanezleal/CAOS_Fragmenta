@@ -27,10 +27,10 @@ The reproduced network is not claimed to refute the published score, because unr
 
 \paragraph{The two proposed methods and the two added arms.}
 The pooled rock factor assumes that the site rock factors are exchangeable given their modulus, an assumption that the two Reocin sites and the omitted measurement operator can violate, and its posterior of the spreads is the one of \poolNSites{} sites, so its interval is wide (a factor of \poolWidthFactor{} between its limits) because the data allow no narrower one.
-The residual learner is judged on ninety-one blasts of nine sites and its search runs over \resNSettings{} declared settings only; a refutation on ten sites is a statement about this corpus and not about the idea of a within-site correction.
+The residual learner is judged on \nGeom{} blasts of \poolNSites{} sites and its search runs over \resNSettings{} declared settings only; a refutation on ten sites is a statement about this corpus and not about the idea of a within-site correction.
 The criteria of both were written before the methods were scored and are pinned by digests, but the choice of the 0.02, 0.05 and 0.80 thresholds is the work's own, and a reader who would draw the thresholds elsewhere can read every measured value in Table~\ref{tab:criteria}.
 The Gaussian process and the quantile boosting model are one declared configuration each: the quantile model is not tuned, and the process chooses among five kernels by validation that is grouped by site inside the training rows, so a better configuration for this corpus may exist and was not searched for.
-The coverages are fractions of a few dozen blasts of ten sites whose blasts share their rock, so a difference of a few hundredths between two coverages is within what the sites allow.
+The coverages are fractions of \nGeom{} blasts of \poolNSites{} sites whose blasts share their rock, so a difference of a few hundredths between two coverages is within what the sites allow.
 
 \paragraph{Threats to validity.}
 Internally, the reproductions use published settings and the engine reads of ambiguous sources (the strength exponent, the stacking mechanism and the second parameter set of the single learners) are documented; externally, the conclusion about transfer holds for this corpus and for these parameterisations and is not a statement about all learned predictors or about mines unlike these ten; by construction, variance explained about the identity line is dominated by the coarse sites, which the log-space scores of Table~\ref{tab:logspace} address.
