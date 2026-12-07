@@ -69,7 +69,7 @@ and the bake asserts Equation~\ref{eq:withhold} for every case.
 \For{each site $s$} \State fit the arm on the rows with $s(i)\neq s$ \State predict the rows with $s(i)=s$; record abstentions with reasons
 \EndFor
 \State $R^2_{\mathrm{LOSO}} \gets$ Equation~\ref{eq:loso} over all answered out-of-fold predictions
-\For{$k=1,\dots,B$} \State draw ten sites with replacement \State $\mathcal{S}^{*}_k \gets$ all out-of-fold predictions of each drawn site, a site drawn twice counted twice \State $r_k \gets R^2_{\mathrm{LOSO}}(\mathcal{S}^{*}_k)$ \Comment{no refitting}
+\For{$k=1,\dots,B$} \State draw as many sites as have scored blasts, with replacement \State $\mathcal{S}^{*}_k \gets$ all out-of-fold predictions of each drawn site, a site drawn twice counted twice \State $r_k \gets R^2_{\mathrm{LOSO}}(\mathcal{S}^{*}_k)$ \Comment{no refitting}
 \EndFor
 \State \Return $R^2_{\mathrm{LOSO}}$ and the 2.5th and 97.5th percentiles of $\{r_k\}$
 \end{algorithmic}
@@ -146,6 +146,8 @@ and the residual learner is refuted on a row set when its score does not exceed 
 \Delta<0.05-\epsilon\quad\text{and}\quad \ell\le0\le u,\qquad \Delta=R^2_{\mathrm{id}}(\text{residual})-\max_{a\in\mathcal F}R^2_{\mathrm{id}}(a),
 \end{equation}
 where $\mathcal F$ is the set of the three Kuznetsov arms and $[\ell,u]$ the interval of the difference on the same blasts.
+The second condition of Equation~\ref{eq:clause-residual} has a property that a reader must know: the stored criterion says that the residual learner is refuted only when its interval of the difference includes zero, so a learner whose interval lies wholly below zero, a significant loss against the best Kuznetsov arm, is returned as not refuted by the pinned clause.
+Such a result is a loss and must be read as one; on this bake the interval of the difference, \resDiffLo{} to \resDiffHi{}, includes zero and the clause refutes the method.
 The outcomes are applied by the benchmark whatever the numbers are, a method that fails is not retuned after the run, and the clause, the measured value and the threshold are the result of Section~\ref{sec:results-proposed}.
 
 \subsection{Two row sets}\label{sec:protocol-rowsets}

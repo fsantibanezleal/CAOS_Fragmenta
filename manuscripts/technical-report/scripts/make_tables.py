@@ -208,6 +208,19 @@ def main() -> None:
     m("pubPolyMedian", num(pub["svr-poly"]["median_draw"]))
     m("pubPolyShare", f"{round(100 * pub['svr-poly']['share_of_draws_below'])}")
     m("nLearned", str(v["n_learned_arms"]))
+    # full ranges over the published learned arms (the proposed residual learner is reported apart)
+    pub_learned = [a for a in prov if prov[a].get("tier") == "learned" and a != "site-centred-residual"]
+    rnd_med = {a: R[a]["repeats"]["median"] for a in pub_learned}
+    lso_all = {a: L[a]["supports"]["all"]["score"]["r2_identity"] for a in pub_learned}
+    m("nPubLearned", str(len(pub_learned)))
+    m("pubRndMin", num(min(rnd_med.values())))
+    m("pubRndMinArm", NAMES[min(rnd_med, key=rnd_med.get)])
+    m("pubRndMax", num(max(rnd_med.values())))
+    m("pubRndMaxArm", NAMES[max(rnd_med, key=rnd_med.get)])
+    m("pubLsoMax", num(max(lso_all.values())))
+    m("pubLsoMaxArm", NAMES[max(lso_all, key=lso_all.get)])
+    m("pubLsoMin", num(min(lso_all.values())))
+    m("pubLsoMinArm", NAMES[min(lso_all, key=lso_all.get)])
     # arms with an interval above zero, in-sample excluded
     m("nAboveZero", str(len(v["arms_with_interval_above_zero"])))
     m("nLearnedArms", str(v["n_learned_arms"]))
@@ -673,6 +686,7 @@ def main() -> None:
         m(f"kshotN{KN[k]}", str(int(row["pooled"]["n_scored"])))
         m(f"kshotSitePool{KN[k]}", num(ks["median_site_mae_log"][str(k)]["pooled"]))
         m(f"kshotSiteComp{KN[k]}", num(ks["median_site_mae_log"][str(k)]["comparator"]))
+    m("poolGainBlasts", num(round(pc["k3_gain"]["transfer_k0_median_site_mae_log"], 3) - round(ks["median_site_mae_log"]["3"]["comparator"], 3)))
     m("kshotDraws", str(ks["n_draws"]))
     m("kshotSeed", str(ks["seed"]))
     m("poolPriorTau", num(ks["s_tau"], 2))

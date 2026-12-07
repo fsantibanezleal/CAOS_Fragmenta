@@ -35,3 +35,21 @@ A fit costs three boosted models of $M$ trees of depth two on $n$ rows of seven 
 The levels, the number of trees, the depth, the learning rate and the leaf size are constants of the engine's class \texttt{QuantileBoosting}, listed in Appendix~\ref{sec:app-parameters}; the module is \texttt{blastfrag.learned} of the engine \engineVersionShort{}.
 The arm abstains with a stated reason when fewer than ten measured blasts are available.
 Under whole-site hold-out on the \nGeom{} blasts with geometry the arm scores \qbScoreGeom{} with a site-resampled 95 percent interval from \qbGeomLo{} to \qbGeomHi{}, and its 90 percent interval covers \qbCov{} of the held-out blasts with a mean log width of \qbWidth{} (Section~\ref{sec:results-intervals}); the interval is the narrowest of the four arms that return one, and it covers less than the nominal 0.90.
+
+Algorithm~\ref{alg:quantile} states the fit and the interval of the quantile arm.
+
+\begin{algorithm}[t]
+\caption{Quantile gradient boosting: three models on the logarithm of the size.}\label{alg:quantile}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes
+\Ensure three fitted models, one per level; a point and a 90 percent interval
+\If{there are fewer than ten measured rows} \State refuse to fit
+\EndIf
+\State standardise each input by the mean and the standard deviation of the training rows; take $y=\ln x_{50}$
+\For{each level $\alpha\in\{0.05,0.5,0.95\}$}
+  \State fit boosted trees under the pinball loss of Equation~\ref{eq:pinball}: $150$ trees of depth $2$, learning rate $0.05$, at least $5$ rows per leaf, seed $0$
+\EndFor
+\State to predict, evaluate the three models at the standardised blast; let $\ell$ and $u$ be the smallest and the largest of the three values and $m$ the median model
+\State return $e^{m}$ with the interval $[e^{\ell},e^{u}]$ (Equation~\ref{eq:quantile-interval}), so that crossed levels never exclude the point; no distribution is returned
+\end{algorithmic}
+\end{algorithm}

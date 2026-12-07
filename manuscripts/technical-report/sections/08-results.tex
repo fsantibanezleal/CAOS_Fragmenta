@@ -70,7 +70,7 @@ Held out by site on the \nGeom{} blasts with geometry, the partially pooled rock
 The quantile model is the narrowest and misses the nominal level by the most; the two arms built on the pooled rock factor are the widest and meet it.
 The residual learner has exactly the width of the pooled arm because the engine moves the pooled predictive distribution to the new point and keeps its limits relative to the median, so its interval carries no information of its own about the correction.
 Where a predictive distribution exists the continuous ranked probability score separates the arms little: \gpCrps{} for the Gaussian process, \poolCrps{} for the pooled rock factor and \resCrps{} for the residual learner.
-Under random 80/20 splits every interval covers more than it does held out by site (\gpRandCov{}, \qbRandCov{}, \poolRandCov{} and \resRandCov{} in the order above), which is the same loss of transfer that the point scores show, now visible in the calibration.
+Under random 80/20 splits every interval covers more than it does held out by site (Gaussian process \gpRandCov{}, quantile boosting \qbRandCov{}, pooled rock factor \poolRandCov{} and residual learner \resRandCov{}), which is the same loss of transfer that the point scores show, now visible in the calibration.
 The coverages are fractions of \nGeom{} blasts in \poolNSites{} sites and the blasts of a site share their rock, so a coverage is not a probability that a user at a new mine should read as one; the distance between a coverage of \qbCov{} and one of \poolCov{} is a few blasts.
 
 \begin{table}[tbp]\centering
@@ -184,7 +184,7 @@ Table~\ref{tab:importance} gives the importance of each input: for the forest an
 \begin{table}[tbp]\centering
 \caption{Number of blasts on which each arm abstains under whole-site hold-out: the router on every blast because it predicts a group, the closed-form arms and the two arms built on the pooled rock factor on the six blasts without geometry, and the arms that refuse a prediction outside the plausible size range.}\label{tab:abstentions}
 \small
-\begin{tabular}{lr}
+\begin{tabular}{p{0.72\textwidth}r}
 \toprule
 Arm & Abstentions \\
 \midrule

@@ -37,3 +37,21 @@ A single random split of 97 grouped rows has a wide spread, with a 5th to 95th p
 Training solves a quadratic program whose cost grows between quadratically and cubically with the number of rows, which is immaterial at 97 rows; a prediction costs one kernel evaluation per support vector.
 The radial kernel of each training scope is exported to the portable model files and the browser reproduces its predictions to a relative difference of $10^{-12}$.
 The polynomial kernel is not exported, because the live lane shows one kernel per family and the radial kernel is the better of the two under every protocol.
+
+Algorithm~\ref{alg:svr} states the fit of the two parameterisations, which differ only in the kernel and its constants.
+
+\begin{algorithm}[t]
+\caption{Support-vector regression, radial and polynomial parameterisations.}\label{alg:svr}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes; the variant (radial: $C=5.25$, $\varepsilon=0.04$; polynomial: degree $5$, $C=1$)
+\Ensure a fitted model; a prediction in metres or an abstention
+\If{there are fewer than ten measured rows} \State refuse to fit
+\EndIf
+\State standardise each input by the mean and the standard deviation of the training rows, with a unit divisor where the deviation is zero
+\State solve the convex problem of Equation~\ref{eq:eps-loss} with the kernel of the variant from Equation~\ref{eq:kernels}, the other parameters at the library defaults
+\State to predict, standardise the blast with the training moments and evaluate Equation~\ref{eq:svr}
+\If{the value lies outside the plausible size range of $0.001$ to $3$ m} \State abstain and carry the value in the reason
+\Else \State return the value
+\EndIf
+\end{algorithmic}
+\end{algorithm}

@@ -1,4 +1,8 @@
 \section{Limitations}\label{sec:limitations}
+\paragraph{The residual criterion does not refute a significant loss.}
+The hash-pinned criterion of the residual learner refutes it only when the interval of its difference to the best Kuznetsov arm includes zero (Section~\ref{sec:protocol-intervals-criteria}); an interval wholly below zero would be returned as not refuted, and a reader must read such a result as a loss.
+The criterion was written before the run and is not edited after it, so the property is reported and not repaired; it does not change the outcome of this bake, where the interval \resDiffLo{} to \resDiffHi{} includes zero.
+
 \paragraph{Ten sites.}
 Every whole-site statement rests on ten sites, nine of which carry a recoverable rock factor, and the transfer line of Equation~\ref{eq:transfer-line} rests on nine points.
 The site-resampled intervals are wide for that reason, and a difference between two arms smaller than the intervals is not a finding.

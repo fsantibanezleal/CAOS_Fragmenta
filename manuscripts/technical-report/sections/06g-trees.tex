@@ -35,3 +35,19 @@ The tree models reproduce the original predictions exactly, which requires 32-bi
 \includegraphics[width=0.78\textwidth]{fig-importance.pdf}
 \caption{Variable importance of the forest and the boosting model at the published settings, fitted on all 97 blasts, and the share of importance under resampling of held-out sites for the boosting model; the Young modulus carries most of the weight, and with one modulus value per site it nearly identifies the site.}\label{fig:importance}
 \end{figure}
+
+Algorithm~\ref{alg:trees} states the fit of the forest and of the boosting model.
+
+\begin{algorithm}[t]
+\caption{Random forest and gradient-boosted trees at the published settings.}\label{alg:trees}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes
+\Ensure a fitted forest and a fitted boosting model; a prediction per model
+\If{there are fewer than ten measured rows} \State refuse to fit
+\EndIf
+\State standardise each input by the mean and the standard deviation of the training rows
+\State forest: grow $76$ regression trees, seed $27$, each on a bootstrap sample with a random subset of the inputs at each split; $\hat y_{\mathrm{RF}}$ is the mean of the trees (Equation~\ref{eq:rf-xgb})
+\State boosting: starting from the base value, add $100$ trees at learning rate $0.5$, seed $42$, each fitted to the second-order expansion of Equation~\ref{eq:xgb-objective} around the current prediction
+\State to predict, standardise the blast with the training moments and evaluate the model; abstain if the value lies outside $0.001$ to $3$ m, carrying the value in the reason
+\end{algorithmic}
+\end{algorithm}

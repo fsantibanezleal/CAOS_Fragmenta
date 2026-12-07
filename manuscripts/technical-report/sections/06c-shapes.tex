@@ -73,3 +73,19 @@ A validation needs blasts with both the design and a curve measured by sieving o
 \includegraphics[width=0.78\textwidth]{fig-distributions.pdf}
 \caption{Three passing curves through one mean size for blast Mg1 at Murgul: Rosin-Rammler with the Cunningham uniformity index, Swebrec and the crush-zone composition; the mean size is the Kuznetsov prediction and no curve is validated against a measured curve.}\label{fig:distributions}
 \end{figure}
+
+Algorithm~\ref{alg:shapes} states how a curve is evaluated from the mean size.
+
+\begin{algorithm}[t]
+\caption{Passing curve at a given percentile or size, for the three shapes.}\label{alg:shapes}
+\begin{algorithmic}[1]
+\Require the Kuznetsov mean size $x_{50}$ of a blast, its design, the shape, and a percentile $p$ or a size $x$
+\Ensure the size at $p$ or the mass passing at $x$, or an abstention with its reason
+\State if $x_{50}$ is not available, abstain with the reason of the Kuznetsov arm
+\If{the shape is Rosin-Rammler} \State compute $n$ from Equation~\ref{eq:uniformity} with the units of the section and evaluate Equation~\ref{eq:rr}
+\ElsIf{the shape is Swebrec} \State take $x_{\max}$ as the larger of burden and spacing, $b=2$ unless set, and evaluate Equation~\ref{eq:swebrec}
+\Else \State if the crossover size is not below $x_{50}$, refuse; otherwise compose the two Rosin-Rammler branches of Equation~\ref{eq:crush} by the fines mass fraction
+\EndIf
+\State report the curve as a model output carrying the provenance of its constants
+\end{algorithmic}
+\end{algorithm}

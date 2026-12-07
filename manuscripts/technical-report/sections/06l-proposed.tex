@@ -41,6 +41,7 @@ where $P^{-1}$ is the posterior covariance of the line; the predictive distribut
 When $k$ blasts of the new site are revealed, the site enters as one more site with $n_*=k$ and its own posterior of Equation~\ref{eq:pool-shrink}, which gives the curve of the value of measured blasts of Section~\ref{sec:results-proposed}.
 A blast without a resolvable geometry has no design term, so the method abstains on it and the abstention is counted; in the corpus these are the six blasts of the one site that prints no hole diameter.
 The method needs at least three sites with a resolvable geometry and refuses to fit with fewer.
+Algorithm~\ref{alg:pooled} states the fit and the prediction.
 
 \begin{algorithm}[t]
 \caption{Partially pooled rock factor: fit on the training sites and predict at a held-out site.}\label{alg:pooled}
@@ -59,7 +60,7 @@ The method needs at least three sites with a resolvable geometry and refuses to 
 \end{algorithm}
 
 \paragraph{Complexity, parameters and measured outcome.}
-With $J\le10$ sites and a few hundred retained nodes the cost is small: every node needs only $2\times2$ algebra and a sum over sites, so a fit is linear in the number of nodes times the number of sites.
+With $J\le10$ sites and a few hundred retained nodes the cost is small: the site posteriors of a node solve a $J\times J$ system, $O(J^3)$ per retained node, and the marginal likelihood is a sum over the $J$ sites, so a fit costs the number of retained nodes times $O(J^3)$.
 The module is \texttt{blastfrag.pooling} of the engine $\mathtt{blastfrag}$ \engineVersionShort{} and its criterion for refutation was written into the engine as data before the first scored run, with the SHA-256 digest \texttt{\poolDigest} of its serialisation, so that a threshold cannot move after a result.
 The criterion has three clauses, judged on the \nGeom{} blasts with geometry: the score with no revealed blast at least that of the transferred rock factor of the same run minus $0.02$, a coverage of the 90 percent interval of at least $\poolCovFloor$, and a median site error with three revealed blasts lower than the transferred line's with none by at least $\poolGainFloor$.
 The method is refuted on its criterion: its zero-shot score of \poolKZeroValue{} is below the floor of \poolKZeroFloor{} (the transferred line scores \poolTransferScore{}), while its coverage of \poolCovValue{} and its gain of \poolGain{} in the median site error from three revealed blasts both meet their clauses (Table~\ref{tab:criteria}).
@@ -102,3 +103,24 @@ The error of the correction-free anchor, $g\equiv0$, is computed on the same fol
 One fit needs one inner pooled fit per training site and, in each inner fold, a boosted fit for each family of settings, so the nested search dominates the cost of the arm; the module is \texttt{blastfrag.residual} of the engine \engineVersionShort{}, and its criterion, with digest \texttt{\resDigest}, was fixed in advance of the first scored run.
 The learner is refuted when its score is not $0.05$ above the best arm of the Kuznetsov family scored on the same blasts and the site-resampled 95 percent interval of the difference includes zero, on both row sets.
 The learner scores \resScoreGeom{} against \resBest{} for \resBestArm{}, a difference of \resDiff{} with an interval from \resDiffLo{} to \resDiffHi{}, on both row sets, so it is refuted: the within-site response is not learnable from ten sites with these inputs (Table~\ref{tab:criteria}).
+
+Algorithm~\ref{alg:residual} states the fit with its nested search and the prediction.
+
+\begin{algorithm}[t]
+\caption{Site-centred residual learner: fit with nested leave-one-site-out selection, and predict at a held-out site.}\label{alg:residual}
+\begin{algorithmic}[1]
+\Require training blasts with measured sizes and resolvable geometry, at least three sites; the grid $\mathcal G$ of twelve settings (depth $2$ or $3$, penalty $1$, $10$ or $100$, learning rate $0.1$, $30$ or $90$ iterations)
+\Ensure anchor model, selected setting, fitted correction $g$; a point and an interval per blast
+\State fit the partially pooled rock factor (Algorithm~\ref{alg:pooled}) on all training blasts; the anchor $a_j$ of a training site is its posterior median
+\State centre the six inputs other than the modulus on the mean design of their own site; set the target $r=\ln x_{50}-k(\text{design})-a_j$
+\For{each training site $s$} \Comment{nested leave-one-site-out, training sites only}
+  \State refit the pooled model on the other sites and form their centred inputs and targets
+  \State take the anchor of $s$ from the model that never saw it, and centre its inputs on its own mean design
+  \State fit the boosting of each family of settings once, with the largest iteration count, and read each smaller count from its stages
+  \State add the squared error of every setting on $s$ to its total, and that of a zero correction to a baseline
+\EndFor
+\State select the setting of smallest total squared error, ties to the earlier setting; fit $g$ with it on all training rows, with the signs $(+1,+1,+1,0,-1,0)$ as monotone constraints, at least $8$ rows per leaf, no early stopping, seed $0$
+\State to predict a blast with absolute geometry at a new site, centre its inputs on the mean design of that site's blasts, evaluate $g$, take the anchor from the pooled model at no revealed blast, and set the point $\exp(a+k+g)$
+\State shift the pooled predictive distribution so that its median equals the point, and return the exponentials of its 5th and 95th percentiles as the interval; abstain where the geometry is not resolvable
+\end{algorithmic}
+\end{algorithm}

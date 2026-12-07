@@ -47,3 +47,29 @@ The clamp has a further consequence under whole-site hold-out: a network trained
 \includegraphics[width=0.78\textwidth]{fig-network.pdf}
 \caption{Left, variance explained on the published 12-blast hold-out by the reproduced network over \nSeeds{} seeds against the printed figure; right, variance explained under whole-site hold-out for every hidden width from 6 to 15, the printed width pair and the null, which shows that neither the seed nor the width rescues the network.}\label{fig:network}
 \end{figure}
+
+Algorithm~\ref{alg:lm} states the training of one network by Levenberg-Marquardt and the prediction of the eight-network arm.
+
+\begin{algorithm}[t]
+\caption{Published network: Levenberg-Marquardt training of one network, and the prediction of the arm.}\label{alg:lm}
+\begin{algorithmic}[1]
+\Require training rows of one stiffness group, hidden width $N$, number of simulations $S$, seed
+\Ensure $S$ trained networks with the scalers; a prediction in metres
+\State scale each input to $[0,1]$ by the minimum and maximum of the group rows, and the target by its minimum and maximum
+\For{$s=1,\dots,S$} \Comment{each simulation has its own seed, drawn before any training}
+  \State draw all weights from $\mathcal N(0,0.5^2)$; set the damping $\lambda\gets10^{-2}$; compute the loss
+  \For{up to $200$ iterations}
+    \State form the Jacobian $J$ and the residual $r$ at the current weights
+    \For{up to $12$ attempts}
+      \State solve $(J^{\top}J+\lambda I)\delta=-J^{\top}r$ of Equation~\ref{eq:lm}
+      \If{the loss at the weights plus $\delta$ is lower} \State accept the step; $\lambda\gets\max(\lambda/10,10^{-12})$; \textbf{break}
+      \Else \State $\lambda\gets10\lambda$
+      \EndIf
+    \EndFor
+    \State stop when no attempt improved the loss or the loss moved by less than $10^{-12}$
+  \EndFor
+\EndFor
+\State to predict, route the blast to its group by Equation~\ref{eq:router}; for each network clamp the output to $[0,1]$ and map it back to metres
+\State return the mean of the $S$ values, with their median and coefficient of variation in the detail; abstain if the group has no network
+\end{algorithmic}
+\end{algorithm}

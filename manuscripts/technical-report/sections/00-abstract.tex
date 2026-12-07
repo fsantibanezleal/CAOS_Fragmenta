@@ -1,11 +1,10 @@
 \begin{abstract}
 The mean fragment size $x_{50}$ of a bench blast feeds crushing and grinding decisions, and published predictors are scored mostly on random splits of data in which several rows come from one site.
-We ask what it is worth at a mine not seen.
 On \nBlasts{} published blasts at \nSites{} sites (\nGeom{} with reconstructable geometry) we run the Kuznetsov law with a rock factor predicted from the Young modulus, the published regressions, network and support-vector regressions, forests, boosting, stacking, a Gaussian process, quantile boosting and two controls, plus two methods proposed here: a partially pooled rock factor and a site-centred residual learner.
 Scores are variance explained about the identity line under random splits, deduplicated splits and whole-site hold-out with a site-resampled interval.
 \betweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and the Young modulus takes one value per site.
 Learned arms score \rndBoost{} (boosting) and \rndRandForest{} (forest) under random splits and \lsoBoost{} and \lsoRandForest{} held out by site, and the Kuznetsov law with a transferred rock factor \lsoKuzTransfer{}.
 The acceptance criterion, a positive score and a margin of 0.10 over the null, is met on both row sets, by the \bestAllArm{} (\bestAllScore{}) and the \bestGeomArm{} (\bestGeomScore{}), with an interval spanning zero.
 Held out by site the intervals of the pooled rock factor and of the residual learner cover \poolCov{} and \resCov{} of the blasts with geometry, against \gpCov{} for the Gaussian process and \qbCov{} for quantile boosting.
-Both proposed methods are refuted by criteria fixed in advance in the engine: the pooled rock factor scores \poolKZeroValue{} against a floor of \poolKZeroFloor{} although it covers \poolCovValue{} and three revealed blasts lower the median site error by \poolGain{}, and the residual learner scores \lsgResid{} against \resBest{} for the \resBestArm{}.
+Both proposed methods are refuted by criteria fixed in advance in the engine: the pooled rock factor scores \poolKZeroValue{} against a floor of \poolKZeroFloor{} although it covers \poolCovValue{} and three revealed blasts lower the median site error by \poolGain{} (\poolGainBlasts{} of it from the blasts alone), and the residual learner scores \lsgResid{} against \resBest{} for the Kuznetsov equation capped at the in-situ block size.
 \end{abstract}

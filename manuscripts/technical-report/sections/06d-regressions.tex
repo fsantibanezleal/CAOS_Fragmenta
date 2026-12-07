@@ -54,3 +54,26 @@ The gap between the two arms measures what the published coefficients know about
 \includegraphics[width=0.78\textwidth]{fig-router.pdf}
 \caption{Discriminant score of Equation~\ref{eq:router} for each of the 97 corpus blasts sorted by value, marked by stiffness group, with the threshold of 11.821; the two groups are separated by a gap, so the router reproduces the published membership.}\label{fig:router}
 \end{figure}
+
+Algorithm~\ref{alg:router} states how the router and the refitted regression act on a split.
+
+\begin{algorithm}[t]
+\caption{Group router and refitted regression: fit on the training rows of a split and predict a blast.}\label{alg:router}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes; a blast to predict
+\Ensure a size in metres, or an abstention with its reason
+\State $L \gets$ discriminant score of the blast, Equation~\ref{eq:router}; $g \gets 1$ if $L>11.821$ else $2$
+\For{each group $g\in\{1,2\}$} \Comment{fit}
+  \State take the training rows of group $g$ by the same router
+  \If{there are seven rows or fewer} \State record no equation for the group \Comment{seven exponents from seven rows are an interpolation}
+  \Else \State solve the least-squares problem of Equation~\ref{eq:refit} in logarithms and keep the scale and the seven exponents
+  \EndIf
+\EndFor
+\If{the group of the blast has no equation} \State abstain with the reason that the group was not fitted
+\Else \State evaluate the power law of the group at the seven ratios of the blast
+  \If{the result is outside the plausible size range of $0.001$ to $3$ m} \State abstain and carry the value in the reason
+  \Else \State return the value
+  \EndIf
+\EndIf
+\end{algorithmic}
+\end{algorithm}
