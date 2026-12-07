@@ -106,6 +106,19 @@ def test_the_models_files_carry_the_arms_the_browser_re_scores():
             assert arm in arms, (path.stem, arm)
 
 
+def test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languages(cases):
+    """Miami publishes no hole diameter: the arms that need the rock volume refuse, the two published interval
+    methods answer from the standardised inputs, and a refusal never carries an interval."""
+    for arm in ("pooled-rock-factor", "site-centred-residual"):
+        for blast, cell in cases["real-miami"]["predictions"][arm].items():
+            assert cell["x50_m"] is None and cell["interval_90_m"] is None, (arm, blast)
+            assert cell["abstained"] is True, (arm, blast)
+            assert set(cell["reason"]) == {"en", "es"} and all(cell["reason"].values()), (arm, blast)
+            assert "diámetro" in cell["reason"]["es"], (arm, blast)
+    for arm in ("gaussian-process", "quantile-boosting"):
+        assert any(c["x50_m"] is not None for c in cases["real-miami"]["predictions"][arm].values()), arm
+
+
 # ---------------------------------------------------------------------------------------------
 # The two proposed methods
 # ---------------------------------------------------------------------------------------------
@@ -154,19 +167,15 @@ def _pooled(**over) -> dict:
     return criteria.evaluate_pooled(**kw)
 
 
-@pytest.mark.parametrize(
-    "over",
-    [{}, {"k3_median_site_mae": 0.29}, {"coverage_90": 0.5}, {"k0_score": 0.1}],
-    ids=["supported", "partial", "refuted-by-coverage", "refuted-by-score"],
-)
-def test_the_pooled_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers(over):
-    verdict = _pooled(**over)
-    engine_text = bf.benchmark._pooled_statement(verdict)
-    pair = verdict_texts.render_pooled(verdict)
-    assert pair["en"] == engine_text
-    numbers = re.findall(r"\d+\.\d+", engine_text)
-    assert numbers and all(n.replace(".", ",") in pair["es"] for n in numbers)
-    assert re.search(r"[áéíóúñ]", pair["es"])
+def test_the_pooled_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers():
+    for over in ({}, {"k3_median_site_mae": 0.29}, {"coverage_90": 0.5}, {"k0_score": 0.1}):
+        verdict = _pooled(**over)
+        engine_text = bf.benchmark._pooled_statement(verdict)
+        pair = verdict_texts.render_pooled(verdict)
+        assert pair["en"] == engine_text, over
+        numbers = re.findall(r"\d+\.\d+", engine_text)
+        assert numbers and all(n.replace(".", ",") in pair["es"] for n in numbers), over
+        assert re.search(r"[áéíóúñ]", pair["es"]), over
 
 
 def _residual(difference: float, low: float, high: float) -> dict:
@@ -175,21 +184,17 @@ def _residual(difference: float, low: float, high: float) -> dict:
     return criteria.evaluate_residual({"all": row, "geometry": row})
 
 
-@pytest.mark.parametrize(
-    "args", [(0.0, -0.2, 0.2), (0.3, 0.1, 0.5), (-0.4, -0.6, -0.1), (0.02, 0.01, 0.04)],
-    ids=["tie", "margin-met", "worse", "better-than-margin-less"],
-)
-def test_the_residual_statement_in_english_is_the_engines_text_and_every_reading_is_translated(args):
-    verdict = _residual(*args)
-    verdict["statement"] = None
-    engine_text = bf.benchmark._residual_statement(verdict)
-    pair = verdict_texts.render_residual(verdict)
-    assert pair["en"] == engine_text
-    assert "Hallazgo" in pair["es"] or verdict["finding"] is None
-    both = verdict_texts.bilingual_verdict("site-centred-residual", verdict)
-    for key, row in verdict["supports"].items():
-        assert row["reading"] in verdict_texts._READINGS
-        assert both["supports"][key]["reading"]["es"]
+def test_the_residual_statement_in_english_is_the_engines_text_and_every_reading_is_translated():
+    for args in ((0.0, -0.2, 0.2), (0.3, 0.1, 0.5), (-0.4, -0.6, -0.1), (0.02, 0.01, 0.04)):
+        verdict = _residual(*args)
+        engine_text = bf.benchmark._residual_statement(verdict)
+        pair = verdict_texts.render_residual(verdict)
+        assert pair["en"] == engine_text, args
+        assert "Hallazgo" in pair["es"] or verdict["finding"] is None, args
+        both = verdict_texts.bilingual_verdict("site-centred-residual", verdict)
+        for key, row in verdict["supports"].items():
+            assert row["reading"] in verdict_texts._READINGS, args
+            assert both["supports"][key]["reading"]["es"], args
 
 
 def test_a_verdict_the_engine_could_not_evaluate_is_named_never_silent():

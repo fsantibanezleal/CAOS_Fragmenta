@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
 """Compare the committed numbers of two git revisions, path by path (BL-057, the engine 0.5.0 integration).
 
-``compare_bakes.py`` re-bakes and compares with the committed tree; this compares two COMMITTED trees, so a release can
-state, from git alone, which numbers of the previous release moved. It reads ``data/derived/**`` (the case artifacts,
-their manifests, the models files, the benchmark and the index) at ``OLD`` and at ``NEW``, flattens each JSON document to
-``path -> leaf`` and sorts every difference into one class:
+``compare_bakes.py`` re-bakes and compares with the committed tree; this compares two COMMITTED trees, so a
+release can state, from git alone, which numbers of the previous release moved. It reads ``data/derived/**``
+(the case artifacts, their manifests, the models files, the benchmark and the index) at ``OLD`` and at
+``NEW``, flattens each JSON document to ``path -> leaf`` and sorts every difference into one class:
 
 - ``added``: a path that only ``NEW`` has (a new arm, a new field). Allowed.
-- ``stamp``: a version stamp or a content address, which moves with every re-bake (``engine_version``, ``app_version``,
-  every ``digest``, the models digest a case points at, the size in bytes of a file). Allowed.
-- ``expected``: a path the release declares it may move, given with ``--allow PATTERN`` (an ``fnmatch`` pattern over the
-  path; the default patterns are the ones engine 0.5.0 moves: the verdict fields the two added published interval methods
-  change, and the lists that name arms).
-- ``moved``: any other path whose value differs (a number of an arm of the previous release that changed). Never allowed.
-- ``removed``: a path only ``OLD`` has. Never allowed (an additive change removes nothing); a list that is shorter is a
-  removed index.
+- ``stamp``: a version stamp or a content address, which moves with every re-bake (``engine_version``,
+  ``app_version``, every ``digest``, the models digest a case points at, the size in bytes of a file).
+  Allowed.
+- ``expected``: a path the release declares it may move, given with ``--allow PATTERN`` (an ``fnmatch``
+  pattern over ``file:path``; the default patterns are the ones engine 0.5.0 moves: the verdict fields the
+  two added published interval methods change, and the lists that name arms).
+- ``moved``: any other path whose value differs (a number of an arm of the previous release that changed).
+  Never allowed.
+- ``removed``: a path only ``OLD`` has. Never allowed (an additive change removes nothing); a list that is
+  shorter is a removed index.
 
-The exit code is 0 when no path is ``moved`` or ``removed``, 1 otherwise; ``--list`` prints every path of every class.
+The exit code is 0 when no path is ``moved`` or ``removed``, 1 otherwise; ``--list`` prints every path of
+every class.
 
 Usage: ``python scripts/compare_committed_numbers.py OLD NEW [--allow PATTERN ...] [--list] [--repo DIR]``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -36,8 +40,9 @@ ROOT = Path(__file__).resolve().parent.parent
 #: Leaf names that are version stamps or content addresses: they move with every re-bake of the same numbers.
 STAMP_LEAVES = ("engine_version", "app_version", "digest", "bytes")
 
-#: The paths engine 0.5.0 declares it moves (see ``changes/engine-0-5.md``): the verdict of the criterion on the
-#: published learned predictors, whose arm set gained the Gaussian process and quantile boosting, and the lists of arms.
+#: The paths engine 0.5.0 declares it moves (see ``changes/engine-0-5.md``): the verdict of the criterion on
+#: the published learned predictors, whose arm set gained the Gaussian process and quantile boosting, and
+#: the lists of arms.
 DEFAULT_ALLOWED = (
     # the outcome sentence, its structured fields and the lists that name arms
     "benchmark.json:verdict.outcome",
@@ -73,8 +78,12 @@ def git(repo: Path, *args: str) -> str:
 
 def documents(repo: Path, ref: str) -> dict[str, dict]:
     """Every JSON file under ``data/derived`` at ``ref``, keyed by its path relative to ``data/derived``."""
-    names = [n for n in git(repo, "ls-tree", "-r", "--name-only", ref, "--", "data/derived").splitlines() if n.endswith(".json")]
-    return {n[len("data/derived/"):]: json.loads(git(repo, "show", f"{ref}:{n}")) for n in names}
+    names = [
+        n
+        for n in git(repo, "ls-tree", "-r", "--name-only", ref, "--", "data/derived").splitlines()
+        if n.endswith(".json")
+    ]
+    return {n[len("data/derived/") :]: json.loads(git(repo, "show", f"{ref}:{n}")) for n in names}
 
 
 def walk(node: object, path: str = "") -> dict[str, object]:
@@ -105,8 +114,16 @@ def same(a: object, b: object) -> bool:
     return a == b
 
 
-def classify(old: dict[str, dict], new: dict[str, dict], allowed: tuple[str, ...]) -> dict[str, list[tuple[str, object, object]]]:
-    out: dict[str, list[tuple[str, object, object]]] = {"added": [], "stamp": [], "expected": [], "moved": [], "removed": []}
+def classify(
+    old: dict[str, dict], new: dict[str, dict], allowed: tuple[str, ...]
+) -> dict[str, list[tuple[str, object, object]]]:
+    out: dict[str, list[tuple[str, object, object]]] = {
+        "added": [],
+        "stamp": [],
+        "expected": [],
+        "moved": [],
+        "removed": [],
+    }
     for name in sorted(set(old) | set(new)):
         if name not in new:
             out["removed"].append((name, "file", None))
@@ -135,7 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("old", help="the previous revision, e.g. v0.10.001")
     parser.add_argument("new", help="the revision under review, e.g. HEAD")
-    parser.add_argument("--allow", action="append", default=[], help="a path pattern, file:path, that may differ")
+    parser.add_argument(
+        "--allow", action="append", default=[], help="a path pattern, file:path, that may differ"
+    )
     parser.add_argument("--no-default-allow", action="store_true", help="drop the engine 0.5.0 patterns")
     parser.add_argument("--list", action="store_true", help="print every path of every class")
     parser.add_argument("--repo", type=Path, default=ROOT)
@@ -159,7 +178,11 @@ def main(argv: list[str] | None = None) -> int:
         for where, a, b in rows if (args.list or kind != "added") else rows[:0]:
             print(f"    {where}: {str(a)[:70]} -> {str(b)[:70]}")
     bad = len(result["moved"]) + len(result["removed"])
-    print("every difference is an added path, a stamp or a declared one" if not bad else f"{bad} path(s) moved or removed")
+    print(
+        "every difference is an added path, a stamp or a declared one"
+        if not bad
+        else f"{bad} path(s) moved or removed"
+    )
     return 1 if bad else 0
 
 
