@@ -12,7 +12,7 @@ import { Link } from 'react-router';
 
 import executive from '../../../content/executive.json';
 import { SECTION_REFS } from '../data/citations';
-import { MANUSCRIPTS } from '../data/manuscripts';
+import { manuscripts } from '../data/manuscripts';
 import { ARM_BY_ID } from '../lib/artifacts';
 import type { BenchmarkArtifact } from '../lib/contract.types';
 import { f, facts, iv, useBenchmark } from '../lib/facts';
@@ -301,7 +301,7 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
           <Cite id="huan2025" />
         </Callout>
       </DocSection>
-      {MANUSCRIPTS.length ? (
+      {manuscripts().length ? (
         <div className="fr-manuscripts" data-block="manuscripts">
           <h3>{es ? 'Manuscritos' : 'Manuscripts'}</h3>
           <p>
@@ -310,7 +310,7 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
               : 'The technical report and the manuscript of the methods this product proposes are published on Zenodo, versioned with its releases; each title links to its concept record, which always resolves to the current version. The titles are the publication titles.'}
           </p>
           <ul className="fr-list">
-            {MANUSCRIPTS.map((m) => (
+            {manuscripts().map((m) => (
               <li key={m.doi}>
                 <a href={m.url} lang="en" rel="noopener noreferrer">{m.title}</a>{' '}
                 <span className="fr-fine">({m.doi})</span>

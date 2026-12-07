@@ -162,10 +162,14 @@ test('a planted wrong coverage is not on the page, and the page without the benc
 
 // ---------------------------------------------------------------------------------------------------- the manuscripts block
 
+import { manuscriptsOf } from '../src/data/manuscripts';
+
 const productJson = JSON.parse(readFileSync(join(frontend, '..', 'product.json'), 'utf8')) as { manuscripts: { kind: string; title: string; concept_doi?: string }[] };
 
 for (const lang of LANGS) {
   test(`${lang}: every product.json manuscript with a concept DOI renders as a link to its DOI, titled as published`, () => {
+    // The build writes this global from product.json (vite.config.ts); the test does the same, through the same function.
+    (globalThis as Record<string, unknown>).__MANUSCRIPTS__ = manuscriptsOf(productJson.manuscripts);
     const html = render(lang, 'technical', committed);
     const listed = productJson.manuscripts.filter((m) => m.concept_doi);
     assert.ok(listed.length >= 2, 'the technical report and the manuscript are declared');
@@ -180,6 +184,7 @@ for (const lang of LANGS) {
 test('a manuscript without a concept DOI is not linked, and the block holds no typed title or DOI', () => {
   assert.doesNotMatch(source, /10\.5281/, 'the page reads the DOIs from product.json through data/manuscripts');
   const module = readFileSync(join(frontend, 'src', 'data', 'manuscripts.ts'), 'utf8');
-  assert.match(module, /product\.json/);
   assert.match(module, /concept_doi/);
+  assert.match(readFileSync(join(frontend, 'vite.config.ts'), 'utf8'), /__MANUSCRIPTS__: JSON\.stringify\(manuscriptsOf\(product\.manuscripts\)\)/);
+  assert.deepEqual(manuscriptsOf([{ kind: 'a', title: 'x' }, { kind: 'b', title: 'y', concept_doi: '10.1/2' }]).map((m) => m.url), ['https://doi.org/10.1/2']);
 });

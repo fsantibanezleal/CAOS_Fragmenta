@@ -4,13 +4,15 @@ import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
+import { manuscriptsOf, type ProductManuscript } from './src/data/manuscripts';
+
 // The DISPLAY version (0.05.000), read from the repo's VERSION file, which is the version source of
 // record. package.json carries the semver form (0.5.0) that npm requires, and showing that in the
 // footer printed `v0.4.6` where every other surface said 0.04.006.
 const version = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();
 
 // The product's identity is product.json (one source): its name and tagline are written into index.html at build time.
-const product = JSON.parse(readFileSync(new URL('../product.json', import.meta.url), 'utf8')) as { name: string; tagline: { en: string } };
+const product = JSON.parse(readFileSync(new URL('../product.json', import.meta.url), 'utf8')) as { name: string; tagline: { en: string }; manuscripts?: ProductManuscript[] };
 
 // The short commit of the build, printed beside the version so the deployed build is identifiable. dist/build.json
 // carries the full commit and the version, so the live check (scripts/check_live.py) can compare them with the push.
@@ -61,6 +63,8 @@ export default defineConfig({
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
     __BUILD_ID__: JSON.stringify(SHA.slice(0, 7)),
+    // The titles and concept DOIs of the manuscripts, from product.json, without its other keys (the method ids stay out of the bundle).
+    __MANUSCRIPTS__: JSON.stringify(manuscriptsOf(product.manuscripts)),
   },
   // one React and one router in the bundle: a second copy leaves the shell outside the router (the blank site of 0.05.000)
   resolve: { dedupe: ['react', 'react-dom', 'react-router'] },
