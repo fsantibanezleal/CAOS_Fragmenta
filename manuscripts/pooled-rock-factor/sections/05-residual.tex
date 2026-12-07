@@ -42,7 +42,7 @@ Because the inputs are centred, the constraint applies to the deviation of an in
 The stemming ratio and the block size are left free: the equation has no term in them, so any response of $g$ to them is a departure from the equation, and the experiment lets the data show whether there is one.
 
 \subsection{Selection of the hyperparameters without the held-out site}
-Twelve settings of the boosting are searched: depth 2 or 3, an $\ell_2$ penalty of 1, 10 or 100, and two pairs of learning rate and iteration count.
+Twelve settings of the boosting are searched: depth 2 or 3, an $\ell_2$ penalty of 1, 10 or 100, and $30$ or $90$ iterations at a learning rate of $0.1$.
 Small depth, strong penalty and few iterations are in the grid on purpose, because with nine sites a correction that stays near zero is a legitimate outcome.
 The search is a nested leave-one-site-out inside the training sites only.
 For each training site $h$ in turn, the pooled model and the correction are refitted on the other training sites, the anchor of $h$ is its zero-shot median from the model without it, its inputs are centred on its own mean design, and the setting $\vartheta$ is scored by
@@ -104,7 +104,7 @@ A final limit is that the response is learned across sites but applied within on
 \subsection{Parameters, complexity and implementation}
 The constants are in Table~\ref{tab:parameters}.
 The boosting uses squared-error loss, a minimum leaf size of 8, no early stopping and a fixed random seed of zero; with no subsampling the fit is deterministic, and a model with fewer iterations equals the first stages of one with more, so one fit per family of settings and its staged predictions give exactly what separate fits would.
-One fit of the learner needs one inner pooled fit per training site and, in each inner fold, six boosted fits (one per family of settings); the whole-site sweep of ten fits, with its NNBoot{} site resamples, takes \NResFullSeconds{} seconds of processor time on one thread.
+One fit of the learner needs one inner pooled fit per training site and, in each inner fold, six boosted fits (one per family of settings); the whole-site sweep of ten fits, with its \NNBoot{} site resamples, takes \NResFullSeconds{} seconds of processor time on one thread.
 The method is implemented in the module \texttt{blastfrag.residual} of \texttt{blastfrag} 0.5.0, class \texttt{SiteCentredResidual}, which depends on the pooled arm and on \texttt{scikit-learn}.
 The learned correction is exported to plain arrays so that a consumer without \texttt{scikit-learn} evaluates it.
 

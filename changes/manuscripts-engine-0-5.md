@@ -1,0 +1,6 @@
+- Regenerated the pooled rock factor manuscript from the committed bake of blastfrag 0.5.0 (benchmark digest beginning ca3a4eeac3c0): the evaluation-protocol section now carries the interval metrics, the k-shot sampling scheme and the stored criteria with their clauses, the result numbers are read from the benchmark, and the ablation was rerun on 0.5.0.
+- Aligned the pooled manuscript title with `product.json` and removed wording the voice check refuses.
+- Extended the technical report to the four new arms: the Gaussian process, quantile boosting and a section presenting the pooled rock factor and the site-centred residual learner with the clause, value and threshold of each outcome (both refuted on their stored criteria).
+- Rebuilt the technical report tables and figures from the benchmark for four more arms, with new generated macros for every number that was typed before; claims that the bake could not support (timings, byte counts, fixture counts, per-site rankings) were generated or removed.
+- Updated `manuscripts/technical-report/coverage.json` to the ladder ids M-1 to M-7, BS-1, BS-2 and NC-1 and dropped the retired ids.
+- Both manuscripts regenerate byte for byte over two runs of `make_tables.py` and `make_figures.py`; the depth, voice and internal-name checks pass.

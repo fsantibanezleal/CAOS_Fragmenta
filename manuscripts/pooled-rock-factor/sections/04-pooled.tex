@@ -125,7 +125,7 @@ With nine sites the posterior of $\tau$ is wide, which is why the intervals of t
 \subsection{Parameters, complexity and implementation}
 Table~\ref{tab:parameters} lists every constant of the method; none is tuned on the data, and the only one whose influence is examined is $s_\tau$, by the sweep of Section~\ref{sec:results}.
 Per node, the marginal likelihood costs $O(J)$ and the posterior of the line $O(1)$; the posterior of the site factors with the line integrated out is a $J\times J$ solve, $O(J^3)$ per retained node, needed only for a site that has revealed blasts.
-With $J\le10$ and a few hundred retained nodes these costs are small: the leave-one-site-out sweep, the 900 fits of the curve at $k=3$ over nine sites and NKDraws{} draws, and NNBoot{} site resamples of the score take \NAblPoolFullSeconds{} seconds of processor time on one thread (Section~\ref{sec:reproducibility}).
+With $J\le10$ and a few hundred retained nodes these costs are small: the leave-one-site-out sweep, the fits of the curve at $k=3$ over nine sites and \NKDraws{} draws, and \NNBoot{} site resamples of the score take \NAblPoolFullSeconds{} seconds of processor time on one thread (Section~\ref{sec:reproducibility}).
 The method is implemented in the module \texttt{blastfrag.pooling} of the engine \texttt{blastfrag} 0.5.0, class \texttt{PooledRockFactor}, with \texttt{numpy} as its only numerical dependency, so that the same numbers are reproduced by a consumer that evaluates the portable export of the arm.
 
 \begin{table}[tbp]\centering
