@@ -193,6 +193,7 @@ def write_artifact(root: Path, case_id: str, payload: dict) -> tuple[Path, int]:
     """
     path = root / case_id / "case.json"
     validate_document("case-artifact", payload, where=f"{case_id}/case.json")
-    # The units gate (GUIDE R-B3): a prediction that is not a size in metres stops the bake before it is written.
+    # The units gate (GUIDE R-B3): a prediction that is not a size in metres stops the bake before it is
+    # written.
     units_gate.assert_clean(units_gate.case_problems(payload, units_gate.engine_bounds(), where=case_id))
     return path, write_json(path, payload)

@@ -1,28 +1,31 @@
-"""The units gate (GUIDE R-B3, CAOS_MANAGE conventions/units-gate.md, contract 3): a prediction is in the observable.
+"""The units gate (GUIDE R-B3, CAOS_MANAGE conventions/units-gate.md, contract 3): a prediction is in the
+observable.
 
-The product's observable is the mean fragment size x50, in metres. Every predicted x50 and every bound of a predictive
-interval that reaches an artifact must be finite, positive and inside the observed range of x50 widened by one range on
-each side. The gate is loose on purpose and about units only: an arm may be badly wrong, and is reported as badly wrong
-(the refitted regression held out by site predicts 2.0 m for blasts that measured 0.3 m, and that is a finding of the
-benchmark, not a violation). What an arm may not do is answer a different question while being scored as if it answered
-this one: a size in millimetres, a NaN, a negative size, an interval whose bounds are not sizes.
+The product's observable is the mean fragment size x50, in metres. Every predicted x50 and every bound of a
+predictive interval that reaches an artifact must be finite, positive and inside the observed range of x50
+widened by one range on each side. The gate is loose on purpose and about units only: an arm may be badly
+wrong, and is reported as badly wrong (the refitted regression held out by site predicts 2.0 m for blasts
+that measured 0.3 m, and that is a finding of the benchmark, not a violation). What an arm may not do is
+answer a different question while being scored as if it answered this one: a size in millimetres, a NaN, a
+negative size, an interval whose bounds are not sizes.
 
-Where it runs: in the bake, before a document is written (``assert_clean`` over the ``*_problems`` of the document), and
-in the release gate over every shipped artifact (``stages/validate.py``), so a cell baked before the gate existed cannot
-survive either.
+Where it runs: in the bake, before a document is written (``assert_clean`` over the ``*_problems`` of the
+document), and in the release gate over every shipped artifact (``stages/validate.py``), so a cell baked
+before the gate existed cannot survive either.
 
-**How the range is widened.** The sizes of the corpus span a factor of 48 (0.02 to 0.96 m), and the engine models
-``ln x50``, so the default widening is by one range on the log scale: the bounds are ``low / r`` and ``high * r`` with
-``r = high / low``. The linear widening, ``low - (high - low)`` and ``high + (high - low)``, is the narrower rule and is
-kept as ``widen="linear"``; held out by site, the refitted regression's published-form power law predicts up to 2.004 m
-for the Magnesite-type blasts (the linear upper bound is 1.90 m), so a linear gate would turn a measured weakness of one
-arm into a stopped bake, which is the failure the convention warns of (a gate that fails honest wrong predictions becomes
-an accuracy gate and is silenced). The report of the unit that introduced this gate lists the cells the linear rule
-would flag.
+**How the range is widened.** The sizes of the corpus span a factor of 48 (0.02 to 0.96 m), and the engine
+models ``ln x50``, so the default widening is by one range on the log scale: the bounds are ``low / r`` and
+``high * r`` with ``r = high / low``. The linear widening, ``low - (high - low)`` and ``high + (high -
+low)``, is the narrower rule and is kept as ``widen="linear"``; held out by site, the refitted regression's
+published-form power law predicts up to 2.004 m for blasts of Murgul and Reocin-UG (the linear upper bound is
+1.90 m), so a linear gate would turn a measured weakness of one arm into a stopped bake, which is the
+failure the convention warns of (a gate that fails honest wrong predictions becomes an accuracy gate and is
+silenced). The report of the unit that introduced this gate lists the cells the linear rule would flag.
 
-**What is judged in metres.** ``kuznetsov-transfer``, ``pooled-rock-factor`` and ``site-centred-residual`` are exported to
-the browser as a rock factor (dimensionless; the consumer multiplies it by its own Kuznetsov size at a factor of one), so
-their fixtures in a models file are not sizes and are not judged here; their sizes are, in every case artifact.
+**What is judged in metres.** ``kuznetsov-transfer``, ``pooled-rock-factor`` and ``site-centred-residual``
+are exported to the browser as a rock factor (dimensionless; the consumer multiplies it by its own Kuznetsov
+size at a factor of one), so their fixtures in a models file are not sizes and are not judged here; their
+sizes are, in every case artifact.
 """
 
 from __future__ import annotations
@@ -84,7 +87,7 @@ def bounds_of(measured: Iterable[float], *, widen: str = "log") -> Bounds:
 
 
 def engine_bounds(*, widen: str = "log") -> Bounds:
-    """The range over every size the product measures: the corpus, the published hold-outs and the field blasts."""
+    """The range over every size the product measures: corpus, published hold-outs and field blasts."""
     import blastfrag as bf
 
     sizes = [
@@ -131,7 +134,7 @@ def _interval(where: str, point: Any, interval: Any, bounds: Bounds) -> list[str
 
 
 def case_problems(payload: dict, bounds: Bounds, *, where: str) -> list[str]:
-    """Every finding of a case artifact: the predictions and their intervals, the variant curves, the curves' x50."""
+    """Every finding of a case artifact: predictions and intervals, variant curves, curve x50."""
     found: list[str] = []
     for arm, row in payload.get("predictions", {}).items():
         for blast_id, cell in row.items():
@@ -147,7 +150,7 @@ def case_problems(payload: dict, bounds: Bounds, *, where: str) -> list[str]:
 
 
 def benchmark_problems(payload: dict, bounds: Bounds) -> list[str]:
-    """Every finding of the benchmark: the held-out predictions and their intervals, the network seed spread."""
+    """Every finding of the benchmark: held-out predictions and intervals, the network seed spread."""
     found: list[str] = []
     for protocol, block in payload.get("protocols", {}).items():
         for arm, row in block.get("arms", {}).items():
@@ -166,7 +169,7 @@ def benchmark_problems(payload: dict, bounds: Bounds) -> list[str]:
 
 
 def models_problems(payload: dict, bounds: Bounds, *, where: str) -> list[str]:
-    """Every finding of a models file: the fixtures, the originals' predictions in metres at every shipped blast."""
+    """Every finding of a models file: the originals' predictions in metres at every shipped blast."""
     found: list[str] = []
     fixtures = payload.get("fixtures", {})
     inputs = fixtures.get("inputs", [])
@@ -188,4 +191,6 @@ def assert_clean(problems: Sequence[str]) -> None:
     if problems:
         shown = "\n  ".join(problems[:20])
         more = f"\n  ... and {len(problems) - 20} more" if len(problems) > 20 else ""
-        raise UnitsGateError(f"the units gate found {len(problems)} value(s) outside the observable:\n  {shown}{more}")
+        raise UnitsGateError(
+            f"the units gate found {len(problems)} value(s) outside the observable:\n  {shown}{more}"
+        )

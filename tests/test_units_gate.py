@@ -1,10 +1,10 @@
-"""The units gate (GUIDE R-B3, CAOS_MANAGE conventions/units-gate.md, contract 3): a prediction is in the observable.
-
-Every predicted x50 and every interval bound the product ships is finite, positive and inside the observed range of
-x50 widened by one range on each side. The gate runs in the bake (before a document is written) and over the shipped
-artifacts (in the release gate), so a cell baked before the gate existed cannot survive either. The tests below plant
-the violations the gate exists for into a copy of the committed documents and require each to be found: a prediction
-in millimetres, a NaN, an interval bound in millimetres, an interval that is not ordered, a negative size.
+"""The units gate (GUIDE R-B3, CAOS_MANAGE conventions/units-gate.md, contract 3): a prediction is in the
+observable.  Every predicted x50 and every interval bound the product ships is finite, positive and inside
+the observed range of x50 widened by one range on each side. The gate runs in the bake (before a document is
+written) and over the shipped artifacts (in the release gate), so a cell baked before the gate existed
+cannot survive either. The tests below plant the violations the gate exists for into a copy of the committed
+documents and require each to be found: a prediction in millimetres, a NaN, an interval bound in
+millimetres, an interval that is not ordered, a negative size.
 """
 
 from __future__ import annotations
@@ -47,7 +47,8 @@ def benchmark() -> dict:
 
 
 def _first_answer(case: dict, arm: str) -> tuple[str, dict]:
-    return next((blast, cell) for blast, cell in case["predictions"][arm].items() if cell["x50_m"] is not None)
+    cells = case["predictions"][arm].items()
+    return next((blast, cell) for blast, cell in cells if cell["x50_m"] is not None)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -115,7 +116,7 @@ def test_a_prediction_in_millimetres_is_found(bounds, murgul):
 
 
 def test_a_prediction_a_million_times_too_small_is_found(bounds, murgul):
-    """A size in metres divided by 1000 can still sit above the lower bound (0.0004 m): the gate is loose, as the
+    """A size divided by 1000 can still sit above the lower bound (0.0004 m): the gate is loose, as the
     convention asks. A micrometre written as metres is far below it."""
     planted = copy.deepcopy(murgul)
     _, cell = _first_answer(planted, "xgboost")
@@ -213,8 +214,8 @@ def test_the_rock_factor_arms_are_not_judged_in_metres(bounds):
 def test_the_release_gate_stops_on_a_planted_millimetre_prediction(tmp_path):
     """A cell baked before the gate existed cannot survive: the release gate re-reads the shipped artifact.
 
-    The digest is recomputed after the plant, so the digest check does not mask the finding: only the units gate can
-    fail here.
+    The digest is recomputed after the plant, so the digest check does not mask the finding: only the units
+    gate can fail here.
     """
     from pipeline.stages.export import digest
 

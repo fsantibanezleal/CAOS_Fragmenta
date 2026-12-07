@@ -42,8 +42,8 @@ def run(root: Path) -> ValidationReport:
             f"{index.get('corpus_digest')} against {bf.datasets.DATASET_DIGEST}"
         )
 
-    # The units gate (GUIDE R-B3): every shipped prediction is a size in the observable. It runs here over what is on
-    # disk as well as in the bake, so a cell baked before the gate existed cannot survive.
+    # The units gate (GUIDE R-B3): every shipped prediction is a size in the observable. It runs here over
+    # what is on disk as well as in the bake, so a cell baked before the gate existed cannot survive.
     bounds = units_gate.engine_bounds()
     controls = {"passed": 0, "failed": 0}
     lanes: dict[str, int] = {}
@@ -144,7 +144,9 @@ def run(root: Path) -> ValidationReport:
                 problems.append(f"models/{scope}: contains {token}, which no browser can parse")
         payload = json.loads(raw)
         stored = payload.pop("digest", None)
-        problems += [f"units gate: {p}" for p in units_gate.models_problems(payload, bounds, where=f"models/{scope}")]
+        problems += [
+            f"units gate: {p}" for p in units_gate.models_problems(payload, bounds, where=f"models/{scope}")
+        ]
         if stored != digest(payload) or stored != entry.get("digest"):
             problems.append(f"models/{scope}: digest does not match its content or its index entry")
         model_bytes += path.stat().st_size
