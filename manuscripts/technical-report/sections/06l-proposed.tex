@@ -1,0 +1,104 @@
+\subsection{The partially pooled rock factor}\label{sec:pooled-method}
+The first method that this product proposes keeps the Kuznetsov equation of Section~\ref{sec:kuznetsov} and changes what is done with its one free constant, the rock factor of Section~\ref{sec:rockfactor}.
+The transferred rock factor of that section is one line through the recovered factors of the training sites, and the site rock factor reads a constant of the held-out site itself.
+The proposal treats the sites as a sample from a population of sites, shrinks the factor of each site toward a line in the logarithm of the Young modulus by as much as the data justify, and returns a predictive distribution at a new site and not a number.
+It also answers a question that a point predictor cannot: how much a measured blast at the new mine is worth.
+The method is the subject of a dedicated manuscript that accompanies this report, with its theory and its ablations; this subsection states the method, its parameters and its measured verdict, so that the report is complete without it.
+
+\paragraph{The hierarchy.}
+Let $d_{ij}=\ln x_{50,ij}-\kappa_{ij}$ be the site signal of blast $i$ at site $j$, where $\kappa_{ij}$ is the logarithm of the Kuznetsov mean size at a unit rock factor, so that $d_{ij}$ equals $\ln A_j$ when the equation is exact and the measurement is free of error.
+Over the sites with a resolvable geometry the signal is modelled in two levels,
+\begin{align}
+d_{ij}&=\theta_j+\varepsilon_{ij}, & \varepsilon_{ij}&\sim\mathcal N(0,\sigma^2), \label{eq:pool-level1}\\
+\theta_j&=\mathbf x_j^{\top}\boldsymbol\beta+u_j, & u_j&\sim\mathcal N(0,\tau^2),\quad \mathbf x_j=(1,\ln E_j)^{\top}, \label{eq:pool-level2}
+\end{align}
+with $\theta_j=\ln A_j$, $\tau$ the spread of the site factors that the modulus does not explain and $\sigma$ the scatter between blasts of one site.
+The priors are weakly informative on the scale of a log factor: $\boldsymbol\beta\sim\mathcal N(\mathbf 0,s_\beta^2\mathbf I_2)$ with $s_\beta=10$, and half-normal priors on the two standard deviations with scales $s_\tau=\poolPriorTau$ and $s_\sigma=\poolPriorSigma$, chosen over inverse-gamma priors on the variances because the latter drives a group-level spread when there are few groups~\cite{gelman2006}.
+The two limits of $\tau$ are the two simple estimators between which the model interpolates: $\tau\to0$ puts every site on the line, which is complete pooling, and $\tau\to\infty$ estimates every site from its own mean, which is no pooling; the data choose where the sites sit through the posterior of $\tau$.
+The model assumes that the site factors are exchangeable given their modulus, which is the assumption that the twin sites of Section~\ref{sec:data-corpus} and the omitted measurement operator can violate.
+
+\paragraph{Exact conditionals and the quadrature over the spreads.}
+For a site with $n_j$ blasts, the mean $\bar d_j$ and the within-site sum of squares $\mathrm{SS}_j$ are sufficient, and integrating $\theta_j$ gives site means $\bar d_j\sim\mathcal N(\mathbf x_j^{\top}\boldsymbol\beta,\,v_j)$ with $v_j=\tau^2+\sigma^2/n_j$.
+Given the two spreads, the line and the site factors have Gaussian posteriors, and the site factor is a weighted average of its own mean and the line,
+\begin{equation}\label{eq:pool-shrink}
+\mathbb E[\theta_j\mid\mathbf d,\tau,\sigma]=w_j\,\bar d_j+(1-w_j)\,\mathbf x_j^{\top}\mathbf m,\qquad w_j=\frac{\tau^{2}}{\tau^{2}+\sigma^{2}/n_j},
+\end{equation}
+where $\mathbf m$ is the posterior mean of $\boldsymbol\beta$ and $w_j$ is the share of the site's own evidence: a site with many blasts, or a large $\tau$, keeps its own mean, and a site with one blast is pulled to the line.
+The posterior of the two spreads is the only part that is not Gaussian,
+\begin{equation}\label{eq:pool-spreads}
+p(\tau,\sigma\mid\mathbf d)\propto p(\mathbf d\mid\tau,\sigma)\,\mathrm{HalfNormal}(\tau;s_\tau)\,\mathrm{HalfNormal}(\sigma;s_\sigma),
+\end{equation}
+and the engine evaluates it on an $81\times81$ grid of nodes log-spaced over $[0.005,3]$ for each spread, with the marginal likelihood $p(\mathbf d\mid\tau,\sigma)$ in closed form per node, no matrix larger than $2\times2$ factorised, and the lightest nodes of total mass at most $10^{-8}$ dropped, which leaves \poolGridCells{} nodes on the full corpus.
+Every posterior and predictive quantity is then the weighted mixture over the nodes of Gaussians, so the inference is exact up to the grid, deterministic and free of random numbers; a sampler would add a dependency, a seed and a convergence diagnostic to answer a question with two unknowns once the conditionals are integrated.
+On the full corpus of \poolNSites{} sites with a resolvable geometry the posterior means of the spreads are $\tau=\poolTauMean$ and $\sigma=\poolSigmaMean$ in $\ln x_{50}$.
+
+\paragraph{Prediction at a new site and the update from revealed blasts.}
+For a held-out site $*$ with modulus $E_*$ and a planned design with design term $\kappa$, the predictive law of $\ln x_{50}$ of a blast, at node $(\tau_a,\sigma_b)$, is Gaussian,
+\begin{equation}\label{eq:pool-predict}
+\ln x_{50}\mid\mathbf d,\tau_a,\sigma_b\sim\mathcal N\!\Bigl(\kappa+\mathbf x_*^{\top}\mathbf m,\ \sigma_b^{2}+\tau_a^{2}+\mathbf x_*^{\top}P^{-1}\mathbf x_*\Bigr),
+\end{equation}
+where $P^{-1}$ is the posterior covariance of the line; the predictive distribution is the mixture over the nodes, the point prediction is the exponential of its median and the 90 percent interval the exponential of its 5th and 95th percentiles.
+When $k$ blasts of the new site are revealed, the site enters as one more site with $n_*=k$ and its own posterior of Equation~\ref{eq:pool-shrink}, which gives the curve of the value of measured blasts of Section~\ref{sec:results-proposed}.
+A blast without a resolvable geometry has no design term, so the method abstains on it and the abstention is counted; in the corpus these are the six blasts of the one site that prints no hole diameter.
+The method needs at least three sites with a resolvable geometry and refuses to fit with fewer.
+
+\begin{algorithm}[t]
+\caption{Partially pooled rock factor: fit on the training sites and predict at a held-out site.}\label{alg:pooled}
+\begin{algorithmic}[1]
+\Require training blasts with resolvable geometry; held-out modulus $E_*$, design terms $\kappa$; optional $k$ revealed blasts
+\Ensure predictive mixture of $\ln x_{50}$ per blast, its median and its 90 percent interval
+\State compute $d_{ij}$ of Equation~\ref{eq:pool-level1}; per site $n_j$, $\bar d_j$, $\mathrm{SS}_j$; append the revealed blasts as one site of $k$ blasts
+\State form the log-spaced grid of $(\tau_a,\sigma_b)$ nodes
+\For{each node}
+  \State compute $\log p(\mathbf d\mid\tau_a,\sigma_b)$ and the conditional posterior of the line, $\mathbf m$ and $P^{-1}$
+\EndFor
+\State normalise the weights $\pi_{ab}\propto p(\mathbf d\mid\tau_a,\sigma_b)\,\mathrm{HalfNormal}(\tau_a)\,\mathrm{HalfNormal}(\sigma_b)\,\tau_a\sigma_b$ and drop the lightest nodes of total mass at most $10^{-8}$
+\State form the Gaussian of Equation~\ref{eq:pool-predict} at each retained node and the mixture with weights $\pi_{ab}$
+\State return the median by bisection on the mixture distribution function, and the 5th and 95th percentiles
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Complexity, parameters and measured verdict.}
+With $J\le10$ sites and a few hundred retained nodes the cost is small: every node needs only $2\times2$ algebra and a sum over sites, so a fit is linear in the number of nodes times the number of sites.
+The module is \texttt{blastfrag.pooling} of the engine $\mathtt{blastfrag}$ \engineVersionShort{} and its criterion for refutation was written into the engine as data before the first scored run, with the SHA-256 digest \texttt{\poolDigest} of its serialisation, so that a threshold cannot move after a result.
+The criterion has three clauses, judged on the \nGeom{} blasts with geometry: the score with no revealed blast at least that of the transferred rock factor of the same run minus $0.02$, a coverage of the 90 percent interval of at least $\poolCovFloor$, and a median site error with three revealed blasts lower than the transferred line's with none by at least $\poolGainFloor$.
+The method is refuted on its criterion: its zero-shot score of \poolKZeroValue{} is below the floor of \poolKZeroFloor{} (the transferred line scores \poolTransferScore{}), while its coverage of \poolCovValue{} and its gain of \poolGain{} in the median site error from three revealed blasts both meet their clauses (Table~\ref{tab:criteria}).
+The calibrated intervals and the value of measured blasts hold; the point prediction at a mine never seen does not beat the transferred line.
+
+\subsection{The site-centred residual learner}\label{sec:residual-method}
+The second proposed method asks one question of a learned predictor: if it may see only what varies inside a mine, does it add anything to a pooled rock factor?
+Every learned arm of this report loses most of its random-split score at a new site, and the reason is visible in its inputs: the Young modulus takes one value per site, so a tree that splits on it holds a site label, and the other six inputs are largely site-level too.
+The method removes that route by construction and supplies the site level from the pooled rock factor of Section~\ref{sec:pooled-method}.
+Its theory, its ablations and its search are in the dedicated manuscript that accompanies this report.
+
+\paragraph{The model and the centring rule.}
+The log size of a blast is the sum of a site anchor, the design term of the Kuznetsov equation and a learned correction,
+\begin{equation}\label{eq:res-model}
+\ln x_{50,ij}=\hat\theta_j+\kappa_{ij}+g(\mathbf z_{ij}),\qquad \mathbf z_{ij}=\mathbf u_{ij}-\bar{\mathbf u}_j,
+\end{equation}
+where $\hat\theta_j$ is the posterior median of $\ln A_j$ under the pooled rock factor for a training site and its zero-shot predictive median for a held-out site, $\mathbf u=(S/B,\,H/B,\,B/D,\,T/B,\,P_f,\,X_B)$ are the six inputs other than the modulus, and $\bar{\mathbf u}_j$ is the mean of those inputs over the blasts of the site.
+The mean design of a held-out site is its planned design and is known before the blasts, so the centring uses no outcome; for every site the mean of $\mathbf z$ is zero, so $g$ cannot use differences between sites in the design means, and $E$ is not an input.
+The correction $g$ is a histogram gradient-boosted regressor fitted to the residuals $r_{ij}=d_{ij}-\hat\theta_j$ of the training blasts from their site anchors, and the prediction of a blast is $\exp(\hat\theta_j+\kappa_{ij}+g(\mathbf z_{ij}))$ with the interval of the pooled predictive distribution moved so that its median equals this point.
+
+\paragraph{Monotone signs derived from the equation.}
+At a fixed hole diameter and explosive strength the Kuznetsov equation is proportional to a product of powers of the inputs,
+\begin{equation}\label{eq:res-signs}
+x_{50}\ \propto\ P_f^{-19/30}\,(B/D)^{1/2}\,(S/B)^{1/6}\,(H/B)^{1/6},
+\end{equation}
+so $\ln x_{50}$ rises with $B/D$, $S/B$ and $H/B$, falls with $P_f$, and has no term in $T/B$ or in $X_B$.
+The correction is constrained to these signs, $\mathbf s=(+1,+1,+1,0,-1,0)$ in the order of $\mathbf u$ with $0$ leaving an input free, so that the total response never reverses the equation's own direction and the model has far fewer degrees of freedom than an unconstrained one of the same depth.
+The exponent of the strength term is the one printed in the source of the equation; only its sign matters for the constraint.
+
+\paragraph{Selection of the settings without the held-out site.}
+Twelve settings of the boosting are searched: depth $2$ or $3$, an $\ell_2$ penalty of $1$, $10$ or $100$ and two pairs of learning rate and iteration count, with a minimum leaf of $8$ and no early stopping.
+The search is a nested leave-one-site-out inside the training sites only: for each training site $h$ the pooled model and the correction are refitted on the others, and a setting $\vartheta$ is scored by
+\begin{equation}\label{eq:res-inner}
+\mathrm{MSE}_{\mathrm{in}}(\vartheta)=\frac1N\sum_{h}\sum_{i\in h}\Bigl(d_{ih}-\hat\theta_h-g^{\vartheta}_{-h}(\mathbf z_{ih})\Bigr)^{2},
+\end{equation}
+the setting of smallest inner error being kept.
+The error of the correction-free anchor, $g\equiv0$, is computed on the same folds, so that a reader sees whether the correction beat doing nothing inside the training sites: on the full corpus the best of the \resNSettings{} settings reaches \resInnerBest{} against \resInnerNone{} for the anchor alone.
+
+\paragraph{Cost and measured verdict.}
+One fit needs one inner pooled fit per training site and, in each inner fold, a boosted fit for each family of settings, so the nested search dominates the cost of the arm; the module is \texttt{blastfrag.residual} of the engine \engineVersionShort{}, and its criterion, with digest \texttt{\resDigest}, was declared before the first scored run.
+The criterion is not met when the score of the learner is not $0.05$ above the best arm of the Kuznetsov family scored on the same blasts and the site-resampled 95 percent interval of the difference includes zero, on both row sets.
+The learner scores \resScoreGeom{} against \resBest{} for \resBestArm{}, a difference of \resDiff{} with an interval from \resDiffLo{} to \resDiffHi{}, on both row sets, so it is refuted: the within-site response is not learnable from ten sites with these inputs (Table~\ref{tab:criteria}).

@@ -13,11 +13,10 @@
     "M-3": "sec:shapes",
     "M-4": "sec:regressions",
     "M-5": "sec:trees",
-    "BS-1": "sec:protocol",
-    "BS-2": "sec:controls",
-    "BS-3": "sec:data",
-    "BS-4": "sec:rockfactor",
-    "BS-5": "sec:arch-lanes"
+    "M-6": "sec:gp",
+    "M-7": "sec:quantile",
+    "BS-1": "sec:pooled-method",
+    "BS-2": "sec:residual-method"
   },
   "contracts": {
     "blast-record": "sec:data-blast-record",
@@ -29,5 +28,7 @@
     "readiness": "sec:data-readiness",
     "api": "sec:data-api"
   },
-  "claims": {}
+  "claims": {
+    "NC-1": "sec:protocol"
+  }
 }

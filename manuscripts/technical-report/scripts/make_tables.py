@@ -42,6 +42,10 @@ def cite(arm: str) -> str:
         "random-forest": "\\cite{sui2025}",
         "xgboost": "\\cite{sui2025}",
         "stacking": "\\cite{sui2025}",
+        "gaussian-process": "\\cite{gao2018}",
+        "quantile-boosting": "\\cite{wang2026,koenker1978}",
+        "pooled-rock-factor": "proposed here",
+        "site-centred-residual": "proposed here",
     }[arm]
 
 
@@ -370,12 +374,12 @@ def main() -> None:
     gp = v["protocol_gap_random_minus_grouped"]
     learned = [a for a in ORDER if L.get(a, {}).get("tier") == "learned"]
     srow2 = []
-    for arm in learned + ["kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "published-regression", "refitted-regression"]:
+    for arm in learned + ["pooled-rock-factor", "kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "published-regression", "refitted-regression"]:
         srow2.append([esc(NAMES[arm]), num(R[arm]["r2_identity"]), num(shift.get(arm), 3, True), num(gp.get(arm))])
     write("sensitivity.tex", tabular("lrrr", ["Arm", "Random median", "Deduplicated minus random", "Random minus held out by site"], srow2))
 
     # per site
-    ps_arms = ["null", "kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "published-regression", "refitted-regression"] + learned
+    ps_arms = ["null", "kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "published-regression", "refitted-regression", "pooled-rock-factor"] + learned
     short = {s: s.replace("Dongri-Buzurg", "Dongri").replace("Reocin-UG", "Reoc-UG").replace("Akdaglar", "Akdag.") for s in sites}
     prow = []
     for arm in ps_arms:
@@ -559,6 +563,139 @@ def main() -> None:
         arow2.append([f"\\texttt{{{esc(path)}}}", esc(get.get("summary", get.get("operationId", "")).strip()), codes])
     m("nApiRoutes", str(len(api["paths"])))
     write("contract_api.tex", tabular("p{4.6cm}p{6.0cm}p{2.4cm}", ["Route (GET)", "Serves", "Responses"], arow2))
+
+    # ---------------------------------------------------------------- engine 0.5.0: interval arms, proposed methods, extensions
+    ext = b["extensions"]
+    pe, re_, tw = ext["pooled_rock_factor"], ext["site_centred_residual"], ext["twin_excluded"]
+    pm = v["proposed_methods"]
+    ks = pe["k_shot"]
+    KN = {0: "Zero", 1: "One", 2: "Two", 3: "Three", 5: "Five"}
+
+    def g_(arm: str, which: str = "geometry") -> dict:
+        return L[arm]["supports"][which]
+
+    # Gaussian process: the kernel chosen in each fold
+    kernels = [fs_.get("selected_kernel") for fs_ in L["gaussian-process"]["fit_summaries"].values()]
+    kname = {"rbf": "RadialBasis", "matern-3-2": "MaternThreeHalves", "matern-5-2": "MaternFiveHalves",
+             "rational-quadratic": "RationalQuadratic", "dot-product": "DotProduct"}
+    for key, stem in kname.items():
+        m(f"gpKernel{stem}", str(sum(1 for k in kernels if k == key)))
+    m("gpFolds", str(len(kernels)))
+    for arm, stem in (("gaussian-process", "gp"), ("quantile-boosting", "qb"), ("pooled-rock-factor", "pool"), ("site-centred-residual", "res")):
+        dist = g_(arm)["distribution"]
+        m(f"{stem}Cov", num(dist["coverage_90"]))
+        m(f"{stem}Width", num(dist["mean_log_width_90"], 2))
+        m(f"{stem}WidthFactor", num(math.exp(dist["mean_log_width_90"]), 1))
+        m(f"{stem}MaeLog", num(dist["mae_log"]))
+        m(f"{stem}ScoreGeom", num(g_(arm)["score"]["r2_identity"]))
+        m(f"{stem}ScoreAll", num(g_(arm, "all")["score"]["r2_identity"]))
+        lo_, hi_ = g_(arm)["interval_95"]
+        m(f"{stem}GeomLo", num(lo_, 2))
+        m(f"{stem}GeomHi", num(hi_, 2))
+        if dist.get("crps_ln") is not None:
+            m(f"{stem}Crps", num(dist["crps_ln"]))
+        rc = R[arm]["distribution_repeats"]["coverage_90"]
+        dc = D[arm]["distribution_repeats"]["coverage_90"]
+        m(f"{stem}RandCov", num(rc["median"]))
+        m(f"{stem}RandCovLo", num(rc["p05"], 2))
+        m(f"{stem}RandCovHi", num(rc["p95"], 2))
+        m(f"{stem}DedupCov", num(dc["median"]))
+    # the pooled rock factor's criterion
+    pc = pm["pooled-rock-factor"]["clauses"]
+    m("poolVerdict", pm["pooled-rock-factor"]["verdict"])
+    m("poolDigest", pm["pooled-rock-factor"]["criterion_digest"][:12])
+    m("resDigest", pm["site-centred-residual"]["criterion_digest"][:12])
+    m("poolKZeroValue", num(pc["k0_score"]["value"]))
+    m("poolKZeroFloor", num(pc["k0_score"]["floor"]))
+    m("poolCovValue", num(pc["coverage_90"]["value"]))
+    m("poolCovFloor", num(pc["coverage_90"]["floor"], 2))
+    m("poolKThreeMae", num(pc["k3_gain"]["k3_median_site_mae_log"]))
+    m("poolTransferMae", num(pc["k3_gain"]["transfer_k0_median_site_mae_log"]))
+    m("poolGain", num(pc["k3_gain"]["value"]))
+    m("poolGainFloor", num(pc["k3_gain"]["floor"], 2))
+    m("poolTransferScore", num(g_("kuznetsov-transfer")["score"]["r2_identity"]))
+    rs = pm["site-centred-residual"]["supports"]["geometry"]
+    ra = pm["site-centred-residual"]["supports"]["all"]
+    m("resBest", num(rs["best_family_score"]))
+    m("resBestArm", NAMES[rs["best_family_arm"]])
+    m("resDiff", num(rs["difference"]))
+    m("resDiffLo", num(rs["interval_95"][0], 2))
+    m("resDiffHi", num(rs["interval_95"][1], 2))
+    m("resDiffAll", num(ra["difference"]))
+    m("resNCompared", str(re_["comparison"]["geometry"]["n_blasts_compared"]))
+    sel = re_["full_corpus_fit"]["selected"]
+    m("resInnerBest", num(min(row["inner_mse"] for row in re_["search"]), 4))
+    m("resInnerNone", num(re_["full_corpus_fit"]["inner_mse_without_correction"], 4))
+    m("resNSettings", str(len(re_["search"])))
+    fit_ = pe["full_corpus_fit"]
+    m("poolTauMean", num(fit_["posterior_mean_tau"], 2))
+    m("poolSigmaMean", num(fit_["posterior_mean_sigma"], 2))
+    m("poolGridCells", str(fit_["n_grid_cells_kept"]))
+    m("poolNSites", str(fit_["n_sites"]))
+    for row in ks["by_k"]:
+        k = row["k"]
+        m(f"kshotPool{KN[k]}", num(row["pooled"]["r2_identity"]))
+        m(f"kshotComp{KN[k]}", num(row["comparator"]["r2_identity"]))
+        m(f"kshotCov{KN[k]}", num(row["pooled"]["coverage_90"]))
+        m(f"kshotN{KN[k]}", str(int(row["pooled"]["n_scored"])))
+        m(f"kshotSitePool{KN[k]}", num(ks["median_site_mae_log"][str(k)]["pooled"]))
+        m(f"kshotSiteComp{KN[k]}", num(ks["median_site_mae_log"][str(k)]["comparator"]))
+    m("kshotDraws", str(ks["n_draws"]))
+    m("poolPriorTau", num(ks["s_tau"], 2))
+    m("poolPriorSigma", num(ks["s_sigma"], 2))
+    m("engineVersionShort", ".".join(str(int(x)) for x in b["engine_version"].split(".")))
+    sw_ = pe["prior_sensitivity"]
+    m("sweepCovLo", num(min(r_["coverage_90"] for r_ in sw_)))
+    m("sweepCovHi", num(max(r_["coverage_90"] for r_ in sw_)))
+    ppc = pe["posterior_predictive_check"]
+    m("ppcInside", str(sum(1 for p_ in ppc if p_["inside"])))
+    m("ppcN", str(len(ppc)))
+    tw_t, tw_p = tw["arms"]["pooled-rock-factor"]["supports"]["geometry"], tw["arms"]["pooled-rock-factor"]["plain_supports"]["geometry"]
+    m("twinPoolPlain", num(tw_p["score"]["r2_identity"]))
+    m("twinPoolOut", num(tw_t["score"]["r2_identity"]))
+    m("twinTransferPlain", num(tw["arms"]["kuznetsov-transfer"]["plain_supports"]["geometry"]["score"]["r2_identity"]))
+    m("twinTransferOut", num(tw["arms"]["kuznetsov-transfer"]["supports"]["geometry"]["score"]["r2_identity"]))
+    m("constantMargin", num(v["margin_over_null"]))
+    m("nLearnedPositive", str(v["n_learned_arms_positive"]))
+    m("nPositiveVariance", str(len(v["arms_with_positive_variance_explained_across_sites"])))
+    m("engineSchema", b["engine_schema"])
+    m("docSchema", b["schema"])
+    m("benchDigest", b["digest"][:16])
+
+    # table: the four arms that return an interval, on the three protocols
+    irow = []
+    for arm in ("gaussian-process", "quantile-boosting", "pooled-rock-factor", "site-centred-residual"):
+        dist = g_(arm)["distribution"]
+        rc, dc = R[arm]["distribution_repeats"]["coverage_90"], D[arm]["distribution_repeats"]["coverage_90"]
+        irow.append([esc(NAMES[arm]), num(dist["coverage_90"]), num(dist["mean_log_width_90"], 2),
+                     num(dist["crps_ln"]) if dist.get("crps_ln") is not None else "--",
+                     f"{num(rc['median'])} ({num(rc['p05'], 2)} to {num(rc['p95'], 2)})", num(dc["median"])])
+    write("interval_arms.tex", tabular("lrrrrr", ["Arm", "Held out by site: coverage", "Mean log width", "CRPS (ln)",
+                                                   "Random 80/20: coverage, median (5th to 95th)", "Deduplicated: coverage"], irow))
+
+    # table: the k-shot curve
+    krow = []
+    for row in ks["by_k"]:
+        k = row["k"]
+        pp, cc = row["pooled"], row["comparator"]
+        band = (lambda x: f"{num(x['r2_identity'])} ({num(x['r2_identity_p05'], 2)} to {num(x['r2_identity_p95'], 2)})") if k else (lambda x: num(x["r2_identity"]))
+        krow.append([str(k), str(int(pp["n_scored"])), band(pp), band(cc), num(pp["coverage_90"]),
+                     num(ks["median_site_mae_log"][str(k)]["pooled"]), num(ks["median_site_mae_log"][str(k)]["comparator"])])
+    write("kshot.tex", tabular("rrllrrr", ["Revealed blasts $k$", "Scored", "Pooled rock factor: score", "Rock factor back-solved from the $k$ blasts: score",
+                                            "Pooled coverage", "Pooled median site error", "Back-solved median site error"], krow))
+
+    # table: the declared criteria and what was measured
+    crow3 = [["Pooled rock factor, no blast revealed", f"score at least {num(pc['k0_score']['floor'])}", num(pc["k0_score"]["value"]),
+              "met" if pc["k0_score"]["passes"] else "not met"],
+             ["Pooled rock factor, 90\\% coverage", f"at least {num(pc['coverage_90']['floor'], 2)}", num(pc["coverage_90"]["value"]),
+              "met" if pc["coverage_90"]["passes"] else "not met"],
+             ["Pooled rock factor, three blasts revealed", f"median site error lower by {num(pc['k3_gain']['floor'], 2)}", num(pc["k3_gain"]["value"]),
+              "met" if pc["k3_gain"]["passes"] else "not met"]]
+    for lab, sup_ in (("Residual learner, every blast", ra), ("Residual learner, blasts with geometry", rs)):
+        crow3.append([lab, f"not refuted if the score is 0.05 above {NAMES[sup_['best_family_arm']]} or the interval of the difference excludes zero",
+                      f"{num(sup_['difference'])} ({num(sup_['interval_95'][0], 2)} to {num(sup_['interval_95'][1], 2)})",
+                      "refuted" if sup_["refuted"] else "not refuted"])
+    write("criteria.tex", tabular("p{4.0cm}p{5.0cm}p{2.8cm}l", ["Clause", "Requirement", "Measured", "Outcome"], crow3))
 
     # ---------------------------------------------------------------- numbers.tex
     lines = ["% Generated by scripts/make_tables.py from data/derived; do not edit by hand."]

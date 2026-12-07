@@ -10,7 +10,7 @@ Field & Type & Constraint & Req. & Meaning \\
 \texttt{n\_\allowbreak{}training\_\allowbreak{}rows} & integer & at least 1 & yes & -- \\
 \texttt{engine} & object & -- & yes & -- \\
 \texttt{app\_\allowbreak{}version} & string & pattern & yes & A version in the product format X.XX.XXX \\
-\texttt{arms} & object & -- & yes & The seven fitted arms the live lane runs, keyed by the product's arm name (the portable arm \\
+\texttt{arms} & object & -- & yes & The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, \\
 \texttt{fixtures} & object & -- & yes & -- \\
 \texttt{digest} & string & pattern & yes & A SHA-256 hex digest \\
 \bottomrule

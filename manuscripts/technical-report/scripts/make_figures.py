@@ -35,7 +35,9 @@ SHORT = {
     "kuznetsov-capped": "Kuznetsov, capped", "published-regression": "published regression",
     "refitted-regression": "refitted regression", "published-neural-net": "published network",
     "svr-rbf": "SVR radial", "svr-poly": "SVR polynomial", "random-forest": "random forest",
-    "xgboost": "gradient boosting", "stacking": "stacking ensemble",
+    "xgboost": "gradient boosting", "stacking": "stacking ensemble", "gaussian-process": "Gaussian process",
+    "quantile-boosting": "quantile boosting", "pooled-rock-factor": "pooled rock factor",
+    "site-centred-residual": "site-centred residual",
 }
 ARMS = [a for a in ORDER if a in SHORT]
 
@@ -47,7 +49,8 @@ def save(fig, name: str) -> None:
     plt.close(fig)
 
 
-def pipeline() -> None:
+def pipeline(b: dict) -> None:
+    idx = A.index()
     fig, ax = plt.subplots(figsize=(6.6, 3.5))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 56)
@@ -67,9 +70,10 @@ def pipeline() -> None:
         box(1 + i * 10.9, 41, 9.4, 7, s, fs=5.4)
         if i:
             arrow(1 + i * 10.9 - 1.5, 44.5, 1 + i * 10.9 - 0.1, 44.5)
-    box(1, 27, 22, 8, "blastfrag 0.4.0\n(engine, PyPI)", fc="0.85", bold=True)
+    engine_version = ".".join(str(int(part)) for part in b["engine_version"].split("."))
+    box(1, 27, 22, 8, f"blastfrag {engine_version}\n(engine, PyPI)", fc="0.85", bold=True)
     box(27, 27, 22, 8, "benchmark stage\n3 protocols, intervals", fc="0.85")
-    box(53, 27, 22, 8, "portable models\n11 scopes", fc="0.85")
+    box(53, 27, 22, 8, f"portable models\n{len(idx['models'])} scopes", fc="0.85")
     box(79, 27, 20, 8, "release gate\ndigests, controls", fc="0.85")
     arrow(12, 35.4, 12, 40.4)
     arrow(38, 35.4, 38, 40.4)
@@ -142,8 +146,9 @@ def protocol_gap(b: dict) -> None:
 def intervals(b: dict) -> None:
     L = b["protocols"]["leave-one-site-out"]["arms"]
     arms = [a for a in ARMS]
-    fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.4), sharey=True)
-    for ax, key, title in ((axes[0], "all", "every blast (97)"), (axes[1], "geometry", "blasts with geometry (91)")):
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 5.0), sharey=True)
+    sv = b["verdict"]["supports"]
+    for ax, key, title in ((axes[0], "all", f"every blast ({sv['all']['n_blasts']})"), (axes[1], "geometry", f"blasts with geometry ({sv['geometry']['n_blasts']})")):
         for i, a in enumerate(arms):
             g = L[a]["supports"][key]
             lo, hi = g["interval_95"]
@@ -404,9 +409,57 @@ def geometry(b: dict) -> None:
     save(fig, "fig-geometry")
 
 
+def interval_arms(b: dict) -> None:
+    arms = ["gaussian-process", "quantile-boosting", "pooled-rock-factor", "site-centred-residual"]
+    P = b["protocols"]
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.9))
+    marks = {"gaussian-process": "s", "quantile-boosting": "^", "pooled-rock-factor": "o", "site-centred-residual": "D"}
+    for arm in arms:
+        g = P["leave-one-site-out"]["arms"][arm]["supports"]["geometry"]["distribution"]
+        axes[0].plot(g["mean_log_width_90"], g["coverage_90"], marks[arm], color=INK, ms=5, label=SHORT[arm])
+    axes[0].axhline(0.9, color=INK, lw=0.7, ls=":")
+    axes[0].set_xlabel("mean log width of the 90% interval")
+    axes[0].set_ylabel("coverage held out by site")
+    axes[0].set_title("held out by site, blasts with geometry")
+    axes[0].legend(loc="lower right", frameon=False)
+    labels = ["held out\nby site", "random\n80/20", "deduplicated"]
+    for j, arm in enumerate(arms):
+        vals = [P["leave-one-site-out"]["arms"][arm]["supports"]["geometry"]["distribution"]["coverage_90"],
+                P["random-8020"]["arms"][arm]["distribution_repeats"]["coverage_90"]["median"],
+                P["dedup-random"]["arms"][arm]["distribution_repeats"]["coverage_90"]["median"]]
+        axes[1].plot(range(3), vals, marks[arm] + "-", color=MID if j % 2 else INK, ms=4, lw=0.9)
+    axes[1].axhline(0.9, color=INK, lw=0.7, ls=":")
+    axes[1].set_xticks(range(3))
+    axes[1].set_xticklabels(labels)
+    axes[1].set_ylabel("coverage of the 90% interval")
+    axes[1].set_title("coverage under each protocol")
+    save(fig, "fig-interval-arms")
+
+
+def kshot(b: dict) -> None:
+    ks = b["extensions"]["pooled_rock_factor"]["k_shot"]
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.9))
+    k = [row["k"] for row in ks["by_k"]]
+    for key, style, lab in (("pooled", "o-", "pooled rock factor"), ("comparator", "s--", "back-solved from the k blasts")):
+        med = [row[key]["r2_identity"] for row in ks["by_k"]]
+        axes[0].plot(k, med, style, color=INK if key == "pooled" else MID, ms=4, lw=1.0, label=lab)
+        if key == "pooled":
+            axes[0].fill_between(k, [row[key]["r2_identity_p05"] for row in ks["by_k"]],
+                                 [row[key]["r2_identity_p95"] for row in ks["by_k"]], color=LIGHT, alpha=0.5, lw=0)
+    axes[0].set_xlabel("revealed blasts k")
+    axes[0].set_ylabel("variance explained (median of draws)")
+    axes[0].legend(loc="lower right", frameon=False)
+    for key, style, lab in (("pooled", "o-", "pooled rock factor"), ("comparator", "s--", "back-solved")):
+        axes[1].plot(k, [ks["median_site_mae_log"][str(x)][key] for x in k], style, color=INK if key == "pooled" else MID,
+                     ms=4, lw=1.0, label=lab)
+    axes[1].set_xlabel("revealed blasts k")
+    axes[1].set_ylabel("median site error of ln x50")
+    save(fig, "fig-kshot")
+
+
 def main() -> None:
     b = A.benchmark()
-    pipeline()
+    pipeline(b)
     between_site(b)
     protocol_gap(b)
     intervals(b)
@@ -421,6 +474,8 @@ def main() -> None:
     cases(b)
     field(b)
     geometry(b)
+    interval_arms(b)
+    kshot(b)
     print(f"wrote {len(list(A.FIGURES.glob('*.pdf')))} figures")
 
 

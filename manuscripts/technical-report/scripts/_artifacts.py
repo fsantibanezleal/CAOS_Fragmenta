@@ -33,6 +33,10 @@ NAMES = {
     "random-forest": "random forest",
     "xgboost": "gradient boosting",
     "stacking": "stacking ensemble",
+    "gaussian-process": "Gaussian process",
+    "quantile-boosting": "quantile gradient boosting",
+    "pooled-rock-factor": "partially pooled rock factor",
+    "site-centred-residual": "site-centred residual learner",
 }
 ORDER = list(NAMES)
 #: camel-case stems for the TeX macros (letters only)
@@ -51,6 +55,10 @@ STEM = {
     "random-forest": "RandForest",
     "xgboost": "Boost",
     "stacking": "Stack",
+    "gaussian-process": "GaussProc",
+    "quantile-boosting": "QuantBoost",
+    "pooled-rock-factor": "Pooled",
+    "site-centred-residual": "Resid",
 }
 FEATURES = ["S_over_B", "H_over_B", "B_over_D", "T_over_B", "Pf_kg_m3", "XB_m", "E_GPa"]
 
