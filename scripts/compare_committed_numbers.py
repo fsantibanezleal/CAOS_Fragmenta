@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 #: Leaf names that are version stamps or content addresses: they move with every re-bake of the same numbers.
 STAMP_LEAVES = ("engine_version", "app_version", "digest", "bytes")
+STAMP_SUFFIXES = ("_bytes", "engine.version")
 
 #: The paths engine 0.5.0 declares it moves (see ``changes/engine-0-5.md``): the verdict of the criterion on
 #: the published learned predictors, whose arm set gained the Gaussian process and quantile boosting, and
@@ -66,6 +67,13 @@ DEFAULT_ALLOWED = (
     "manifests/index.json:benchmark.verdict",
     # the models file lists the arms it carries; the fixtures keep the order of the arms
     "models/*.json:arms",
+    # engine texts that name the arms or say what a portable value is, reworded for the new arms
+    "models/*.json:arms.*.note",
+    "models/*.json:fixtures.note",
+    # the control counts the predictions of every arm it examined, and the arms are four more
+    "*:controls.extrapolation_control.n_predictions",
+    # the readiness document records the contract versions and the catalog digest
+    "readiness.json:*",
 )
 
 
@@ -93,6 +101,8 @@ def walk(node: object, path: str = "") -> dict[str, object]:
         for key, value in node.items():
             flat.update(walk(value, f"{path}.{key}" if path else str(key)))
         return flat
+    if isinstance(node, list) and node and all(isinstance(item, str) for item in node):
+        return {path: node}  # a list of names (the arms of a protocol) is compared as a set
     if isinstance(node, list) and node:
         flat = {}
         for index, value in enumerate(node):
@@ -103,7 +113,7 @@ def walk(node: object, path: str = "") -> dict[str, object]:
 
 def is_stamp(path: str) -> bool:
     leaf = path.rsplit(".", 1)[-1].split("[")[0]
-    return leaf in STAMP_LEAVES
+    return leaf in STAMP_LEAVES or path.endswith(STAMP_SUFFIXES)
 
 
 def same(a: object, b: object) -> bool:
@@ -138,6 +148,12 @@ def classify(
                 out["added"].append((where, None, right[path]))
             elif path not in right:
                 out["removed"].append((where, left[path], None))
+            elif isinstance(left[path], list) and isinstance(right[path], list):
+                # lists of names: a name that vanished is a removal, new names are additions, order is not a number
+                if set(left[path]) - set(right[path]):
+                    out["removed"].append((where, left[path], right[path]))
+                elif set(right[path]) != set(left[path]):
+                    out["added"].append((where, left[path], right[path]))
             elif not same(left[path], right[path]):
                 if is_stamp(path):
                     out["stamp"].append((where, left[path], right[path]))
