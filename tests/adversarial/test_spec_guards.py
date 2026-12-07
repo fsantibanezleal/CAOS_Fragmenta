@@ -609,10 +609,13 @@ def test_view_a_schema_of_the_old_version_is_refused(tmp_path):
     tree = view_tree(tmp_path)
     schema = tree / SCHEMA_REL
     doc = json.loads(schema.read_text(encoding="utf-8"))
-    doc["title"] = doc["title"].replace("2.0.0", "1.0.0")
+    current = doc["title"].rsplit("version ", 1)[1]
+    major, minor, _patch = (int(part) for part in current.split("."))
+    older = f"{major}.{minor - 1}.0" if minor else f"{major - 1}.0.0"
+    doc["title"] = doc["title"].replace(current, older)
     schema.write_text(json.dumps(doc), encoding="utf-8")
     r = run("check_sdd.py", str(tree))
-    assert r.returncode == 1 and "2.0.0" in r.stdout and "npm ci" in r.stdout, r.stdout
+    assert r.returncode == 1 and current in r.stdout and older in r.stdout and "npm ci" in r.stdout, r.stdout
 
 
 @pytest.mark.parametrize("path,value,expected", [
