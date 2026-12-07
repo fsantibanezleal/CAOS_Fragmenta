@@ -317,7 +317,9 @@ def test_adversarial_every_object_level_rejects_a_planted_field(kind: str) -> No
 
 @pytest.mark.parametrize("kind", ["case-index", "case-manifest", "case-artifact", "models-file", "benchmark"])
 def test_adversarial_a_missing_or_retyped_top_level_field_is_rejected(kind: str) -> None:
-    optional = {"case-index": {"benchmark"}}.get(kind, set())
+    # The fields added in a minor version are optional by the contract (ADR-0080: a new required property is a
+    # major bump); the benchmark 2.1.0 adds the engine schema stamp and the extensions of engine 0.5.0.
+    optional = {"case-index": {"benchmark"}, "benchmark": {"engine_schema", "extensions"}}.get(kind, set())
     name, doc = every_document(BAKE)[kind][0]
     for key in doc:
         if key in optional:
