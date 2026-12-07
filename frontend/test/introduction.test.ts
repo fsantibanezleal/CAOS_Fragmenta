@@ -147,7 +147,7 @@ for (const lang of LANGS) {
     assert.ok(t.includes(residual.verdict_label[lang]), 'the residual verdict label');
     const gp = committed.protocols['leave-one-site-out'].arms['gaussian-process'] as { supports: { geometry: { distribution: { coverage_90: number } } } };
     assert.ok(t.includes(nf(gp.supports.geometry.distribution.coverage_90, 3, lang)), 'the Gaussian process coverage');
-    const m = committed.verdict.supports.all.null_pearson_r;
+    const m = committed.verdict.supports.all.null_pearson_r!;
     assert.ok(t.includes(nf(m, 2, lang)), 'the null correlation behind the criterion reading');
     assert.ok(!/NaN|undefined|not available|no disponible/.test(t), 'every figure resolved');
   });

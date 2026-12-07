@@ -174,6 +174,13 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
         {t(lang, 'The criterion, fixed before the run: the best learned model must be above zero and 0.10 above the null model', 'El criterio, fijado antes de correr: el mejor modelo aprendido debe estar sobre cero y 0,10 sobre el modelo nulo')} ({score(v.nullSite, lang)}).{' '}
         <strong>{v.generalises ? t(lang, 'It is met.', 'Se cumple.') : t(lang, 'It is not met.', 'No se cumple.')}</strong>
       </p>
+      <p>
+        {t(
+          lang,
+          `Read with care: the null model’s held-out predictions correlate with the measurements at ${score(v.nullCorrelation, lang)}, so that margin is larger than the skill it measures. The Kuznetsov equation capped at the in-situ block scores ${score(v.cappedSite, lang)} with the site held out, and the two methods this product proposes are reported on the Benchmark page against criteria declared before their first run.`,
+          `Para leerlo con cuidado: las predicciones del modelo nulo con el sitio retenido se correlacionan con lo medido en ${score(v.nullCorrelation, lang)}, así que ese margen es mayor que la destreza que mide. La ecuación de Kuznetsov limitada al bloque in situ puntúa ${score(v.cappedSite, lang)} con el sitio retenido, y los dos métodos que propone este producto se informan en la página Benchmark frente a criterios declarados antes de su primera corrida.`,
+        )}
+      </p>
     </>
   );
 }

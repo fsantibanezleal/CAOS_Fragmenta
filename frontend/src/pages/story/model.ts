@@ -64,7 +64,7 @@ export interface StoryData {
   repMeasuredM: number | null;
   score: { r2: number | null; rmseM: number | null; nScored: number } | null;
   arms: ArmRow[];
-  verdict: { bestLearned: string; bestSite: number; bestInterval: [number, number] | null; nullSite: number; margin: number; generalises: boolean };
+  verdict: { bestLearned: string; bestSite: number; bestInterval: [number, number] | null; nullSite: number; margin: number; generalises: boolean; nullCorrelation: number | null; cappedSite: number | null; cappedArm: string };
 }
 
 const t = (lang: Lang, en: string, es: string) => (lang === 'es' ? es : en);
@@ -119,6 +119,9 @@ export function buildStory(a: CaseArtifact, b: BenchmarkArtifact): StoryData | n
       nullSite: v.null_r2_identity,
       margin: v.margin_over_null,
       generalises: v.generalises_across_sites,
+      nullCorrelation: v.null_pearson_r,
+      cappedSite: f.site('kuznetsov-capped'),
+      cappedArm: 'kuznetsov-capped',
     },
   };
 }

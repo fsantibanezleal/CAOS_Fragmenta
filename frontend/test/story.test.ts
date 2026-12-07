@@ -207,3 +207,10 @@ test('the targets of the objects of a step never overlap, so a pointer reaches t
     }
   }
 });
+
+test('the decide step carries the null correlation and the capped Kuznetsov score of the artifact, and a planted value differs', () => {
+  assert.equal(data.verdict.nullCorrelation, benchmark.verdict.null_pearson_r);
+  const capped = benchmark.protocols['leave-one-site-out'].arms['kuznetsov-capped'] as { supports: { all: { score: { r2_identity: number } } } };
+  assert.equal(data.verdict.cappedSite, capped.supports.all.score.r2_identity);
+  assert.notEqual(data.verdict.cappedSite, data.verdict.bestSite);
+});
