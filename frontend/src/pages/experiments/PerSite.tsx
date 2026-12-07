@@ -101,6 +101,58 @@ export function PerSite({ es, b }: TopicProps) {
         )}{' '}
         <Cite id="field2007" />
       </p>
+      <h4>{t('The rock factor of each site, three ways', 'El factor de roca de cada sitio, de tres maneras')}</h4>
+      {b ? (
+        <>
+          <p>
+            {t(
+              'The rock factor of the Kuznetsov equation can be read three ways for a campaign: back-solved from its own blasts (recovered), the single factor the transfer arm takes from the Young modulus when the campaign is held out, and the posterior of the partially pooled model, which shrinks the recovered value toward what the other campaigns say, in proportion to how few blasts the campaign has, and carries a 90 percent interval. A campaign with few blasts moves most, and the interval is the width the pooling leaves.',
+              'El factor de roca de la ecuación de Kuznetsov puede leerse de tres maneras para una campaña: despejado de sus propios tiros (recuperado), el factor único que el predictor de transferencia toma del módulo de Young cuando la campaña se retiene, y la posterior del modelo parcialmente agrupado, que acerca el valor recuperado a lo que dicen las demás campañas, en proporción a cuán pocos tiros tiene la campaña, y trae un intervalo del 90 por ciento. Una campaña con pocos tiros se mueve más, y el intervalo es el ancho que deja la agrupación.',
+            )}{' '}
+            <Cite id="gelman2006" />
+          </p>
+          <div className="fr-scroll-x">
+            <table className="fr-table">
+              <thead>
+                <tr>
+                  <th>{t('site', 'sitio')}</th>
+                  <th>{t('blasts', 'tiros')}</th>
+                  <th>{t('recovered from its own blasts', 'recuperado de sus propios tiros')}</th>
+                  <th>{t('transferred from the Young modulus', 'transferido desde el módulo de Young')}</th>
+                  <th>{t('pooled posterior median', 'mediana de la posterior agrupada')}</th>
+                  <th>{t('pooled 90 percent interval', 'intervalo del 90 por ciento agrupado')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sites.map((site) => {
+                  const m = meta(site);
+                  const p = m?.rock_factor_pooled;
+                  return (
+                    <tr key={site}>
+                      <td>{site}</td>
+                      <td>{m?.n_blasts ?? notAvailable()}</td>
+                      <td>{m?.rock_factor_recovered === null || m?.rock_factor_recovered === undefined ? notAvailable() : f(m.rock_factor_recovered, 2)}</td>
+                      <td>{m?.rock_factor_transfer === null || m?.rock_factor_transfer === undefined ? notAvailable() : f(m.rock_factor_transfer, 2)}</td>
+                      <td>{p ? f(p.median, 2) : notAvailable()}</td>
+                      <td>{p ? `${f(p.low_90, 2)} ${t('to', 'a')} ${f(p.high_90, 2)}` : notAvailable()}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {sites.some((s) => !meta(s)?.rock_factor_pooled) ? (
+            <p className="fr-fine">
+              {t(
+                `No pooled factor for ${sites.filter((s) => !meta(s)?.rock_factor_pooled).join(', ')}: the campaign publishes no hole diameter, so there is no absolute geometry to recover a factor from.`,
+                `Sin factor agrupado para ${sites.filter((s) => !meta(s)?.rock_factor_pooled).join(', ')}: la campaña no publica el diámetro de perforación, así que no hay geometría absoluta de la cual recuperar un factor.`,
+              )}
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <Loading es={es} />
+      )}
       <Callout variant="honest" title={t('A campaign is not a rock type', 'Una campaña no es un tipo de roca')}>
         {t(
           `Each campaign rests on ${lo} to ${hi} blasts and changes its rock, rig, explosive supply and measurement method all at once, so a difference between two campaigns cannot be assigned to one cause, and a per-site error on ${lo} blasts mostly measures how little that campaign varies. The table is exact about the errors it reports and silent about why they differ.`,

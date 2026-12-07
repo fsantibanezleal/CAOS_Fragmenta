@@ -180,7 +180,7 @@ const sectionsOf = (root: Node) => find(root, (n) => n.tag === 'section' && /cao
 
 // ---------------------------------------------------------------------------------------------------- the page
 
-const MAPPED = ['metrics', 'protocol', 'datasets', 'transfer', 'protocol-sensitivity', 'per-site', 'response', 'diagnostics'];
+const MAPPED = ['metrics', 'protocol', 'datasets', 'transfer', 'protocol-sensitivity', 'per-site', 'intervals', 'response', 'diagnostics'];
 
 test('the page has at least six topics, the topics of the mapping, in at most six groups of at most six', () => {
   assert.ok(TOPICS.length >= EXP_TOPICS, `${TOPICS.length} topics`);
@@ -388,5 +388,57 @@ test('numbers follow the language: no decimal point in a Spanish number', () => 
     const t = text(root);
     const bad = [...t.matchAll(/(?<![\d.\w])\d+(?:\.\d+)+(?![\d.])/g)].find((m) => m[0].split('.').length === 2 && !/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(m[0])) ?? null;
     assert.equal(bad, null, `${topic.id} es: a number with a decimal point: "${bad ? t.slice(Math.max(0, (bad.index ?? 0) - 30), (bad.index ?? 0) + 30) : ''}"`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------- engine 0.5.0 content
+
+const nf = (v: number, d = 3, lang: 'en' | 'es' = 'en') => (lang === 'es' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+const pooled = benchmark.extensions!.pooled_rock_factor!;
+
+test('intervals: the coverage of every interval arm is printed from the artifact, in both languages', () => {
+  for (const lang of LANGS) {
+    const t = text(renderTopic('intervals', lang));
+    for (const arm of ['gaussian-process', 'quantile-boosting', 'pooled-rock-factor', 'site-centred-residual']) {
+      const d = benchmark.protocols['leave-one-site-out'].arms[arm] as { supports: { geometry: { distribution: { coverage_90: number } } } };
+      assert.ok(t.includes(nf(d.supports.geometry.distribution.coverage_90, 3, lang)), `${lang}: coverage of ${arm}`);
+    }
+    for (const row of pooled.prior_sensitivity) assert.ok(t.includes(nf(row.coverage_90!, 3, lang)), `${lang}: sweep coverage ${row.s_tau}`);
+    for (const row of pooled.posterior_predictive_check) assert.ok(t.includes(row.site), `${lang}: ${row.site} in the posterior predictive check`);
+  }
+});
+
+test('intervals: a planted wrong coverage is not printed, and an artifact without the extension says so', () => {
+  const t = text(renderTopic('intervals', 'en'));
+  assert.ok(!t.includes('0.123'), 'a value that is not in the artifact');
+  setLang('en');
+  const topic = TOPICS.find((x) => x.id === 'intervals')!;
+  const bare = { ...benchmark, extensions: undefined } as BenchmarkArtifact;
+  const html = renderToStaticMarkup(wrap(createElement(topic.Component, { es: false, b: bare, index })));
+  assert.match(decode(html), /Not available: this benchmark carries no pooled rock factor extension/);
+  assert.ok(!/NaN|undefined/.test(decode(html)), 'no NaN or undefined');
+});
+
+test('transfer: the k-shot curve is drawn, the sites absent at a k are named, and the row-set sentence is conditional', () => {
+  for (const lang of LANGS) {
+    const root = renderTopic('transfer', lang);
+    const t = text(root);
+    assert.ok(find(root, (n) => n.tag === 'svg').length >= 2, `${lang}: the two k-shot charts`);
+    assert.ok(t.includes(nf(pooled.k_shot.by_k[3].pooled.r2_identity, 3, lang)), `${lang}: the k = 3 score`);
+    const skipped = pooled.k_shot.by_k.filter((r) => r.skipped_sites.length);
+    for (const r of skipped) for (const s of r.skipped_sites) assert.ok(t.includes(s), `${lang}: ${s} absent at k = ${r.k}`);
+    const depends = benchmark.verdict.depends_on_support;
+    assert.equal(/depends on the row set|depende del conjunto de filas/.test(t), depends, `${lang}: the sentence follows depends_on_support`);
+  }
+});
+
+test('per-site: the pooled site factors and their intervals are printed, and Miami is named as without one', () => {
+  for (const lang of LANGS) {
+    const t = text(renderTopic('per-site', lang));
+    for (const [site, m] of Object.entries(benchmark.site_meta)) {
+      const p = m.rock_factor_pooled;
+      if (p) assert.ok(t.includes(nf(p.median, 2, lang)), `${lang}: pooled median of ${site}`);
+      else assert.ok(new RegExp(`${site}: the campaign publishes no hole diameter|${site}: la campaña no publica`).test(t), `${lang}: ${site} without a factor`);
+    }
   }
 });

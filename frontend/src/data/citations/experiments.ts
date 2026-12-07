@@ -23,7 +23,8 @@ export const EXPERIMENTS_REFS: Record<string, string[]> = {
   'e-datasets': ['hudaverdi2010', 'kulatilake2012', 'sui2025', 'huan2025'],
   'e-transfer': ['roberts2017', 'efron1979', 'field2007', 'hudaverdi2010'],
   'e-sensitivity': ['sui2025', 'roberts2017', 'kapoor2023'],
-  'e-sites': ['hudaverdi2010', 'field2007'],
+  'e-sites': ['hudaverdi2010', 'field2007', 'gelman2006'],
+  'e-intervals': ['gneiting2007', 'gelman2006'],
   'e-response': ['kuznetsov1973', 'hudaverdi2010'],
   'e-diagnostics': ['liu2008', 'huan2025', 'breiman2001', 'chen2016', 'sui2025'],
 };

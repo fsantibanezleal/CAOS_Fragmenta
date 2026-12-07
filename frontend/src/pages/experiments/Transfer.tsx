@@ -10,6 +10,7 @@ import { EXPERIMENTS_REFS } from '../../data/citations/experiments';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { SupportsDiagram } from '../../viz/Diagrams';
+import { KShotErrorChart, KShotScoreChart, skippedByK } from '../../viz/figures/engine';
 import { armInSentence, armLabel, Loading, tr, type TopicProps } from './shared';
 
 export function Transfer({ es, b }: TopicProps) {
@@ -30,6 +31,13 @@ export function Transfer({ es, b }: TopicProps) {
   const corpusMean = b?.corpus_rows?.length ? b.corpus_rows.reduce((s, r) => s + r.x50_m, 0) / b.corpus_rows.length : undefined;
   const miami = b?.site_meta.Miami;
   const inSample = v?.in_sample_arms[0];
+  const pooled = b?.extensions?.pooled_rock_factor;
+  const kRows = pooled?.k_shot.by_k ?? [];
+  const skipped = pooled ? skippedByK(pooled.k_shot) : [];
+  const at = (k: number) => kRows.find((r) => r.k === k);
+  const cappedScore = F?.grouped('kuznetsov-capped')?.supports.geometry.score.r2_identity ?? null;
+  const transferScore = F?.grouped('kuznetsov-transfer')?.supports.geometry.score.r2_identity ?? null;
+  const kShot = pooled?.k_shot;
   return (
     <DocSection
       title={{ en: 'Does a predictor reach a site it has not seen?', es: '¿Llega un predictor a un sitio que no vio?' }}
@@ -38,8 +46,8 @@ export function Transfer({ es, b }: TopicProps) {
     >
       <p>
         {t(
-          `The third question is the one that matters for a mine that is not in the corpus, and its protocol holds out one whole campaign at a time. Over every blast (${all?.n_blasts ?? notAvailable()}), the best learned arm held out by site is ${all ? armInSentence(all.best_learned_arm, lang) : notAvailable()} at ${f(all?.best_learned_r2_identity)} (${iv(all?.best_learned_interval_95)}), ${f(all?.margin_over_null)} above the null, and the criterion is ${all?.generalises_across_sites ? 'met' : 'not met'}. Over the ${geometry?.n_blasts ?? notAvailable()} blasts with resolvable geometry it is ${geometry ? armInSentence(geometry.best_learned_arm, lang) : notAvailable()} at ${f(geometry?.best_learned_r2_identity)} (${iv(geometry?.best_learned_interval_95)}), ${f(geometry?.margin_over_null)} above the null, and the criterion is ${geometry?.generalises_across_sites ? 'met' : 'not met'}. The verdict depends on the row set, and this product reports it that way rather than choosing one.`,
-          `La tercera pregunta es la que importa para una mina que no está en el corpus, y su protocolo retiene una campaña completa por vez. Sobre todos los tiros (${all?.n_blasts ?? notAvailable()}), el mejor predictor aprendido con el sitio excluido es ${all ? armInSentence(all.best_learned_arm, lang) : notAvailable()} con ${f(all?.best_learned_r2_identity)} (${iv(all?.best_learned_interval_95, 2, true)}), ${f(all?.margin_over_null)} sobre el nulo, y el criterio ${all?.generalises_across_sites ? 'se cumple' : 'no se cumple'}. Sobre los ${geometry?.n_blasts ?? notAvailable()} tiros con geometría resoluble es ${geometry ? armInSentence(geometry.best_learned_arm, lang) : notAvailable()} con ${f(geometry?.best_learned_r2_identity)} (${iv(geometry?.best_learned_interval_95, 2, true)}), ${f(geometry?.margin_over_null)} sobre el nulo, y el criterio ${geometry?.generalises_across_sites ? 'se cumple' : 'no se cumple'}. El veredicto depende del conjunto de filas, y este producto lo informa así en lugar de elegir uno.`,
+          `The third question is the one that matters for a mine that is not in the corpus, and its protocol holds out one whole campaign at a time. Over every blast (${all?.n_blasts ?? notAvailable()}), the best learned arm held out by site is ${all ? armInSentence(all.best_learned_arm, lang) : notAvailable()} at ${f(all?.best_learned_r2_identity)} (${iv(all?.best_learned_interval_95)}), ${f(all?.margin_over_null)} above the null, and the criterion is ${all?.generalises_across_sites ? 'met' : 'not met'}. Over the ${geometry?.n_blasts ?? notAvailable()} blasts with resolvable geometry it is ${geometry ? armInSentence(geometry.best_learned_arm, lang) : notAvailable()} at ${f(geometry?.best_learned_r2_identity)} (${iv(geometry?.best_learned_interval_95)}), ${f(geometry?.margin_over_null)} above the null, and the criterion is ${geometry?.generalises_across_sites ? 'met' : 'not met'}. ${v?.depends_on_support ? 'The verdict depends on the row set, and this product reports it that way rather than choosing one.' : 'The verdict is the same on both row sets.'}`,
+          `La tercera pregunta es la que importa para una mina que no está en el corpus, y su protocolo retiene una campaña completa por vez. Sobre todos los tiros (${all?.n_blasts ?? notAvailable()}), el mejor predictor aprendido con el sitio excluido es ${all ? armInSentence(all.best_learned_arm, lang) : notAvailable()} con ${f(all?.best_learned_r2_identity)} (${iv(all?.best_learned_interval_95, 2, true)}), ${f(all?.margin_over_null)} sobre el nulo, y el criterio ${all?.generalises_across_sites ? 'se cumple' : 'no se cumple'}. Sobre los ${geometry?.n_blasts ?? notAvailable()} tiros con geometría resoluble es ${geometry ? armInSentence(geometry.best_learned_arm, lang) : notAvailable()} con ${f(geometry?.best_learned_r2_identity)} (${iv(geometry?.best_learned_interval_95, 2, true)}), ${f(geometry?.margin_over_null)} sobre el nulo, y el criterio ${geometry?.generalises_across_sites ? 'se cumple' : 'no se cumple'}. ${v?.depends_on_support ? 'El veredicto depende del conjunto de filas, y este producto lo informa así en lugar de elegir uno.' : 'El veredicto es el mismo en los dos conjuntos de filas.'}`,
         )}
       </p>
       {b ? (
@@ -108,6 +116,36 @@ export function Transfer({ es, b }: TopicProps) {
         )}{' '}
         <Cite id="field2007" />
       </p>
+      <h4>{t('What revealing blasts of the new site buys', 'Lo que compra revelar tiros del sitio nuevo')}</h4>
+      {pooled && kShot ? (
+        <>
+          <p>
+            {t(
+              `The partially pooled rock factor is also scored as blasts of the held-out site are revealed one at a time, ${kShot.n_draws} random orders per site, at k = ${kShot.ks.join(', ')}. With none revealed it scores ${f(at(0)?.pooled.r2_identity)} on ${f(at(0)?.pooled.n_scored, 0)} blasts and its 90 percent intervals cover ${f(at(0)?.pooled.coverage_90)}; with three revealed it scores ${f(at(3)?.pooled.r2_identity)} (5th to 95th percentile of the draws ${f(at(3)?.pooled.r2_identity_p05)} to ${f(at(3)?.pooled.r2_identity_p95)}) against ${f(at(3)?.comparator.r2_identity)} for the same equation with the factor back-solved from those blasts alone. The Kuznetsov mean size capped at the in-situ block scores ${f(cappedScore)} on the blasts with resolvable geometry, and the transferred-factor Kuznetsov predictor ${f(transferScore)}, drawn as the two horizontal lines.`,
+              `El factor de roca parcialmente agrupado también se puntúa a medida que se revelan tiros del sitio excluido de a uno, ${kShot.n_draws} órdenes aleatorios por sitio, con k = ${kShot.ks.join(', ')}. Sin ninguno revelado puntúa ${f(at(0)?.pooled.r2_identity)} sobre ${f(at(0)?.pooled.n_scored, 0)} tiros y sus intervalos del 90 por ciento cubren ${f(at(0)?.pooled.coverage_90)}; con tres revelados puntúa ${f(at(3)?.pooled.r2_identity)} (percentil 5 a 95 de los sorteos ${f(at(3)?.pooled.r2_identity_p05)} a ${f(at(3)?.pooled.r2_identity_p95)}) frente a ${f(at(3)?.comparator.r2_identity)} de la misma ecuación con el factor despejado solo de esos tiros. El tamaño medio de Kuznetsov limitado al bloque in situ puntúa ${f(cappedScore)} sobre los tiros con geometría resoluble, y el predictor de Kuznetsov con factor transferido ${f(transferScore)}, dibujados como las dos líneas horizontales.`,
+            )}
+          </p>
+          <KShotScoreChart pooled={pooled} capped={cappedScore} transfer={transferScore} />
+          {skipped.length ? (
+            <p className="fr-fine">
+              {skipped.map((s) => t(`At k = ${s.k} the sites ${s.sites.join(', ')} are absent: they have fewer than ${s.k + 1} resolvable blasts, so none is left to score.`, `Con k = ${s.k} faltan los sitios ${s.sites.join(', ')}: tienen menos de ${s.k + 1} tiros resolubles y no queda ninguno para puntuar.`)).join(' ')}
+            </p>
+          ) : (
+            <p className="fr-fine">{t('No site is absent at any k.', 'Ningún sitio falta en ningún k.')}</p>
+          )}
+          <p>
+            {t(
+              `The error of the median site tells the same story in log size: ${f(kShot.median_site_mae_log['0']?.pooled)} with none revealed and ${f(kShot.median_site_mae_log['3']?.pooled)} with three, against ${f(kShot.median_site_mae_log['3']?.comparator)} for the back-solved factor at three. The dotted line is the model’s own expectation, the closed form of the Methodology evaluated at the posterior spreads of the full-corpus fit (between-site ${f(pooled.full_corpus_fit.posterior_mean_tau)}, within-site ${f(pooled.full_corpus_fit.posterior_mean_sigma)}); a measured curve that follows it says the pooling does what the theory says, and one that leaves it says the spreads are misjudged.`,
+              `El error del sitio mediano cuenta lo mismo en tamaño logarítmico: ${f(kShot.median_site_mae_log['0']?.pooled)} sin ninguno revelado y ${f(kShot.median_site_mae_log['3']?.pooled)} con tres, frente a ${f(kShot.median_site_mae_log['3']?.comparator)} del factor despejado con tres. La línea punteada es la expectativa del propio modelo, la forma cerrada de la Metodología evaluada con las dispersiones posteriores del ajuste con todo el corpus (entre sitios ${f(pooled.full_corpus_fit.posterior_mean_tau)}, dentro del sitio ${f(pooled.full_corpus_fit.posterior_mean_sigma)}); una curva medida que la sigue dice que la agrupación hace lo que la teoría dice, y una que se aparta dice que las dispersiones están mal juzgadas.`,
+            )}
+          </p>
+          <KShotErrorChart pooled={pooled} />
+        </>
+      ) : b ? (
+        <p>{t('Not available: this benchmark carries no pooled rock factor extension, so it was baked before engine 0.5.0.', 'No disponible: este benchmark no trae la extensión del factor de roca agrupado, así que se generó antes del motor 0.5.0.')}</p>
+      ) : (
+        <Loading es={es} />
+      )}
       <Callout variant="honest" title={t('What ten sites can separate', 'Lo que diez sitios pueden separar')}>
         {t(
           `Outside the arms their source fitted on this corpus, no interval sits above zero: the Kuznetsov predictor runs ${iv(classicalInterval)} and the best learned arm ${iv(bestInterval)}. A statement such as the Kuznetsov equation transfers and the learned arms do not is a reading of point estimates, and a difference between two arms that does not clear those intervals is not printed here as a finding. The interval is the uncertainty of a corpus-level score, not a prediction interval for one blast, and it does not cover what the corpus does not contain.`,
