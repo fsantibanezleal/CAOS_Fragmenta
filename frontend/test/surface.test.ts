@@ -91,3 +91,56 @@ test('a learned surface uses the models of the case’s own training scope', () 
   }
   assert.ok(differs > 0, 'the held-out scope is not the corpus scope');
 });
+
+// ---------------------------------------------------------------------------------------------------- engine 0.5.0 arms on a design
+
+const NEW_ARMS = ['gaussian-process', 'quantile-boosting', 'pooled-rock-factor', 'site-centred-residual'] as const;
+const withSite: DesignContext = { ...ctx, siteDesigns: artifact.blasts.map((b) => designOf(b)), noGeometryReason: null };
+
+test('the four arms of engine 0.5.0 answer on the design as fired, with an interval that holds the point', () => {
+  for (const arm of NEW_ARMS) {
+    const answer = answerOnDesign(arm, designOf(blast), holeMm, withSite);
+    assert.ok(answer && answer.value !== null, `${arm}: an answer (${answer?.reason})`);
+    assert.ok(answer.interval, `${arm}: an interval`);
+    assert.ok(answer.interval[0] <= answer.value && answer.value <= answer.interval[1], `${arm}: the point sits inside its interval`);
+    assert.ok(answer.interval[0] > 0, `${arm}: a size interval is positive`);
+  }
+});
+
+test('the browser answer equals the baked prediction of the same blast, point and interval', () => {
+  for (const arm of NEW_ARMS) {
+    const answer = answerOnDesign(arm, designOf(blast), holeMm, withSite)!;
+    const baked = artifact.predictions[arm]?.[blast.blast_id];
+    assert.ok(baked && !baked.abstained, `${arm}: baked answer`);
+    assert.ok(Math.abs(answer.value! - baked.x50_m!) < 2e-6, `${arm}: point ${answer.value} against ${baked.x50_m}`);
+    for (const k of [0, 1] as const) assert.ok(Math.abs(answer.interval![k] - baked.interval_90_m![k]) < 2e-6, `${arm}: interval end ${k}`);
+  }
+});
+
+test('a planted wrong site mean moves the residual answer, so the equality above is not vacuous', () => {
+  const right = answerOnDesign('site-centred-residual', designOf(blast), holeMm, withSite)!;
+  const planted = answerOnDesign('site-centred-residual', designOf(blast), holeMm, { ...withSite, siteDesigns: artifact.blasts.map((b) => ({ ...designOf(b), S_over_B: designOf(b).S_over_B * 1.5, H_over_B: designOf(b).H_over_B * 1.5, B_over_D: designOf(b).B_over_D * 1.5, Pf_kg_m3: designOf(b).Pf_kg_m3 * 1.5, XB_m: designOf(b).XB_m * 1.5 })) })!;
+  assert.notEqual(planted.value, right.value);
+});
+
+test('the residual learner says it needs the site design when it has none, in both languages', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const answer = answerOnDesign('site-centred-residual', designOf(blast), holeMm, { ...ctx, lang, siteDesigns: [] })!;
+    assert.equal(answer.value, null);
+    assert.equal(answer.interval, null);
+    assert.ok(answer.reason && (lang === 'es' ? /diseño/.test(answer.reason) : /design/.test(answer.reason)), `${lang}: ${answer.reason}`);
+  }
+});
+
+test('a site with no geometry makes the two factor methods abstain with the artifact’s own reason, never NaN', () => {
+  const miami = read<CaseArtifact>('real-miami/case.json');
+  const b = miami.blasts[0];
+  for (const lang of ['en', 'es'] as const) {
+    const reason = miami.predictions['pooled-rock-factor'][b.blast_id].reason![lang];
+    for (const arm of ['pooled-rock-factor', 'site-centred-residual']) {
+      const answer = answerOnDesign(arm, designOf(b), 165, { rockFactor: null, models, lang, siteDesigns: miami.blasts.map((x) => designOf(x)), noGeometryReason: reason })!;
+      assert.equal(answer.value, null);
+      assert.equal(answer.reason, reason);
+    }
+  }
+});

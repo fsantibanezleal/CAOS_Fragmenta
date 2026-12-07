@@ -424,7 +424,7 @@ test('transfer: the k-shot curve is drawn, the sites absent at a k are named, an
     const root = renderTopic('transfer', lang);
     const t = text(root);
     assert.ok(find(root, (n) => n.tag === 'svg').length >= 2, `${lang}: the two k-shot charts`);
-    assert.ok(t.includes(nf(pooled.k_shot.by_k[3].pooled.r2_identity, 3, lang)), `${lang}: the k = 3 score`);
+    assert.ok(t.includes(nf(pooled.k_shot.by_k[3].pooled.r2_identity!, 3, lang)), `${lang}: the k = 3 score`);
     const skipped = pooled.k_shot.by_k.filter((r) => r.skipped_sites.length);
     for (const r of skipped) for (const s of r.skipped_sites) assert.ok(t.includes(s), `${lang}: ${s} absent at k = ${r.k}`);
     const depends = benchmark.verdict.depends_on_support;
