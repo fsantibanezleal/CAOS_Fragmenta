@@ -498,8 +498,8 @@ def test_every_site_held_out_score_carries_both_supports_and_an_interval(benchma
 
 def test_the_verdict_reports_that_it_depends_on_the_row_set(benchmark):
     verdict = benchmark["verdict"]
-    # Engine 0.5.0: both row sets now meet the criterion (quantile boosting over every blast, stacking over the
-    # blasts with geometry), so the verdict no longer flips with the row set; the row sets stay reported.
+    # Engine 0.5.0: both row sets now meet the criterion (quantile boosting over every blast, stacking over
+    # the blasts with geometry), so the verdict no longer flips with the row set; the row sets stay reported.
     assert verdict["depends_on_support"] is False
     supports = verdict["supports"]
     # the flag is what the two row sets say, whichever way they fall

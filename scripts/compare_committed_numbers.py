@@ -149,7 +149,7 @@ def classify(
             elif path not in right:
                 out["removed"].append((where, left[path], None))
             elif isinstance(left[path], list) and isinstance(right[path], list):
-                # lists of names: a name that vanished is a removal, new names are additions, order is not a number
+                # lists of names: a vanished name is a removal, new names are additions, order is not a number
                 if set(left[path]) - set(right[path]):
                     out["removed"].append((where, left[path], right[path]))
                 elif set(right[path]) != set(left[path]):
