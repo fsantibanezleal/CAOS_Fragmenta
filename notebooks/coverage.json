@@ -20,21 +20,17 @@
       "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"
     ],
     "BS-1": [
-      "04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb",
-      "04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb"
+      "07-learning-at-a-new-mine/02-the-partially-pooled-rock-factor-step-by-step.ipynb",
+      "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb"
     ],
     "BS-2": [
-      "01-the-data/02-geometry-reconstruction.ipynb",
-      "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb"
+      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
     ],
-    "BS-3": [
-      "01-the-data/03-integrity-gate-and-negative-controls.ipynb"
+    "M-6": [
+      "05-learned-arms/04-two-published-predictors-that-give-an-interval.ipynb"
     ],
-    "BS-4": [
-      "02-kuznetsov-prediction/04-a-rock-factor-that-uses-nothing-from-the-target-site.ipynb"
-    ],
-    "BS-5": [
-      "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"
+    "M-7": [
+      "05-learned-arms/04-two-published-predictors-that-give-an-interval.ipynb"
     ]
   },
   "contracts": {
@@ -58,7 +54,9 @@
     ],
     "benchmark": [
       "04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb",
-      "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb"
+      "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb",
+      "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb",
+      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
     ],
     "readiness": [
       "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"
@@ -82,14 +80,16 @@
     ],
     "train": [
       "05-learned-arms/01-fitting-a-learned-arm-on-nine-sites.ipynb",
-      "05-learned-arms/03-reproducing-the-published-network.ipynb"
+      "05-learned-arms/03-reproducing-the-published-network.ipynb",
+      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
     ],
     "infer": [
       "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb",
       "06-design-response/02-a-burden-and-spacing-surface.ipynb"
     ],
     "evaluate": [
-      "04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb"
+      "04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb",
+      "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb"
     ],
     "models": [
       "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"
@@ -102,7 +102,8 @@
     ],
     "benchmark": [
       "04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb",
-      "05-learned-arms/03-reproducing-the-published-network.ipynb"
+      "05-learned-arms/03-reproducing-the-published-network.ipynb",
+      "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb"
     ]
   },
   "packages": {
@@ -112,7 +113,10 @@
       "03-size-distribution/02-swebrec-crush-zone-and-the-block-cap.ipynb",
       "04-benchmark-protocol/02-scores-the-null-and-the-interval.ipynb",
       "05-learned-arms/01-fitting-a-learned-arm-on-nine-sites.ipynb",
-      "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"
+      "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb",
+      "05-learned-arms/04-two-published-predictors-that-give-an-interval.ipynb",
+      "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb",
+      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
     ]
   }
 }
