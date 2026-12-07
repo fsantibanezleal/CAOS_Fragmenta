@@ -160,7 +160,9 @@ def _constant_problems(payload: dict, *, where: str) -> list[str]:
         sizes = list(answered.values())
         varied = len({inputs.get(k) for k in answered}) > 1
         if varied and len(sizes) >= 3 and len(set(sizes)) == 1:
-            found.append(f"{where}/{arm}: one size ({sizes[0]:.6g} m) for {len(sizes)} blasts whose inputs differ")
+            found.append(
+                f"{where}/{arm}: one size ({sizes[0]:.6g} m) for {len(sizes)} blasts whose inputs differ"
+            )
     return found
 
 
