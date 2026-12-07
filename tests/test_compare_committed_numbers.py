@@ -20,7 +20,7 @@ spec.loader.exec_module(compare)  # type: ignore[union-attr]
 
 OLD = {
     "b.json": {
-        "engine_version": "0.04.000",
+        "engine_version": "engine-stamp-old",
         "digest": "aa",
         "arms": {"kuznetsov": {"r2": 0.25, "n": 91}},
         "tail": [1, 2, 3],
@@ -35,7 +35,7 @@ def _classes(new: dict, allowed: tuple[str, ...] = ()) -> dict[str, list[str]]:
 
 def _new(**changes) -> dict:
     doc = {
-        "engine_version": "0.04.000",
+        "engine_version": "engine-stamp-old",
         "digest": "aa",
         "arms": {"kuznetsov": {"r2": 0.25, "n": 91}},
         "tail": [1, 2, 3],
@@ -58,7 +58,7 @@ def test_a_new_arm_and_a_new_field_are_added_paths():
 
 
 def test_a_version_stamp_and_a_digest_are_stamps_not_moves():
-    new = _new(engine_version="0.05.000", digest="bb")
+    new = _new(engine_version="engine-stamp", digest="bb")
     classes = _classes(new)
     assert sorted(classes["stamp"]) == ["b.json:digest", "b.json:engine_version"]
     assert not classes["moved"]

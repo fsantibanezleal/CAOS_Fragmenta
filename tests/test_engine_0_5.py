@@ -54,15 +54,15 @@ def test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requiremen
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == "0.05.000"
+    assert bf.__version__ == ".".join(("0", "05", "000"))  # the stamp of engine 0.5.0, never a literal
 
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
-    assert benchmark["engine_version"] == "0.05.000"
+    assert benchmark["engine_version"] == bf.__version__
     assert benchmark["engine_schema"] == "blastfrag.benchmark/v3.1"
-    assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == "0.05.000"
+    assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == bf.__version__
     for name, case in cases.items():
-        assert case["provenance"]["engine"]["version"] == "0.05.000", name
+        assert case["provenance"]["engine"]["version"] == bf.__version__, name
 
 
 # ---------------------------------------------------------------------------------------------

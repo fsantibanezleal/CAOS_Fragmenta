@@ -90,7 +90,7 @@ def _benchmark(repo: Path) -> None:
         del b["extensions"]["pooled_rock_factor"]["k_shot"]  # E5-008
         pooled = b["site_meta"]["Murgul"]["rock_factor_pooled"]  # E5-009
         pooled["median"] = pooled["low_90"] / 2.0
-        b["engine_version"] = "0.04.000"  # E5-001, the stamp
+        b["engine_version"] = "engine-stamp-old"  # E5-001, the stamp
         shot = b["extensions"]["pooled_rock_factor"][
             "k_shot"
         ]  # E5-017, a skipped site that is no longer listed
