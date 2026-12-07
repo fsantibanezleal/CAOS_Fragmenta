@@ -12,6 +12,7 @@ import { Link } from 'react-router';
 
 import executive from '../../../content/executive.json';
 import { SECTION_REFS } from '../data/citations';
+import { MANUSCRIPTS } from '../data/manuscripts';
 import { ARM_BY_ID } from '../lib/artifacts';
 import type { BenchmarkArtifact } from '../lib/contract.types';
 import { f, facts, iv, useBenchmark } from '../lib/facts';
@@ -300,6 +301,24 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
           <Cite id="huan2025" />
         </Callout>
       </DocSection>
+      {MANUSCRIPTS.length ? (
+        <div className="fr-manuscripts" data-block="manuscripts">
+          <h3>{es ? 'Manuscritos' : 'Manuscripts'}</h3>
+          <p>
+            {es
+              ? 'El informe técnico y el manuscrito de los métodos que propone este producto están publicados en Zenodo, versionados con sus lanzamientos; cada título lleva a su registro de concepto, que siempre resuelve a la versión vigente. Los títulos son los de la publicación y van en inglés.'
+              : 'The technical report and the manuscript of the methods this product proposes are published on Zenodo, versioned with its releases; each title links to its concept record, which always resolves to the current version. The titles are the publication titles.'}
+          </p>
+          <ul className="fr-list">
+            {MANUSCRIPTS.map((m) => (
+              <li key={m.doi}>
+                <a href={m.url} lang="en" rel="noopener noreferrer">{m.title}</a>{' '}
+                <span className="fr-fine">({m.doi})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </>
   );
 }

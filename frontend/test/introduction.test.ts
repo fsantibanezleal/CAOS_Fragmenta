@@ -159,3 +159,27 @@ test('a planted wrong coverage is not on the page, and the page without the benc
   const bare = text(render('en', 'technical', null as unknown as BenchmarkArtifact));
   assert.ok(!/Gaussian process covers/.test(bare));
 });
+
+// ---------------------------------------------------------------------------------------------------- the manuscripts block
+
+const productJson = JSON.parse(readFileSync(join(frontend, '..', 'product.json'), 'utf8')) as { manuscripts: { kind: string; title: string; concept_doi?: string }[] };
+
+for (const lang of LANGS) {
+  test(`${lang}: every product.json manuscript with a concept DOI renders as a link to its DOI, titled as published`, () => {
+    const html = render(lang, 'technical', committed);
+    const listed = productJson.manuscripts.filter((m) => m.concept_doi);
+    assert.ok(listed.length >= 2, 'the technical report and the manuscript are declared');
+    for (const m of listed) {
+      const link = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].find((a) => a[1] === `https://doi.org/${m.concept_doi}`);
+      assert.ok(link, `${lang}: a link to https://doi.org/${m.concept_doi}`);
+      assert.equal(text(link[2]), m.title, `${lang}: the link text is the publication title, in English`);
+    }
+  });
+}
+
+test('a manuscript without a concept DOI is not linked, and the block holds no typed title or DOI', () => {
+  assert.doesNotMatch(source, /10\.5281|zenodo/i, 'the page reads the DOIs from product.json through data/manuscripts');
+  const module = readFileSync(join(frontend, 'src', 'data', 'manuscripts.ts'), 'utf8');
+  assert.match(module, /product\.json/);
+  assert.match(module, /concept_doi/);
+});
