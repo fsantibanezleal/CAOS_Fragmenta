@@ -150,7 +150,7 @@ def classify(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("old", help="the previous revision, e.g. v0.10.001")
+    parser.add_argument("old", help="the previous revision, a tag or a commit")
     parser.add_argument("new", help="the revision under review, e.g. HEAD")
     parser.add_argument(
         "--allow", action="append", default=[], help="a path pattern, file:path, that may differ"
