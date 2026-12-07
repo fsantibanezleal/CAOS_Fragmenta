@@ -1,6 +1,6 @@
 \subsection{Random forest and gradient-boosted trees}\label{sec:trees}
 The two tree learners of the ladder are fitted on the same corpus as the kernels and reproduced with the published hyperparameters of the source that introduced them for this corpus~\cite{sui2025}.
-A random forest averages $M$ regression trees, each grown on a bootstrap sample of the training rows with a random subset of the inputs considered at each split~\cite{breiman2001}.
+A random forest averages $M$ regression trees, each grown on a bootstrap sample of the training rows~\cite{breiman2001}; the method allows a random subset of the inputs at each split, and this product keeps the library default of considering every input, so its trees differ only through their bootstrap samples.
 Gradient boosting adds small trees, each fitted to the residual of the trees before it and scaled by a learning rate $\eta$, from a base value $b_0$~\cite{chen2016}:
 \begin{equation}\label{eq:rf-xgb}
 \hat y_{\mathrm{RF}}(\mathbf z) = \frac1M\sum_{m=1}^{M}T_m(\mathbf z),\qquad \hat y_{\mathrm{XGB}}(\mathbf z) = b_0 + \sum_{k=1}^{K}\eta\,f_k(\mathbf z).
@@ -46,7 +46,7 @@ Algorithm~\ref{alg:trees} states the fit of the forest and of the boosting model
 \If{there are fewer than ten measured rows} \State refuse to fit
 \EndIf
 \State standardise each input by the mean and the standard deviation of the training rows
-\State forest: grow $76$ regression trees, seed $27$, each on a bootstrap sample with a random subset of the inputs at each split; $\hat y_{\mathrm{RF}}$ is the mean of the trees (Equation~\ref{eq:rf-xgb})
+\State forest: grow $76$ regression trees, seed $27$, each on a bootstrap sample with every input considered at each split; $\hat y_{\mathrm{RF}}$ is the mean of the trees (Equation~\ref{eq:rf-xgb})
 \State boosting: starting from the base value, add $100$ trees at learning rate $0.5$, seed $42$, each fitted to the second-order expansion of Equation~\ref{eq:xgb-objective} around the current prediction
 \State to predict, standardise the blast with the training moments and evaluate the model; abstain if the value lies outside $0.001$ to $3$ m, carrying the value in the reason
 \end{algorithmic}

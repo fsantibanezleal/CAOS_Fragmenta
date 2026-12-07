@@ -1,6 +1,6 @@
 \begin{abstract}
 A mine that a prediction model has not seen brings one number that the blast design cannot supply: the rock factor of the Kuznetsov mean-size equation.
-On \NNBlasts{} published bench blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and published learned predictors that score \NPubRndMin{} to \NPubRndMax{} under a random split score between \NPubLsoMin{} and \NPubLsoMax{} when a whole site is held out.
+On \NNBlasts{} published bench blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and the \NPubN{} published learned predictors compared here, which score \NPubRndMin{} to \NPubRndMax{} under a random split, score between \NPubLsoMin{} and \NPubLsoMax{} when a whole site is held out.
 We propose two site-level methods.
 The first places the rock factor of each site in a hierarchy that shrinks it toward a line in Young's modulus, with exact conditionals, a quadrature over the two spreads and an update from $k$ measured blasts.
 The second adds a monotone boosted correction of the design response, learned on inputs centred within each site.

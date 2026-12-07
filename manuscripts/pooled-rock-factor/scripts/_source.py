@@ -40,6 +40,16 @@ NAMES = {
 }
 ORDER = list(NAMES)
 
+#: arm id -> the name a sentence uses (a table label such as "Kuznetsov, capped at block" is not a noun)
+PROSE = {
+    **NAMES,
+    "kuznetsov-capped": "Kuznetsov equation capped at the in-situ block size",
+    "kuznetsov": "Kuznetsov equation with the site rock factor",
+    "kuznetsov-transfer": "Kuznetsov equation with the transferred rock factor",
+    "svr-rbf": "support vector regression with a radial kernel",
+    "null": "constant predictor (the training mean)",
+}
+
 
 def parse_args(description: str) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=description)

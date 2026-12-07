@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from _source import (GENERATED, NAMES, ORDER, det, f, interval, load_doc, lso, parse_args, run, site_context, support,
+from _source import (GENERATED, NAMES, ORDER, PROSE, det, f, interval, load_doc, lso, parse_args, run, site_context, support,
                      write_source_receipt)
 
 K_LABELS = ("Zero", "One", "Two", "Three", "Five")
@@ -429,10 +429,10 @@ def main() -> None:
     rnd = {a: det(P["random-8020"]["arms"][a])["repeats"]["median"] for a in pub}
     held = {a: support(doc, a, "all")["score"]["r2_identity"] for a in pub}
     N.update({"NPubLearned": str(len(pub)),
-              "PubRndMin": f(min(rnd.values())), "PubRndMinArm": NAMES[min(rnd, key=rnd.get)],
-              "PubRndMax": f(max(rnd.values())), "PubRndMaxArm": NAMES[max(rnd, key=rnd.get)],
-              "PubLsoMax": f(max(held.values())), "PubLsoMaxArm": NAMES[max(held, key=held.get)],
-              "PubLsoMin": f(min(held.values())), "PubLsoMinArm": NAMES[min(held, key=held.get)]})
+              "PubN": str(len(rnd)), "PubRndMin": f(min(rnd.values())), "PubRndMinArm": PROSE[min(rnd, key=rnd.get)],
+              "PubRndMax": f(max(rnd.values())), "PubRndMaxArm": PROSE[max(rnd, key=rnd.get)],
+              "PubLsoMax": f(max(held.values())), "PubLsoMaxArm": PROSE[max(held, key=held.get)],
+              "PubLsoMin": f(min(held.values())), "PubLsoMinArm": PROSE[min(held, key=held.get)]})
 
     # ---- log-scale error and CRPS of the arms on the blasts with geometry, held out by site
     truth = {r["blast_id"]: r["x50_m"] for r in doc["corpus_rows"]}
@@ -449,7 +449,7 @@ def main() -> None:
     N["MaeLnRes"] = f(mae_ln["site-centred-residual"])
     better = [a for a in mae_ln if mae_ln[a] < mae_ln["site-centred-residual"] and a != "pooled-rock-factor"]
     N["NMaeBeatRes"] = str(len(better))
-    N["MaeLnBestArm"] = NAMES[min(mae_ln, key=mae_ln.get)]
+    N["MaeLnBestArm"] = PROSE[min(mae_ln, key=mae_ln.get)]
     N["MaeLnBest"] = f(min(mae_ln.values()))
     for key, arm in (("Pool", "pooled-rock-factor"), ("Res", "site-centred-residual"), ("Gp", "gaussian-process")):
         N[f"Crps{key}"] = f(support(doc, arm)["distribution"]["crps_ln"])
