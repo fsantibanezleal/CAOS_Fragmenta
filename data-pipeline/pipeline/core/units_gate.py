@@ -30,6 +30,7 @@ sizes are, in every case artifact.
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -133,9 +134,39 @@ def _interval(where: str, point: Any, interval: Any, bounds: Bounds) -> list[str
     return []
 
 
+# Arms whose answer depends on every one of the seven ratios, so identical answers on blasts whose ratios
+# differ mean the arm ignored its inputs. The design-driven arms (Kuznetsov and the others that read the
+# absolute pattern) are not listed: they legitimately ignore a ratio they do not use, such as the block size.
+EVERY_RATIO_ARMS = frozenset(
+    {"svr-rbf", "svr-poly", "random-forest", "xgboost", "stacking", "gaussian-process", "quantile-boosting"}
+)
+
+
+def _constant_problems(payload: dict, *, where: str) -> list[str]:
+    """A constant answer on blasts whose inputs differ: the third class of the units convention.
+
+    Three answered blasts with one identical size, while their seven ratios differ, means the arm ignored
+    its inputs (a unit or a column mix-up). Only the arms that read every ratio are examined.
+    """
+    inputs = {
+        b.get("blast_id"): json.dumps(b.get("features"), sort_keys=True)
+        for b in payload.get("blasts", [])
+    }
+    found: list[str] = []
+    for arm, row in payload.get("predictions", {}).items():
+        if arm not in EVERY_RATIO_ARMS:
+            continue
+        answered = {k: c["x50_m"] for k, c in row.items() if isinstance(c.get("x50_m"), (int, float))}
+        sizes = list(answered.values())
+        varied = len({inputs.get(k) for k in answered}) > 1
+        if varied and len(sizes) >= 3 and len(set(sizes)) == 1:
+            found.append(f"{where}/{arm}: one size ({sizes[0]:.6g} m) for {len(sizes)} blasts whose inputs differ")
+    return found
+
+
 def case_problems(payload: dict, bounds: Bounds, *, where: str) -> list[str]:
     """Every finding of a case artifact: predictions and intervals, variant curves, curve x50."""
-    found: list[str] = []
+    found: list[str] = _constant_problems(payload, where=where)
     for arm, row in payload.get("predictions", {}).items():
         for blast_id, cell in row.items():
             place = f"{where}/{arm}/{blast_id}"

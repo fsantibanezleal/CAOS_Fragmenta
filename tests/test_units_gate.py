@@ -246,3 +246,60 @@ def test_the_bake_refuses_to_write_a_document_with_a_violation(bounds, murgul):
     with pytest.raises(units_gate.UnitsGateError) as caught:
         units_gate.assert_clean(units_gate.case_problems(planted, bounds, where="real-murgul"))
     assert "kuznetsov" in str(caught.value)
+
+
+# ---------------------------------------------------------------------------------------------
+# A whole case in the wrong unit, and a constant on inputs that vary
+# ---------------------------------------------------------------------------------------------
+
+def _scaled(case: dict, factor: float) -> dict:
+    planted = copy.deepcopy(case)
+    for row in planted["predictions"].values():
+        for cell in row.values():
+            if cell.get("x50_m") is not None:
+                cell["x50_m"] = cell["x50_m"] * factor
+            if cell.get("interval_90_m"):
+                cell["interval_90_m"] = [v * factor for v in cell["interval_90_m"]]
+    return planted
+
+
+def test_a_whole_case_in_millimetres_fails_on_almost_every_cell(bounds, murgul):
+    """Metres written as millimetres (x1000): every size above 46.08 / 1000 m = 0.046 m is found."""
+    problems = units_gate.case_problems(_scaled(murgul, 1000.0), bounds, where="real-murgul")
+    answered = sum(
+        1 for row in murgul["predictions"].values() for c in row.values() if c.get("x50_m") is not None
+    )
+    assert len(problems) >= answered, (len(problems), answered)
+
+
+def test_a_whole_case_in_centimetres_fails(bounds, murgul):
+    """Metres written as centimetres (x100): every size above 46.08 / 100 m = 0.46 m is found. The gate is
+    loose by design, so a size below that stays inside; the case as a whole still fails."""
+    problems = units_gate.case_problems(_scaled(murgul, 100.0), bounds, where="real-murgul")
+    above = sum(
+        1
+        for row in murgul["predictions"].values()
+        for c in row.values()
+        if c.get("x50_m") is not None and c["x50_m"] * 100.0 > bounds.high
+    )
+    assert above > 0 and len(problems) >= above, (len(problems), above)
+
+
+def test_a_constant_learned_prediction_on_varying_inputs_is_found(bounds, murgul):
+    planted = copy.deepcopy(murgul)
+    row = planted["predictions"]["xgboost"]
+    for cell in row.values():
+        if cell.get("x50_m") is not None:
+            cell["x50_m"] = 0.3
+    problems = units_gate.case_problems(planted, bounds, where="real-murgul")
+    assert any("xgboost" in p and "one size" in p for p in problems), problems
+
+
+def test_a_constant_on_inputs_that_do_not_differ_is_not_a_violation(bounds, murgul):
+    planted = copy.deepcopy(murgul)
+    for blast in planted["blasts"]:
+        blast["features"] = dict(planted["blasts"][0]["features"])
+    for cell in planted["predictions"]["xgboost"].values():
+        if cell.get("x50_m") is not None:
+            cell["x50_m"] = 0.3
+    assert units_gate.case_problems(planted, bounds, where="real-murgul") == []
