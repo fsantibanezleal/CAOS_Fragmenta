@@ -1,0 +1,28 @@
+\section{Ablation}\label{sec:ablation}
+Each ablation removes one component of a proposed method and changes nothing else, so the difference to the full method is the contribution of that component under the whole-site protocol.
+The variants were computed after the benchmark, with the engine's own classes and scoring (Section~\ref{sec:reproducibility}); the full variants reproduce the benchmark document to the last digit, which is the check that the variants run the same protocol.
+Nothing was tuned for any variant.
+Table~\ref{tab:ablation} gives the score on the 91 blasts with geometry, its site interval, the paired difference to the reference with its own site-resampled interval, the coverage and the continuous ranked probability score of the 90 percent intervals, and, for the pooled variants, the median site error with three blasts revealed.
+\begin{table}[tbp]\centering
+\caption{Ablation of the two proposed methods under whole-site hold-out on the 91 blasts with geometry: score, site interval, paired difference to the full model of the same family (to the anchor alone for the full residual learner) with its 95 percent site-resampled interval, coverage and continuous ranked probability score of the 90 percent interval, and the median site error at three blasts for the pooled variants.}\label{tab:ablation}
+\fittable{\input{generated/tab_ablation.tex}}
+\end{table}
+
+\subsection{Pooled rock factor}\label{sec:abl-pooled}
+Collapsing the quadrature grid to its cell of largest posterior mass, which gives plug-in spreads $\tau$ and $\sigma$ and a single Gaussian predictive law, leaves the score unchanged (\NAblModeScore{} against \NAblPoolFullScore, difference \NAblModeDiff{} with interval \NAblModeDiffLo{} to \NAblModeDiffHi) and the three-blast site error unchanged (\NAblModeKthree{} against \NAblPoolFullKthree).
+It changes the coverage, from \NAblPoolFullCov{} to \NAblModeCov, so that the mixture over the spreads is worth about two percentage points of coverage on the 91 blasts, two blasts in the count, and nothing in the point prediction.
+The exact marginalisation of the spreads, the part of the method that costs a quadrature grid and a closed-form proof, is therefore a refinement of the intervals and not of the predictions at this sample size, a result consistent with the prior sweep of Table~\ref{tab:sweep}, where the posterior mean of $\tau$ moves by 0.11 across a factor of eight in the prior scale and the score by 0.002.
+
+Removing the line in $\ln E$, by giving every site the same modulus, raises the zero-shot score from \NAblPoolFullScore{} to \NAblNoLineScore{} and the coverage to \NAblNoLineCov, and leaves the three-blast site error unchanged (\NAblNoLineKthree{} against \NAblPoolFullKthree).
+The paired difference of \NAblNoLineDiff{} has an interval from \NAblNoLineDiffLo{} to \NAblNoLineDiffHi, so the improvement is not distinguishable from zero over the ten sites; what the variant shows is that the line in $\ln E$, the one structural assumption that distinguishes the pooled rock factor from a plain mean of site factors, does not help at a new site in this corpus.
+This agrees with Section~\ref{sec:res-lines}: the slope of the factors implied by the measured sizes is \NImpliedSlope{} with $R^2=\NImpliedRsq$, so the line carries almost no signal and costs one degree of freedom.
+The failure of H1 does not depend on the line, because the variant scores \NAblNoLineScore{} against a floor of \NPoolFloor.
+
+\subsection{Site-centred residual learner}\label{sec:abl-residual}
+Taking the anchor alone, the pooled rock factor with no correction, as the reference, the full residual learner adds \NAblResFullDiff{} (interval \NAblResFullDiffLo{} to \NAblResFullDiffHi); the correction does not measurably improve on the anchor, in line with the near-flat partial dependence of Figure~\ref{fig:pd}.
+Removing the monotone constraints lowers the score from \NAblResFullScore{} to \NAblNoMonoScore{} (difference \NAblNoMonoDiff, interval \NAblNoMonoDiffLo{} to \NAblNoMonoDiffHi) and the coverage from \NAblResFullCov{} to \NAblNoMonoCov, so the constraints that Section~\ref{sec:site-centred-residual} derives from the physics of the equation are the component that most protects the learner from the small sample, even though the interval of the difference includes zero.
+
+Removing the centring has the opposite sign: the score rises to \NAblNoCentreScore{} (difference \NAblNoCentreDiff, interval \NAblNoCentreDiffLo{} to \NAblNoCentreDiffHi).
+The design inputs are between 53 and 85 percent between-site variance (Table~\ref{tab:between}), so without centring the learner also sees site-level information, such as the distance $X_B$ and the pattern ratios that characterise a site, that the centred learner discards by construction.
+That is a hypothesis that this experiment does not test; what it shows is that centring, the choice that makes the learner a within-site response model, costs score at a new site in this corpus, and that centring is not supported as a gain by the held-out sites.
+The intervals of all three paired differences include zero, so none of the three component effects is established at ten sites; they are reported as measured.

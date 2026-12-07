@@ -1,0 +1,59 @@
+\section{Related work}\label{sec:related-work}
+The published predictors of blast fragmentation fall into a few families that differ in what they assume about the rock, what they return and how they were validated.
+We group them by approach, state what each gives and where each fails for the question of Section~\ref{sec:introduction}, and then place the two proposed methods among them.
+The characterisations rest on the abstracts or full texts of the cited works as cited; where only an abstract or a publisher page was available, the text says so.
+
+\subsection{Empirical size equations and Kuz-Ram}
+The Kuznetsov equation gives the mean size as $x_{50}=A\,(V/Q)^{0.8}\,Q^{1/6}$, with $V$ the rock volume broken per hole, $Q$ the explosive mass of a hole expressed in TNT equivalent, and $A$ a rock factor that the original source assigns from a three-value table (7 for medium rock, 10 for hard and highly fissured rock, 13 for very hard and weakly fissured rock) \citep{kuznetsov1973,amoako2022}.
+Cunningham's correction for the strength of the explosive multiplies the equation by a power of the weight strength relative to ANFO; \citet{hudaverdi2010} print the exponent as $-19/30$ on $E_{\mathrm{rws}}/115$ and \citet{amoako2022} print $19/20$ on the reciprocal, a disagreement that a product has to surface and not reconcile.
+Kuz-Ram completes the mean size with a Rosin-Rammler distribution whose uniformity index depends on burden, spacing, hole diameter, drilling precision and charge geometry \citep{amoako2022}.
+The weakness that matters here is the rock factor: \citet{hudaverdi2010} state that the three rock categories are very wide and need more precision, and the quantitative route through the Lilly blastability index replaces the table by a sum of ratings whose strength term differs between the two published rating tables by up to 14 points of the index \citep{hudaverdi2010,babaeian2019}.
+In every variant the rock factor is a number assigned or calibrated per site, with no stated spread and no rule for how a measured blast should change it.
+A vendor engine for blast design documents an update of the rock factor by a fixed blend weight of 0.7 between the old and the recalibrated value, described as a decay factor; the page describes a weighted average, with no prior, no posterior and no validation \citep{blastcad}.
+
+\subsection{Size-energy and distribution-free models}
+\citet{sanchidrian2017} derive a distribution-free description of fragmentation by dimensional analysis, calibrated in the abstract we read on blasts from many sites (169) with a large number of parameters (33) and an expected error below 25 percent; \citet{sanchidrian2023} give a model derived from the fragment size-energy fan concept, calibrated on 186 blasts with 12 to 14 parameters and, in the text we read, with no out-of-sample validation described.
+\citet{ouchterlony2019} review the development of these prediction equations.
+The Swebrec function \citep{ouchterlony2005} replaces the Rosin-Rammler curve by a three-parameter form that fixes both tails of the size distribution, and \citet{babaeian2019} report, on 24 blasts at one bauxite mine, that Rosin-Rammler was closer to the image analysis than Swebrec, which shows that the better curve in general is not the better curve everywhere.
+These models need inputs that the seven-ratio corpus of Section~\ref{sec:problem-formulation} does not carry (strain energy at rupture, wave velocity, joint spacing and orientation, delay), and they fit one pooled model to many sites without a site-level random effect; they answer what the size distribution looks like given a rich description of rock and blast, not what a prediction is worth at a mine outside the calibration set.
+
+\subsection{Regression, discriminant groupings and networks}
+\citet{hudaverdi2010} split 97 blasts into two stiffness groups by average-linkage clustering on correlation distance, find the Young modulus to be the dominant discriminator, and fit one power-law regression per group; \citet{kulatilake2012} train a back-propagation network with one hidden layer per group and report a line fit of predicted against measured on 12 validation blasts of 0.94 for the network and 0.57 for the Kuznetsov equation.
+Grouping by stiffness is a hard assignment of each blast to one of two rock classes, where partial pooling lets each site sit between a population line and its own evidence.
+\citet{amoako2022} compare a network and support vector regression, selecting the radial kernel from a grid of 2,700 settings.
+The line fit of predicted against measured used in these papers is not the variance explained about the identity line that we use as the metric, which is why the comparison of Section~\ref{sec:results} reruns every method instead of quoting its published number.
+
+\subsection{Kernel and tree ensembles}
+\citet{sui2025} stack a random forest \citep{breiman2001} and gradient-boosted trees \citep{chen2016} with a linear meta-learner \citep{wolpert1992} on the same 97 blasts, on one random 80/20 split, report $R^2=0.943$ for the stack and rank the Young modulus as the dominant feature; they also validate on five blasts from a granite mine whose modulus lies below the training range.
+\citet{huan2025} report $R^2=0.9105$ on a random test split for a convolutional network with a least-squares support vector machine on 105 samples that include the same corpus, and three further studies report learned or gene-expression predictors: \citet{moomivand2022} on four mines (0.913 for gene expression programming, no split described on the page we read), \citet{cotrina2025} on 100 blasts with a 70/30 split (0.92 for support vector regression tuned by particle swarm optimisation), and \citet{gebretsadik2024} on 219 blasts (no split described on the page we read).
+Under random splits the rows of one site appear on both sides, so these scores measure interpolation within the sites; \citet{roberts2017} show that block cross-validation is required for data with grouped dependence, and \citet{kapoor2023} document leakage as a source of overstated results in learned prediction.
+
+\subsection{Gaussian process and quantile interval methods}
+\citet{gao2018} compare Gaussian process regression with five kernels for fragmentation and obtain a predictive variance natively; the split of their evaluation is not stated in the text available to us.
+\citet{wang2026} build prediction intervals with a genetic-algorithm-tuned quantile LightGBM and report $R^2=0.880$ with a prediction interval coverage probability of 0.947; the dataset size, the number of mines, the split and the nominal level are not stated on the page we read.
+Quantile regression minimises the check loss of \citet{koenker1978}, and boosting follows \citet{friedman2001}.
+Both methods are the only interval methods for fragmentation we found, and the coverage of their intervals at a mine outside the training data is the open question.
+We run both on the same whole-site folds as the proposed methods (Section~\ref{sec:experimental-design}).
+
+\subsection{Partial pooling and hierarchical models}
+Partial pooling places the units of a grouped data set, here the sites, in a population with an estimated spread and shrinks each unit toward the population mean by the weight that the within-unit and between-unit variances imply.
+The half-normal prior on a between-group spread that we use follows \citet{gelman2006}, who recommend a weakly informative prior for that scale when the number of groups is small.
+The fit of a hierarchical model is judged by the posterior predictive check of \citet{gelman1996}, which places an observed quantity in its predictive distribution, and the quality of a predictive distribution by the continuous ranked probability score, a strictly proper score \citep{gneiting2007}.
+We found no work that puts a population distribution over the rock factor of the Kuznetsov equation or reports a predictive distribution for an unseen mine; the search was run with a web search engine only and bibliographic databases were not available, so the statement is bounded by that.
+
+\subsection{Bayesian and conformal predictive intervals}
+A Bayesian predictive interval has its nominal coverage under the joint law that the prior and the likelihood define; conformal prediction gives a distribution-free coverage guarantee under exchangeability of the units \citep{angelopoulos2021}.
+With ten sites, a conformal guarantee that treats the site as the exchangeable unit is coarse: the smallest attainable miscoverage with nine calibration sites is of the order of one in ten.
+The predictive interval that we propose inherits its coverage from the model, which is the assumption the tests of Section~\ref{sec:results} examine.
+The tabular foundation model of \citet{hollmann2025} predicts small tables by supplying the training rows as context; no use of it on fragmentation was found, and it would still have to be told which rows belong to one site.
+
+\subsection{Residual learning on physical baselines, monotone constraints and invariance}
+A learned correction added to a physical baseline keeps the baseline's behaviour where data are thin.
+We found no published model for fragmentation that adds a learned residual to the Kuznetsov or Kuz-Ram form and is evaluated by whole-site hold-out; the searches behind this statement were run with a web search engine only.
+Gradient boosting \citep{friedman2001} admits a monotone constraint per input, which encodes the sign of a physical partial derivative.
+Methods that seek predictors invariant across environments are the other route to transfer across sites \citep{peters2016,arjovsky2019}; they are not run here, and with nine sites the environments would be single sites.
+
+\subsection{Where the proposed methods stand}
+The partially pooled rock factor sits between the hard grouping of \citet{hudaverdi2010}, which assigns each blast to one of two classes, and the per-site calibration of the Kuznetsov equation, which treats each site alone; it contributes a stated population spread, a predictive distribution at a new site and a quantified update from $k$ blasts.
+The site-centred residual learner sits between the Kuznetsov equation and the learned predictors of \citet{sui2025}, \citet{gao2018} and \citet{wang2026}: it keeps the equation's site term and lets a learner see only the variation inside a site.
+Neither method is run on a richer description of rock than the seven ratios, so the methods that need one are outside the comparison.

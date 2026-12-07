@@ -1,0 +1,20 @@
+\footnotesize
+\begin{tabular}{lrlrlrr}
+\toprule
+Arm & \multicolumn{2}{c}{All 97 blasts} & \multicolumn{2}{c}{91 blasts with geometry} & 90\% coverage & CRPS (ln) \\
+\midrule
+Kuznetsov, capped at block & 0.352 & [$-$0.95, 0.74] & 0.352 & [$-$0.96, 0.73] & -- & -- \\
+Kuznetsov, site factor & 0.311 & [$-$0.96, 0.70] & 0.311 & [$-$0.97, 0.69] & -- & -- \\
+Kuznetsov, transferred factor & 0.298 & [$-$1.10, 0.72] & 0.298 & [$-$1.10, 0.71] & -- & -- \\
+\textbf{site-centred residual} & 0.200 & [$-$1.14, 0.58] & 0.200 & [$-$1.19, 0.57] & 0.923 & 0.316 \\
+\textbf{pooled rock factor} & 0.177 & [$-$1.18, 0.56] & 0.177 & [$-$1.23, 0.55] & 0.912 & 0.311 \\
+quantile boosting (median) & 0.049 & [$-$1.45, 0.49] & 0.028 & [$-$1.43, 0.51] & 0.758 & -- \\
+Gaussian process & $-$0.026 & [$-$0.87, 0.17] & $-$0.075 & [$-$1.01, 0.14] & 0.868 & 0.311 \\
+gradient boosting & $-$0.034 & [$-$2.23, 0.42] & 0.034 & [$-$1.78, 0.53] & -- & -- \\
+stacking ensemble & $-$0.035 & [$-$2.25, 0.42] & 0.034 & [$-$1.81, 0.54] & -- & -- \\
+random forest & $-$0.231 & [$-$2.78, 0.38] & $-$0.233 & [$-$2.88, 0.40] & -- & -- \\
+SVR, radial kernel & $-$0.387 & [$-$1.61, $-$0.06] & $-$0.466 & [$-$1.86, $-$0.07] & -- & -- \\
+published network & $-$0.626 & [$-$3.35, 0.01] & $-$0.604 & [$-$3.42, 0.09] & -- & -- \\
+null (training mean) & $-$0.216 & [$-$1.28, $-$0.15] & $-$0.232 & [$-$1.33, $-$0.16] & -- & -- \\
+\bottomrule
+\end{tabular}

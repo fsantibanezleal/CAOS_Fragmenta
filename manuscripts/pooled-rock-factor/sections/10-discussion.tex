@@ -1,0 +1,30 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What the pooled rock factor is and is not}
+The pooled rock factor does one thing that its comparators do not: it returns a calibrated predictive distribution at a mine that it has not seen, and it updates that distribution in closed form from each blast measured there.
+On the criterion that was stated before the run, a point prediction at a new site as good as the transferred line's, it fails, by \NPoolFloor{} against \NPoolScore{}.
+The reading of Section~\ref{sec:res-lines} is that the failure is a property of the target and not of the inference: the line through the factors implied by the measured sizes explains \NImpliedRsq{} of their variance, and the line through the factors recovered from published predictions \NRecoveredRsq.
+A method that models the measured sizes inherits a weak line from nine sites; a comparator that borrows the published calibration inherits its structure.
+For a user, the consequence is that the point estimate of a pooled rock factor at a new mine should not be preferred to the transferred line, whereas its interval is the better statement of what is known, since it covers \NPoolCov{} of the blasts at a nominal 0.90 and does so across the range of the prior.
+
+The factor of one measured blast is the other half of the finding.
+Between zero and one blast the pooled score moves from \NKShotPoolZero{} to \NKShotPoolOne, the largest single step of the curve, and the back-solved factor, which has no prior, moves from the transferred line's \NKShotCompZero{} to \NKShotCompOne.
+At one blast pooling is worth the whole of the lower tail, \NKOnePoolPfive{} against \NKOneCompPfive{} at the 5th percentile of the draws, and nothing in the median; by five blasts it is worth nothing.
+This is the shape that the risk calculation of Proposition~\ref{prop:risk} predicts, and it identifies the use of the method: a mine with one or two blasts of measured fragmentation and no history.
+
+\subsection{Why the learned predictors fail and the residual learner does not help}
+The published learned predictors of the corpus reach \NXgbRandom{} to \NRfRandom{} under a random split and fall to near zero or below under whole-site hold-out (Table~\ref{tab:random}); the gap is 0.74 to 0.98 for the tree ensembles and 0.45 for the two proposed methods.
+Under random splitting a model can identify the site from the rows, and the corpus is dominated by between-site variance (\NBetweenShare{} percent); it then predicts the site and not the blast.
+The residual learner was designed to remove that shortcut by centring its inputs within each site, and it does: its gap is the same as that of the pooled factor, which uses no design inputs beyond the equation.
+What it does not do is learn a within-site response that the equation fails to supply: the correction is at most \NPdMaxAbsConstrained{} in $\ln x_{50}$ over the constrained inputs (Figure~\ref{fig:pd}), and its score is \NResDiff{} from the best Kuznetsov arm.
+The Kuznetsov equation already carries the monotone physics that the constraints impose, and the corpus offers on the order of ten blasts per site, which is not enough for a boosted model to find structure beyond it.
+
+Two cautions apply.
+First, the null result is for this corpus; a corpus with more sites or more blasts per site could change it, and the prediction in Section~\ref{sec:theory} that the rock factor needs sites and not blasts is a statement about the between-site spread, not about the within-site response.
+Second, the ablation shows that removing the centring raises the score of the learner; if that is not noise, the learner's inputs carry site-level information that the equation does not use, and a method that uses it, with a hierarchy to keep it from fitting the site, is a direction that these data motivate and do not test.
+
+\subsection{Reading the comparisons}
+The comparators were run by the engine under the same folds, and the published methods were implemented as their sources describe them and were not tuned beyond that; two choices of the engine, the cap of the Kuznetsov equation at the block size and the quantile arm with a different library, are labelled in Section~\ref{sec:experimental-design}.
+The best Kuznetsov arm, the capped equation with the site factor back-solved from published predictions, scores \NCappedScore, and the arm that does not use a held-out site constant, the transferred line, \NTransferScore.
+The hold-out removes the held-out site from both the factor and the line, but the factors themselves were recovered from the published predictions of a source whose own validation blasts are not in this corpus.
+The comparison with the transferred line is therefore between a model of the measured sizes and a model of another model's output, which is the comparison a practitioner who has only the published equation faces.

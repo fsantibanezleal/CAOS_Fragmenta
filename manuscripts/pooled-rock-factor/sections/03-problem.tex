@@ -1,0 +1,97 @@
+\section{Problem formulation}\label{sec:problem-formulation}
+This section fixes the data, the quantity to be predicted, the decomposition of the Kuznetsov equation on which both methods rest, and the assumptions that the methods and their propositions use.
+Symbols are collected in Table~\ref{tab:notation}; lengths are in metres and moduli in gigapascals.
+
+\subsection{Data and the unit of generalisation}
+The corpus holds \NNBlasts{} bench blasts from \NNAllSites{} sites, printed in the tables of \citet{hudaverdi2010}.
+Each blast carries seven inputs: the ratios $S/B$ (spacing to burden), $H/B$ (bench height to burden), $B/D$ (burden to hole diameter) and $T/B$ (stemming to burden), the powder factor $P_f$ in kilograms per cubic metre, the in-situ block size $X_B$ in metres and the Young modulus $E$ of the rock; the target is the measured mean fragment size $x_{50}$ in metres.
+The Young modulus takes one value per site (Table~\ref{tab:corpus}), so it is a descriptor of the site and not of the blast.
+The unit that a prediction must generalise over is the site: rows of one site share a rock mass, a drilling rig, an explosive supply and a measurement practice, so they are not independent draws.
+We therefore hold out whole sites, and we resample sites, not blasts, for every interval.
+
+The Kuznetsov equation needs the volume and the explosive mass of a hole, which the ratios alone do not give.
+The absolute geometry is reconstructed as $B=(B/D)\,D$, $S=(S/B)\,B$, $H=(H/B)\,B$, $V=BSH$ and $Q=P_fV$ from the hole diameter $D$ of the site, which the source prints for eight sites and which is recovered from a stated bench height for a ninth.
+The tenth site, Miami, publishes no hole diameter, so its six blasts have no resolvable geometry; every Kuznetsov-based method abstains on them and does not impute a value.
+This leaves \NKShotNZero{} resolvable blasts from nine sites, the set on which both proposed methods are scored.
+Reocin and Reocin-UG share a modulus of 45 GPa; no source held for this work states whether they are one mine, so Section~\ref{sec:results} also reports a run that removes the twin from training.
+
+\begin{table}[tbp]\centering
+\caption{The ten sites of the corpus in increasing Young modulus: blasts, blasts with resolvable geometry, mean measured size, the factor $\exp\bar d_j$ implied by the measured sizes and the rock factor recovered from published predictions.}\label{tab:corpus}
+\fittable{\input{generated/tab_corpus.tex}}
+\end{table}
+
+\subsection{The design term and the site signal}
+In its sources the Kuznetsov equation with Cunningham's strength correction is
+\begin{equation}\label{eq:kuznetsov}
+x_{50}=A\left(\frac{V}{Q}\right)^{0.8}Q^{1/6}\left(\frac{\mathrm{RWS}}{115}\right)^{-19/30},
+\end{equation}
+written in centimetres, with $\mathrm{RWS}$ the weight strength of the explosive relative to ANFO \citep{hudaverdi2010,amoako2022}; we evaluate it in metres and keep $A$ on its published scale.
+Because $x_{50}$ is proportional to $A$, the logarithm of the measured size splits into a term that depends only on the design and a term that depends only on the rock.
+Let $\kappa_{ij}=\ln x_{50}^{\mathrm{Kuz}}(\text{design}_{ij};A=1)$ be the design term of blast $i$ at site $j$, which collects powder factor, charge mass per hole and explosive strength.
+The site signal of the blast is
+\begin{equation}\label{eq:signal}
+d_{ij}=\ln x_{50,ij}-\kappa_{ij},
+\end{equation}
+which would equal $\ln A_j$ if the equation were exact and the measurement free of error.
+Equation~\ref{eq:signal} is the quantity on which the pooled rock factor of Section~\ref{sec:pooled-rock-factor} is built, and the corrected design response $\kappa_{ij}+g(\mathbf z_{ij})$ of Section~\ref{sec:site-centred-residual} replaces $\kappa_{ij}$ in it.
+
+\subsection{Tasks and objective}
+Two tasks are posed at a site $*$ that no training row belongs to, with modulus $E_*$ and a planned design.
+In the zero-shot task the model has no blast of the site and must return a predictive distribution for $\ln x_{50}$ of each planned blast; its point prediction is the median of that distribution.
+In the $k$-shot task, $k$ randomly chosen measured blasts of the site are revealed, the model may use them, and the remaining blasts of the site are scored; $k$ runs over $0$, $1$, $2$, $3$ and $5$.
+A third task concerns the design response inside a site: whether a learned function of the design adds to the equation's own response once the site level is supplied.
+The quality of a point prediction is the variance explained about the identity line in metres,
+\begin{equation}\label{eq:r2id}
+R^2_{\mathrm{id}}=1-\frac{\sum_i\left(x_{50,i}-\hat x_{50,i}\right)^2}{\sum_i\left(x_{50,i}-\bar x_{50}\right)^2},
+\end{equation}
+pooled over the blasts held out in their own fold, which compares predictions with the line $\hat x_{50}=x_{50}$ and can be negative.
+The metric is dominated by the few coarse sites; Section~\ref{sec:experimental-design} adds scores on $\ln x_{50}$, the continuous ranked probability score and interval coverage so that no conclusion rests on it alone.
+
+\subsection{Assumptions}
+The methods and the propositions of Section~\ref{sec:theory} use the following assumptions, each of which is examined in Section~\ref{sec:results} or Section~\ref{sec:limitations}.
+First, the Kuznetsov design dependence is correct up to the rock factor; the residual learner relaxes it.
+Second, the blast-level scatter of $\ln x_{50}$ about a site's rock factor is Gaussian with one standard deviation $\sigma$ across sites.
+Third, the rock factors of sites are exchangeable given $\ln E$, with Gaussian deviations $u_j$ from a line in $\ln E$ of standard deviation $\tau$.
+Fourth, sites are independent given those quantities, which the twin sites violate.
+Fifth, the measured size is a property of the rock and the blast, with the measurement practice of each site absorbed in its rock factor.
+Where the corpus prints how a site was measured (an image-analysis system at one quarry), the measurement operator is a further source of between-site variance that the model cannot separate from the rock.
+
+\subsection{Notation}
+Table~\ref{tab:notation} lists every symbol that the equations use, with its meaning and unit.
+A hat marks a prediction, a bar a mean over blasts of a site, and a star the held-out site; subscript $j$ indexes sites, $i$ blasts within a site, $a$ and $b$ the nodes of the quadrature grid, and $k$ the number of revealed blasts.
+
+\begin{table}[tbp]\centering
+\caption{Symbols used in the equations of this paper, each with its meaning and unit where one applies.}\label{tab:notation}
+\footnotesize
+\begin{tabular}{p{2.6cm}p{9.2cm}p{2.0cm}}
+\toprule
+Symbol & Meaning & Unit \\
+\midrule
+$x_{50}$ & mean fragment size, the mesh that half of the mass passes & m \\
+$A$, $A_j$ & rock factor of the Kuznetsov equation, of site $j$ & -- \\
+$V$, $Q$ & rock volume and explosive mass of one hole & m$^3$, kg \\
+$\kappa_{ij}$ & design term, $\ln x_{50}$ of the equation at $A=1$ & ln m \\
+$d_{ij}$, $\bar d_j$ & site signal of blast $i$ at site $j$, its mean over the site & ln m \\
+$\mathrm{SS}_j$ & within-site sum of squares of $d_{ij}$ & -- \\
+$n_j$ & number of blasts of site $j$ with resolvable geometry & count \\
+$J$ & number of sites in training & count \\
+$E$, $\ln E_j$ & Young modulus, its logarithm at site $j$ & GPa \\
+$\mathbf x_j$ & regressor $(1,\ln E_j)^{\top}$ of site $j$ & -- \\
+$\boldsymbol\beta=(a,b)^{\top}$ & intercept and slope of the line in $\ln E$ & -- \\
+$\theta_j$ & $\ln A_j$, the log rock factor of site $j$ & -- \\
+$u_j$, $\tau$ & deviation of $\theta_j$ from the line, its standard deviation & -- \\
+$\varepsilon_{ij}$, $\sigma$ & blast-level scatter, its standard deviation & -- \\
+$s_\beta$, $s_\tau$, $s_\sigma$ & prior scales of the line and of the two spreads & -- \\
+$v_j$ & variance of the site mean, $\tau^2+\sigma^2/n_j$ & -- \\
+$w_j$ & weight of the site's own mean in its shrunk factor & -- \\
+$P$, $\mathbf m$ & posterior precision and mean of $\boldsymbol\beta$ given the spreads & -- \\
+$\tau_a$, $\sigma_b$, $\pi_{ab}$ & quadrature node of the spreads, its posterior weight & --, -- \\
+$k$ & number of revealed blasts of the held-out site & count \\
+$\mu_*$, $s_*^2$ & predictive mean and variance of the held-out site's $\theta_*$ & -- \\
+$\mathbf z_{ij}$ & six inputs other than $E$ centred on the site mean & mixed \\
+$g$ & monotone boosted correction of the design response & ln m \\
+$R^2_{\mathrm{id}}$ & variance explained about the identity line, in metres & -- \\
+CRPS & continuous ranked probability score of the predictive law of $\ln x_{50}$ & ln m \\
+\bottomrule
+\end{tabular}
+\end{table}
