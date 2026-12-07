@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Compare the committed numbers of two git revisions, path by path (BL-057, the engine 0.5.0 integration).
+
+``compare_bakes.py`` re-bakes and compares with the committed tree; this compares two COMMITTED trees, so a release can
+state, from git alone, which numbers of the previous release moved. It reads ``data/derived/**`` (the case artifacts,
+their manifests, the models files, the benchmark and the index) at ``OLD`` and at ``NEW``, flattens each JSON document to
+``path -> leaf`` and sorts every difference into one class:
+
+- ``added``: a path that only ``NEW`` has (a new arm, a new field). Allowed.
+- ``stamp``: a version stamp or a content address, which moves with every re-bake (``engine_version``, ``app_version``,
+  every ``digest``, the models digest a case points at, the size in bytes of a file). Allowed.
+- ``expected``: a path the release declares it may move, given with ``--allow PATTERN`` (an ``fnmatch`` pattern over the
+  path; the default patterns are the ones engine 0.5.0 moves: the verdict fields the two added published interval methods
+  change, and the lists that name arms).
+- ``moved``: any other path whose value differs (a number of an arm of the previous release that changed). Never allowed.
+- ``removed``: a path only ``OLD`` has. Never allowed (an additive change removes nothing); a list that is shorter is a
+  removed index.
+
+The exit code is 0 when no path is ``moved`` or ``removed``, 1 otherwise; ``--list`` prints every path of every class.
+
+Usage: ``python scripts/compare_committed_numbers.py OLD NEW [--allow PATTERN ...] [--list] [--repo DIR]``.
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import math
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+#: Leaf names that are version stamps or content addresses: they move with every re-bake of the same numbers.
+STAMP_LEAVES = ("engine_version", "app_version", "digest", "bytes")
+
+#: The paths engine 0.5.0 declares it moves (see ``changes/engine-0-5.md``): the verdict of the criterion on the
+#: published learned predictors, whose arm set gained the Gaussian process and quantile boosting, and the lists of arms.
+DEFAULT_ALLOWED = (
+    # the outcome sentence, its structured fields and the lists that name arms
+    "benchmark.json:verdict.outcome",
+    "benchmark.json:verdict.best_learned_*",
+    "benchmark.json:verdict.margin_over_null",
+    "benchmark.json:verdict.n_learned_arms*",
+    "benchmark.json:verdict.generalises_across_sites",
+    "benchmark.json:verdict.depends_on_support",
+    "benchmark.json:verdict.sites_outside_geometry_support*",
+    "benchmark.json:verdict.supports.*",
+    "benchmark.json:verdict.arms_with_*",
+    "benchmark.json:verdict.intervals_95.*",
+    "benchmark.json:verdict.protocol_gap_*",
+    "benchmark.json:verdict.median_protocol_gap*",
+    "benchmark.json:verdict.dedup_minus_random_median.*",
+    "benchmark.json:verdict.site_constant_arms*",
+    "benchmark.json:verdict.in_sample_arms*",
+    # the arms a case points at in its models file
+    "*/case.json:live_models.arms*",
+    "manifests/index.json:models[*].arms*",
+    "manifests/index.json:benchmark.verdict",
+    # the models file lists the arms it carries; the fixtures keep the order of the arms
+    "models/*.json:arms",
+)
+
+
+def git(repo: Path, *args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=repo, capture_output=True, encoding="utf-8", errors="replace")
+    if done.returncode != 0:
+        raise SystemExit(f"git {' '.join(args)}: {done.stderr.strip()}")
+    return done.stdout
+
+
+def documents(repo: Path, ref: str) -> dict[str, dict]:
+    """Every JSON file under ``data/derived`` at ``ref``, keyed by its path relative to ``data/derived``."""
+    names = [n for n in git(repo, "ls-tree", "-r", "--name-only", ref, "--", "data/derived").splitlines() if n.endswith(".json")]
+    return {n[len("data/derived/"):]: json.loads(git(repo, "show", f"{ref}:{n}")) for n in names}
+
+
+def walk(node: object, path: str = "") -> dict[str, object]:
+    """Flatten a document to leaf path to value; an empty dict or list is a leaf of its own."""
+    if isinstance(node, dict) and node:
+        flat: dict[str, object] = {}
+        for key, value in node.items():
+            flat.update(walk(value, f"{path}.{key}" if path else str(key)))
+        return flat
+    if isinstance(node, list) and node:
+        flat = {}
+        for index, value in enumerate(node):
+            flat.update(walk(value, f"{path}[{index}]"))
+        return flat
+    return {path: node}
+
+
+def is_stamp(path: str) -> bool:
+    leaf = path.rsplit(".", 1)[-1].split("[")[0]
+    return leaf in STAMP_LEAVES
+
+
+def same(a: object, b: object) -> bool:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or (isinstance(a, float) and isinstance(b, float) and math.isnan(a) and math.isnan(b))
+    return a == b
+
+
+def classify(old: dict[str, dict], new: dict[str, dict], allowed: tuple[str, ...]) -> dict[str, list[tuple[str, object, object]]]:
+    out: dict[str, list[tuple[str, object, object]]] = {"added": [], "stamp": [], "expected": [], "moved": [], "removed": []}
+    for name in sorted(set(old) | set(new)):
+        if name not in new:
+            out["removed"].append((name, "file", None))
+            continue
+        if name not in old:
+            out["added"].append((name, None, "file"))
+            continue
+        left, right = walk(old[name]), walk(new[name])
+        for path in sorted(set(left) | set(right)):
+            where = f"{name}:{path}"
+            if path not in left:
+                out["added"].append((where, None, right[path]))
+            elif path not in right:
+                out["removed"].append((where, left[path], None))
+            elif not same(left[path], right[path]):
+                if is_stamp(path):
+                    out["stamp"].append((where, left[path], right[path]))
+                elif any(fnmatch.fnmatchcase(where, pattern) for pattern in allowed):
+                    out["expected"].append((where, left[path], right[path]))
+                else:
+                    out["moved"].append((where, left[path], right[path]))
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("old", help="the previous revision, e.g. v0.10.001")
+    parser.add_argument("new", help="the revision under review, e.g. HEAD")
+    parser.add_argument("--allow", action="append", default=[], help="a path pattern, file:path, that may differ")
+    parser.add_argument("--no-default-allow", action="store_true", help="drop the engine 0.5.0 patterns")
+    parser.add_argument("--list", action="store_true", help="print every path of every class")
+    parser.add_argument("--repo", type=Path, default=ROOT)
+    args = parser.parse_args(argv)
+
+    allowed = tuple(args.allow) + (() if args.no_default_allow else DEFAULT_ALLOWED)
+    old, new = documents(args.repo, args.old), documents(args.repo, args.new)
+    result = classify(old, new, allowed)
+
+    print(f"{args.old} against {args.new}: {len(old)} and {len(new)} documents under data/derived")
+    for kind in ("added", "stamp", "expected", "moved", "removed"):
+        print(f"  {kind}: {len(result[kind])} paths")
+    for kind in ("expected", "moved", "removed") if not args.list else tuple(result):
+        rows = result[kind]
+        if not rows:
+            continue
+        print(f"{kind.upper()}")
+        by_file = Counter(row[0].split(":", 1)[0] for row in rows)
+        for name, count in sorted(by_file.items()):
+            print(f"  {name}: {count}")
+        for where, a, b in rows if (args.list or kind != "added") else rows[:0]:
+            print(f"    {where}: {str(a)[:70]} -> {str(b)[:70]}")
+    bad = len(result["moved"]) + len(result["removed"])
+    print("every difference is an added path, a stamp or a declared one" if not bad else f"{bad} path(s) moved or removed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

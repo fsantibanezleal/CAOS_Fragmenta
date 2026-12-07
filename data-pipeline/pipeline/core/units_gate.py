@@ -157,7 +157,7 @@ def benchmark_problems(payload: dict, bounds: Bounds) -> list[str]:
             predictions = row.get("predictions")
             if not isinstance(predictions, dict):
                 continue
-            intervals = row.get("intervals") or {}
+            intervals = row.get("intervals_90_m") or {}
             for blast_id, value in predictions.items():
                 place = f"benchmark/{protocol}/{arm}/{blast_id}"
                 found += _size(f"{place} x50_m", value, bounds)
