@@ -7,6 +7,10 @@ Colours are paired with markers and line styles so every figure reads in graysca
 from __future__ import annotations
 
 import math
+import os
+
+# a fixed timestamp keeps the PDF bytes identical between runs
+os.environ.setdefault("SOURCE_DATE_EPOCH", "1796515200")
 
 import matplotlib
 
