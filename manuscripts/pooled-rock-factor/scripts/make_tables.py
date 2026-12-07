@@ -163,6 +163,7 @@ def main() -> None:
               "SweepScoreLo": f(min(r["r2_identity_geometry"] for r in sweep)), "SweepScoreHi": f(max(r["r2_identity_geometry"] for r in sweep)),
               "SweepTauLo": f(min(r["posterior_mean_tau"] for r in sweep), 2), "SweepTauHi": f(max(r["posterior_mean_tau"] for r in sweep), 2),
               "SweepKthreeLo": f(min(r["k3_median_site_mae_log"] for r in sweep)), "SweepKthreeHi": f(max(r["k3_median_site_mae_log"] for r in sweep))})
+    N["SweepKthreeCentral"] = f(next(r for r in sweep if r["s_tau"] == pooled_ext["k_shot"]["s_tau"])["k3_median_site_mae_log"])
     fit = pooled_ext["full_corpus_fit"]
     N.update({"TauMean": f(fit["posterior_mean_tau"]), "SigmaMean": f(fit["posterior_mean_sigma"]), "GridCells": str(fit["n_grid_cells_kept"]),
               "NSites": str(fit["n_sites"])})
@@ -172,10 +173,11 @@ def main() -> None:
     inside = 0
     for p in pooled_ext["posterior_predictive_check"]:
         inside += bool(p["inside"])
+        site_cov = pooled_ext["k_shot"]["per_site"][p["site"]]["0"]["pooled_coverage_90"]
         body.append(" & ".join([p["site"], str(p["n"]), f(p["observed_mean_d"], 2), f(p["predictive_median"], 2),
-                                interval(*p["interval_90"]), f(p["pit"], 2), "yes" if p["inside"] else "no"]) + " \\\\")
-    tex_table(GENERATED / "tab_ppc.tex", "Held-out site & Blasts & Observed $\\bar d$ & Predictive median & 90\\% interval & PIT & Inside",
-              body, "lrrrlrl")
+                                interval(*p["interval_90"]), f(p["pit"], 2), "yes" if p["inside"] else "no", f(site_cov, 2)]) + " \\\\")
+    tex_table(GENERATED / "tab_ppc.tex", "Held-out site & Blasts & Observed $\\bar d$ & Predictive median & 90\\% interval & PIT & Inside & Blast coverage",
+              body, "lrrrlrlr")
     N["PpcInside"] = str(inside)
     out_site = next(p for p in pooled_ext["posterior_predictive_check"] if not p["inside"])
     N["PpcOutSite"], N["PpcOutPit"] = out_site["site"], f(out_site["pit"], 3)
@@ -232,7 +234,13 @@ def main() -> None:
     pd_all = res_ext["partial_dependence"]
     worst_input = max(pd_all, key=lambda k: max(abs(v) for v in pd_all[k]["g"]))
     N["PdMaxAbs"] = f(max(abs(v) for v in pd_all[worst_input]["g"]), 2)
-    N["PdMaxInput"] = worst_input.replace("_", chr(92) + "_")
+    N["PdMaxSigned"] = f(min(pd_all[worst_input]["g"], key=lambda v: -abs(v)), 2)
+    symbols = {"S_over_B": "$S/B$", "H_over_B": "$H/B$", "B_over_D": "$B/D$", "T_over_B": "$T/B$", "Pf_kg_m3": "$P_f$", "XB_m": "$X_B$"}
+    N["PdMaxInput"] = symbols[worst_input]
+    n_con = sum(1 for e in pd_all.values() if e["sign"] != 0)
+    N["NConstrainedInputs"] = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}[n_con]
+    unc = {k: max(abs(v) for v in e["g"]) for k, e in pd_all.items() if e["sign"] == 0}
+    N["PdMaxUnconstrainedOther"] = f(max(v for k, v in unc.items() if k != worst_input), 3)
     N["PdMaxAbsConstrained"] = f(max(max(abs(v) for v in e["g"]) for k, e in pd_all.items() if e["sign"] != 0), 3)
     fs = res_ext["full_corpus_fit"]
     N.update({"InnerNoCorrection": f(fs["inner_mse_without_correction"], 4), "InnerBest": f(min(r["inner_mse"] for r in res_ext["search"]), 4),
@@ -383,8 +391,9 @@ def main() -> None:
         N[f"Gap{key}"] = f(gap[arm])
     theory = {k: math.sqrt(2 / math.pi) * math.sqrt(s2 + t2 * s2 / (k * t2 + s2)) for k in ks["ks"]}
     measured = {row["k"]: row["pooled"]["mae_log"] for row in ks["by_k"]}
-    N["AgreeAll"] = f(max(abs(theory[k] - measured[k]) for k in ks["ks"]))
-    N["AgreePos"] = f(max(abs(theory[k] - measured[k]) for k in ks["ks"] if k >= 1))
+    # the difference of the values as printed in the text and the tables (three decimals), not of the unrounded ones
+    N["AgreeAll"] = f(max(abs(round(theory[k], 3) - round(measured[k], 3)) for k in ks["ks"]))
+    N["AgreePos"] = f(max(abs(round(theory[k], 3) - round(measured[k], 3)) for k in ks["ks"] if k >= 1))
     three = ks["median_site_mae_log"]["3"]
     N["PoolingGain"] = f(three["comparator"] - three["pooled"])
     N["PoolWidthFactor"] = f(math.exp(pg["distribution"]["mean_log_width_90"]), 1)
@@ -413,6 +422,50 @@ def main() -> None:
         ab_all = json.loads(ab_path.read_text(encoding="utf-8"))["variants"]
         N["AblCovPoints"] = f(100 * (ab_all["pooled-full"]["coverage_90"] - ab_all["pooled-mode"]["coverage_90"]), 1)
         N["AblCovBlasts"] = str(round((ab_all["pooled-full"]["coverage_90"] - ab_all["pooled-mode"]["coverage_90"]) * ab_all["pooled-full"]["n_scored"]))
+
+    # ---- ranges over the published learned arms (the two proposed methods are reported apart)
+    prov = doc["provenance"]
+    pub = [a for a in prov if prov[a].get("tier") == "learned" and a in NAMES and a != "site-centred-residual"]
+    rnd = {a: det(P["random-8020"]["arms"][a])["repeats"]["median"] for a in pub}
+    held = {a: support(doc, a, "all")["score"]["r2_identity"] for a in pub}
+    N.update({"NPubLearned": str(len(pub)),
+              "PubRndMin": f(min(rnd.values())), "PubRndMinArm": NAMES[min(rnd, key=rnd.get)],
+              "PubRndMax": f(max(rnd.values())), "PubRndMaxArm": NAMES[max(rnd, key=rnd.get)],
+              "PubLsoMax": f(max(held.values())), "PubLsoMaxArm": NAMES[max(held, key=held.get)],
+              "PubLsoMin": f(min(held.values())), "PubLsoMinArm": NAMES[min(held, key=held.get)]})
+
+    # ---- log-scale error and CRPS of the arms on the blasts with geometry, held out by site
+    truth = {r["blast_id"]: r["x50_m"] for r in doc["corpus_rows"]}
+    geo_ids = {k for k, v in lso(doc, "pooled-rock-factor")["predictions"].items() if v is not None}
+    mae_ln = {}
+    for arm, entry in P["leave-one-site-out"]["arms"].items():
+        if arm not in NAMES:
+            continue
+        pr = det(entry)["predictions"]
+        errs = [abs(math.log(truth[k]) - math.log(v)) for k, v in pr.items() if v is not None and v > 0 and k in geo_ids]
+        if len(errs) == len(geo_ids):
+            mae_ln[arm] = sum(errs) / len(errs)
+    N["MaeLnPool"] = f(mae_ln["pooled-rock-factor"])
+    N["MaeLnRes"] = f(mae_ln["site-centred-residual"])
+    better = [a for a in mae_ln if mae_ln[a] < mae_ln["site-centred-residual"] and a != "pooled-rock-factor"]
+    N["NMaeBeatRes"] = str(len(better))
+    N["MaeLnBestArm"] = NAMES[min(mae_ln, key=mae_ln.get)]
+    N["MaeLnBest"] = f(min(mae_ln.values()))
+    for key, arm in (("Pool", "pooled-rock-factor"), ("Res", "site-centred-residual"), ("Gp", "gaussian-process")):
+        N[f"Crps{key}"] = f(support(doc, arm)["distribution"]["crps_ln"])
+
+    # ---- per-site coverage of the 90 percent interval, no blast revealed
+    ps = pooled_ext["k_shot"]["per_site"]
+    cov_sites = {s: v["0"] for s, v in ps.items()}
+    N["SiteCovMin"] = f(min(v["pooled_coverage_90"] for v in cov_sites.values()), 2)
+    N["SiteCovMinSite"] = min(cov_sites, key=lambda s: cov_sites[s]["pooled_coverage_90"])
+    n_full = sum(1 for v in cov_sites.values() if v["pooled_coverage_90"] >= 1.0)
+    N["NSitesFullCov"] = {0: "no", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}[n_full]
+    try:
+        from blastfrag.benchmark import PRIOR_SWEEP_DRAWS
+    except ImportError as exc:
+        raise SystemExit("make_tables.py needs the pinned engine to read the draw count of the prior sweep: " + str(exc))
+    N["PriorSweepDraws"] = str(PRIOR_SWEEP_DRAWS)
 
     with open(GENERATED / "numbers.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("% generated by scripts/make_tables.py from the benchmark document; do not edit\n")

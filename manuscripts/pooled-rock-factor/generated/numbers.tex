@@ -65,6 +65,7 @@
 \newcommand{\NSweepTauHi}{0.49}
 \newcommand{\NSweepKthreeLo}{0.237}
 \newcommand{\NSweepKthreeHi}{0.239}
+\newcommand{\NSweepKthreeCentral}{0.239}
 \newcommand{\NTauMean}{0.477}
 \newcommand{\NSigmaMean}{0.307}
 \newcommand{\NGridCells}{437}
@@ -84,7 +85,10 @@
 \newcommand{\NSelectionText}{depth 2, penalty 100 and 30 iterations in 5 folds, depth 3, penalty 100 and 30 iterations in 4 folds, and depth 3, penalty 1 and 90 iterations in 1 fold}
 \newcommand{\NSelectionFolds}{10}
 \newcommand{\NPdMaxAbs}{0.08}
-\newcommand{\NPdMaxInput}{XB\_m}
+\newcommand{\NPdMaxSigned}{$-$0.08}
+\newcommand{\NPdMaxInput}{$X_B$}
+\newcommand{\NNConstrainedInputs}{four}
+\newcommand{\NPdMaxUnconstrainedOther}{0.028}
 \newcommand{\NPdMaxAbsConstrained}{0.020}
 \newcommand{\NInnerNoCorrection}{0.2964}
 \newcommand{\NInnerBest}{0.2914}
@@ -238,7 +242,7 @@
 \newcommand{\NGapStack}{0.738}
 \newcommand{\NGapCapped}{0.047}
 \newcommand{\NGapTransfer}{0.014}
-\newcommand{\NAgreeAll}{0.032}
+\newcommand{\NAgreeAll}{0.033}
 \newcommand{\NAgreePos}{0.009}
 \newcommand{\NPoolingGain}{0.005}
 \newcommand{\NPoolWidthFactor}{8.6}
@@ -260,3 +264,24 @@
 \newcommand{\NPriorFactor}{8}
 \newcommand{\NAblCovPoints}{2.2}
 \newcommand{\NAblCovBlasts}{2}
+\newcommand{\NNPubLearned}{7}
+\newcommand{\NPubRndMin}{0.362}
+\newcommand{\NPubRndMinArm}{published network}
+\newcommand{\NPubRndMax}{0.749}
+\newcommand{\NPubRndMaxArm}{random forest}
+\newcommand{\NPubLsoMax}{0.049}
+\newcommand{\NPubLsoMaxArm}{quantile boosting (median)}
+\newcommand{\NPubLsoMin}{$-$0.626}
+\newcommand{\NPubLsoMinArm}{published network}
+\newcommand{\NMaeLnPool}{0.420}
+\newcommand{\NMaeLnRes}{0.437}
+\newcommand{\NNMaeBeatRes}{6}
+\newcommand{\NMaeLnBestArm}{Kuznetsov, capped at block}
+\newcommand{\NMaeLnBest}{0.385}
+\newcommand{\NCrpsPool}{0.311}
+\newcommand{\NCrpsRes}{0.316}
+\newcommand{\NCrpsGp}{0.311}
+\newcommand{\NSiteCovMin}{0.44}
+\newcommand{\NSiteCovMinSite}{Dongri-Buzurg}
+\newcommand{\NNSitesFullCov}{six}
+\newcommand{\NPriorSweepDraws}{30}

@@ -16,7 +16,8 @@ The priors are fixed and weakly informative on the scale of a log factor, which 
 \boldsymbol\beta\sim\mathcal N(\mathbf 0,s_\beta^2\mathbf I_2),\quad \tau\sim\mathrm{HalfNormal}(s_\tau),\quad \sigma\sim\mathrm{HalfNormal}(s_\sigma),
 \end{equation}
 with $s_\beta=10$, $s_\tau=1$ and $s_\sigma=0.5$ \citep{gelman2006}.
-The fixed-effect special case $\tau=0$, with the line fitted by least squares through site estimates, is the transferred rock factor that Section~\ref{sec:experimental-design} uses as a comparator.
+The fixed-effect special case $\tau=0$ is a line through the site means $\bar d_j$ of the signal of Equation~\ref{eq:signal}, that is, through the factors that the measured sizes imply.
+The transferred rock factor that Section~\ref{sec:experimental-design} uses as a comparator has the same form but is fitted through the factors recovered from published predictions, over the training sites, and not through the factors that the measured sizes imply; the two lines differ in slope and in variance explained (Table~\ref{tab:lines}), and Section~\ref{sec:res-lines} builds on that difference.
 A site with a single resolvable blast still enters, with a sum of squares of zero; the method needs at least three sites with resolvable geometry and refuses to fit with fewer.
 
 The two spreads have a direct reading in the units of the problem.
@@ -47,7 +48,7 @@ Two identities make the marginal likelihood cheap.
 The sum of squares about the site factor splits as $\sum_i(d_{ij}-\theta_j)^2=\mathrm{SS}_j+n_j(\bar d_j-\theta_j)^2$, so the blasts of a site enter the likelihood of $\theta_j$ only through $\bar d_j$ and $\mathrm{SS}_j$, and integrating $\theta_j$ leaves a Gaussian in $\bar d_j$ and the first bracket of Equation~\ref{eq:marginal}.
 With $V=\mathrm{diag}(v_j)$ and $\mathbf X$ the $J\times2$ matrix of regressors, the covariance of the stacked means is $V+s_\beta^2\mathbf X\mathbf X^{\top}$, and
 \begin{equation}\label{eq:woodbury}
-\log\det\!\left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)=\sum_j\log v_j+\log\det M,\qquad \left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)^{-1}=V^{-1}-s_\beta^2V^{-1}\mathbf X M^{-1}\mathbf X^{\top}V^{-1},
+\begin{aligned}\log\det\!\left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)&=\sum_j\log v_j+\log\det M,\\ \left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)^{-1}&=V^{-1}-s_\beta^2V^{-1}\mathbf X M^{-1}\mathbf X^{\top}V^{-1},\end{aligned}
 \end{equation}
 with $M=\mathbf I_2+s_\beta^2\mathbf X^{\top}V^{-1}\mathbf X$, so that no matrix larger than $2\times2$ is factorised for any node of the grid.
 The weight $w_j$ is the share of the site's own evidence in its rock factor: a site with many blasts, or a large $\tau$, keeps its own mean, and a site with one blast is pulled to the line.
@@ -124,7 +125,7 @@ With nine sites the posterior of $\tau$ is wide, which is why the intervals of t
 
 \subsection{Parameters, complexity and implementation}
 Table~\ref{tab:parameters} lists every constant of the method; none is tuned on the data, and the only one whose influence is examined is $s_\tau$, by the sweep of Section~\ref{sec:results}.
-Per node, the marginal likelihood costs $O(J)$ and the posterior of the line $O(1)$; the posterior of the site factors with the line integrated out is a $J\times J$ solve, $O(J^3)$ per retained node, needed only for a site that has revealed blasts.
+Per node, the marginal likelihood costs $O(J)$ and the posterior of the line $O(1)$; the posterior of the site factors with the line integrated out is a $J\times J$ solve, $O(J^3)$ per retained node.
 With $J\le10$ and a few hundred retained nodes these costs are small: the leave-one-site-out sweep, the fits of the curve at $k=3$ over nine sites and \NKDraws{} draws, and \NNBoot{} site resamples of the score take \NAblPoolFullSeconds{} seconds of processor time on one thread (Section~\ref{sec:reproducibility}).
 The method is implemented in the module \texttt{blastfrag.pooling} of the engine \texttt{blastfrag} 0.5.0, class \texttt{PooledRockFactor}, with \texttt{numpy} as its only numerical dependency, so that the same numbers are reproduced by a consumer that evaluates the portable export of the arm.
 
@@ -140,7 +141,7 @@ $s_\tau$, $s_\sigma$ & \NPriorTau, \NPriorSigma & half-normal prior scales of th
 Quadrature grid & $81\times81$, $[0.005,3]$, log-spaced & nodes of the two spreads \\
 Pruned posterior mass & $10^{-8}$ & lightest nodes dropped from the mixture \\
 Revealed blasts $k$ & 0, 1, 2, 3, 5 & $k$-shot curve \\
-Draws per $k>0$ & \NKDraws & seeded random choices of the revealed blasts, per site \\
+Draws per $k>0$ & \NKDraws{} (\NPriorSweepDraws{} in the prior sweep) & seeded random choices of the revealed blasts, per site \\
 Prior sweep $s_\tau$ & 0.25, 0.5, 1, 2 & sensitivity of the result to the prior \\
 Boosting depth, $\ell_2$ penalty & $\{2,3\}$, $\{1,10,100\}$ & grid of the residual learner \\
 Learning rate, iterations & $(0.1,30)$, $(0.1,90)$ & grid of the residual learner \\

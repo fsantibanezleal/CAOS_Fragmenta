@@ -34,7 +34,7 @@ The constraint vector passed to the boosting, in the order of Equation~\ref{eq:c
 \end{equation}
 where $0$ leaves an input unconstrained.
 The correction is constrained to the sign of the equation so that the total response $\kappa+g$ never reverses the equation's own direction.
-The derivation uses the exponent $-19/30$ of the strength correction as printed by \citet{hudaverdi2010}; the signs do not depend on its value, only on its sign.
+The derivation uses the exponent of the powder factor, $-0.8+1/6=-19/30$, which combines the energy terms of the equation of \citet{hudaverdi2010}; the signs do not depend on its value, only on its sign.
 The constraints do two jobs.
 They keep the correction physically admissible, since a boosted tree fitted to ten sites can otherwise learn a spurious reversal, such as a coarser fragmentation at a higher powder factor, from a handful of blasts.
 They also act as a regulariser: a monotone model has far fewer degrees of freedom than an unconstrained one of the same depth, which matters when the number of within-site degrees of freedom of the whole corpus, the 91 resolvable blasts less the nine site means, is 82.
@@ -96,7 +96,7 @@ The model of Equation~\ref{eq:resid-model} is additive in three terms, and each 
 The anchor carries everything that differs between sites and is estimated from the modulus and the training sites' means.
 The design term carries the physics of the equation and has no free constant.
 The correction carries only what is left: the departure of a blast's log size from its site's anchor and design term, as a function of the deviation of its design from the site's mean design.
-If the corpus contained no such structure, a flexible $g$ would fit noise, and the inner search of the preceding subsection would return the setting with the smallest correction, so that the method would reduce to the anchor; that is the outcome the experiment allows and, as Section~\ref{sec:results} shows, the one the data produce.
+If the corpus contained no such structure, a flexible $g$ would fit noise, and the inner search of the preceding subsection would return a setting whose correction is small, so that the method would approach the anchor; the grid has no setting with a zero correction, and Section~\ref{sec:res-residual} shows that the correction the data produce is small, at most \NPdMaxAbs{} in $\ln x_{50}$.
 The correction cannot repair an anchor error: if a held-out site's rock factor is mis-estimated by $\delta$ in $\ln A$, every blast of the site is mis-predicted by $\delta$ and the centred inputs, which have mean zero at the site, give $g$ no way to see it.
 It also cannot use a site-level covariate such as the block size mean, because centring removes it; Section~\ref{sec:ablation} tests what that costs.
 A final limit is that the response is learned across sites but applied within one: it assumes that the within-site response to the design is the same function at every mine, which is the exchangeability assumption of the hierarchy transferred from the factor to the slope.

@@ -22,7 +22,7 @@ The \NNBlasts{} blasts are the numeric values printed in the tables of \citet{hu
 The sites come from quarries and mines of different rock: a sandstone quarry (Akdaglar, 22 blasts), a manganese open pit in a micaceous schist (Dongri-Buzurg), carbonate open-pit and underground workings (Reocin and Reocin-UG), and others (Table~\ref{tab:corpus}).
 The measured size is a mean fragment size; the corpus states image analysis for three of the ten sites (Akdaglar and Ozmert name the Wipfrag system) and prints no measurement method for the other seven, so the measurement practice is not a covariate of the model.
 Each blast carries the seven inputs of Section~\ref{sec:problem-formulation}; the hole diameter needed for the geometry is the site's, and Miami's six blasts abstain.
-The signal $d_{ij}$ of Equation~\ref{eq:signal} is computed from the engine's reconstruction of the pattern, which is asserted against the dimensional constraints that the source prints for two sites.
+The signal $d_{ij}$ of Equation~\ref{eq:signal} is computed from the engine's reconstruction of the pattern, which is asserted against the fifteen dimensional constraints that the source prints for nine sites.
 
 \subsection{Methods compared}
 All comparators are run by the engine under each protocol; none is a published number.
@@ -81,7 +81,7 @@ Under leave-one-site-out, each of the ten sites is held out whole in turn (Miami
 Under the random 80/20 protocol, \NNRandomDraws{} seeded draws each hold out 19 blasts at random, so rows of every site appear on both sides; under the deduplicated protocol, rows that share a feature vector are first collapsed to their mean so that no vector crosses the split.
 The two random protocols are scored draw by draw and reported as a median with its 5th and 95th percentiles.
 The $k$-shot curve reveals $k\in\{0,1,2,3,5\}$ randomly chosen blasts of each held-out site by the scheme of Section~\ref{sec:design-kshot}, \NKDraws{} seeded draws for each $k\ge1$ and one deterministic evaluation at $k=0$, and scores the remaining blasts of the site.
-The prior sweep repeats the zero-shot score, the coverage and the error at three revealed blasts for $s_\tau\in\{0.25,0.5,1,2\}$.
+The prior sweep repeats the zero-shot score, the coverage and the error at three revealed blasts for $s_\tau\in\{0.25,0.5,1,2\}$, with \NPriorSweepDraws{} draws of the revealed blasts per site instead of the \NKDraws{} of the main curve, so that the sweep stays cheap; its central setting reuses the same prior as the main curve but a different, smaller set of draws, which is why its three-blast site error in Table~\ref{tab:sweep} is not the figure of Table~\ref{tab:kshot}.
 The posterior predictive check fits the model on the other sites and places each site's observed mean signal in its predictive distribution.
 The twin-excluded run removes Reocin-UG from training when Reocin is held out and conversely.
 
@@ -168,6 +168,8 @@ The residual learner is refuted on a row set $r\in\{\text{all},\text{geometry}\}
 \end{equation}
 where $\mathcal F$ is the Kuznetsov family of three arms, the maximum is over the arms scored on the same blasts, and $[\ell_r,u_r]$ is the interval of Equation~\ref{eq:difference-interval} for the residual against the best arm.
 Equation~\ref{eq:clause-residual} says that a score gain under the margin counts as a refutation only when the interval of the difference cannot tell it from zero; a difference that is under the margin but whose interval lies wholly above zero is a small real gain and is reported as such, and one whose interval lies wholly below zero is a real loss.
+The criterion as declared has a property that a reader must know: a learner whose interval lies wholly below zero satisfies the second condition of H4 and is returned as not refuted by the pinned clause, although it is significantly worse than the best Kuznetsov arm; such a result must be read as a loss and not as support for the learner.
+On this corpus the interval of the difference includes zero on both row sets, so the property does not change the outcome.
 The method is refuted when both row sets satisfy Equation~\ref{eq:clause-residual}, not refuted when neither does, and dependent on the row set otherwise.
 Table~\ref{tab:criteria} lists each clause with its measured value in this corpus.
 The criteria are applied by the benchmark and written to its document whatever the numbers are; a method that fails its criterion is not dropped and not retuned after the run, and the failure is the result reported in Section~\ref{sec:results}.

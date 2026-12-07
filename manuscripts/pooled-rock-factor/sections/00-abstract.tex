@@ -1,11 +1,11 @@
 \begin{abstract}
 A mine that a prediction model has not seen brings one number that the blast design cannot supply: the rock factor of the Kuznetsov mean-size equation.
-On \NNBlasts{} published bench blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and published learned predictors that score \NXgbRandom{} to \NRfRandom{} under a random split score near zero or below when a whole site is held out.
-We propose two methods for the site level.
-The first places the rock factor of each site in a hierarchy that shrinks it toward a line in Young's modulus, with exact Gaussian conditionals, a quadrature over the two spreads, a predictive distribution at a new site and an update from $k$ measured blasts.
+On \NNBlasts{} published bench blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and published learned predictors that score \NPubRndMin{} to \NPubRndMax{} under a random split score between \NPubLsoMin{} and \NPubLsoMax{} when a whole site is held out.
+We propose two site-level methods.
+The first places the rock factor of each site in a hierarchy that shrinks it toward a line in Young's modulus, with exact conditionals, a quadrature over the two spreads and an update from $k$ measured blasts.
 The second adds a monotone boosted correction of the design response, learned on inputs centred within each site.
 Both are compared with the Kuznetsov family and published learned predictors on whole-site folds, under criteria stated before the run.
-The pooled intervals are calibrated: 90 percent coverage is \NPoolCov{}, between \NSweepCovLo{} and \NSweepCovHi{} over a sweep of the prior scale.
+Pooled over the blasts with geometry the 90 percent intervals cover \NPoolCov{}, at a width of a factor of \NPoolWidthFactor{}; by site the coverage runs from \NSiteCovMin{} to one.
 After one blast it scores \NKShotPoolOne{} against \NKShotCompOne{} for a factor back-solved from that blast.
 With no blast it scores \NPoolScore{} against \NTransferScore{} for a transferred line, which refutes the method on its criterion.
 The residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, with a site-resampled interval of the difference from \NResDiffLo{} to \NResDiffHi{}, and is refuted.

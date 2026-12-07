@@ -9,7 +9,7 @@ Cunningham's correction for the strength of the explosive multiplies the equatio
 Kuz-Ram completes the mean size with a Rosin-Rammler distribution whose uniformity index depends on burden, spacing, hole diameter, drilling precision and charge geometry \citep{amoako2022}.
 The weakness that matters here is the rock factor: \citet{hudaverdi2010} state that the three rock categories are very wide and need more precision, and the quantitative route through the Lilly blastability index replaces the table by a sum of ratings whose strength term differs between the two published rating tables by up to 14 points of the index \citep{hudaverdi2010,babaeian2019}.
 In every variant the rock factor is a number assigned or calibrated per site, with no stated spread and no rule for how a measured blast should change it.
-A vendor engine for blast design documents an update of the rock factor by a fixed blend weight of 0.7 between the old and the recalibrated value, described as a decay factor; the page describes a weighted average, with no prior, no posterior and no validation \citep{blastcad}.
+A vendor engine for blast design documents an update of the rock factor by a fixed blend weight of 0.7 between the old and the recalibrated value, which the page titles ``Rock Factor A: Bayesian Update'' and calls a Bayesian decay factor, the weight on the new observation; the update it states is a weighted average, with no prior, no posterior and no validation \citep{blastcad}.
 
 \subsection{Size-energy and distribution-free models}
 \citet{sanchidrian2017} derive a distribution-free description of fragmentation by dimensional analysis, calibrated in the abstract we read on blasts from many sites (169) with a large number of parameters (33) and an expected error below 25 percent; \citet{sanchidrian2023} give a model derived from the fragment size-energy fan concept, calibrated on 186 blasts with 12 to 14 parameters and, in the text we read, with no out-of-sample validation described.
@@ -40,7 +40,7 @@ A quantile model estimates each quantile as a separate function and offers no jo
 
 \subsection{Partial pooling and hierarchical models}
 Partial pooling places the units of a grouped data set, here the sites, in a population with an estimated spread and shrinks each unit toward the population mean by the weight that the within-unit and between-unit variances imply.
-The half-normal prior on a between-group spread that we use follows \citet{gelman2006}, who recommend a weakly informative prior for that scale when the number of groups is small.
+For a between-group spread \citet{gelman2006} recommends a weakly informative prior within the half-t family when the number of groups is small; we use its half-normal limit.
 The fit of a hierarchical model is judged by the posterior predictive check of \citet{gelman1996}, which places an observed quantity in its predictive distribution, and the quality of a predictive distribution by the continuous ranked probability score, a strictly proper score \citep{gneiting2007}.
 We found no work that puts a population distribution over the rock factor of the Kuznetsov equation or reports a predictive distribution for an unseen mine; the search was run with a web search engine only and bibliographic databases were not available, so the statement is bounded by that.
 The method is the one that the grouped-data statistics literature uses for units that differ by an unmeasured amount, and its novelty for this problem is the application: the unit is the mine and the quantity pooled is the rock factor.
