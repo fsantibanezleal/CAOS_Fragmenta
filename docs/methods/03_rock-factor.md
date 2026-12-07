@@ -1,6 +1,6 @@
 # The rock factor
 
-One dimensionless number, $A$, carries everything the classical equation knows about the rock. Three
+One dimensionless number, $`A`$, carries everything the classical equation knows about the rock. Three
 published schemes compute it differently, a fourth is recovered from the published predictions, and
 a fifth predicts it from the modulus over training sites only.
 
@@ -12,17 +12,17 @@ In its original form the factor was a lookup: 7 for medium rock, 10 for hard, hi
 13 for very hard, weakly fissured rock. Hudaverdi et al. (2010) say those categories are too wide.
 Cunningham's route out is Lilly's blastability index, which the 2010 paper prints as:
 
-$$
+```math
 A = 0.06\,\mathrm{BI},\qquad \mathrm{BI} = 0.5\,(\mathrm{RMD} + \mathrm{JPS} + \mathrm{JPO} + \mathrm{RDI} + S)
-$$
+```
 
 | Term | Meaning | Rating (Hudaverdi et al. 2010) |
 |---|---|---|
 | RMD | rock-mass description | powdery 10, blocky 20, massive 50 |
 | JPS | joint plane spacing | under 0.1 m: 10; 0.1 to 1.0 m: 20; over 1.0 m: 50 |
 | JPO | joint plane orientation | horizontal 10, out of face 20, normal to face 30, into face 40 |
-| RDI | density influence | $25\,\rho - 50$, $\rho$ the density in t/m3 |
-| $S$ | strength | $0.05 \times \mathrm{UCS}$, UCS in MPa |
+| RDI | density influence | $`25\,\rho - 50`$, $`\rho`$ the density in t/m3 |
+| $`S`$ | strength | $`0.05 \times \mathrm{UCS}`$, UCS in MPa |
 
 ## 2. The same attribution, a different table
 
@@ -46,9 +46,9 @@ Both source papers say the rock factor was estimated for each blast, and neither
 Inverting the classical equation on a published prediction, with the recovered geometry
 ([data/03](../data/03_geometry.md)), gives it back:
 
-$$
+```math
 A = \frac{x_{50}^{\mathrm{pub}}}{(V/Q)^{0.8}\,Q^{1/6}\,(\mathrm{RWS}/115)^{-19/30}}\qquad (x_{50}\ \text{in cm})
-$$
+```
 
 The recovered values (per site, in [results/04](../results/04_per-site.md), "The campaigns") barely
 move within a site: the widest spread is 3.7 percent, which is what rounding the published
@@ -78,9 +78,9 @@ The recovered factor for a site comes from published predictions for blasts of t
 leave-one-site-out, an arm that uses it reads information about the held-out site that the learned
 arms do not receive. The transfer route removes that: for each split, one point per training site,
 
-$$
+```math
 \ln A_s = a + b \ln \bar E_s,\qquad \hat A(E) = \exp(a + b \ln E),
-$$
+```
 
 fitted by ordinary least squares, so a 22-blast quarry and a six-blast mine weigh the same. The
 modulus is used because it is the one rock property recorded for every blast, the one Hudaverdi et al.
@@ -107,7 +107,7 @@ extrapolation stamp.
 
 ## 6. Evidence on this corpus
 
-The two classical arms differ only in the route to $A$ (their pooled scores are in
+The two classical arms differ only in the route to $`A`$ (their pooled scores are in
 [methods/02](02_classical-mean-size.md) section 4). Per held-out campaign, the factor each route
 gives and the error each arm makes:
 

@@ -4,9 +4,10 @@
  * the seed sweep and the width sweep from the committed benchmark.
  */
 
-import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, Equation, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
+import { Part, type PartProps } from './Part';
 import type { BenchmarkArtifact, GroupedArmBlock } from '../../lib/contract.types';
 import { f, facts } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
@@ -35,7 +36,7 @@ function WidthParagraph({ es, b }: { es: boolean; b: BenchmarkArtifact | null })
   );
 }
 
-export default function Network({ b, corpus }: TopicData) {
+export default function Network({ b, corpus, embedded, last }: TopicData & PartProps) {
   const es = useShellLang() === 'es';
   const sweep = b?.network_seed_sweep;
   const F = b ? facts(b) : null;
@@ -46,9 +47,8 @@ export default function Network({ b, corpus }: TopicData) {
   const params = (hidden: number | undefined) => (hidden === undefined ? notAvailable() : f(9 * hidden + 1, 0));
   const span = (g: typeof g1) => (g ? `${f(g.target_low, 2)} ${es ? 'a' : 'to'} ${f(g.target_high, 2)}` : notAvailable());
   return (
-    <DocSection
-      area="method"
-      kind="learned"
+    <Part
+      embedded={embedded}
       title={{ en: 'The published neural network', es: 'La red neuronal publicada' }}
       refs={SECTION_REFS['m-network']}
     >
@@ -99,11 +99,11 @@ export default function Network({ b, corpus }: TopicData) {
           : `The clamp has a consequence when a site is held out: a network trained without a coarse campaign cannot predict a size above the coarsest training blast. The two Reocin campaigns, the coarsest in the corpus, are where that bites. With each site held out, the published network explains ${f(F?.site('published-neural-net'))} of the variance.`}
       </p>
       <NetworkDiagram />
-      <Callout variant="honest" title={es ? 'Qué se afirma, y qué no' : 'What is claimed, and what is not'}>
+      <Callout variant={embedded && !last ? 'note' : 'honest'} title={es ? 'Qué se afirma, y qué no' : 'What is claimed, and what is not'}>
         {es
           ? 'No se afirma que el resultado publicado sea falso: detalles no registrados, una inicialización o una tirada distinta de simulaciones podrían explicarlo. Lo que el barrido establece es que el puntaje publicado no es robusto a la semilla, en un método cuyo propio artículo lo muestra inestable entre anchos vecinos: en el grupo de módulo bajo, la correlación de su Tabla 7 pasa de 0,11 con seis unidades ocultas a 0,81 con siete y a 0,49 con ocho.'
           : 'It is not claimed that the published result is wrong: unrecorded details, an initialisation scheme or a different simulation draw could account for it. What the sweep establishes is that the published score is not robust to the seed, on a method its own paper shows to be unstable between adjacent widths: in the low-modulus group, the correlation in its Table 7 goes from 0.11 with six hidden units to 0.81 with seven and 0.49 with eight.'}
       </Callout>
-    </DocSection>
+    </Part>
   );
 }

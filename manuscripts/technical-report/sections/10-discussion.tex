@@ -1,0 +1,48 @@
+\section{Discussion}\label{sec:discussion}
+\subsection{Why the learned arms lose their score across sites}\label{sec:discussion-between}
+The measurements of Sections~\ref{sec:data} and~\ref{sec:results} support one reading of the gap between the random-split and the whole-site scores.
+The target is mostly a property of the site: \betweenShare{} percent of the variance of $\ln x_{50}$ lies between the ten sites.
+The Young modulus is the dominant input for the tree models (\impRFE{} of the importance of the forest and \impXGBE{} of the gain of the boosting model), and it takes \nEValues{} values over \nSites{} sites, one per site; a tree that has seen nine values of the modulus has seen nine site labels and not a rock law.
+Under a random split a site is on both sides, the label is informative, and the score is \rndBoost{} for the boosting model; with the site removed the label carries no information about the held-out site, and the score is \lsoBoost{}.
+The closed forms lose nothing because their only site-dependent term is one rock factor, and the Kuznetsov score of \lsoKuzTransfer{} to \lsoKuzCapped{} is what a site-level constant plus the design terms delivers.
+This is a reading of the data and not a proven mechanism: two further facts bear on it and neither proves it.
+The same loss appears in log space (Section~\ref{sec:results-diagnostics}), so it is not produced by the coarse sites dominating the sum of squares, and the duplicates of input vectors account for little of it (Section~\ref{sec:results-sensitivity}).
+A test of the reading would hold out sites on a corpus in which the modulus varies within a site, and no such corpus is available here.
+
+\subsection{What each family is worth at a new mine}\label{sec:discussion-families}
+The Kuznetsov arms transfer to the extent that one number, the rock factor, can be predicted: the transferred factor scores \lsoKuzTransfer{} against \lsoKuzSite{} for the factor recovered from the held-out site, so the modulus carries most of what the site factor knew, but the interval spans zero, and with ten sites the skill of the closed form cannot be distinguished from predicting the corpus mean.
+The cap at the in-situ block adds a modest gain (\lsoKuzCapped{}) where it binds on three blasts, and it is a declared choice and not a published one.
+The published regression is the strongest arm on every protocol, and the reading is that it was fitted on the rows it is scored on; its out-of-sample evidence is the two hold-outs from known sites.
+The refit of the same functional form, the transfer test of the regression, scores \lsoRefReg{} because its exponents extrapolate when a whole site is removed, and its refusal guard is what keeps the extreme predictions off the screen.
+Under whole-site hold-out the Gaussian process (\lsoGaussProc{}), the forest (\lsoRandForest{}), the boosting model (\lsoBoost{}) and the stack (\lsoStack{}) score near zero or below it, the kernel arms and the network below it, and the quantile boosting model (\lsoQuantBoost{}) is the best learned arm by a few hundredths with an interval that spans zero.
+The ensemble is not a second confirmation of the boosting result, since its in-sample meta-learner gives the boosting model nearly all the weight.
+A user predicting for a new mine should therefore treat a learned prediction on this corpus as a statement about the sites of the corpus, a Kuznetsov prediction with a transferred rock factor as a prediction with a wide interval, and any figure computed from a random split as a figure about recognition.
+
+
+\subsection{What the two proposed methods add and what they do not}\label{sec:discussion-proposed}
+The partially pooled rock factor was proposed to give a user at an unseen mine an interval and a measured gain from each blast revealed, and it was judged by a criterion fixed in advance in the engine.
+It is refuted by that criterion, and the reason is specific: its point score with no blast revealed, \poolKZeroValue{}, is below the floor of \poolKZeroFloor{}, which is the \poolTransferScore{} of the transferred line minus the margin of 0.02.
+The same run shows what holds: its interval covers \poolCovValue{} of the held-out blasts against a nominal 0.90 and a floor of \poolCovFloor{}, a coverage that the Gaussian process (\gpCov{}) and the quantile boosting model (\qbCov{}) do not reach, and three revealed blasts lower the median site error by \poolGain{}.
+The price of the calibration is width: the interval of the pooled arm spans a factor of \poolWidthFactor{} between its limits against \qbWidthFactor{} for the quantile model, and a user who needs a narrower interval has no way to get one from ten sites.
+The curve of the value of measured blasts does not separate the pooled arm from the rock factor back-solved from the revealed blasts from three blasts on, so the contribution of the partial pooling is at one and two blasts and in the interval, and not in the point prediction.
+The residual learner was proposed on the reading of Section~\ref{sec:discussion-between}, that a learned arm able to see only what varies inside a mine would not hold a site label.
+It scores \lsgResid{}, positive and above every other learned arm, and it is refuted because it is not above the best Kuznetsov arm (\resBest{}) by the margin, with an interval of the difference from \resDiffLo{} to \resDiffHi{} that includes zero.
+The result does not show that the within-site response is absent; it shows that ten sites do not let a correction on the pooled anchor be told from no correction, which is the finding that the engine records.
+Neither proposed method overturns the reading of the earlier subsections: at a new mine no arm has a site-resampled interval above zero (those of the two support vector regressions and of the constant predictor lie entirely below it), and what the work adds is a statement of how wide an interval has to be and what a few measured blasts buy.
+
+\subsection{Relation to published work}\label{sec:discussion-related}
+Closed-form prediction equations for blast fragmentation have been extended many times~\cite{ouchterlony2019}, including a dimensional-analysis description calibrated on 169 bench blasts at different sites~\cite{sanchidrian2017} and a model derived from a fragment size-energy fan~\cite{sanchidrian2023}.
+Learned predictors have been fitted to single sites or pooled sets, for example Gaussian process regression~\cite{gao2018}, which is reproduced here as an arm, a random forest on 219 records~\cite{gebretsadik2024}, a swarm-based metaheuristic model on 407 production blasts~\cite{chen2025} and an AI model built on the same 97 rows as this corpus~\cite{toapanta2025}; the abstracts of these studies do not state that a whole mine was held out, and the reproduction here shows that the choice matters.
+A hybrid of a convolutional network, a least-squares support-vector machine and a Newton-Raphson-based optimiser reports strong figures on a superset of this corpus~\cite{huan2025}; it is cited and not reproduced, because its optimiser update cannot be transcribed with confidence from the copy available.
+A tabular foundation model evaluated on 28 datasets of up to 10,000 samples~\cite{hollmann2025} is a candidate learned arm that was not run here.
+The rock factor has been estimated from drill monitoring at an open pit~\cite{navarro2021}, which is a measurement route to the one number that the transfer line predicts from the modulus.
+Fragment size itself is measured by image analysis with accuracy that depends on the case~\cite{latham2003} and by three-dimensional reconstruction from drone images~\cite{segarra2024}, and a point-cloud analysis of blast piles is another channel~\cite{li2023}; none of these is a design-to-size predictor.
+The statistical argument for holding out whole groups is made for ecological data~\cite{roberts2017} and the general warning about leakage for machine-learning science~\cite{kapoor2023}; this work applies both to a mining corpus.
+
+\subsection{Context: why a prediction matters downstream}\label{sec:discussion-context}
+Drilling and blasting are reported at 12 to 15 percent of total mining costs~\cite{ausimm2008detonators}, while integrated programmes report concentrator throughput gains of about 5 to 20 percent at many operations~\cite{esen2007} and up to 15 percent in test blasts at a gold mine~\cite{cox2003}.
+In a limestone quarry study of seven blasts the Bond work index fell as the specific charge rose, with specific charges of 0.33 to 0.49 kg per cubic metre and work indices of 7.8 to 13.8 kWh per tonne across the study~\cite{ongen2025}.
+The consequence for a prediction is that a wrong mean size at a new mine is not a small error: it is a wrong input to a decision that the mine and the plant take on separate budgets and indicators~\cite{cebrian2014,scott2002}.
+In that setting a prediction that states its uncertainty and its envelope, as the application does, is worth more than a higher score under a protocol that leaks the site.
+The report does not measure any of these downstream quantities; they motivate the question of Section~\ref{sec:intro-question} and are not results.
+

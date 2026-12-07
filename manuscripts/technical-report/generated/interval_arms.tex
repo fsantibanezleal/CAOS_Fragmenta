@@ -1,0 +1,11 @@
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Held out by site: coverage & Mean log width & CRPS (ln) & Random 80/20: coverage, median (5th to 95th) & Deduplicated: coverage \\
+\midrule
+Gaussian process & 0.868 & 1.57 & 0.311 & 0.895 (0.79 to 1.00) & 0.941 \\
+quantile gradient boosting & 0.758 & 1.32 & -- & 0.842 (0.68 to 0.95) & 0.824 \\
+partially pooled rock factor & 0.912 & 2.15 & 0.311 & 0.943 (0.82 to 1.00) & 0.938 \\
+site-centred residual learner & 0.923 & 2.15 & 0.316 & 0.944 (0.83 to 1.00) & 1.000 \\
+\bottomrule
+\end{tabular}

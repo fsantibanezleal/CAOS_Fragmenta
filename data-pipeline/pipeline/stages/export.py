@@ -16,6 +16,7 @@ from typing import Any
 import blastfrag as bf
 
 from ..cases.fragmenta_cases import Case
+from ..core import units_gate
 from ..core.jsonio import dumps, write_json
 from ..io.contract import require_valid
 from .evaluate import CaseEvaluation
@@ -40,6 +41,15 @@ def digest(payload: Any) -> str:
 def _prediction_row(prediction: bf.Prediction, reason: dict | None) -> dict:
     return {
         "x50_m": None if prediction.x50_m is None else round(prediction.x50_m, 6),
+        # The central 90 percent predictive interval in metres, for an arm that returns one (the pooled rock
+        # factor, the site-centred residual, the Gaussian process, quantile boosting); null for every other
+        # arm and for an abstention. Always written, so a reader never has to tell an absent key from no
+        # interval.
+        "interval_90_m": (
+            None
+            if prediction.interval_90_m is None or prediction.abstained
+            else [round(bound, 6) for bound in prediction.interval_90_m]
+        ),
         "abstained": prediction.abstained,
         # In both languages (BL-039): the engine's English text went through the reason catalogue in the
         # infer stage.
@@ -192,4 +202,7 @@ def write_artifact(root: Path, case_id: str, payload: dict) -> tuple[Path, int]:
     """
     path = root / case_id / "case.json"
     validate_document("case-artifact", payload, where=f"{case_id}/case.json")
+    # The units gate (GUIDE R-B3): a prediction that is not a size in metres stops the bake before it is
+    # written.
+    units_gate.assert_clean(units_gate.case_problems(payload, units_gate.engine_bounds(), where=case_id))
     return path, write_json(path, payload)

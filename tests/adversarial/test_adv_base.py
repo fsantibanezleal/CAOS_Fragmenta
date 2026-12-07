@@ -372,7 +372,7 @@ def test_pg001_a_methodology_page_with_a_topic_removed_fails_the_floor_test(repo
     """(local-only: needs node and the installed frontend, which the checks job does not install)"""
     path = repo / "frontend" / "src" / "pages" / "methodology" / "index.ts"
     lines = path.read_bytes().decode("utf-8").split("\n")
-    kept = [ln for ln in lines if "id: 'ensembles'" not in ln]
+    kept = [ln for ln in lines if "id: 'pooling'" not in ln]
     assert len(kept) == len(lines) - 1, "the topic row is absent: the plant would change nothing"
     refute_node_test(repo, "test/methodology.test.ts", lambda r: path.write_bytes("\n".join(kept).encode("utf-8")),
                      "the page has the six method topics of the mapping")
@@ -429,7 +429,7 @@ def build_site(site: Path) -> None:
     """Build the copy's frontend with vite, with the installed packages linked in (left linked: the caller unlinks)."""
     frontend = site / "frontend"
     link_node_modules(frontend)
-    for args in (["copy-data.mjs"], [str(NODE_MODULES / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"], ["spa-404.mjs"]):
+    for args in (["copy-data.mjs"], [str(NODE_MODULES / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"], ["scripts/materialize-routes.mjs"]):
         r = subprocess.run([NODE, *args], cwd=frontend, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
     assert (frontend / "dist" / "index.html").is_file()

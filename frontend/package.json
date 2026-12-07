@@ -1,7 +1,7 @@
 {
   "name": "fragmenta-frontend",
   "private": true,
-  "version": "0.10.1",
+  "version": "0.11.0",
   "type": "module",
   "scripts": {
     "predev": "node copy-data.mjs",
@@ -9,15 +9,15 @@
     "prebuild": "node copy-data.mjs",
     "contracts:types": "node scripts/gen-contract-types.mjs",
     "contracts:check": "node scripts/gen-contract-types.mjs --check",
-    "build": "node scripts/gen-contract-types.mjs --check && tsc --noEmit && vite build",
-    "postbuild": "node spa-404.mjs",
-    "preview": "vite preview",
+    "build": "node scripts/gen-contract-types.mjs --check && tsc --noEmit && vite build && node scripts/materialize-routes.mjs",
+    "preview": "node scripts/serve.mjs",
     "test": "node --import tsx --test",
     "gate:browser": "node scripts/browser-gate.mjs",
-    "gate": "node scripts/gate.mjs"
+    "gate": "node scripts/check_story_mode.mjs && node scripts/gate.mjs",
+    "check:story": "node scripts/check_story_mode.mjs"
   },
   "dependencies": {
-    "@fasl-work/caos-app-shell": "0.18.0",
+    "@fasl-work/caos-app-shell": "0.26.4",
     "katex": "0.19.0",
     "lucide-react": "1.61.0",
     "react": "19.3.1",
@@ -45,5 +45,8 @@
     "openapi-typescript": {
       "typescript": "$typescript"
     }
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   }
 }

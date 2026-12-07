@@ -1,0 +1,40 @@
+\section{Limitations}\label{sec:limitations}
+\paragraph{The residual criterion does not refute a significant loss.}
+The hash-pinned criterion of the residual learner refutes it only when the interval of its difference to the best Kuznetsov arm includes zero (Section~\ref{sec:protocol-intervals-criteria}); an interval wholly below zero would be returned as not refuted, and a reader must read such a result as a loss.
+The criterion was written before the run and is not edited after it, so the property is reported and not repaired; it does not change the outcome of this bake, where the interval \resDiffLo{} to \resDiffHi{} includes zero.
+
+\paragraph{Ten sites.}
+Every whole-site statement rests on ten sites, nine of which carry a recoverable rock factor, and the transfer line of Equation~\ref{eq:transfer-line} rests on nine points.
+The site-resampled intervals are wide for that reason, and a difference between two arms smaller than the intervals is not a finding.
+The two Reocin sites share a rock of 45 GPa and are less independent than two sites usually are, so the effective number of sites is below ten.
+
+\paragraph{The site is a measurement method.}
+The corpus combines several measurement conventions (image analysis with two different packages at the Istanbul quarries and at Soma, and sizes reused from earlier studies elsewhere), so a site effect is a mix of rock, practice and measurement that this corpus cannot separate.
+No corpus used here carries a measured passing curve, so the curve shapes of Section~\ref{sec:shapes} are not validated, and every $P_{80}$ that the application shows is a model output.
+
+\paragraph{Inputs the corpus lacks.}
+The corpus contains no timing, no explosive other than ANFO, no hole larger than 229 mm, no rock softer than 9.57 GPa and no joint or strength data, so the rock-factor schemes of Section~\ref{sec:rockfactor} cannot be scored and the timing factor and the constants of the fines branch are user parameters with stated starting values.
+The five field blasts at 5.6 GPa are the only evidence outside the envelope, and they number five.
+
+\paragraph{Fitted by the source on these rows.}
+The published regression, the router and the corpus membership were fitted by the source on all 97 blasts, so their whole-site scores are in-sample fits and not evidence of transfer.
+The rock factor recovered per site reads a constant derived from the held-out site and is used only to define the transfer line from the other sites.
+
+\paragraph{Declared choices.}
+The in-situ cap, the in-sample fit of the stacking meta-learner, the polynomial-kernel and boosting settings where a source does not print them, the transfer line itself and the default constants of the crush-zone and Swebrec shapes are choices of this work or of the engine and are labelled as such in the provenance.
+The stacking reading is the engine's own reading of a source that does not spell out its mechanism.
+
+\paragraph{Not covered.}
+The work contains no mechanistic simulation (discrete-element, grain-based or hybrid stress models), no non-ideal detonation, no flyrock or vibration, no downstream comminution model, and the initiation sequence is drawn and enters no prediction.
+A hybrid network optimiser reported on a superset of the corpus is cited and not reproduced.
+The reproduced network is not claimed to refute the published score, because unrecorded details could account for the difference.
+
+\paragraph{The two proposed methods and the two added arms.}
+The pooled rock factor assumes that the site rock factors are exchangeable given their modulus, an assumption that the two Reocin sites and the omitted measurement operator can violate, and its posterior of the spreads is the one of \poolNSites{} sites, so its interval is wide (a factor of \poolWidthFactor{} between its limits) because the data allow no narrower one.
+The residual learner is judged on \nGeom{} blasts of \poolNSites{} sites and its search runs over \resNSettings{} declared settings only; a refutation on ten sites is a statement about this corpus and not about the idea of a within-site correction.
+The criteria of both were written before the methods were scored and are pinned by digests, but the choice of the 0.02, 0.05 and 0.80 thresholds is the work's own, and a reader who would draw the thresholds elsewhere can read every measured value in Table~\ref{tab:criteria}.
+The Gaussian process and the quantile boosting model are one declared configuration each: the quantile model is not tuned, and the process chooses among five kernels by validation that is grouped by site inside the training rows, so a better configuration for this corpus may exist and was not searched for.
+The coverages are fractions of \nGeom{} blasts of \poolNSites{} sites whose blasts share their rock, so a difference of a few hundredths between two coverages is within what the sites allow.
+
+\paragraph{Threats to validity.}
+Internally, the reproductions use published settings and the engine reads of ambiguous sources (the strength exponent, the stacking mechanism and the second parameter set of the single learners) are documented; externally, the conclusion about transfer holds for this corpus and for these parameterisations and is not a statement about all learned predictors or about mines unlike these ten; by construction, variance explained about the identity line is dominated by the coarse sites, which the log-space scores of Table~\ref{tab:logspace} address.

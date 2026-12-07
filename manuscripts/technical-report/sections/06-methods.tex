@@ -1,0 +1,23 @@
+\section{Methods}\label{sec:methods}
+The methods of the engine form a ladder that runs from a closed-form energy law with no fitted parameter to a stacked ensemble of tree models and a kernel machine.
+Every rung is a function from the seven dimensionless inputs of Section~\ref{sec:problem} (and, for the closed forms, the absolute pattern recovered from them) to a mean size $\hat{x}_{50}$ in metres, or to a refusal that carries its reason.
+The subsections are organised by family so that the families, and not a chronology, define the structure: the Kuznetsov energy law and its in-situ cap (Section~\ref{sec:kuznetsov}); the rock factor, the one number through which the law reads the rock (Section~\ref{sec:rockfactor}); the passing-curve shapes built on the mean size (Section~\ref{sec:shapes}); the discriminant router with the published and refitted group regressions (Section~\ref{sec:regressions}); the published seven-input neural network (Section~\ref{sec:network}); the support-vector regressions (Section~\ref{sec:svr}); the random forest and the gradient-boosted trees (Section~\ref{sec:trees}); the stacking ensemble (Section~\ref{sec:stacking}); the two controls that bound every score (Section~\ref{sec:controls}); the Gaussian process and quantile gradient boosting, the arms that return an interval (Sections~\ref{sec:gp} and~\ref{sec:quantile}); and the two methods proposed here, the partially pooled rock factor and the site-centred residual learner (Sections~\ref{sec:pooled-method} and~\ref{sec:residual-method}).
+
+Three conventions hold across the ladder.
+First, a method that reads a quantity the corpus does not supply either abstains with a stated reason or takes a documented parameter; it never substitutes a value without saying so.
+Second, a coefficient fitted by a source on the 97 blasts is labelled as such in the method's provenance, because under a protocol that splits those blasts the coefficient has already seen the held-out rows.
+Third, every learned method is fitted on the training rows of one split and nothing else, with seeds fixed, so that the three protocols of Section~\ref{sec:protocol} can be applied to all methods without change.
+Algorithm~\ref{alg:kuznetsov-transfer} gives the one closed-form procedure that has a fitting step, and Algorithms~\ref{alg:stacking} and~\ref{alg:loso} give the stacking procedure and the whole-site protocol.
+
+\input{sections/06a-kuznetsov.tex}
+\input{sections/06b-rockfactor.tex}
+\input{sections/06c-shapes.tex}
+\input{sections/06d-regressions.tex}
+\input{sections/06e-network.tex}
+\input{sections/06f-svr.tex}
+\input{sections/06g-trees.tex}
+\input{sections/06h-stacking.tex}
+\input{sections/06i-controls.tex}
+\input{sections/06j-gp.tex}
+\input{sections/06k-quantile.tex}
+\input{sections/06l-proposed.tex}

@@ -1,0 +1,53 @@
+\subsection{Random forest and gradient-boosted trees}\label{sec:trees}
+The two tree learners of the ladder are fitted on the same corpus as the kernels and reproduced with the published hyperparameters of the source that introduced them for this corpus~\cite{sui2025}.
+A random forest averages $M$ regression trees, each grown on a bootstrap sample of the training rows~\cite{breiman2001}; the method allows a random subset of the inputs at each split, and this product keeps the library default of considering every input, so its trees differ only through their bootstrap samples.
+Gradient boosting adds small trees, each fitted to the residual of the trees before it and scaled by a learning rate $\eta$, from a base value $b_0$~\cite{chen2016}:
+\begin{equation}\label{eq:rf-xgb}
+\hat y_{\mathrm{RF}}(\mathbf z) = \frac1M\sum_{m=1}^{M}T_m(\mathbf z),\qquad \hat y_{\mathrm{XGB}}(\mathbf z) = b_0 + \sum_{k=1}^{K}\eta\,f_k(\mathbf z).
+\end{equation}
+In Equation~\ref{eq:rf-xgb} each $T_m$ and each $f_k$ is a regression tree that maps the seven inputs to a leaf value, and the sums run over the $M$ trees of the forest and the $K$ boosting rounds.
+Boosting minimises a regularised squared-error objective, and each round fits the second-order Taylor expansion of the loss around the current prediction:
+\begin{equation}\label{eq:xgb-objective}
+\mathcal{L}^{(k)} \approx \sum_{i}\Bigl[g_i f_k(\mathbf z_i) + \tfrac12 h_i f_k(\mathbf z_i)^2\Bigr] + \Omega(f_k),\qquad g_i = \partial_{\hat y}\ell,\quad h_i = \partial^2_{\hat y}\ell,
+\end{equation}
+where $g_i$ and $h_i$ are the first and second derivatives of the loss at the current prediction of row $i$ and $\Omega$ penalises the number of leaves and the size of the leaf values~\cite{chen2016}.
+For squared error $g_i$ is the negative residual and $h_i$ is constant, so each round reduces to a regularised fit of the residuals.
+
+\paragraph{Parameters.}
+The published final settings are 76 trees with seed 27 for the forest, and a learning rate of 0.5 with seed 42 for the boosting model, whose number of trees is not printed; the engine uses the same values and the library default of 100 trees for boosting.
+The source reports its boosting model as overfitting, and that is reproduced and not tuned away: the training fit of the arm exceeds 0.98 of variance explained.
+The source prints a second parameter set for its single learners (a forest at seed 1 with 50 trees and boosting at a rate of 1.9) and does not say unambiguously which set produced its standalone figures of 0.797 and 0.758.
+The standalone arms here use the final set, the same learners that the ensemble contains, and are not presented as reproductions of those two figures.
+
+\paragraph{Behaviour under the three protocols.}
+Under random 80/20 splits the forest scores a median of \rndRandForest{} (5th to 95th percentile \rndRandForestLo{} to \rndRandForestHi{}) and the boosting model \rndBoost{} (\rndBoostLo{} to \rndBoostHi{}).
+Held out by site the two score \lsoRandForest{} and \lsoBoost{}, and the corresponding intervals, \lsoRandForestLo{} to \lsoRandForestHi{} and \lsoBoostLo{} to \lsoBoostHi{}, include zero.
+The tree models put most of their weight on the modulus: fitted here on all 97 blasts, the modulus carries \impRFE{} of the impurity importance of the forest and \impXGBE{} of the gain of the boosting model, against \impPubRF{} and \impPubXGB{} published for the same feature by the source of the settings (Figure~\ref{fig:importance}).
+The corpus has \nEValues{} distinct modulus values over \nSites{} sites, because the two Reocin sites share 45 GPa, so within this corpus the modulus nearly identifies the site; a split that keeps a site on both sides rewards a model for recognising it, and a split that removes the site removes that cue.
+This is one reading of the gap between the random-split and the whole-site scores, and Section~\ref{sec:discussion-between} gives the measurement behind it, namely that \betweenShare{} percent of the variance of $\ln x_{50}$ lies between sites.
+
+\paragraph{Cost and export.}
+Training cost is immaterial at 97 rows for a forest of 76 trees and a boosting model of 100 rounds, so \nDraws{} random draws and one whole-site fold per site are affordable for every learned arm.
+Each model of every training scope is exported as flat JSON, with every tree stored as four arrays (left child, right child, feature and threshold or leaf value), and walked in TypeScript.
+The tree models reproduce the original predictions exactly, which requires 32-bit rounding of the inputs and, for the boosting model, of its printed thresholds and its leaf sum.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-importance.pdf}
+\caption{Variable importance of the forest and the boosting model at the published settings, fitted on all 97 blasts, and the share of importance under resampling of held-out sites for the boosting model; the Young modulus carries most of the weight, and with one modulus value per site it nearly identifies the site.}\label{fig:importance}
+\end{figure}
+
+Algorithm~\ref{alg:trees} states the fit of the forest and of the boosting model.
+
+\begin{algorithm}[t]
+\caption{Random forest and gradient-boosted trees at the published settings.}\label{alg:trees}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes
+\Ensure a fitted forest and a fitted boosting model; a prediction per model
+\If{there are fewer than ten measured rows} \State refuse to fit
+\EndIf
+\State standardise each input by the mean and the standard deviation of the training rows
+\State forest: grow $76$ regression trees, seed $27$, each on a bootstrap sample with every input considered at each split; $\hat y_{\mathrm{RF}}$ is the mean of the trees (Equation~\ref{eq:rf-xgb})
+\State boosting: starting from the base value, add $100$ trees at learning rate $0.5$, seed $42$, each fitted to the second-order expansion of Equation~\ref{eq:xgb-objective} around the current prediction
+\State to predict, standardise the blast with the training moments and evaluate the model; abstain if the value lies outside $0.001$ to $3$ m, carrying the value in the reason
+\end{algorithmic}
+\end{algorithm}

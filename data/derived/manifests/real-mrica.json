@@ -1,18 +1,18 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 78984,
+  "bytes": 99095,
   "format": "json",
   "path": "real-mrica/case.json"
  },
  "case_id": "real-mrica",
  "category": "real-campaign",
  "controls": {},
- "digest": "74b62de135fa931972485828c5ac51867c607dc74df81c57254b1c523428e0df",
+ "digest": "60aea4d95b23ccb680064714564b695283f717f543d27534b92ccbd2caa2890d",
  "engine": {
   "package": "blastfrag",
-  "version": "0.04.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "fine, 0.13 to 0.21 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 78984,
+  "trace_bytes": 99095,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

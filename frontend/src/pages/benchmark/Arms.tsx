@@ -7,7 +7,8 @@
 import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
-import { IN_SAMPLE_ARMS } from '../../lib/artifacts';
+import { ARM_BY_ID, IN_SAMPLE_ARMS, TIER_LABEL } from '../../lib/artifacts';
+import { INTERVAL_ARMS, siteIntervalScore } from '../../lib/intervals';
 import type { GroupedArmBlock } from '../../lib/contract.types';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable, num } from '../../lib/format';
@@ -52,8 +53,8 @@ export default function Arms({ b }: TopicData) {
   // The comparison: the Kuznetsov predictors, the best learned arm of each row set and the null, on the common rows.
   const common = (b.protocols['leave-one-site-out'].arms.null as GroupedArmBlock).common;
   const learned = [...new Set([b.verdict.supports.all.best_learned_arm, b.verdict.supports.geometry.best_learned_arm])];
-  const compared = ['kuznetsov', 'kuznetsov-transfer', 'kuznetsov-capped', ...learned, 'null'];
-  const tier = (arm: string) => (b.protocols['leave-one-site-out'].arms[arm].tier === 'learned' ? t('learned', 'aprendido') : arm === 'null' ? t('control', 'control') : t('empirical equations', 'ecuaciones empíricas'));
+  const compared = [...new Set(['kuznetsov', 'kuznetsov-transfer', 'kuznetsov-capped', ...learned, ...INTERVAL_ARMS.filter((a) => b.protocols['leave-one-site-out'].arms[a]), 'null'])];
+  const tier = (arm: string) => TIER_LABEL[ARM_BY_ID.get(arm)?.tier ?? 'control'][lang];
   const bestCommonArm = learned.reduce((a, arm) => ((F.grouped(arm)?.common?.score.r2_identity ?? -Infinity) > (F.grouped(a)?.common?.score.r2_identity ?? -Infinity) ? arm : a), learned[0]);
   const bestLearnedCommon = F.grouped(bestCommonArm)?.common?.score.r2_identity ?? null;
   const bestLearnedInterval = F.grouped(bestCommonArm)?.common?.interval_95 ?? null;
@@ -93,6 +94,7 @@ export default function Arms({ b }: TopicData) {
                 <th>{t('with geometry', 'con geometría')}</th>
                 <th title={t('the rows every size-predicting arm answered', 'las filas que respondió todo predictor que entrega un tamaño')}>{t('common rows', 'filas comunes')}</th>
                 <th>RMSE</th>
+                <th title={t('the share of held-out blasts inside the 90 percent interval the arm returns, with the site held out', 'la proporción de tiros retenidos dentro del intervalo del 90 por ciento que entrega el predictor, con el sitio excluido')}>{t('90 percent interval coverage', 'cobertura del intervalo del 90 por ciento')}</th>
                 <th>{t('fitted on', 'ajustado con')}</th>
               </tr>
             </thead>
@@ -100,6 +102,7 @@ export default function Arms({ b }: TopicData) {
               {arms.map((arm) => {
                 const g = F.grouped(arm);
                 const p = b.provenance[arm];
+                const cover = siteIntervalScore(b, arm);
                 return (
                   <tr key={arm} data-in-sample={p?.in_sample_corpus ? 'true' : undefined}>
                     <td>{label(arm, lang)}</td>
@@ -114,6 +117,9 @@ export default function Arms({ b }: TopicData) {
                       {f(g?.common?.score.r2_identity)} <span className="fr-fine">{iv(g?.common?.interval_95, 2, es)}</span>
                     </td>
                     <td>{g?.rmse_m === null || g?.rmse_m === undefined ? notAvailable() : `${num(g.rmse_m * 100, 1)} cm`}</td>
+                    <td className={cover ? ((cover.coverage_90 ?? 0) >= 0.8 ? 'fr-ok' : 'fr-bad') : 'fr-fine'}>
+                      {cover ? f(cover.coverage_90) : t('no interval', 'sin intervalo')}
+                    </td>
                     <td className="fr-fine">
                       {p?.in_sample_corpus
                         ? IN_SAMPLE_ARMS[arm]?.[lang] ?? t('in sample', 'dentro de la muestra')

@@ -13,10 +13,10 @@ cluster (Field and Welsh 2007): draw ten sites with replacement, keep every blas
 (a site drawn twice contributes its blasts twice), recompute the pooled score from the out-of-fold
 predictions already made, and repeat.
 
-$$
+```math
 \left[\,q_{0.025},\ q_{0.975}\,\right]\ \text{of}\ \left\{R^2_{\mathrm{LOSO}}\big(\mathcal S^{*}_k\big)\right\}_{k=1}^{B},
 \qquad \mathcal S^{*}_k \sim \text{ten sites drawn with replacement},\quad B = 2000
-$$
+```
 
 The out-of-fold predictions are not refitted inside the bootstrap: each blast's prediction already
 comes from a model fitted without its site, and the interval measures how much the pooled score
@@ -32,7 +32,7 @@ support; with sites it is wide, and states what ten campaigns can support.
 ## 3. What ten sites can separate
 
 <!-- facts:verdict -->
-Over every blast (97), the best learned arm held out by site is gradient boosting at -0.034 (-2.23 to 0.42), and the criterion is not met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
+Over every blast (97), the best learned arm held out by site is quantile boosting at 0.049 (-1.45 to 0.49), and the criterion is met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
 <!-- /facts -->
 
 Apart from arms whose source fitted them on this corpus, no arm's interval lies above zero on either

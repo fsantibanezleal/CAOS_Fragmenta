@@ -354,7 +354,7 @@ def _benchmark(repo: Path) -> None:
         b["protocols"]["leave-one-site-out"]["n_folds"] = 9  # BA-002, the protocols
         draws = b["protocols"]["dedup-random"]["arms"]["random-forest"]["draws"]  # BA-002, the spread
         del draws[1:]
-        b["verdict"]["depends_on_support"] = False  # BA-004
+        b["verdict"]["depends_on_support"] = not b["verdict"]["depends_on_support"]  # BA-004, a flag that contradicts the supports
         b["published_reproduction"]["2012"]["gain_in_r2_identity"] = 0.01  # BA-006, the reproductions
         b["network_seed_sweep"]["n_seeds"] = 1  # BA-006, the seed sweep
         b["site_counts"]["Akdaglar"] = 21  # BA-007, the sizes

@@ -1,0 +1,7 @@
+# Lets bibtex find the bibliography of this folder when the build writes to another directory (latexmk -outdir):
+# bibtex runs inside the output directory, so the source folder is added to BIBINPUTS.
+use Cwd qw(getcwd);
+my $src = getcwd();
+$src =~ s{^/([a-zA-Z])/}{$1:/};
+my $sep = ($^O eq 'MSWin32' || $^O eq 'msys') ? ';' : ':';
+$ENV{'BIBINPUTS'} = $src . $sep . ($ENV{'BIBINPUTS'} // '');

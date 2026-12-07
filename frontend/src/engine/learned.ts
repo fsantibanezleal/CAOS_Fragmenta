@@ -19,6 +19,8 @@
 
 import type { FlatTree, Lang, ModelsFile, PortableModel, Router, Standardise } from '../lib/contract.types';
 
+type Kind<K extends PortableModel['kind']> = Extract<PortableModel, { kind: K }>;
+
 export const FEATURE_ORDER = [
   'S_over_B',
   'H_over_B',
@@ -33,9 +35,20 @@ export type FeatureName = (typeof FEATURE_ORDER)[number];
 export type FeatureVector = Record<FeatureName, number>;
 
 export interface LearnedResult {
-  /** Metres; for the transfer arm, the rock factor. Null when the arm abstains. */
+  /** Metres; for a rock-factor arm (transfer, pooled, site-centred), the rock factor. Null when the arm abstains. */
   value: number | null;
   reason: string | null;
+  /**
+   * The 90 percent interval in the unit of `value` (metres, or the rock factor for the pooled and site-centred arms),
+   * for an arm that returns one (engine 0.5.0); absent for the arms that do not, null when the arm abstains.
+   */
+  interval?: [number, number] | null;
+}
+
+/** What an arm may need besides the seven ratios: the mean design of the planned blasts of the site (the residual arm). */
+export interface PredictOptions {
+  /** The mean of the six non-modulus inputs over the planned blasts of the site, in the order of the arm's `inputs`. */
+  siteMean?: number[] | null;
 }
 
 const f32 = Math.fround;
@@ -95,6 +108,13 @@ function standardised(standardise: Standardise, x: number[]): number[] {
 export function resolveModel(name: string, file: ModelsFile): PortableModel {
   const model = file.arms[name];
   if (!model) throw new Error(`${file.scope}: no fitted ${name}`);
+  if (model.kind === 'site-centred-residual') {
+    // The residual stores its pooled anchor by reference to the pooled arm of the same file (the same fit on the same rows).
+    if (!('ref' in model.anchor)) return model;
+    const pooled = file.arms[model.anchor.ref];
+    if (!pooled || pooled.kind !== 'pooled-rock-factor') throw new Error(`${file.scope}: the anchor ${model.anchor.ref} is not a pooled rock factor`);
+    return { ...model, anchor: pooled };
+  }
   if (model.kind !== 'stacking') return model;
   const forest = 'ref' in model.forest ? file.arms[model.forest.ref] : null;
   const boosting = 'ref' in model.boosting ? file.arms[model.boosting.ref] : null;
@@ -110,13 +130,228 @@ const logistic = (v: number) => 1 / (1 + Math.exp(-v));
 /** A number with the decimal comma on the Spanish page (the engine's reasons carry numbers; BL-049). */
 const spoken = (text: string, lang: Lang) => (lang === 'es' ? text.replace('.', ',') : text);
 
+/* ------------------------------------------------------------------------------------------- */
+/* The four arms of engine 0.5.0: mixtures, kernels and quantile trees                           */
+/* ------------------------------------------------------------------------------------------- */
+
+/**
+ * The error function, to about 1e-16: the series erf(x) = 2/sqrt(pi) e^(-x^2) sum 2^n x^(2n+1) / (2n+1)!!, whose terms are all
+ * positive (so nothing cancels), up to |x| = 6, where erfc is 2e-17. JavaScript has no `Math.erf`.
+ */
+export function erf(x: number): number {
+  const a = Math.abs(x);
+  if (a >= 6) return Math.sign(x);
+  let term = a;
+  let sum = a;
+  for (let n = 1; n < 400; n += 1) {
+    term *= (2 * a * a) / (2 * n + 1);
+    sum += term;
+    if (term < sum * 1e-17) break;
+  }
+  const value = ((2 / Math.sqrt(Math.PI)) * Math.exp(-a * a)) * sum;
+  return x < 0 ? -value : value;
+}
+
+/** The quantiles of a Gaussian mixture by bisection on its distribution function: the engine's `GaussianMixture.quantiles`. */
+export function mixtureQuantiles(weights: number[], means: number[], sds: number[], ps: number[], steps = 56): number[] {
+  const total = weights.reduce((s, w) => s + w, 0);
+  const cdf = (x: number) => {
+    let c = 0;
+    for (let i = 0; i < weights.length; i += 1) c += (weights[i] / total) * 0.5 * (1 + erf((x - means[i]) / (sds[i] * Math.SQRT2)));
+    return c;
+  };
+  const span = 10 * Math.max(...sds);
+  const low0 = Math.min(...means.map((m) => m - span));
+  const high0 = Math.max(...means.map((m) => m + span));
+  return ps.map((p) => {
+    let lo = low0;
+    let hi = high0;
+    for (let i = 0; i < steps; i += 1) {
+      const mid = 0.5 * (lo + hi);
+      if (cdf(mid) < p) lo = mid;
+      else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  });
+}
+
+/** The mixture of one blast's `d` (or of its site's `theta` when `blastNoise` is false) at a site with no data, at ln E. */
+function pooledMixture(doc: Pick<Kind<'pooled-rock-factor'>, 'tau' | 'sigma' | 'beta_mean' | 'beta_cov'>, lnE: number, blastNoise: boolean) {
+  const means: number[] = [];
+  const sds: number[] = [];
+  for (let i = 0; i < doc.tau.length; i += 1) {
+    const beta = doc.beta_mean[i];
+    // The schema is a 2x2 matrix per grid cell; the generator types the rows as lists of pairs, so the matrix is read as numbers.
+    const cov = doc.beta_cov[i] as unknown as [[number, number], [number, number]];
+    means.push(beta[0] + beta[1] * lnE);
+    let variance = cov[0][0] + lnE * (cov[0][1] + cov[1][0]) + lnE * lnE * cov[1][1] + doc.tau[i] * doc.tau[i];
+    if (blastNoise) variance += doc.sigma[i] * doc.sigma[i];
+    sds.push(Math.sqrt(variance));
+  }
+  return { means, sds };
+}
+
+/** The 5th, 50th and 95th percentiles of ln d (blast noise included) and the median of theta at ln E; cached per posterior and modulus. */
+const pooledCache = new WeakMap<object, Map<number, { q: number[]; anchor: number }>>();
+function pooledAt(doc: Kind<'pooled-rock-factor'>, lnE: number) {
+  let byE = pooledCache.get(doc);
+  if (!byE) pooledCache.set(doc, (byE = new Map()));
+  let hit = byE.get(lnE);
+  if (!hit) {
+    const d = pooledMixture(doc, lnE, true);
+    const theta = pooledMixture(doc, lnE, false);
+    hit = {
+      q: mixtureQuantiles(doc.weights, d.means, d.sds, [0.05, 0.5, 0.95], doc.bisection_steps),
+      anchor: mixtureQuantiles(doc.weights, theta.means, theta.sds, [0.5], doc.bisection_steps)[0],
+    };
+    byE.set(lnE, hit);
+  }
+  return hit;
+}
+
+function walkHgb(tree: FlatTree, z: number[]): number {
+  let node = 0;
+  while (tree.left[node] !== -1) node = z[tree.feature[node]] <= tree.t[node] ? tree.left[node] : tree.right[node];
+  return tree.t[node];
+}
+
+function gpKernelValue(spec: Kind<'gaussian-process'>['kernel'], a: number[], b: number[]): number {
+  const scale = spec.scale;
+  if (spec.name === 'dot-product') {
+    let dot = 0;
+    for (let i = 0; i < a.length; i += 1) dot += a[i] * b[i];
+    return scale * ((spec.sigma_0 as number) ** 2 + dot);
+  }
+  let d2 = 0;
+  for (let i = 0; i < a.length; i += 1) d2 += (a[i] - b[i]) ** 2;
+  const length = spec.length_scale as number;
+  switch (spec.name) {
+    case 'rbf':
+      return scale * Math.exp((-0.5 * d2) / length ** 2);
+    case 'matern-3-2':
+    case 'matern-5-2': {
+      const r = Math.sqrt(d2) / length;
+      if (spec.nu === 1.5) return scale * (1 + Math.sqrt(3) * r) * Math.exp(-Math.sqrt(3) * r);
+      return scale * (1 + Math.sqrt(5) * r + (5 * r * r) / 3) * Math.exp(-Math.sqrt(5) * r);
+    }
+    default:
+      return scale * (1 + d2 / (2 * (spec.alpha as number) * length ** 2)) ** -(spec.alpha as number);
+  }
+}
+
+/** The kernel at a point with itself: the stationary kernels are their scale, the dot product is not. */
+const gpKernelDiag = (spec: Kind<'gaussian-process'>['kernel'], a: number[]) => gpKernelValue(spec, a, a);
+
+/**
+ * The lower Cholesky factor of K = k(X, X) + noise I + 1e-10 I, the matrix scikit-learn factors (its default jitter is 1e-10), cached
+ * per fitted process. The portable form stores alpha = K^-1 y, which gives the mean; the predictive variance needs K itself, which is
+ * rebuilt here from the training inputs, the kernel and the noise level the same document carries.
+ */
+const choleskyCache = new WeakMap<object, Float64Array>();
+function gpCholesky(model: Kind<'gaussian-process'>): Float64Array {
+  let l = choleskyCache.get(model);
+  if (l) return l;
+  const n = model.x_train.length;
+  l = new Float64Array(n * n);
+  for (let i = 0; i < n; i += 1) {
+    for (let j = 0; j <= i; j += 1) {
+      let s = gpKernelValue(model.kernel, model.x_train[i], model.x_train[j]);
+      if (i === j) s += model.noise + 1e-10;
+      for (let k = 0; k < j; k += 1) s -= l[i * n + k] * l[j * n + k];
+      l[i * n + j] = i === j ? Math.sqrt(s) : s / l[j * n + j];
+    }
+  }
+  choleskyCache.set(model, l);
+  return l;
+}
+
+/** The Gaussian process at a standardised input: the posterior mean and standard deviation of ln x50, noise included. */
+function gpPosterior(model: Kind<'gaussian-process'>, z: number[]): { mean: number; sd: number } {
+  const n = model.x_train.length;
+  const k = model.x_train.map((row) => gpKernelValue(model.kernel, z, row));
+  let mean = 0;
+  for (let i = 0; i < n; i += 1) mean += model.alpha[i] * k[i];
+  const l = gpCholesky(model);
+  // forward substitution: v = L^-1 k*, so that the variance removed by the data is v . v
+  const v = new Float64Array(n);
+  let vv = 0;
+  for (let i = 0; i < n; i += 1) {
+    let s = k[i];
+    for (let j = 0; j < i; j += 1) s -= l[i * n + j] * v[j];
+    v[i] = s / l[i * n + i];
+    vv += v[i] * v[i];
+  }
+  const variance = Math.max(0, gpKernelDiag(model.kernel, z) + model.noise - vv);
+  return { mean: mean * model.y_std + model.y_mean, sd: Math.max(Math.sqrt(variance) * model.y_std, 1e-9) };
+}
+
+/** One quantile level of the boosting: the log size. The trees compare a 32-bit input, as scikit-learn's do (engine 0.5.0 finding). */
+function quantileLevel(spec: Kind<'quantile-boosting'>['models'][string], z32: number[]): number {
+  let total = 0;
+  for (const tree of spec.trees) total += walk(tree, z32);
+  return spec.init + spec.learning_rate * total;
+}
+
+const SITE_MEAN_REASON = {
+  en: 'the site-centred residual needs the mean design of the site’s planned blasts, and none was given',
+  es: 'el residuo centrado por sitio necesita el diseño medio de los tiros planificados del sitio, y no se dio ninguno',
+};
+
+/** The plausible-range guard of a size, shared by the arms that return one. */
+function plausibleSize(model: PortableModel, value: number, interval: [number, number] | undefined, lang: Lang): LearnedResult {
+  const [low, high] = model.plausible_x50_m;
+  if (!Number.isFinite(value) || value < low || value > high) {
+    return {
+      value: null,
+      ...(interval === undefined ? {} : { interval: null }),
+      reason:
+        lang === 'es'
+          ? `el modelo devolvió ${spoken(value.toPrecision(4), lang)} m, fuera del rango plausible de tamaños de fragmento, de ${spoken(String(low), lang)} a ${spoken(String(high), lang)} m`
+          : `the model returned ${value.toPrecision(4)} m, outside the plausible fragment range ${low} to ${high} m`,
+    };
+  }
+  return interval === undefined ? { value, reason: null } : { value, interval, reason: null };
+}
+
 /**
  * Predict a mean fragment size, in metres, or the reason the arm would refuse, written in `lang` (BL-049: the live
  * engine's reasons read in the language of the page, as the baked ones do; English by default).
  */
-export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en'): LearnedResult {
+export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en', options: PredictOptions = {}): LearnedResult {
   let value: number;
   switch (model.kind) {
+    case 'pooled-rock-factor': {
+      const at = pooledAt(model, Math.log(x[FEATURE_ORDER.indexOf('E_GPa')]));
+      return { value: Math.exp(at.q[1]), interval: [Math.exp(at.q[0]), Math.exp(at.q[2])], reason: null };
+    }
+    case 'site-centred-residual': {
+      const siteMean = options.siteMean;
+      if (!siteMean || siteMean.length !== model.inputs.length || siteMean.some((v) => !Number.isFinite(v))) {
+        return { value: null, interval: null, reason: SITE_MEAN_REASON[lang] };
+      }
+      if ('ref' in model.anchor) throw new Error('resolve the residual with resolveModel before predicting');
+      const byName = Object.fromEntries(FEATURE_ORDER.map((name, i) => [name, x[i]]));
+      const z = model.inputs.map((name, i) => byName[name] - siteMean[i]);
+      let correction = model.baseline;
+      for (const tree of model.trees) correction += walkHgb(tree, z);
+      const at = pooledAt(model.anchor as Kind<'pooled-rock-factor'>, Math.log(byName.E_GPa));
+      // the pooled interval moved so that its median is this arm's point (the engine's `_factor_parts`)
+      const shift = at.anchor + correction - at.q[1];
+      return { value: Math.exp(at.anchor + correction), interval: [Math.exp(at.q[0] + shift), Math.exp(at.q[2] + shift)], reason: null };
+    }
+    case 'gaussian-process': {
+      const z = standardised(model.standardise, x);
+      const { mean, sd } = gpPosterior(model, z);
+      const [lo, hi] = mixtureQuantiles([1], [mean], [sd], [0.05, 0.95]);
+      return plausibleSize(model, Math.exp(mean), [Math.exp(lo), Math.exp(hi)], lang);
+    }
+    case 'quantile-boosting': {
+      const z32 = standardised(model.standardise, x).map(f32);
+      const levels = model.levels.map((a) => quantileLevel(model.models[String(a)], z32));
+      const middle = quantileLevel(model.models['0.5'], z32);
+      // crossed levels are put in order, so the band always holds the point
+      return plausibleSize(model, Math.exp(middle), [Math.exp(Math.min(...levels)), Math.exp(Math.max(...levels))], lang);
+    }
     case 'kuznetsov-transfer': {
       const e = x[FEATURE_ORDER.indexOf('E_GPa')];
       return { value: Math.exp(model.rock_factor.intercept + model.rock_factor.slope * Math.log(e)), reason: null };
@@ -198,17 +433,7 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
     default:
       return { value: null, reason: lang === 'es' ? 'tipo de modelo desconocido' : 'unknown model kind' };
   }
-  const [low, high] = model.plausible_x50_m;
-  if (!Number.isFinite(value) || value < low || value > high) {
-    return {
-      value: null,
-      reason:
-        lang === 'es'
-          ? `el modelo devolvió ${spoken(value.toPrecision(4), lang)} m, fuera del rango plausible de tamaños de fragmento, de ${spoken(String(low), lang)} a ${spoken(String(high), lang)} m`
-          : `the model returned ${value.toPrecision(4)} m, outside the plausible fragment range ${low} to ${high} m`,
-    };
-  }
-  return { value, reason: null };
+  return plausibleSize(model, value, undefined, lang);
 }
 
 /** Every fitted arm of a models file, resolved and ready, keyed by arm name. */

@@ -100,6 +100,22 @@ def test_the_copyright_guard_passes_on_ordinary_documents():
     assert no_copyrighted_sources([*CLEAN, "docs/theory/01_kuz-ram.md"]) == []
 
 
+def test_the_copyright_guard_passes_a_generated_manuscript_figure():
+    """A manuscript's own vector figure, beside the committed script that draws it, is no source article."""
+    script = "manuscripts/technical-report/scripts/make_figures.py"
+    figure = "manuscripts/technical-report/figures/fig-parity.pdf"
+    assert no_copyrighted_sources([*CLEAN, script, figure]) == []
+
+
+def test_the_copyright_guard_still_rejects_a_pdf_hidden_in_a_manuscript():
+    """Without its figure script, or elsewhere in the manuscript tree, a PDF is still refused."""
+    script = "manuscripts/technical-report/scripts/make_figures.py"
+    assert no_copyrighted_sources([*CLEAN, "manuscripts/technical-report/figures/fig-parity.pdf"])
+    assert no_copyrighted_sources([*CLEAN, script, "manuscripts/technical-report/Hudaverdi2012.pdf"])
+    assert no_copyrighted_sources([*CLEAN, script, "manuscripts/technical-report/figures/refs/Paper.pdf"])
+    assert no_copyrighted_sources([*CLEAN, script, "manuscripts/pooled-rock-factor/figures/fig-kshot.pdf"])
+
+
 # ---------------------------------------------------------------------------------------------
 # The Spanish accents, which shipped missing across the whole product while the navigation had them
 # ---------------------------------------------------------------------------------------------

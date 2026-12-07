@@ -222,7 +222,8 @@ export default function Workbench() {
           render={(s) => (
             <>
               <ArmPicker artifact={ready} armId={armId} onArm={setArmId} />
-              <BlastPicker artifact={ready} blastId={blast.blast_id} onBlast={(id) => setBlastId(id)} />
+              {/* The comparison averages the case's blasts, so the blast picker has nothing to pick there (and the rail's room goes to the variants). */}
+              {openGroup === 'compare' ? null : <BlastPicker artifact={ready} blastId={blast.blast_id} onBlast={(id) => setBlastId(id)} />}
               {openGroup === 'predict' ? <ScoreReadout sel={s} /> : null}
               {openGroup === 'design' && designView === 'surface' ? <MapQuantity sel={s} set={set} /> : null}
             </>

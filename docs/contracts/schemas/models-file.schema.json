@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "models-file.schema.json",
   "title": "ModelsFile",
-  "description": "Contract 2 (artifact), catalog row models-file 1.0.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.",
+  "description": "Contract 2 (artifact), catalog row models-file 1.1.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -61,7 +61,7 @@
     },
     "arms": {
       "type": "object",
-      "description": "The seven fitted arms the live lane runs, keyed by the product's arm name (the portable arm field is the engine's own name and can differ).",
+      "description": "The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual), keyed by the product's arm name (the portable arm field is the engine's own name and can differ).",
       "additionalProperties": false,
       "required": [
         "published-neural-net",
@@ -969,6 +969,508 @@
               }
             }
           }
+        },
+        "pooled-rock-factor": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The partially pooled rock factor (engine 0.5.0), for a site with no data. The reader returns a rock factor, not a size: the consumer multiplies it by its own Kuznetsov size at a factor of one.",
+          "required": [
+            "schema",
+            "arm",
+            "kind",
+            "engine_version",
+            "features",
+            "plausible_x50_m",
+            "provenance",
+            "model",
+            "weights",
+            "tau",
+            "sigma",
+            "beta_mean",
+            "beta_cov",
+            "bisection_steps",
+            "output",
+            "scope"
+          ],
+          "properties": {
+            "schema": {
+              "const": "blastfrag.portable/v1"
+            },
+            "arm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "engine_version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d{2}\\.\\d{3}$",
+              "description": "A version in the product format X.XX.XXX."
+            },
+            "features": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "S_over_B"
+                },
+                {
+                  "const": "H_over_B"
+                },
+                {
+                  "const": "B_over_D"
+                },
+                {
+                  "const": "T_over_B"
+                },
+                {
+                  "const": "Pf_kg_m3"
+                },
+                {
+                  "const": "XB_m"
+                },
+                {
+                  "const": "E_GPa"
+                }
+              ],
+              "items": false,
+              "minItems": 7
+            },
+            "plausible_x50_m": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "provenance": {
+              "$ref": "#/$defs/armProvenance"
+            },
+            "kind": {
+              "const": "pooled-rock-factor"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "weights": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 1
+            },
+            "tau": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 1
+            },
+            "sigma": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 1
+            },
+            "beta_mean": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "beta_cov": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            },
+            "bisection_steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "site-centred-residual": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The site-centred residual learner (engine 0.5.0): factor = exp(anchor + correction); the reader needs the mean design of the site's planned blasts (site_mean, the six inputs in the order of inputs).",
+          "required": [
+            "schema",
+            "arm",
+            "kind",
+            "engine_version",
+            "features",
+            "plausible_x50_m",
+            "provenance",
+            "anchor",
+            "inputs",
+            "signs",
+            "centring",
+            "baseline",
+            "trees",
+            "output"
+          ],
+          "properties": {
+            "schema": {
+              "const": "blastfrag.portable/v1"
+            },
+            "arm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "engine_version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d{2}\\.\\d{3}$",
+              "description": "A version in the product format X.XX.XXX."
+            },
+            "features": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "S_over_B"
+                },
+                {
+                  "const": "H_over_B"
+                },
+                {
+                  "const": "B_over_D"
+                },
+                {
+                  "const": "T_over_B"
+                },
+                {
+                  "const": "Pf_kg_m3"
+                },
+                {
+                  "const": "XB_m"
+                },
+                {
+                  "const": "E_GPa"
+                }
+              ],
+              "items": false,
+              "minItems": 7
+            },
+            "plausible_x50_m": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "provenance": {
+              "$ref": "#/$defs/armProvenance"
+            },
+            "kind": {
+              "const": "site-centred-residual"
+            },
+            "anchor": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/pooledPosterior"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ref"
+                  ],
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    }
+                  }
+                }
+              ],
+              "description": "The pooled posterior of the anchor, or a reference to the pooled-rock-factor arm of the same file (the same fit on the same rows)."
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "signs": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "centring": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseline": {
+              "type": "number"
+            },
+            "trees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/flatTree"
+              },
+              "minItems": 1
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "gaussian-process": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The Gaussian process of the published interval method (engine 0.5.0): exp of the posterior mean of ln x50.",
+          "required": [
+            "schema",
+            "arm",
+            "kind",
+            "engine_version",
+            "features",
+            "plausible_x50_m",
+            "provenance",
+            "standardise",
+            "kernel",
+            "noise",
+            "x_train",
+            "alpha",
+            "y_mean",
+            "y_std",
+            "output"
+          ],
+          "properties": {
+            "schema": {
+              "const": "blastfrag.portable/v1"
+            },
+            "arm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "engine_version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d{2}\\.\\d{3}$",
+              "description": "A version in the product format X.XX.XXX."
+            },
+            "features": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "S_over_B"
+                },
+                {
+                  "const": "H_over_B"
+                },
+                {
+                  "const": "B_over_D"
+                },
+                {
+                  "const": "T_over_B"
+                },
+                {
+                  "const": "Pf_kg_m3"
+                },
+                {
+                  "const": "XB_m"
+                },
+                {
+                  "const": "E_GPa"
+                }
+              ],
+              "items": false,
+              "minItems": 7
+            },
+            "plausible_x50_m": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "provenance": {
+              "$ref": "#/$defs/armProvenance"
+            },
+            "kind": {
+              "const": "gaussian-process"
+            },
+            "standardise": {
+              "$ref": "#/$defs/standardise"
+            },
+            "kernel": {
+              "$ref": "#/$defs/gpKernel"
+            },
+            "noise": {
+              "type": "number"
+            },
+            "x_train": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 7,
+                "maxItems": 7
+              },
+              "minItems": 1
+            },
+            "alpha": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1
+            },
+            "y_mean": {
+              "type": "number"
+            },
+            "y_std": {
+              "type": "number"
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "quantile-boosting": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Quantile gradient boosting of the published interval method (engine 0.5.0): exp of the median level is the point; the outer levels, sorted, are the 90 percent interval.",
+          "required": [
+            "schema",
+            "arm",
+            "kind",
+            "engine_version",
+            "features",
+            "plausible_x50_m",
+            "provenance",
+            "standardise",
+            "levels",
+            "models",
+            "output"
+          ],
+          "properties": {
+            "schema": {
+              "const": "blastfrag.portable/v1"
+            },
+            "arm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "engine_version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d{2}\\.\\d{3}$",
+              "description": "A version in the product format X.XX.XXX."
+            },
+            "features": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "S_over_B"
+                },
+                {
+                  "const": "H_over_B"
+                },
+                {
+                  "const": "B_over_D"
+                },
+                {
+                  "const": "T_over_B"
+                },
+                {
+                  "const": "Pf_kg_m3"
+                },
+                {
+                  "const": "XB_m"
+                },
+                {
+                  "const": "E_GPa"
+                }
+              ],
+              "items": false,
+              "minItems": 7
+            },
+            "plausible_x50_m": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "provenance": {
+              "$ref": "#/$defs/armProvenance"
+            },
+            "kind": {
+              "const": "quantile-boosting"
+            },
+            "standardise": {
+              "$ref": "#/$defs/standardise"
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "models": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/quantileModel"
+              },
+              "minProperties": 3
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     },
@@ -1032,6 +1534,76 @@
             },
             "minItems": 1
           }
+        },
+        "site_means": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "description": "For the residual arm: the mean of the six non-modulus inputs over the shipped blasts of each site, the planned design its reader takes as site_mean."
+        },
+        "expected_interval_90_m": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "description": "For the arms that return a size interval (the Gaussian process, quantile boosting): the original fitted arm's 90 percent interval in metres at every shipped blast, null where it abstained."
+        },
+        "expected_factor_interval_90": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "description": "For the pooled rock factor and the residual: the 5th and 95th percentiles of the rock factor of a blast at a site with no data, at every shipped blast; multiplied by the Kuznetsov size at a factor of one they are the interval in metres."
         }
       }
     },
@@ -1167,6 +1739,173 @@
         },
         "router_in_sample": {
           "type": "boolean"
+        },
+        "hyperparameter_grid_points": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The number of hyperparameter settings searched by nested leave-one-site-out (the residual arm)."
+        },
+        "monotone_signs": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "enum": [
+              -1,
+              0,
+              1
+            ]
+          },
+          "description": "The monotone sign passed to the learner for each centred input (the residual arm)."
+        }
+      }
+    },
+    "pooledPosterior": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The grid posterior of the partially pooled rock factor, as the arrays a reader needs for a site with no data: one cell per (tau, sigma) with its weight, the posterior mean and covariance of the line (a, b) in ln E. The predictive distribution of ln x50 minus the Kuznetsov term of a blast at modulus E is the weighted mixture of Gaussians N(x'm_c, x'S_c x + tau_c^2 + sigma_c^2), x = (1, ln E); the factor is exp of its median, found by bisection.",
+      "required": [
+        "model",
+        "weights",
+        "tau",
+        "sigma",
+        "beta_mean",
+        "beta_cov",
+        "bisection_steps",
+        "output",
+        "scope"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "tau": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 1
+        },
+        "sigma": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 1
+        },
+        "beta_mean": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
+        "beta_cov": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
+        "bisection_steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "gpKernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The kernel the Gaussian process selected, scale times the base kernel: rbf, matern-3-2, matern-5-2 (length_scale, nu), rational-quadratic (length_scale, alpha) or dot-product (sigma_0).",
+      "required": [
+        "name",
+        "scale"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "rbf",
+            "matern-3-2",
+            "matern-5-2",
+            "rational-quadratic",
+            "dot-product"
+          ]
+        },
+        "scale": {
+          "type": "number"
+        },
+        "length_scale": {
+          "type": "number"
+        },
+        "nu": {
+          "type": "number"
+        },
+        "alpha": {
+          "type": "number"
+        },
+        "sigma_0": {
+          "type": "number"
+        }
+      }
+    },
+    "quantileModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One quantile level of the boosting: the log-size is init plus learning_rate times the sum of the trees' leaf values.",
+      "required": [
+        "init",
+        "learning_rate",
+        "trees"
+      ],
+      "properties": {
+        "init": {
+          "type": "number"
+        },
+        "learning_rate": {
+          "type": "number"
+        },
+        "trees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flatTree"
+          },
+          "minItems": 1
         }
       }
     }

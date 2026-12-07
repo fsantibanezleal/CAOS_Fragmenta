@@ -10,8 +10,8 @@ Two different things are called R2:
 
 | Name here | What it is | What it answers |
 |---|---|---|
-| variance explained, $R^2_{\mathrm{id}}$ | one minus the residual sum of squares over the total, about the 1:1 line | how much of the variance the predictions explain, bias and scale included |
-| squared correlation, $r^2$ | the square of the correlation between predicted and measured | how well the predictions rank the blasts, ignoring bias and scale |
+| variance explained, $`R^2_{\mathrm{id}}`$ | one minus the residual sum of squares over the total, about the 1:1 line | how much of the variance the predictions explain, bias and scale included |
+| squared correlation, $`r^2`$ | the square of the correlation between predicted and measured | how well the predictions rank the blasts, ignoring bias and scale |
 
 On the published twelve-blast hold-out, the printed classical column scores 0.570 on the second and
 0.232 on the first. The literature on this corpus mostly reports the second. Every figure on this site

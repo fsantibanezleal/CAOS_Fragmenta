@@ -431,8 +431,11 @@ def test_the_crush_zone_says_its_constants_are_not_published(artifacts):
 def test_the_benchmark_carries_the_verdict_and_the_criterion(benchmark):
     assert "positive" in benchmark["kill_criterion"]
     # The top-level fields are the all-blasts support, the row set the criterion was first applied to.
-    assert benchmark["verdict"]["generalises_across_sites"] is False
-    assert benchmark["verdict"]["n_learned_arms_positive"] == 0
+    # Engine 0.5.0 added the published quantile boosting, which clears the criterion as written over every
+    # blast (0.049, interval spanning zero); under 0.4.0 no learned arm did.
+    assert benchmark["verdict"]["generalises_across_sites"] is True
+    assert benchmark["verdict"]["best_learned_arm"] == "quantile-boosting"
+    assert benchmark["verdict"]["n_learned_arms_positive"] == 1
 
 
 def test_the_benchmark_reports_all_three_protocols(benchmark):
@@ -495,8 +498,15 @@ def test_every_site_held_out_score_carries_both_supports_and_an_interval(benchma
 
 def test_the_verdict_reports_that_it_depends_on_the_row_set(benchmark):
     verdict = benchmark["verdict"]
-    assert verdict["depends_on_support"] is True
-    assert verdict["supports"]["all"]["generalises_across_sites"] is False
+    # Engine 0.5.0: both row sets now meet the criterion (quantile boosting over every blast, stacking over
+    # the blasts with geometry), so the verdict no longer flips with the row set; the row sets stay reported.
+    assert verdict["depends_on_support"] is False
+    supports = verdict["supports"]
+    # the flag is what the two row sets say, whichever way they fall
+    assert verdict["depends_on_support"] == (
+        supports["all"]["generalises_across_sites"] != supports["geometry"]["generalises_across_sites"]
+    )
+    assert verdict["supports"]["all"]["generalises_across_sites"] is True
     assert verdict["supports"]["geometry"]["generalises_across_sites"] is True
     assert verdict["sites_outside_geometry_support"] == ["Miami"]
     assert verdict["arms_with_interval_above_zero"] == []
@@ -608,7 +618,9 @@ def model_files(index):
 
 
 def _resolve(document: dict, arms: dict) -> dict:
-    """Undo the by-reference storage of the stacked model's base learners."""
+    """Undo the by-reference storage of the stacked model's base learners and of the residual's anchor."""
+    if document["kind"] == "site-centred-residual" and "ref" in document["anchor"]:
+        return document | {"anchor": arms[document["anchor"]["ref"]]}
     if document["kind"] != "stacking":
         return document
     forest, boosting = arms[document["forest"]["ref"]], arms[document["boosting"]["ref"]]
@@ -650,12 +662,15 @@ def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_
         for name, expected in payload["fixtures"]["expected"].items():
             document = _resolve(arms[name], arms)
             for row, value in zip(inputs, expected):
-                got, _ = bf.predict_portable(document, row["features"])
+                site_mean = payload["fixtures"].get("site_means", {}).get(row["site"])
+                got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean)
                 if value is None:
                     assert got is None, (scope, name, row["blast_id"])
                     continue
                 exact = {"forest", "xgboost", "stacking", "power-law"}
                 tolerance = 0.0 if document["kind"] in exact else 1e-12
+                # Engine 0.5.1 rounds the quantile boosting input to 32 bits as scikit-learn does; before it,
+                # 4 of 3,828 fixtures of the four 0.5.0 arms went the other way at a split.
                 assert abs(got - value) <= tolerance * abs(value), (scope, name, row["blast_id"], got, value)
 
 

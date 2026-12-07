@@ -1,0 +1,113 @@
+\section{System architecture}\label{sec:architecture}
+The system separates the production of scientific evidence from its presentation.
+A Python engine and a bake pipeline produce every prediction, score, interval and fitted model on a developer workstation against pinned versions; a static web application replays the committed output and recomputes in the browser only what is a closed form or a walk of an exported model.
+Figure~\ref{fig:pipeline} shows the flow from ingestion to the browser.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\textwidth]{fig-pipeline.pdf}
+\caption{Offline bake of nine stages, the engine, the benchmark and the portable models on the developer workstation, the committed artifacts, and the two live lanes of the browser; the arrows show which output each component consumes.}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Offline bake and its nine stages}\label{sec:arch-bake}
+The bake produces the evidence that the application shows.
+It runs deliberately, against pinned versions, and its output is committed; the deployment verifies that output and publishes it, and never trains or recomputes a benchmark, so every release has a reproducible artifact behind it and the numbers do not depend on which machine picked up a job.
+One runner bakes each case through nine stages (Table~\ref{tab:stages}), writes the fitted models of each training scope, builds the cross-case benchmark, writes the index and runs the release check over everything it wrote.
+
+\begin{table}[tbp]\centering
+\caption{The nine stages of the bake for one case: what each does and what it refuses to do, so that a number or an abstention with a reason is the only possible output of a cell.}\label{tab:stages}
+\small
+\begin{tabular}{p{2.4cm}p{6.2cm}p{4.4cm}}
+\toprule
+Stage & What it does & What it refuses \\
+\midrule
+ingest & loads the blasts of the case through the engine contract, records provenance and flags & a row outside the contract bounds, and an out-of-envelope row unless the case opts in \\
+preprocess & recovers the absolute pattern, resolves the rock factor, re-asserts the dimensional constraints of the source & reconstructing without checking \\
+dataset & builds the training rows: the corpus minus the site of the case for a real case & a training set that contains a blast of the case \\
+feature extraction & the seven ratios plus the derived absolutes; each arm keeps its own normalisation & unifying normalisations that are not interchangeable \\
+train & fits every learned arm and the transfer line on those rows & training on everything and showing the result as a prediction \\
+infer & every arm over every blast and every design variant & a number where the model cannot answer \\
+evaluate & variance explained and correlation, the null beside every arm, the controls of the case & a statistic under a bare label \\
+export & the content-addressed case artifact and manifest, and the models file of the scope & non-finite floats, which no browser can parse \\
+validate & re-reads, re-hashes and re-checks what was written & passing without reading what was written \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The models stage runs inside the bake of each case and exports the fitted arms of its training scope through the portable export; cases that share a scope share one file, and the \nModelFiles{} scopes are the ten sites withheld one at a time and the whole corpus.
+After the cases, the benchmark stage runs the engine benchmark on the corpus: \nDraws{} random draws, \nDraws{} deduplicated draws, the ten-fold whole-site protocol with intervals from \nBoot{} site resamples, the outcome of the acceptance criterion on both row sets, the per-site errors, the arm provenance and the diagnostics.
+It adds the published reproductions, the \nSeeds{}-seed sweep of the published network, the width sweep, and the corpus, hold-out and field rows that the application re-scores in the browser.
+Most of the time of the bake goes to the Levenberg-Marquardt training of the network, and the runner pins the BLAS libraries to one thread before numpy loads, because the matrices are small and a multi-threaded library spun on them: one fit at a width of 15 took more than six minutes on a loaded workstation against about two seconds on one thread.
+The pin changed no number.
+
+\subsection{Determinism and its two claims}\label{sec:arch-determinism}
+A bake is a function of the case registry, the pinned environment (the engine, numpy, scikit-learn and xgboost pinned exactly) and the seed, and that supports two different claims measured with two instruments.
+Within one environment the bake is byte-identical: dictionary keys are sorted, no wall clock enters a manifest, the learned arms stop on numerical criteria that do not depend on processor speed, and every file goes through one writer that fixes the line ending.
+Across environments the claim is a tolerance, because two builds of the same pinned numpy can reduce a dot product in a different order, the last bits differ by about $10^{-16}$, and an iterative solver amplifies that, so the cross-environment comparison checks numbers and not hashes:
+\begin{equation}\label{eq:tolerance-xenv}
+\frac{|a-b|}{\max(|a|,|b|)}\le 10^{-6}\quad\text{for every number in every artifact}.
+\end{equation}
+The last cross-environment run recorded in the repository's architecture notes, at application release 0.06.000 and before the engine 0.5.0 bake, baked all sixteen cases on Windows and on Linux (Python 3.13) and gave a worst relative difference of $2.7\times10^{-8}$, on \texttt{real-reocin-ug}, typical cases differing in 30 to 110 fields at around $10^{-9}$, and the case in which every arm abstains was byte-identical, which is the control on the explanation: a case with no arithmetic does not drift.
+That run has not been repeated on the engine 0.5.0 artifacts, so the statement holds for the release it was measured on and is not claimed for this one.
+The models files differ in about 1,400 to 1,600 fields each, the worst relative difference being $7.0\times10^{-7}$ on a network weight of magnitude $2.8\times10^{-4}$ that moved by $2.0\times10^{-10}$, where a relative difference inflates near zero.
+The cross-environment tool skips the two digests that are computed over numbers and compares the numbers they cover, and keeps the exact comparison for the digest of the corpus, which hashes an input.
+
+\subsection{Case matrix and the leakage assertion}\label{sec:arch-cases}
+The bake covers \nCases{} cases in six categories: nine real sites, two parameter sweeps, one structural case and four controls.
+Each real case is a real mine with its own rock, rig and measurement, and the learned models shown on it were fitted on the corpus without that site.
+Each case carries eight variants over the levers that a blast engineer moves (burden, spacing, powder factor, stemming and in-situ block size); a variant has no measured size, because a changed design has not been fired, and it is never scored against the measurement of the original blast.
+The sweeps, the structural case and the synthetic controls sit inside the corpus envelope, each synthetic blast is labelled synthetic and carries no measurement, and its case reports a response and not a score, because a score block of zeros would read as a model failure.
+The hole diameter of those cases is a choice, 165 mm, the most common diameter in the corpus, and the registry says so; without it the closed-form arms would abstain on every synthetic case.
+No arm is scored on its own output: the design cases carry no truth at all, so the benchmark is computed on the 97 corpus blasts only, and the positive control is the one deliberate exception, whose truth is the output of the published regression because its job is to show that the harness returns what it was given.
+Table~\ref{tab:cases} lists the cases with their cells, and Figure~\ref{fig:cases} shows the share of each case that answered or refused.
+
+For a real site the bake asserts that none of the blasts of the case appears in its training rows and that the withheld site is absent, stamps the withheld site on the artifact, and points the case at the models file of that scope; a violation stops the bake.
+The assertion does not make sites independent: the two Reocin sites share a rock of 45 GPa and information that no protocol can remove.
+
+\begin{table}[tbp]\centering
+\caption{The 16 cases of the bake: category, number of blasts, the site withheld from training, the number of prediction cells answered and refused over all arms, and the control that applies.}\label{tab:cases}
+\fittable{\input{generated/cases.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-cases.pdf}
+\caption{Prediction cells of each case, arms times blasts, split into those answered and those refused with a reason; the cases carry \cellsTotal{} cells in all, of which \cellsAbstained{} are refusals.}\label{fig:cases}
+\end{figure}
+
+\subsection{Live lanes, parity and portable models}\label{sec:arch-lanes}
+Four lanes make explicit where each number comes from.
+The offline lane holds training, the per-case bake, the random protocols, the whole-site hold-outs, the intervals, the diagnostics and the seed sweep.
+The replay lane reads the committed case, benchmark and models files, each held to the bake by a content digest.
+The first live lane runs the closed forms rewritten in TypeScript: the Kuznetsov mean size, the uniformity index, the Rosin-Rammler and Swebrec curves and the crush-zone composition, the discriminant router, the two published power laws and the guard that refuses a design whose stemming swallows the bench.
+A parity test scores the TypeScript against the baked numbers point for point on every blast of every case, with the acceptance criterion set by the rounding of the artifacts:
+\begin{equation}\label{eq:parity}
+\bigl|x_{50}^{\mathrm{TS}} - x_{50}^{\mathrm{py}}\bigr| < 5\times10^{-4}\ \mathrm{m},
+\end{equation}
+and a divergence fails the build; a design built with the controls of the application has no baked number to compare with, and what holds it is that the same functions passed parity on every baked blast.
+One trap is aimed at by the test: the leading term of the uniformity index, $2.2 - 14B/d$, read with the dimensionless ratio instead of metres over millimetres, becomes about $-380$, so the test asserts that the index lands in a physical band on every real blast and that the degenerate control returns exactly zero.
+
+The second live lane runs the learned arms, which are fitted offline with libraries that a browser does not have.
+The usual browser runtime has no tree-ensemble kernel and a forest of 76 trees is most of what needs to run, so the engine exports each fitted arm as plain JSON and a walker in TypeScript evaluates it.
+A models file holds, per training scope, the fitted arms, the training rows count and fixtures of the original models' predictions at the 116 shipped blasts (97 corpus, 14 hold-out and 5 field).
+Three details decide whether the port agrees to the last bit: inputs are rounded to 32 bits before every tree comparison, because the libraries compare 32-bit inputs with 32-bit thresholds; the split values of the boosting model are rounded back to 32 bits, since its text format prints a short decimal that parses to a nearby 64-bit float and without the rounding 3 of 100 trees took the other branch on one blast where an input equalled a split value; and its leaf sum is accumulated in 32 bits from the base score,
+\begin{equation}\label{eq:fl32}
+z_j^{(32)} = \mathrm{fl}_{32}\!\Bigl(\frac{x_j-\mu_j}{\sigma_j}\Bigr),\qquad s_k = \mathrm{fl}_{32}\bigl(s_{k-1}+\ell_k(z^{(32)})\bigr),\quad s_0=\mathrm{fl}_{32}(b_0).
+\end{equation}
+The tests compare the walker with the fixtures at all 116 blasts: the forest, the boosting model and the stack agree exactly, and the network, the kernel and the power law agree to a relative difference below $10^{-12}$, since they call an exponential or a power whose last bits differ between libraries.
+A live learned number is therefore the number of the fitted model, and it is no more reliable outside the training envelope than the benchmark says the model is.
+Which lane a case runs in is recorded in its manifest with the numbers behind it (the size of its trace against a budget of 256 kB, whether it needs only numpy, and the time budget), and every case in this work runs in the live lane.
+The lanes differ in what each one guarantees.
+The replay lane guarantees that what is shown is what the bake wrote, by the content digest; the lane of closed forms guarantees that the same formulas evaluate to the same numbers within the rounding of Equation~\ref{eq:parity}; and the lane of portable models guarantees that a fitted model evaluates to the prediction of its library, by the fixtures.
+None of the three guarantees that a prediction is accurate, and that question belongs to the benchmark of Section~\ref{sec:protocol}, which is run offline and read by the other lanes.
+Each guarantee is stated in a form that a test can check, and the three are kept apart so that a failure names its lane.
+
+
+
+\subsection{Web application and deployment}\label{sec:arch-web}
+The application is a static site published from the main branch on a hosting service for static pages.
+The committed JSON artifacts (cases, manifests, benchmark and \nModelFiles{} models files, \nDerivedJson{} files in all) total \payloadMB{} MB, and the browser loads one case and one models file at a time, so no server state, authentication or request-time computation is needed.
+The deployment workflow verifies the committed artifacts by recomputing every digest, runs the parity and model tests, builds the site, runs a browser check of every route, tab, theme and language on the artifact about to be published, and publishes only if all of that passed:
+\begin{equation}\label{eq:publish}
+\text{publish}\iff\text{artifacts verified}\ \wedge\ \text{tests}\ \wedge\ \text{build}\ \wedge\ \text{browser check}(\text{site}).
+\end{equation}
+Continuous integration on the development branches runs cheap checks only, so the expensive training stack is exercised on a developer machine before a release and never on a hosted runner.
+Every number on the documentation pages is read from the benchmark or a case file, never typed into a page, which is the same discipline that this report applies to its tables.

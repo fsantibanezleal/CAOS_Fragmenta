@@ -1,0 +1,161 @@
+\section{Results}\label{sec:results}
+Every number in this section is read from one benchmark document produced by the engine (Section~\ref{sec:reproducibility}); intervals are 95 percent intervals from \NNBoot{} resamples of the sites, and the scores are variances explained about the identity line, Equation~\ref{eq:r2id}.
+Neither proposed method meets the criteria stated before the run: the pooled rock factor fails H1 and meets H2 and H3, and the residual learner fails H4.
+
+\subsection{Whole-site hold-out and the stated criteria}\label{sec:res-loso}
+Table~\ref{tab:main-loso} and Figure~\ref{fig:loso} give the score of every arm when each site is held out whole.
+The pooled rock factor explains \NPoolScore{} of the variance of the \NKShotNZero{} blasts with resolvable geometry (site-resampled interval \NPoolLo{} to \NPoolHi), the residual learner \NResScore{} (\NResLo{} to \NResHi), and the transferred Kuznetsov line \NTransferScore{} (\NTransferLo{} to \NTransferHi).
+The best Kuznetsov arm, the equation capped at the in-situ block size, scores \NCappedScore.
+The learned predictors of the literature score close to zero or below it: quantile boosting \NQbScoreGeo{}, the Gaussian process \NGpScoreGeo{}, gradient boosting \NXgbScoreGeo{} and the stacking ensemble \NStackScoreGeo, the random forest \NRfScoreGeo, support vector regression \NSvrScoreGeo{} and the published network \NNetScoreGeo, all on the \NKShotNZero{} blasts, while the null model reaches \NNullScoreAll{} on the \NNBlasts{} blasts.
+The two proposed methods therefore rank fourth and fifth of thirteen, ahead of every learned predictor on variance explained in metres and behind the three arms of the Kuznetsov equation; on the mean absolute error of $\ln x_{50}$ the order is not the same (Section~\ref{sec:limitations}).
+Every interval is wide, because the unit of resampling is the site and there are nine or ten of them; the intervals of the proposed methods overlap those of the transferred line, and no pairwise difference except the ones tested in H4 is claimed.
+
+\begin{table}[tbp]\centering
+\caption{Score (variance explained about the identity line) of every arm under whole-site hold-out, with the 95 percent site-resampled interval, on all \NNBlasts{} blasts and on the \NKShotNZero{} blasts with resolvable geometry, with the coverage of the 90 percent interval and the continuous ranked probability score of the arms that return one.}\label{tab:main-loso}
+\fittable{\input{generated/tab_main.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.92\textwidth]{fig-loso.pdf}
+\caption{Score of every arm under whole-site hold-out on the \NKShotNZero{} blasts with resolvable geometry; diamonds mark the two proposed methods, bars are 95 percent site-resampled intervals, and the vertical line is the score of a predictor that explains nothing.}\label{fig:loso}
+\end{figure}
+
+Table~\ref{tab:criteria} applies the criteria of Section~\ref{sec:experimental-design} to these numbers.
+\begin{table}[tbp]\centering
+\caption{The criteria stated before the run, each clause with its requirement, the value measured on the held-out sites and its outcome; the residual learner is judged on both row sets, which coincide because every blast without geometry is abstained by both.}\label{tab:criteria}
+\fittable{\input{generated/tab_criteria.tex}}
+\end{table}
+H1 is refuted: the zero-shot score of the pooled rock factor, \NPoolScore, is below the floor of \NPoolFloor, which is the transferred line's score minus the tolerance of 0.02.
+H2 holds: the 90 percent intervals cover \NPoolCov{} of the held-out blasts, with a mean log width of \NPoolWidth.
+H3 holds: with three blasts revealed the median site's mean absolute log error is \NKThreeSiteMae{} against \NTransferKZeroSiteMae{} for the transferred line with none, a gain of \NKThreeGain.
+H4 is refuted: the residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, a difference of \NResDiff{} with interval \NResDiffLo{} to \NResDiffHi{}, which includes zero and lies on the wrong side of the required margin.
+By the rule fixed beforehand, the pooled rock factor is refuted because of H1 and the residual learner because of H4, and the finding attached to the second is that the within-site response is not learnable from ten sites.
+
+\subsection{Where the pooled rock factor loses}\label{sec:res-lines}
+The pooled rock factor loses the zero-shot comparison because of one site and one assumption.
+Its prediction for a new site rests on a line of the log rock factor against $\ln E$ through the nine training sites (Section~\ref{sec:pooled-rock-factor}); the transferred rock factor of the comparator rests on a line of the same form through the same sites, but through the factors recovered from published predictions and not through the factors implied by the measured sizes.
+Table~\ref{tab:lines} and Figure~\ref{fig:lines} show that the two lines differ.
+The factors recovered from published predictions follow $\ln E$ closely ($R^2=\NRecoveredRsq$, slope \NRecoveredSlope, residual standard deviation \NRecoveredSd); a possible reason, which this paper does not test, is that the published predictions compute their rock factor from the modulus.
+The factors implied by the measured sizes do not ($R^2=\NImpliedRsq$, slope \NImpliedSlope, residual standard deviation \NImpliedSd).
+The pooled rock factor is trained on the factors implied by the measured sizes (the second line), and the transferred line on the recovered factors (the first line).
+The widest gap is at \NWorstSite, where the implied factor is \NWorstImplied{} and the recovered factor \NWorstRecovered.
+
+\begin{table}[tbp]\centering
+\caption{Lines of the site-level log rock factor on $\ln E$ through the nine sites with a resolvable geometry: the factors implied by the measured sizes, which the pooled rock factor models, and the factors recovered from published predictions, which the transferred line models.}\label{tab:lines}
+\fittable{\input{generated/tab_lines.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.72\textwidth]{fig-lines.pdf}
+\caption{Log rock factor of each site against $\ln E$: the factors implied by the measured sizes (circles, solid line) and the factors recovered from published predictions (squares, dashed line); four sites are named.}\label{fig:lines}
+\end{figure}
+
+Section~\ref{sec:theory} shows that the weighting between the site mean and the line cannot explain the gap.
+With the posterior means $\tau^2=\NTauSq$ and $\sigma^2=\NSigmaSq$, a site of the minimum size, $n=\NMinSiteBlasts$ blasts, has sampling variance $\sigma^2/n=\NSigmaSqOverNmin$ of its own mean, and the between-site variance is \NWeightRatio{} times larger; no choice of the weights moves the zero-shot prediction toward the recovered line, because that prediction does not use the held-out site's blasts at all.
+The loss at zero blasts is therefore a property of the target, the site factor implied by the measured sizes, and of the sparse sample of nine sites that fixes a weak line, and not of the pooling.
+A reader who builds the line from the recovered factors obtains the comparator, which is not a model of the measured sizes and uses the published predictions of the training sites, which are not measurements of fragment size.
+
+\subsection{Measured blasts at the new site}\label{sec:res-kshot}
+Table~\ref{tab:kshot} and Figure~\ref{fig:kshot} reveal $k$ blasts of the held-out site and score the rest.
+\begin{table}[tbp]\centering
+\caption{Scores for $k$ blasts of the held-out site revealed, 100 seeded draws for each $k\ge1$: median score with the 5th and 95th percentiles of the draws for the pooled rock factor and for the factor back-solved from the $k$ blasts alone, the coverage and the continuous ranked probability score of the pooled intervals, and the median over sites of the site's mean absolute log error.}\label{tab:kshot}
+\fittable{\input{generated/tab_kshot.tex}}
+\end{table}
+At $k=1$ the pooled rock factor scores \NKShotPoolOne{} against \NKShotCompOne{} for the factor back-solved from the one blast, and the 5th percentile of the draws, the case of an unrepresentative first blast, is \NKOnePoolPfive{} against \NKOneCompPfive.
+At $k=2$ the scores are \NKShotPoolTwo{} and \NKShotCompTwo, at $k=3$ \NKShotPoolThree{} and \NKShotCompThree, and at $k=5$ \NKShotPoolFive{} and \NKShotCompFive.
+The advantage of pooling is therefore large for the single blast, where it removes the worst draws, and vanishes by $k=5$, as the weight on the site's own mean, $w_k=k\tau^2/(k\tau^2+\sigma^2)$ of Section~\ref{sec:theory}, grows from \NWeightKOne{} at $k=1$ to \NWeightKFive{} at $k=5$.
+The coverage of the 90 percent intervals stays between \NKShotCovThree{} and \NKShotCovFive{} for $k\ge3$ and is \NKShotCovOne{} at $k=1$.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.98\textwidth]{fig-kshot.pdf}
+\caption{Left, score of the pooled rock factor and of the factor back-solved from the revealed blasts against the number of blasts revealed $k$, with the 5th to 95th percentile band over 100 draws; right, the mean absolute error of $\ln x_{50}$ of the pooled rock factor against the curve of Equation~\ref{eq:curve}.}\label{fig:kshot}
+\end{figure}
+
+The closed-form curve of Corollary~\ref{cor:curve} predicts the mean absolute error of $\ln x_{50}$ from the two spreads alone.
+With the posterior means of the spreads it gives \NTheoryMaeZero, \NTheoryMaeOne, \NTheoryMaeTwo, \NTheoryMaeThree{} and \NTheoryMaeFive{} for $k=0,1,2,3,5$, and the engine measures \NKShotMaeZero, \NKShotMaeOne, \NKShotMaeTwo, \NKShotMaeThree{} and \NKShotMaeFive.
+The two agree within \NAgreeAll{} at every $k$ and within \NAgreePos{} for $k\ge1$, which supports the Gaussian form of the model for the part of the error that the model describes.
+The half-way blast count of Corollary~\ref{cor:curve}, $k_{1/2}=\sigma^2/\tau^2=\NKHalf$, says that a single blast already moves the prediction most of the way from the line to the site's own mean.
+
+The criterion of H3 compares the three-blast error with the transferred line at zero blasts, and so measures the whole value of three measurements; it does not isolate pooling.
+The median site error of the pooled factor at $k=3$ is \NKShotSiteMaePoolThree{} against \NKShotSiteMaeCompThree{} for the back-solved factor: pooling accounts for \NPoolingGain{} of the gain of \NKThreeGain, and the rest is the information in the three blasts themselves.
+The same reading applies to the score at $k=1$, where pooling matters more: the median site error is \NKShotSiteMaePoolOne{} against \NKShotSiteMaeCompOne, equal, while the score of the pooled factor is higher because its worst draws are bounded.
+H3 holds as stated, and the added information that the comparison above measures is that pooling is worth little on the median site and much in the tail.
+
+\subsection{Calibration of the intervals}\label{sec:res-calibration}
+The 90 percent intervals of the pooled rock factor cover \NPoolCov{} of the held-out blasts (\NKShotCovZero{} in Table~\ref{tab:kshot} for the same $k=0$), against \NGpCov{} for the Gaussian process and \NQbCov{} for quantile boosting; the mean log width of the pooled intervals is \NPoolWidth, a factor of about \NPoolWidthFactor{} between the upper and lower limit.
+The sweep of Table~\ref{tab:sweep} draws the revealed blasts \NPriorSweepDraws{} times per site and the curve of Table~\ref{tab:kshot} \NKDraws{} times, so that the two give different three-blast site errors for the same prior scale (\NSweepKthreeCentral{} and \NKShotSiteMaePoolThree{}); the difference is Monte Carlo variation of the choice of revealed blasts and not a difference of method.
+The width is large because the model transfers across sites with a between-site spread of \NTauMean{} in $\ln x_{50}$ and an interval of that kind follows from having nine sites; a narrower interval that covers the same share would require a better line, which Section~\ref{sec:res-lines} shows the data do not support.
+
+\begin{table}[tbp]\centering
+\caption{Sensitivity of the pooled rock factor to the scale $s_\tau$ of the prior on the between-site spread: zero-shot score, coverage of the 90 percent interval, continuous ranked probability score, median site error with three blasts revealed, and the posterior means of the two spreads.}\label{tab:sweep}
+\fittable{\input{generated/tab_sweep.tex}}
+\end{table}
+
+Table~\ref{tab:sweep} and Figure~\ref{fig:coverage} show that the conclusion does not depend on the prior.
+Across scales from 0.25 to 2 the zero-shot score stays between \NSweepScoreLo{} and \NSweepScoreHi, the three-blast site error between \NSweepKthreeLo{} and \NSweepKthreeHi, and the coverage between \NSweepCovLo{} and \NSweepCovHi, so H2 holds for every scale and H1 fails for every scale.
+The posterior mean of $\tau$ moves from \NSweepTauLo{} to \NSweepTauHi{} while that of $\sigma$ is fixed at \NSigmaMean, which is what nine sites can and cannot identify (Section~\ref{sec:theory}): the within-site spread is estimated from \NKShotNZero{} blasts and is stable, the between-site spread from nine means and moves with its prior.
+The quadrature grid has \NGridCells{} cells of non-negligible posterior mass on the full corpus, and Proposition~\ref{prop:grid} bounds its truncation error.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.98\textwidth]{fig-coverage.pdf}
+\caption{Left, coverage of the 90 percent intervals of the four methods that return intervals, under whole-site hold-out (solid) and under the random 80/20 protocol (hatched, median of 100 draws), with the nominal level dotted; right, coverage of the pooled rock factor against the prior scale $s_\tau$.}\label{fig:coverage}
+\end{figure}
+
+The posterior predictive check places the observed mean signal of each held-out site in the model's predictive distribution of that mean (Table~\ref{tab:ppc} and Figure~\ref{fig:ppc}).
+\begin{table}[tbp]\centering
+\caption{Posterior predictive check of the nine sites with a resolvable geometry: observed mean signal $\bar d$, the median and 90 percent interval of its predictive distribution when the site is left out, the probability integral transform of the observed value, and the share of the blasts of the site whose measured size lies in the 90 percent interval of the pooled rock factor when no blast of the site is revealed.}\label{tab:ppc}
+\fittable{\input{generated/tab_ppc.tex}}
+\end{table}
+In \NPpcInside{} of the nine cases the observed mean falls inside its 90 percent interval; the exception is \NPpcOutSite, whose observed mean of \NPpcOutObserved{} lies above the upper limit of \NPpcOutHi{} (probability integral transform \NPpcOutPit).
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.78\textwidth]{fig-ppc.pdf}
+\caption{Observed mean signal of each held-out site against its 90 percent predictive interval from the model fitted on the other sites; the one site outside its interval is the manganese open pit in micaceous schist.}\label{fig:ppc}
+\end{figure}
+One exclusion in nine is within what a calibrated interval does (the expected count is 0.9), but the site that falls outside is the one with the largest gap between the two lines of Figure~\ref{fig:lines}, so the check supports the calibration claim and also the diagnosis of the previous subsection.
+The last column of Table~\ref{tab:ppc} gives the coverage of the blasts of each site when no blast of it is revealed: it is one at \NNSitesFullCov{} of the nine sites, and \NSiteCovMin{} at \NSiteCovMinSite{}, the site outside its predictive interval, so the pooled coverage of \NPoolCov{} is a share over blasts in which the intervals are wide enough to cover everything at most sites and too narrow at the site that departs from the line; calibration is a property of the pooled blasts and not of each mine, and a user at one mine should read it so.
+
+\subsection{Random and deduplicated splits}\label{sec:res-random}
+The scores under the random 80/20 protocol are much higher than under the whole-site protocol for every arm that learns from the rows (Table~\ref{tab:random}): the pooled rock factor reaches a median of \NPoolRandomMedian{} and the residual learner \NResRandomMedian, against \NPoolScore{} and \NResScore{} for a new site.
+\begin{table}[tbp]\centering
+\caption{Score under the random 80/20 protocol and the deduplicated protocol (median with the 5th and 95th percentiles over 100 seeded draws), the whole-site score on all \NNBlasts{} blasts, the gap between the random median and the whole-site score, and the coverage of the 90 percent intervals under the random protocol.}\label{tab:random}
+\fittable{\input{generated/tab_random.tex}}
+\end{table}
+The gap is \NGapPool{} and \NGapRes{} for the two proposed methods, \NGapRf{} for the random forest and \NGapXgb{} for gradient boosting and \NGapStack{} for stacking: a model that reaches \NRfRandom{} on a random split and \NRfScoreAll{} on a new site has learned the sites, and a model that closes less of the gap, as the two proposed methods do, has learned them less.
+The Kuznetsov arms, whose design term does not depend on the training rows, show gaps of \NGapCapped{} and \NGapTransfer.
+Deduplicating the rows, so that no feature vector crosses the split, changes the medians by at most \NDedupMaxShift{} for every arm of the table, which shows that duplicates in the corpus are not what makes the random split optimistic; what makes it optimistic is that the rows of a site share a site.
+The coverage of the intervals of the pooled rock factor under the random protocol, \NPoolRandomCov, is above its whole-site value.
+
+\subsection{Twin sites}\label{sec:res-twin}
+Reocin (open pit) and Reocin-UG (underground) are listed in the site metadata of the benchmark as two workings of the Reocin zinc mine in Spain, in carbonate-hosted zinc ore, and share a modulus of 45 GPa; whether they are one mine is not stated by any source held for this work, but if they are, a held-out twin has its twin in the training set.
+Table~\ref{tab:twin} removes the twin from training whenever one of the two is held out.
+\begin{table}[tbp]\centering
+\caption{Whole-site score of the transferred line and of the two proposed methods on the \NKShotNZero{} blasts with geometry, with every site in training and with the twin of the held-out site removed from training, and the coverage of the 90 percent interval in each case.}\label{tab:twin}
+\fittable{\input{generated/tab_twin.tex}}
+\end{table}
+The pooled rock factor falls from \NPlainPool{} to \NTwinPool, the residual learner from \NPlainRes{} to \NTwinRes, and the transferred line from \NPlainTransfer{} to \NTwinTransfer.
+Removing the twin lowers the scores of the two proposed methods by \NTwinDropPool{} and \NTwinDropRes{} and that of the transferred line by \NTwinDropTransfer, about five times as much for the proposed methods, which means that the whole-site scores of Table~\ref{tab:main-loso} are, if anything, favourable to them; the coverage of the pooled intervals is \NTwinCovPool{} in both cases (\NTwinInsidePool{} of \NTwinNPool{} blasts), by coincidence of the counts and not because the intervals are unchanged.
+Neither the ranking of the methods nor either criterion outcome changes when the twin is removed.
+
+\subsection{What the residual learner learned}\label{sec:res-residual}
+The residual learner's correction $g$ is nearly flat.
+Figure~\ref{fig:pd} shows its partial dependence on each of the six inputs, after the centring and monotone constraints of Section~\ref{sec:site-centred-residual}.
+The largest magnitude of the correction is \NPdMaxAbs{} in $\ln x_{50}$ (a reduction of about \NPdMaxPercent{} percent of the size), reached for the block size \NPdMaxInput, and the \NNConstrainedInputs{} constrained inputs move it by at most \NPdMaxAbsConstrained, about \NPdConstrainedPercent{} percent; the unconstrained stemming ratio moves it by \NPdMaxUnconstrainedOther.
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.98\textwidth]{fig-pd.pdf}
+\caption{Partial dependence of the correction $g$ of the residual learner on each of the six inputs, as a deviation from the site mean, with the sign of the monotone constraint above each panel; the correction is at most \NPdMaxAbs{} in $\ln x_{50}$ over the observed range of every input.}\label{fig:pd}
+\end{figure}
+The signs of the response are those that the constraints force, and the sizes are small enough that the learner is, to first order, the anchor plus a constant.
+The nested search over the twelve-point grid selected \NSelectionText; the inner error is \NInnerBest{} for the best setting, \NInnerWorst{} for the worst, and \NInnerNoCorrection{} for no correction, so that the inner search found a gain of \NInnerGain{} in mean squared $\ln x_{50}$ at best.
+This is what H4's finding says in numbers: with ten sites the within-site response is almost entirely absorbed by the anchor, and what the residual learner adds above it is below the noise of the folds.
+
+\subsection{Per-site error}\label{sec:res-persite}
+Figure~\ref{fig:persite} breaks the error into held-out sites.
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.98\textwidth]{fig-persite.pdf}
+\caption{Root mean squared error of $x_{50}$ in metres at each held-out site for the pooled rock factor, the transferred line, the residual learner and the capped Kuznetsov equation, with the sites ordered by the error of the transferred line.}\label{fig:persite}
+\end{figure}
+The errors of all four arms are concentrated in the same few sites, and the order of the arms differs from site to site, so that no arm is best everywhere.
+The largest errors fall on the sites whose rock factor departs from the line of the modulus, in particular \NWorstSite, which carries \NWorstImplied{} against \NWorstRecovered{} in the two factors of Table~\ref{tab:lines}.
+This is a statement about the errors of the four arms in the figure and not a claim that the figure explains them: the number of sites is too small for a regression of the error on site properties.
+Dongri-Buzurg has the largest error for every arm.
+At Soma and at the two Reocin sites the pooled rock factor and the residual learner err more than the transferred line, and at Mrica and Murgul less or about equally, so the gain or loss against the transferred line is a property of the site and the proposed methods do not remove the dependence of the error on it.

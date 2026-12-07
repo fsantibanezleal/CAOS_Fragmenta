@@ -1,0 +1,58 @@
+\section{Notation}\label{sec:notation}
+Table~\ref{tab:notation} lists every symbol that the report uses, with its meaning and its unit.
+Lengths are in metres except where a unit is stated, the hole diameter is in millimetres in the uniformity index and in metres in the geometry, and the size in the Kuznetsov law is in centimetres inside the equation and in metres everywhere else; each place where a unit changes says so.
+Subscripts $i$, $s$, $k$ and $g$ index blasts, sites, resamples or draws, and stiffness groups.
+A hat denotes a prediction, a bar a mean, and a superscript $(-s)$ a model fitted without site $s$.
+A symbol is introduced in this table or at its first equation, and the text names its unit at that place.
+
+
+Three conventions govern the reading of the scores.
+Variance explained always means $R^2_{\mathrm{id}}$ of Equation~\ref{eq:r2id}, which compares predictions with the identity line and can be negative, and the squared correlation is always named as such.
+A score under a random protocol is a median over draws with its 5th and 95th percentile, and a score under the whole-site protocol is a pooled value with its site-resampled interval.
+The words site and held-out site name the unit of the grouping, which is a mine, a quarry or an underground working with its own rock, rig and measurement practice.
+
+Equations are numbered in the order in which they appear, and every equation is used in the text that follows it: the text says what it computes and where the system uses it.
+The names of the arms in tables follow the names of the methods in Section~\ref{sec:methods} and carry the source of the method in the text, and a suffix such as site rock factor or transferred rock factor names the route by which a method obtains the one number that it needs.
+Identifiers of blasts, such as Rc1 or Mg8, are the labels that the source papers print: two letters for the site and the running number within it.
+The six declared missing-data states, the field names of the contracts and the names of the artifacts appear in a typewriter font where they are identifiers of the software and in plain text where they are concepts.
+
+\begin{table}[tbp]\centering
+\caption{Symbols used in the equations of the report, each with its meaning and its unit where one applies.}\label{tab:notation}
+\small
+\begin{tabular}{p{2.3cm}p{8.4cm}p{2.3cm}}
+\toprule
+Symbol & Meaning & Unit \\
+\midrule
+$x_{50}$ & mean fragment size, the mesh that 50 percent of the mass passes & m \\
+$P_{80}$, $x_p$ & mesh that 80 percent, or $p$ percent, of the mass passes & m \\
+$B,\,S,\,H,\,T$ & burden, spacing, bench height, stemming & m \\
+$D$, $d$ & hole diameter & m, mm \\
+$J$, $W$ & subdrill, standard deviation of drilling accuracy & m \\
+$P_f$, $K$ & powder factor, explosive mass per rock volume & kg\,m$^{-3}$ \\
+$V$, $Q$ & rock volume per hole, explosive mass per hole & m$^3$, kg \\
+$A$ & rock factor of the Kuznetsov law (valid range 0.8 to 22) & dimensionless \\
+$\mathrm{RWS}$ & weight strength relative to ANFO (ANFO 100) & dimensionless \\
+$E$, $\bar E_s$ & Young modulus, its value at site $s$ & GPa \\
+$X_B$ & in-situ block size & m \\
+$n$, $n_f$ & uniformity index of the size distribution, of the fines branch & dimensionless \\
+$x_{\max}$, $b$ & upper size and undulation of the Swebrec function & m, dimensionless \\
+$x_c$, $w$ & crossover size and mass fraction of the fines branch & m, dimensionless \\
+$L$ & charge length (geometry) or discriminant value (router) & m, dimensionless \\
+$\mathrm{BI}$ & Lilly blastability index & dimensionless \\
+$\mathbf{z}$ & vector of the seven inputs, or the standardised inputs of a learned arm & mixed \\
+$\mathcal{C},\ \mathcal{T}$ & corpus, training rows of a split & -- \\
+$s(i)$ & site of blast $i$ & -- \\
+$R^2_{\mathrm{id}}$, $r$ & variance explained about the identity line, Pearson correlation & dimensionless \\
+$K$ (draws), $B$ (resamples) & number of random draws, number of site resamples, in Section~\ref{sec:protocol} & count \\
+$\lambda$, $J$ (network) & Levenberg-Marquardt damping, Jacobian of the residuals & -- \\
+$C$, $\varepsilon$, $\gamma$ & penalty, tube half-width and kernel scale of support-vector regression & -- \\
+$\eta$, $M$ & learning rate of boosting, number of trees of the forest & -- \\
+$w_B,\,w_F,\,c$ & weights and offset of the stacking meta-learner & -- \\
+$d_{ij}$, $\theta_j$ & site signal \(\ln x_{50}-\kappa\) of blast $i$ at site $j$, and the log rock factor of the site & -- \\
+$\tau$, $\sigma$ & spread of the site factors about the line in the modulus, scatter between blasts of one site & -- \\
+$\rho_\alpha$, $\alpha$ & pinball loss and its quantile level & -- \\
+$\mathrm{cov}_{90}$, $\bar w_{90}$ & coverage and mean log width of a 90 percent interval & --, -- \\
+$k$ (revealed) & number of blasts of the held-out site revealed to the arm & count \\
+\bottomrule
+\end{tabular}
+\end{table}

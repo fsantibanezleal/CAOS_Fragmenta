@@ -28,12 +28,16 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
     if LEARNED_FACTORIES:
         return LEARNED_FACTORIES
     from blastfrag.learned import (
+        GaussianProcess,
         GradientBoosting,
         PublishedNeuralNetwork,
+        QuantileBoosting,
         RandomForest,
         StackingEnsemble,
         SupportVectorRegression,
     )
+    from blastfrag.pooling import PooledRockFactor
+    from blastfrag.residual import SiteCentredResidual
 
     LEARNED_FACTORIES.update(
         {
@@ -46,6 +50,15 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
             # Not learned, but fitted: its rock-factor line is fitted on the same training rows, so
             # on a real campaign it must withhold that campaign exactly as the learned arms do.
             "kuznetsov-transfer": bf.KuznetsovTransfer,
+            # Engine 0.5.0. The two published interval methods (a Gaussian process and quantile boosting)
+            # and the two methods the product proposes: the rock factor of each site partially pooled toward
+            # a line in ln E, and a monotone boosted correction on site-centred inputs over the pooled
+            # anchor. Each is fitted on the same rows as the arms above, so on a real campaign it withholds
+            # that campaign too.
+            "gaussian-process": GaussianProcess,
+            "quantile-boosting": QuantileBoosting,
+            "pooled-rock-factor": PooledRockFactor,
+            "site-centred-residual": SiteCentredResidual,
         }
     )
     return LEARNED_FACTORIES

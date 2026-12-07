@@ -1,0 +1,187 @@
+\section{Experimental design}\label{sec:experimental-design}
+The experiment asks whether the two proposed methods beat the published predictors at a mine that none of them has seen, and what the pooled method buys that a simpler rule does not.
+All methods are run by the same engine, \texttt{blastfrag} 0.5.0, on the same folds, with the same abstentions and the same scoring, so that a difference between two rows of a table is a difference between methods and not between protocols.
+
+\subsection{Hypotheses and acceptance criteria}
+Each proposed method has a criterion for refutation, written as data in the engine before the scored run and pinned by the SHA-256 digest of its canonical serialisation (sorted keys, compact separators, ASCII); editing a threshold changes the digest and fails the test suite.
+The digests begin \texttt{\NPoolDigest} for the pooled rock factor and \texttt{\NResDigest} for the residual learner.
+The hypotheses are as follows.
+\begin{description}
+\item[H1, zero-shot point prediction.] Under leave-one-site-out over the blasts with resolvable geometry, the score of the pooled rock factor with no revealed blast is not below the score of the transferred rock factor of the same run minus 0.02.
+\item[H2, calibration.] The pooled coverage of the 90 percent predictive intervals of the pooled rock factor over those blasts is at least 0.80.
+\item[H3, measured blasts.] With three revealed blasts, the median over held-out sites of the site's mean absolute error of $\ln x_{50}$ is below the transferred line's zero-shot median by at least 0.05.
+\item[H4, within-site response.] Over held-out sites, the score of the site-centred residual learner is at least 0.05 above the best Kuznetsov-family arm scored on the same blasts, or the site-resampled interval of the difference excludes zero, over all \NNBlasts{} blasts and over the \NKShotNZero{} with geometry.
+\end{description}
+The engine labels the pooled rock factor refuted when H1 or H2 fails, labels it partial when H1 and H2 hold and only H3 fails (calibrated intervals with an equal point score and no measured gain from three blasts), and in every case records whether any of the three clauses failed.
+The residual learner is refuted on a row set when its score is not 0.05 above the best Kuznetsov-family arm and the interval of the difference includes zero, and refuted as a method when that holds on both row sets; where the row sets disagree the outcome is reported as dependent on the row set.
+A comparison is made with a tolerance of $10^{-12}$ stated in the data, because $0.30-0.25<0.05$ in floating point.
+H2 uses 0.80 and not 0.90 because Proposition~\ref{prop:calibration} holds on average over the prior and not on one corpus of nine sites (Section~\ref{sec:theory}); H3 compares against the transferred line with no blast, which measures what revealed blasts buy in total and does not by itself isolate pooling, a distinction that Section~\ref{sec:results} makes with the back-solved comparator.
+
+\subsection{Data and provenance}
+The \NNBlasts{} blasts are the numeric values printed in the tables of \citet{hudaverdi2010}, which are experimental facts redistributable with citation; the validation blasts of \citet{kulatilake2012} and the five granite blasts of \citet{sui2025} are not used by the two proposed methods.
+The sites come from quarries and mines of different rock: a sandstone quarry (Akdaglar, 22 blasts), a manganese open pit in a micaceous schist (Dongri-Buzurg), carbonate open-pit and underground workings (Reocin and Reocin-UG), and others (Table~\ref{tab:corpus}).
+The measured size is a mean fragment size; the corpus states image analysis for three of the ten sites (Akdaglar and Ozmert name the Wipfrag system) and prints no measurement method for the other seven, so the measurement practice is not a covariate of the model.
+Each blast carries the seven inputs of Section~\ref{sec:problem-formulation}; the hole diameter needed for the geometry is the site's, and Miami's six blasts abstain.
+The signal $d_{ij}$ of Equation~\ref{eq:signal} is computed from the engine's reconstruction of the pattern, which is asserted against the fifteen dimensional constraints that the source prints for nine sites.
+
+\subsection{Methods compared}
+All comparators are run by the engine under each protocol; none is a published number.
+The Kuznetsov family has three arms: the equation with the rock factor of each site recovered from the published predictions of \citet{kulatilake2012} (this arm reads a factor derived from the held-out site's own published prediction, and is reported as using a site constant); the same equation capped at the in-situ block size, a modelling choice of the engine and not a published relation; and the transferred rock factor, a line $\ln A_s=a+b\ln\bar E_s$ fitted by ordinary least squares over the training sites' recovered factors only, with one point per site, which uses nothing from the held-out site.
+The published learned predictors are the random forest and gradient-boosted trees \citep{breiman2001,chen2016}, the stacking ensemble built as its source describes it with base learners fitted on all training rows and the linear meta-learner fitted on their in-sample predictions \citep{sui2025,wolpert1992}, support vector regression with the radial kernel \citep{amoako2022}, the per-group back-propagation network of \citet{kulatilake2012} and, with intervals, the Gaussian process with a kernel chosen among five by site-grouped cross-validation inside the training rows \citep{gao2018} and quantile boosting with the quantile loss of \citet{koenker1978} at levels 0.05, 0.5 and 0.95 using 150 trees of depth 2 \citep{wang2026}.
+The quantile arm uses scikit-learn's quantile loss instead of LightGBM; the method is replicated and not the library.
+A null model that predicts the training mean for every blast is run with them; under whole-site hold-out its predictions are anti-correlated with the measurements (Pearson correlation \NNullPearson), because holding out a coarse site lowers the training mean, so a margin over the null overstates skill.
+
+\subsection{The whole-site hold-out split and the out-of-fold score}\label{sec:design-split}
+Let $\mathcal S$ be the set of sites, $\mathcal I_s$ the blasts of site $s$ and $\mathbf w_i$ the seven inputs of blast $i$.
+The learning algorithm $\mathcal A$ of an arm maps a set of training blasts to a predictor, including every choice the arm makes inside the training set (the kernel of the Gaussian process, the search of the residual learner, the base learners of the stacking ensemble), so that nothing outside the training set reaches the predictor.
+Leave-one-site-out gives one fold per site,
+\begin{equation}\label{eq:holdout}
+\mathcal T_s=\bigcup_{j\ne s}\mathcal I_j,\qquad \mathcal H_s=\mathcal I_s,\qquad \hat f_{-s}=\mathcal A(\mathcal T_s),\qquad \hat x_{50,i}=\hat f_{-s}(\mathbf w_i)\quad (i\in\mathcal H_s),
+\end{equation}
+so that every blast is predicted exactly once, by a predictor that has seen no row of its own site.
+The engine builds the folds in the alphabetical order of the site names, which gives \NNSiteFolds{} folds for the ten sites.
+A blast on which the arm abstains stays in $\mathcal H_s$ and leaves the score; the abstention is a counted outcome of the arm and not an error.
+
+The score of an arm over a set of scored blasts $\mathcal R$, the union of the scored parts of the folds, is the variance explained about the identity line of Equation~\ref{eq:r2id}, written with its folds,
+\begin{equation}\label{eq:r2-oof}
+R^2_{\mathrm{id}}(\mathcal R)=1-\frac{\sum_{s\in\mathcal S}\sum_{i\in\mathcal H_s\cap\mathcal R}\bigl(x_{50,i}-\hat f_{-s}(\mathbf w_i)\bigr)^{2}}{\sum_{s\in\mathcal S}\sum_{i\in\mathcal H_s\cap\mathcal R}\bigl(x_{50,i}-\bar x_{\mathcal R}\bigr)^{2}},\qquad \bar x_{\mathcal R}=\frac{1}{|\mathcal R|}\sum_{i\in\mathcal R}x_{50,i}.
+\end{equation}
+The denominator uses one mean over all scored blasts and not a mean per fold.
+A per-fold mean would give each held-out site its own baseline, which is the site constant that the protocol withholds; the single mean makes the null model, which predicts the training mean $\bar x_{-s}$ and so moves with the fold, a genuine reference.
+Under this score the null model reaches \NNullScoreAll{} on all \NNBlasts{} blasts, below zero, which is how the score reports a model that is worse than the corpus mean applied to every site.
+
+Two row sets are scored.
+The set of all blasts includes the six of Miami for the arms that answer them and excludes them, as abstentions, for the arms that cannot.
+The set of blasts with resolvable geometry keeps the \NKShotNZero{} blasts of the nine sites for which the absolute geometry exists, and it is the set on which both proposed methods are judged, because the Kuznetsov equation that anchors them cannot be evaluated without it.
+
+\subsection{Metrics}
+The primary score is $R^2_{\mathrm{id}}$ of Equation~\ref{eq:r2id}, pooled over the out-of-fold predictions so that every blast is scored once in the fold where it was held out and a six-blast site weighs by its blasts and not equally with a 22-blast site.
+Beside it, for every arm that returns an interval or a distribution, the engine computes the mean absolute error of $\ln x_{50}$, the coverage of the 90 percent interval, its mean log width $\ln(\mathrm{hi}/\mathrm{lo})$, and the continuous ranked probability score of the predictive law of $\ln x_{50}$,
+\begin{equation}\label{eq:crps}
+\mathrm{CRPS}(F,y)=\E_F|X-y|-\tfrac12\,\E_F|X-X'|,
+\end{equation}
+with $X$ and $X'$ independent draws from $F$, a strictly proper score \citep{gneiting2007}; for a Gaussian mixture both terms are closed-form double sums.
+The quantile arm gives three quantiles and no distribution, so it has no CRPS.
+Let $[\ell_i,u_i]$ be the 90 percent interval of blast $i$ in metres, $n_I$ the number of scored blasts for which an arm returns an interval and $n$ the number of scored blasts.
+The coverage, the mean log width and the mean absolute error of $\ln x_{50}$ are
+\begin{align}
+\mathrm{cov}_{90}&=\frac{1}{n_I}\sum_{i}\ind\{\ell_i\le x_{50,i}\le u_i\},\label{eq:coverage}\\
+\bar w_{90}&=\frac{1}{n_I}\sum_{i}\ln\frac{u_i}{\ell_i},\label{eq:width}\\
+\mathrm{MAE}_{\ln}&=\frac{1}{n}\sum_{i}\bigl|\ln x_{50,i}-\ln\hat x_{50,i}\bigr|.\label{eq:maelog}
+\end{align}
+Equation~\ref{eq:coverage} is the share of scored blasts whose measured size lies in the interval, and a calibrated 90 percent interval gives a value near 0.90 over many blasts.
+Equation~\ref{eq:width} is the width of the interval as a ratio of sizes: a mean log width of $w$ means that the upper bound is $e^{w}$ times the lower.
+The two are read together, because an interval that is wide enough covers anything and a coverage figure without a width is not an evidence of skill; Equation~\ref{eq:maelog} measures the point error on the scale on which the models are fitted.
+The point prediction of an arm that returns a distribution is the median of that distribution, and for the quantile arm it is the 0.5 quantile.
+Blasts on which an arm abstains are excluded from every score of that arm and counted; the scored number appears in each table that depends on it.
+
+\subsection{Protocol}
+Three protocols are run on the same corpus.
+Under leave-one-site-out, each of the ten sites is held out whole in turn (Miami's fold abstains for every Kuznetsov-based arm), and the scores are reported on all \NNBlasts{} blasts, with abstentions excluded from the score, and on the \NKShotNZero{} blasts with resolvable geometry.
+Under the random 80/20 protocol, \NNRandomDraws{} seeded draws each hold out 19 blasts at random, so rows of every site appear on both sides; under the deduplicated protocol, rows that share a feature vector are first collapsed to their mean so that no vector crosses the split.
+The two random protocols are scored draw by draw and reported as a median with its 5th and 95th percentiles.
+The $k$-shot curve reveals $k\in\{0,1,2,3,5\}$ randomly chosen blasts of each held-out site by the scheme of Section~\ref{sec:design-kshot}, \NKDraws{} seeded draws for each $k\ge1$ and one deterministic evaluation at $k=0$, and scores the remaining blasts of the site.
+The prior sweep repeats the zero-shot score, the coverage and the error at three revealed blasts for $s_\tau\in\{0.25,0.5,1,2\}$, with \NPriorSweepDraws{} draws of the revealed blasts per site instead of the \NKDraws{} of the main curve, so that the sweep stays cheap; its central setting reuses the same prior as the main curve but a different, smaller set of draws, which is why its three-blast site error in Table~\ref{tab:sweep} is not the figure of Table~\ref{tab:kshot}.
+The posterior predictive check fits the model on the other sites and places each site's observed mean signal in its predictive distribution.
+The twin-excluded run removes Reocin-UG from training when Reocin is held out and conversely.
+
+\subsection{Statistics}\label{sec:design-statistics}
+Every whole-site score carries a 95 percent interval from the resampling of sites \citep{efron1979,field2007}.
+Let $\mathcal S_{\mathcal R}$ be the $J$ sites that have at least one scored blast in $\mathcal R$ and $B=\NNBoot$ the number of resamples.
+Resample $b$ draws $J$ site labels $c^{(b)}_1,\dots,c^{(b)}_J$ independently and uniformly, with replacement, from $\mathcal S_{\mathcal R}$, concatenates the scored blasts and the stored out-of-fold predictions of the drawn sites (a site drawn twice enters twice) and re-scores the concatenation,
+\begin{equation}\label{eq:site-bootstrap}
+\mathcal R^{*(b)}=\biguplus_{m=1}^{J}\bigl(\mathcal H_{c^{(b)}_m}\cap\mathcal R\bigr),\qquad R^{*(b)}=R^2_{\mathrm{id}}\bigl(\mathcal R^{*(b)}\bigr),\qquad b=1,\dots,B,
+\end{equation}
+where $\biguplus$ is the union that keeps repeated blasts and the mean $\bar x_{\mathcal R}$ of Equation~\ref{eq:r2-oof} is recomputed on the resample.
+The predictions are not recomputed, because the interval measures how the score changes with the set of sites in the evaluation and not how the fitted predictors change with the set of sites in training; the second source of variation is not captured, and a resampling that refitted every predictor on each resample of the training sites would be the more complete estimate at a cost of a full benchmark per resample.
+A resample whose variance of measured sizes is zero cannot be scored and is dropped, and the run stops with an error when fewer than $B/10$ resamples are scoreable.
+The interval is the percentile interval of the resampled scores, with the linear-interpolation quantile
+\begin{equation}\label{eq:percentile-interval}
+[\ell,u]=\bigl[Q_{0.025},\,Q_{0.975}\bigr],\qquad Q_p=v_{(\lfloor h\rfloor)}+\bigl(h-\lfloor h\rfloor\bigr)\bigl(v_{(\lceil h\rceil)}-v_{(\lfloor h\rfloor)}\bigr),\qquad h=(m-1)\,p,
+\end{equation}
+where $v_{(0)}\le\dots\le v_{(m-1)}$ are the $m$ scoreable resampled scores in increasing order.
+The resampling uses the seed 0 of the engine's default for every interval of this paper, so a regeneration returns the same interval; the random draws of the protocols use the seeds \NBenchSeed{} onward.
+The interval of a difference between two arms resamples the same site labels for both and re-scores both on the rows that both arms answered, so that it keeps the correlation of their errors,
+\begin{equation}\label{eq:difference-interval}
+\Delta^{*(b)}=R^2_{\mathrm{id}}\bigl(\mathcal R^{*(b)};\hat x^{\,\mathrm A}\bigr)-R^2_{\mathrm{id}}\bigl(\mathcal R^{*(b)};\hat x^{\,\mathrm B}\bigr),
+\end{equation}
+and its 95 percent interval is Equation~\ref{eq:percentile-interval} applied to the $\Delta^{*(b)}$.
+With nine or ten sites the interval is wide and the percentile bootstrap is only approximate, which is the reason that the criteria of Section~\ref{sec:design-criteria} use thresholds and not tests.
+The random protocols report the median and the 5th and 95th percentiles over \NNRandomDraws{} draws, and the curve of $k$ the same over \NKDraws{} draws per $k$.
+No hypothesis test is run and no correction for multiple comparisons is applied; the four hypotheses are judged against the thresholds of Section~\ref{sec:design-criteria} and the other comparisons are descriptive.
+Two bakes of the benchmark of the engine version studied gave byte-identical documents, as the product's design document records, because nothing in the fit of either proposed method is random and the random choices of the protocols are seeded.
+
+\subsection{The $k$-shot sampling scheme}\label{sec:design-kshot}
+The $k$-shot experiment asks what a mine gains by measuring a few blasts, and it is built so that the answer does not depend on which blasts were measured.
+Let $\mathcal I^{\mathrm{res}}_s$ be the blasts of site $s$ with resolvable geometry, $n_s$ their number, sorted by blast identifier, and $\iota(s)$ the zero-based position of $s$ in the alphabetical list of the sites that have such blasts.
+For $k\ge1$ and draw $d=0,\dots,D-1$ the revealed set is a uniform sample without replacement,
+\begin{equation}\label{eq:kshot-sample}
+\mathcal K_{s,k,d}=\operatorname{sample}\bigl(\mathcal I^{\mathrm{res}}_s,\,k;\ \varsigma_{s,k,d}\bigr),\qquad \varsigma_{s,k,d}=\varsigma_0+1\,000\,003\,\iota(s)+10\,007\,k+d,
+\end{equation}
+with $D=\NKDraws$ draws and base seed $\varsigma_0=\NKSeed$; the three multipliers are fixed and distinct, so that two sites, two values of $k$ or two draws never share a generator.
+The remaining blasts $\mathcal M_{s,k,d}=\mathcal I^{\mathrm{res}}_s\setminus\mathcal K_{s,k,d}$ are scored.
+A site with $k>n_s-1$ has nothing left to score at that $k$ and is skipped and listed.
+The revealed blasts join the training set as extra rows of the held-out site, which is the only way in which the held-out site reaches the model:
+\begin{equation}\label{eq:kshot-fit}
+\hat f_{s,k,d}=\mathcal A\bigl(\mathcal T_s\cup\mathcal K_{s,k,d}\bigr),\qquad \hat x_{50,i}=\hat f_{s,k,d}(\mathbf w_i)\quad(i\in\mathcal M_{s,k,d}).
+\end{equation}
+At $k=0$ no draw is needed ($D=1$) and the fit is the leave-one-site-out fit of Equation~\ref{eq:holdout}.
+The comparator at $k\ge1$ is the Kuznetsov equation with the rock factor back-solved from the revealed blasts alone, the mean of their signals of Equation~\ref{eq:signal},
+\begin{equation}\label{eq:backsolved}
+\hat x^{\mathrm{back}}_{50,i}=\exp\Bigl(\kappa_i+\frac{1}{k}\sum_{m\in\mathcal K_{s,k,d}}d_m\Bigr),
+\end{equation}
+which has no pooling and no line in $\ln E$; at $k=0$ the comparator is the transferred line.
+Two summaries are computed from the draws.
+The first pools the held-out blasts of all sites within each draw and scores that pool, then reports the median of the $D$ scores with their 5th and 95th percentiles,
+\begin{equation}\label{eq:kshot-score}
+R^{2\,(d)}_{k}=R^2_{\mathrm{id}}\Bigl(\biguplus_{s}\mathcal M_{s,k,d}\Bigr),\qquad \widetilde R^{2}_{k}=\operatorname{median}_{d}\,R^{2\,(d)}_{k}.
+\end{equation}
+The second is the quantity of the third hypothesis: the mean absolute error of $\ln x_{50}$ of a site over the draws, then its median over the sites that were not skipped,
+\begin{equation}\label{eq:site-error}
+e_{s,k}=\frac{1}{D}\sum_{d}\frac{1}{|\mathcal M_{s,k,d}|}\sum_{i\in\mathcal M_{s,k,d}}\bigl|\ln x_{50,i}-\ln\hat x_{50,i}\bigr|,\qquad M_k=\operatorname{median}_{s:\ n_s\ge k+1}\,e_{s,k}.
+\end{equation}
+The median over sites is used because a mine, and not a blast, is the decision unit, and because the median is not moved by the one site whose error is largest.
+The pooled score of Equation~\ref{eq:kshot-score} weighs a site by its number of blasts and the site error of Equation~\ref{eq:site-error} weighs every site once; the two can rank the methods differently, and Section~\ref{sec:res-kshot} reports both.
+The prior sweep of Section~\ref{sec:res-calibration} reruns the experiment at $k=3$ with the prior scale $s_\tau$ changed and the other prior scale fixed at \NPriorSigma{}, and the central setting is $s_\tau=\NPriorTau$.
+
+\subsection{The declared criteria as data}\label{sec:design-criteria}
+A criterion for refutation written as a sentence can be reworded after a result is seen.
+The engine therefore stores each criterion as a record of text and thresholds, written before the first scored run of the method, and the test suite pins the digest
+\begin{equation}\label{eq:digest}
+h(c)=\operatorname{SHA\text{-}256}\bigl(\operatorname{canon}(c)\bigr),
+\end{equation}
+where $\operatorname{canon}(c)$ is the JSON serialisation of the record $c$ with sorted keys, the separators ``,'' and ``:'' and ASCII only.
+A changed threshold changes $h(c)$ and fails a test, so that the change is visible and has to be argued.
+The benchmark document stores the digest of the criterion that it applied beside each result, so a reader can check that the criterion in the repository at a later date is the one that judged the numbers.
+Let $\epsilon=10^{-12}$ be the tolerance declared in the record; it is needed because $0.30-0.25<0.05$ is true in floating point.
+The three clauses of the pooled rock factor, evaluated on the geometry row set with the pooled arm at zero revealed blasts for the first two, are
+\begin{align}
+\text{H1:}\quad & R^2_{\mathrm{id}}(\text{pooled})\ \ge\ R^2_{\mathrm{id}}(\text{transfer})-0.02-\epsilon,\label{eq:clause-score}\\
+\text{H2:}\quad & \mathrm{cov}_{90}(\text{pooled})\ \ge\ 0.80-\epsilon,\label{eq:clause-coverage}\\
+\text{H3:}\quad & M_0^{\text{transfer}}-M_3^{\text{pooled}}\ \ge\ 0.05-\epsilon,\label{eq:clause-gain}
+\end{align}
+with $M_k$ of Equation~\ref{eq:site-error} and the transferred line as the comparator of the record.
+For the corpus the right-hand side of Equation~\ref{eq:clause-score} is \NFloorZero, the transferred line scoring \NTransferScore, and the transferred line's median site error at $k=0$ in Equation~\ref{eq:clause-gain} is read from the same document.
+The residual learner is refuted on a row set $r\in\{\text{all},\text{geometry}\}$ when
+\begin{equation}\label{eq:clause-residual}
+\Delta_r<0.05-\epsilon\quad\text{and}\quad \ell_r\le 0\le u_r,\qquad \Delta_r=R^2_{\mathrm{id}}(\text{residual})-\max_{a\in\mathcal F}R^2_{\mathrm{id}}(a),
+\end{equation}
+where $\mathcal F$ is the Kuznetsov family of three arms, the maximum is over the arms scored on the same blasts, and $[\ell_r,u_r]$ is the interval of Equation~\ref{eq:difference-interval} for the residual against the best arm.
+Equation~\ref{eq:clause-residual} says that a score gain under the margin counts as a refutation only when the interval of the difference cannot tell it from zero; a difference that is under the margin but whose interval lies wholly above zero is a small real gain and is reported as such, and one whose interval lies wholly below zero is a real loss.
+The criterion as declared has a property that a reader must know: a learner whose interval lies wholly below zero satisfies the second condition of H4 and is returned as not refuted by the pinned clause, although it is significantly worse than the best Kuznetsov arm; such a result must be read as a loss and not as support for the learner.
+On this corpus the interval of the difference includes zero on both row sets, so the property does not change the outcome.
+The method is refuted when both row sets satisfy Equation~\ref{eq:clause-residual}, not refuted when neither does, and dependent on the row set otherwise.
+Table~\ref{tab:criteria} lists each clause with its measured value in this corpus.
+The criteria are applied by the benchmark and written to its document whatever the numbers are; a method that fails its criterion is not dropped and not retuned after the run, and the failure is the result reported in Section~\ref{sec:results}.
+
+\subsection{Planned ablations}
+The ablation of Section~\ref{sec:ablation} removes one component at a time.
+For the pooled rock factor it collapses the grid to the cell of largest posterior mass (a plug-in of the two spreads, the empirical-Bayes alternative that ignores the uncertainty in $\tau$), and removes the line in $\ln E$ by mapping every site's modulus to a common value.
+For the residual learner it removes the centring of the inputs and then the monotone constraints, and it takes the anchor alone as the reference.
+Each variant is the engine's method with one component removed and nothing else changed, scored by the same whole-site folds and the same resamples as the full method.
+Each ablation answers a question about one component.
+The collapsed grid asks whether integrating over the uncertainty of the two spreads changes a prediction or only an interval.
+The removed line asks whether the one structural assumption of the pooled rock factor, a dependence of the site factor on the modulus, earns its place.
+The uncentred learner asks what is lost, or gained, by the centring that makes the learner a within-site model, and the unconstrained learner asks what the physical signs contribute.
+The anchor alone, the pooled rock factor with no correction, is the reference for the full residual learner, so that the contribution of the correction is a difference to a model that has the same anchor.
+The paired difference to the reference carries its own site-resampled interval.

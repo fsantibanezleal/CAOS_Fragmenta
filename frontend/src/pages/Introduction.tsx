@@ -12,8 +12,12 @@ import { Link } from 'react-router';
 
 import executive from '../../../content/executive.json';
 import { SECTION_REFS } from '../data/citations';
+import { manuscripts } from '../data/manuscripts';
 import { ARM_BY_ID } from '../lib/artifacts';
+import type { BenchmarkArtifact } from '../lib/contract.types';
 import { f, facts, iv, useBenchmark } from '../lib/facts';
+import { notAvailable } from '../lib/format';
+import { siteIntervalScore } from '../lib/intervals';
 import { BenchSectionDiagram, OverviewDiagram } from '../viz/Diagrams';
 
 export default function Introduction() {
@@ -21,7 +25,7 @@ export default function Introduction() {
 }
 
 /** The page for a given data file (the contract test passes its own `base`, and may open the technical view). */
-export function IntroductionPage({ data, base, initial }: { data: unknown; base: string; initial?: 'executive' | 'technical' }) {
+export function IntroductionPage({ data, base, initial, benchmark }: { data: unknown; base: string; initial?: 'executive' | 'technical'; benchmark?: BenchmarkArtifact | null }) {
   const es = useShellLang() === 'es';
   const t = (en: string, sp: string) => (es ? sp : en);
   return (
@@ -37,18 +41,45 @@ export function IntroductionPage({ data, base, initial }: { data: unknown; base:
         initial={initial}
         tabs={[
           { id: 'executive', label: t('Executive', 'Ejecutiva'), content: <ExecutiveView data={data} base={base} /> },
-          { id: 'technical', label: t('Technical', 'Técnica'), content: <TechnicalView /> },
+          { id: 'technical', label: t('Technical', 'Técnica'), content: <TechnicalView given={benchmark} /> },
         ]}
       />
     </DocPage>
   );
 }
 
-function TechnicalView() {
+function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
   const es = useShellLang() === 'es';
-  const benchmark = useBenchmark();
+  const loaded = useBenchmark();
+  // The contract test passes the committed benchmark; the app reads it through the hook.
+  const benchmark = given === undefined ? loaded : given;
   const F = benchmark ? facts(benchmark) : null;
   const label = (arm: string) => ARM_BY_ID.get(arm)?.label[es ? 'es' : 'en'] ?? arm;
+  const pm = benchmark?.verdict.proposed_methods;
+  const pooledRaw = pm?.['pooled-rock-factor'];
+  const residualRaw = pm?.['site-centred-residual'];
+  const pooledPm = pooledRaw && 'clauses' in pooledRaw ? pooledRaw : null;
+  const residualPm = residualRaw && 'supports' in residualRaw ? residualRaw : null;
+  const residualGeo = residualPm && 'score' in residualPm.supports.geometry ? residualPm.supports.geometry : null;
+  const cover = (arm: string) => (benchmark ? siteIntervalScore(benchmark, arm, 'geometry')?.coverage_90 ?? null : null);
+  // The highest whole-site score on the blasts with geometry among the arms their source did not fit on this corpus.
+  const best =
+    benchmark && F
+      ? Object.keys(benchmark.provenance)
+          .filter((arm) => !benchmark.provenance[arm]?.in_sample_corpus && F.grouped(arm)?.supports.geometry.score.r2_identity != null)
+          .map((arm) => ({ arm, score: F.grouped(arm)!.supports.geometry.score.r2_identity as number }))
+          .reduce<{ arm: string; score: number } | null>((a, c) => (a && a.score >= c.score ? a : c), null)
+      : null;
+  const v = benchmark?.verdict;
+  const learnedAll = v?.supports.all;
+  const reading = (lang: 'en' | 'es') =>
+    v && learnedAll
+      ? lang === 'es'
+        ? `El criterio declarado para el nivel aprendido ${v.generalises_across_sites ? 'se cumple' : 'no se cumple'} tal como está escrito: ${label(learnedAll.best_learned_arm)} explica ${f(learnedAll.best_learned_r2_identity)} y supera al nulo por ${f(learnedAll.margin_over_null)}, pero las predicciones del nulo con el sitio excluido se correlacionan con lo medido en ${f(learnedAll.null_pearson_r, 2)}, así que ese margen es mayor que la destreza que mide; ${v.depends_on_support ? 'el veredicto depende de si se puntúan los seis tiros de Miami' : 'el veredicto es el mismo en los dos conjuntos de filas'}.`
+        : `The declared criterion for the learned tier is ${v.generalises_across_sites ? 'met' : 'not met'} as written: ${label(learnedAll.best_learned_arm)} explains ${f(learnedAll.best_learned_r2_identity)} and exceeds the null by ${f(learnedAll.margin_over_null)}, but the null’s held-out predictions correlate with the measurements at ${f(learnedAll.null_pearson_r, 2)}, so that margin is larger than the skill it measures; ${v.depends_on_support ? 'the verdict depends on whether the six Miami blasts are scored' : 'the verdict is the same on both row sets'}.`
+      : notAvailable();
+  const verdictEn = reading('en');
+  const verdictEs = reading('es');
 
   return (
     <>
@@ -80,8 +111,8 @@ function TechnicalView() {
         </p>
         <p>
           {es
-            ? 'Las filas de una misma campaña comparten roca, equipo de perforación, explosivo y método de medición, y una sola cantera aporta 22 de las 97. Con datos agrupados así, una partición aleatoria deja filas de la misma campaña a ambos lados, y un modelo puede puntuar alto reconociendo la campaña en vez de modelar la voladura. Este producto pone los diez predictores bajo tres protocolos, repite cien veces los aleatorios y retiene campañas completas en el tercero, y reporta un intervalo por remuestreo de sitios en cada puntaje.'
-            : 'Rows from one campaign share a rock, a drilling rig, an explosive and a measurement method, and one quarry supplies 22 of the 97. With data grouped like that, a random split leaves rows of the same campaign on both sides, and a model can score well by recognising the campaign rather than by modelling the blast. This product runs the ten predictors under three protocols, repeats the random ones a hundred times, holds out whole campaigns in the third, and reports a site-resampled interval on every score.'}{' '}
+            ? 'Las filas de una misma campaña comparten roca, equipo de perforación, explosivo y método de medición, y una sola cantera aporta 22 de las 97. Con datos agrupados así, una partición aleatoria deja filas de la misma campaña a ambos lados, y un modelo puede puntuar alto reconociendo la campaña en vez de modelar la voladura. Este producto pone todos los predictores bajo tres protocolos, repite cien veces los aleatorios y retiene campañas completas en el tercero, y reporta un intervalo por remuestreo de sitios en cada puntaje.'
+            : 'Rows from one campaign share a rock, a drilling rig, an explosive and a measurement method, and one quarry supplies 22 of the 97. With data grouped like that, a random split leaves rows of the same campaign on both sides, and a model can score well by recognising the campaign rather than by modelling the blast. This product runs every predictor under three protocols, repeats the random ones a hundred times, holds out whole campaigns in the third, and reports a site-resampled interval on every score.'}{' '}
           <Cite id="roberts2017" />
         </p>
         {F ? (
@@ -99,14 +130,26 @@ function TechnicalView() {
               </li>
               <li>
                 {es
-                  ? `La ecuación de Kuznetsov puntúa cerca de 0,30 bajo todo protocolo (${f(F.random('kuznetsov')?.r2_identity)} en la partición aleatoria mediana, ${f(F.site('kuznetsov'))} con el sitio excluido), y también ${f(F.site('kuznetsov-transfer'))} cuando su factor de roca se predice desde el módulo con los otros sitios.`
-                  : `The Kuznetsov equation scores about 0.30 under every protocol (${f(F.random('kuznetsov')?.r2_identity)} at the median random split, ${f(F.site('kuznetsov'))} with its site held out), and ${f(F.site('kuznetsov-transfer'))} when its rock factor is predicted from the modulus using the other sites.`}
+                  ? `La ecuación de Kuznetsov puntúa ${f(F.random('kuznetsov')?.r2_identity)} en la partición aleatoria mediana y ${f(F.site('kuznetsov'))} con el sitio excluido, y ${f(F.site('kuznetsov-transfer'))} cuando su factor de roca se predice desde el módulo con los otros sitios; limitada al bloque in situ puntúa ${f(F.site('kuznetsov-capped'))}. Con el sitio excluido, sobre los tiros con geometría, el predictor que no se ajustó sobre el propio corpus y puntúa más alto es ${best ? label(best.arm) : notAvailable()} con ${f(best?.score)}.`
+                  : `The Kuznetsov equation scores ${f(F.random('kuznetsov')?.r2_identity)} at the median random split and ${f(F.site('kuznetsov'))} with its site held out, and ${f(F.site('kuznetsov-transfer'))} when its rock factor is predicted from the modulus using the other sites; capped at the in-situ block it scores ${f(F.site('kuznetsov-capped'))}. Held out by site, over the blasts with geometry, the arm that was not fitted on the corpus itself and scores highest is ${best ? label(best.arm) : notAvailable()} at ${f(best?.score)}.`}
               </li>
               <li>
                 {es
-                  ? `Con diez sitios, ningún predictor que no se haya ajustado sobre el propio corpus tiene un intervalo por encima de cero: el predictor de Kuznetsov va de ${iv(F.interval('kuznetsov'), 2, true)}, el mejor aprendido de ${iv(F.interval(benchmark?.verdict.supports.all.best_learned_arm ?? 'xgboost'), 2, true)}. Que el nivel aprendido cumpla el criterio declarado depende de si se puntúan los seis tiros de Miami.`
-                  : `With ten sites, no arm that was not fitted on the corpus itself has an interval above zero: the Kuznetsov predictor runs ${iv(F.interval('kuznetsov'))}, the best learned arm ${iv(F.interval(benchmark?.verdict.supports.all.best_learned_arm ?? 'xgboost'))}. Whether the learned tier meets the declared criterion depends on whether the six Miami blasts are scored.`}
+                  ? `Con diez sitios, ningún predictor que no se haya ajustado sobre el propio corpus tiene un intervalo por encima de cero: el predictor de Kuznetsov va de ${iv(F.interval('kuznetsov'), 2, true)}, el mejor aprendido de ${iv(F.interval(benchmark?.verdict.supports.all.best_learned_arm ?? 'xgboost'), 2, true)}. ${verdictEs}`
+                  : `With ten sites, no arm that was not fitted on the corpus itself has an interval above zero: the Kuznetsov predictor runs ${iv(F.interval('kuznetsov'))}, the best learned arm ${iv(F.interval(benchmark?.verdict.supports.all.best_learned_arm ?? 'xgboost'))}. ${verdictEn}`}
               </li>
+              <li>
+                {es
+                  ? `Cuatro predictores devuelven un intervalo del 90 por ciento. Con el sitio excluido, el proceso gaussiano cubre ${f(cover('gaussian-process'))} de los tiros y el potenciado por cuantiles ${f(cover('quantile-boosting'))}; el factor de roca parcialmente agrupado cubre ${f(cover('pooled-rock-factor'))} y el aprendiz de residuos centrado en el sitio ${f(cover('site-centred-residual'))}, sobre los tiros con geometría.`
+                  : `Four arms return a 90 percent interval. Held out by site, the Gaussian process covers ${f(cover('gaussian-process'))} of the blasts and quantile boosting ${f(cover('quantile-boosting'))}; the partially pooled rock factor covers ${f(cover('pooled-rock-factor'))} and the site-centred residual learner ${f(cover('site-centred-residual'))}, over the blasts with geometry.`}
+              </li>
+              {pooledPm && residualPm ? (
+                <li>
+                  {es
+                    ? `Los dos métodos que propone este producto se midieron contra criterios declarados antes de su primera corrida. El factor parcialmente agrupado queda ${pooledPm.verdict_label.es}: sin tiros revelados puntúa ${f(pooledPm.clauses.k0_score.value)} frente a un piso de ${f(pooledPm.clauses.k0_score.floor)}, y su cobertura es ${f(pooledPm.clauses.coverage_90.value)}. El aprendiz de residuos queda ${residualPm.verdict_label.es}${residualGeo ? `: puntúa ${f(residualGeo.score)} frente a ${f(residualGeo.best_family_score)} de ${label(residualGeo.best_family_arm)}` : ''}.`
+                    : `The two methods this product proposes were measured against criteria declared before their first run. The partially pooled factor is ${pooledPm.verdict_label.en}: with no blast revealed it scores ${f(pooledPm.clauses.k0_score.value)} against a floor of ${f(pooledPm.clauses.k0_score.floor)}, and its coverage is ${f(pooledPm.clauses.coverage_90.value)}. The residual learner is ${residualPm.verdict_label.en}${residualGeo ? `: it scores ${f(residualGeo.score)} against ${f(residualGeo.best_family_score)} for ${label(residualGeo.best_family_arm)}` : ''}.`}
+                </li>
+              ) : null}
             </ul>
           </Callout>
         ) : null}
@@ -258,6 +301,24 @@ function TechnicalView() {
           <Cite id="huan2025" />
         </Callout>
       </DocSection>
+      {manuscripts().length ? (
+        <div className="fr-manuscripts" data-block="manuscripts">
+          <h3>{es ? 'Manuscritos' : 'Manuscripts'}</h3>
+          <p>
+            {es
+              ? 'El informe técnico y el manuscrito de los métodos que propone este producto están publicados en Zenodo, versionados con sus lanzamientos; cada título lleva a su registro de concepto, que siempre resuelve a la versión vigente. Los títulos son los de la publicación y van en inglés.'
+              : 'The technical report and the manuscript of the methods this product proposes are published on Zenodo, versioned with its releases; each title links to its concept record, which always resolves to the current version. The titles are the publication titles.'}
+          </p>
+          <ul className="fr-list">
+            {manuscripts().map((m) => (
+              <li key={m.doi}>
+                <a href={m.url} lang="en" rel="noopener noreferrer">{m.title}</a>{' '}
+                <span className="fr-fine">({m.doi})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </>
   );
 }

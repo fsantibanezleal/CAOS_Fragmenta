@@ -144,6 +144,41 @@ const SHARED_CITATIONS: Citation[] = [
       'Statistical Society, Series B 69:369-390. Resampling clusters, here campaigns, rather than rows.',
     doi: '10.1111/j.1467-9868.2007.00593.x',
   },
+  {
+    id: 'gao2018',
+    label: 'Gao et al. 2018',
+    citation:
+      'Gao, Karbasi, Hasanipanah, Zhang and Guo (2018). Developing GPR model for forecasting the rock fragmentation in ' +
+      'surface mines. Engineering with Computers 34:339-345. Gaussian process regression on blast fragmentation, five ' +
+      'kernels compared; the split the source used is not stated on the pages held for this work.',
+    doi: '10.1007/s00366-017-0544-8',
+  },
+  {
+    id: 'gelman2006',
+    label: 'Gelman 2006',
+    citation:
+      'Gelman, A. (2006). Prior distributions for variance parameters in hierarchical models (comment on article by ' +
+      'Browne and Draper). Bayesian Analysis 1:515-534. The weakly informative half-normal prior for a between-group ' +
+      'spread with few groups.',
+    doi: '10.1214/06-BA117A',
+  },
+  {
+    id: 'gneiting2007',
+    label: 'Gneiting and Raftery 2007',
+    citation:
+      'Gneiting, T. and Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. Journal of ' +
+      'the American Statistical Association 102:359-378. The continuous ranked probability score and the coverage of a ' +
+      'predictive interval.',
+    doi: '10.1198/016214506000001437',
+  },
+  {
+    id: 'friedman2001',
+    label: 'Friedman 2001',
+    citation:
+      'Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. The Annals of Statistics ' +
+      '29:1189-1232. Gradient boosting, the base of the monotone histogram boosting correction and of the quantile model.',
+    doi: '10.1214/aos/1013203451',
+  },
 ];
 
 /** Every citation the shell resolves a `<Cite>` or a `<Refs>` against: the shared sources, then each page's own. */

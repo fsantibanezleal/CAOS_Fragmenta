@@ -32,7 +32,7 @@ r2_identity = 1 - np.sum((y - pooled) ** 2) / np.sum((y - y.mean()) ** 2)
 ```
 
 Use `GroupKFold` when there are many groups. Scoring the pooled predictions once, rather than averaging
-per-fold scores, weights each row equally and avoids a per-fold $R^2$ on a few rows of one group.
+per-fold scores, weights each row equally and avoids a per-fold $`R^2`$ on a few rows of one group.
 
 ## 3. Report the spread of a random split, not one draw
 

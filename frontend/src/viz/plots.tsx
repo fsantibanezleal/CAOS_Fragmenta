@@ -88,7 +88,15 @@ export interface SizeCurvesProps {
   height: number | 'fill';
 }
 
-const sizeText = (sizeM: number) => (sizeM < 0.1 ? `${num(sizeM * 1000, 1)} mm` : `${num(sizeM * 100, 1)} cm`);
+/**
+ * A size with enough digits that two neighbouring points of the 241-point log grid read differently (a keyboard step on the
+ * curve must change the readout): three decimals under a millimetre, two under ten, one above.
+ */
+const sizeText = (sizeM: number) => {
+  const mm = sizeM * 1000;
+  if (sizeM >= 0.1) return `${num(sizeM * 100, 1)} cm`;
+  return `${num(mm, mm < 1 ? 3 : mm < 10 ? 2 : 1)} mm`;
+};
 
 /**
  * Cumulative percent passing against size, on a log x axis (in millimetres, so the decades read 0.1, 1, 10 ... 1,000).

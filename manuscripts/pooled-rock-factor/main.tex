@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\newcommand{\doctype}{Preprint}
+\newcommand{\docversion}{v0.01}
+\newcommand{\docdate}{7 December 2026}
+\newcommand{\versiondoi}{10.5281/zenodo.24945944}
+\newcommand{\conceptdoi}{10.5281/zenodo.24945943}
+\newcommand{\docrepo}{github.com/fsantibanezleal/CAOS\_Fragmenta}
+\newcommand{\docscope}{problem \texttt{fragmenta}: site-level prediction of mean fragment size}
+\newcommand{\shorttitle}{Partially pooled rock factor}
+\usepackage[numbers,sort&compress]{natbib}
+\input{../shared/base.tex}
+\input{generated/numbers.tex}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\belowcaptionskip}{6pt}
+\graphicspath{{figures/}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.6}\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{5}
+\newsavebox{\fitbox}
+\newcommand{\fittable}[1]{\sbox{\fitbox}{#1}\ifdim\wd\fitbox>\textwidth\resizebox{\textwidth}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf{1}}
+\title{Partial pooling of the rock factor and a site-centred residual learner for blast fragmentation at an unseen mine: nominal interval coverage over blasts, uneven across sites, a k-shot curve and two refuted transfer hypotheses}
+\author{Felipe Santib\'a\~nez-Leal\,\orcidlink{0000-0002-0150-3246}}
+\date{\docdate}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\headerblock
+\input{sections/00-abstract.tex}
+\input{sections/01-introduction.tex}
+\input{sections/02-related.tex}
+\input{sections/03-problem.tex}
+\input{sections/04-pooled.tex}
+\input{sections/05-residual.tex}
+\input{sections/06-theory.tex}
+\input{sections/07-design.tex}
+\input{sections/08-results.tex}
+\input{sections/09-ablation.tex}
+\input{sections/10-discussion.tex}
+\input{sections/11-limitations.tex}
+\input{sections/12-reproducibility.tex}
+\input{sections/13-conclusions.tex}
+\bibliographystyle{plainnat}
+\bibliography{pooled-rock-factor-references}
+\end{document}

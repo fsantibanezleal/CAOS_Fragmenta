@@ -1,0 +1,38 @@
+\subsection{Controls: the null predictor, the oracle and the guard cases}\label{sec:controls}
+A score has no meaning without the two numbers that bound it, so the ladder carries two controls that are not predictors of a blast: a null predictor that cannot use the inputs, and an oracle that returns the measurement.
+Four cases of the bake add a refusal, a stamp or a recovery check where a plausible number could otherwise reach a screen with nothing behind it.
+
+\paragraph{The null predictor.}
+The null predicts the arithmetic mean of the measured sizes of the training rows of each split for every blast:
+\begin{equation}\label{eq:null}
+\hat x_{50}^{\mathrm{null}} = \frac{1}{|\mathrm{train}|}\sum_{i\in\mathrm{train}}x_{50,i},
+\end{equation}
+which is the comparison every other arm is measured against.
+On the 12-blast hold-out published with the neural network its root-mean-square error is \hoNullRmse{} m, against \hoClassRmse{} m for the Kuznetsov column printed in the same paper.
+Its score under a protocol can be negative, because the training mean differs from the mean of the held-out rows: under whole-site hold-out the null scores \lsoNull{} on every blast, since the held-out site has a mean that the other sites do not predict.
+A method must therefore beat the null by a margin, and the hash-pinned acceptance criterion of Section~\ref{sec:protocol-criterion} states the margin.
+
+\paragraph{The oracle.}
+The oracle returns the measurement, $\hat x_{50}^{\mathrm{oracle}} = x_{50}$, and abstains on a blast with no measured size.
+It is the ceiling of every protocol and a check of the harness: an oracle that does not score exactly 1 under every protocol means that the scoring code is broken and not that a model is wrong.
+The benchmark reports \lsoOracle{} for the oracle under whole-site hold-out.
+
+\paragraph{The guard cases.}
+Four cases of the bake exercise refusals and stamps:
+\begin{equation}\label{eq:guard}
+\text{refuse}\ \text{when}\quad T > H\quad\text{or}\quad V\ \text{is undefined},\qquad \text{stamp}\ \text{when}\quad E\notin[E_{\min},E_{\max}] .
+\end{equation}
+The first condition of Equation~\ref{eq:guard} refuses a design whose stemming $T$ exceeds the bench height $H$ and so leaves no charge column: a power law in seven ratios has no term that knows the stemming has taken the whole hole and would return a number, so the guard sits at the design level, before any model runs, and a test asserts that every arm refused every design (the uniformity index of such a design is exactly zero because it is linear in the charge length).
+The second condition refuses on a missing absolute pattern: the six Miami blasts publish no hole diameter and no dimension of any kind, nothing fixes the scale, every arm that needs a rock volume and a charge mass abstains there with a reason that names what is missing, and the ratio-only arms still answer.
+The third stamps a prediction whose modulus lies outside the envelope of the training corpus: five granite production blasts at a mine in north-east China~\cite{sui2025} have a modulus of \fieldE{} GPa against a corpus minimum of 9.57 GPa, on the input that both 2025 studies rank first, and every prediction on them carries an extrapolation stamp.
+The control counts the stamps on the predictions themselves and not a flag on the case, because the stamp that reaches the reader is what matters.
+A fourth case, the positive control, generates truth from a known model that the same model must recover, with a recovery error of zero; it tests the apparatus and says nothing about blasting.
+
+\paragraph{What the controls do not show.}
+None of the controls says that a model is right.
+The geometry control does not show that the reconstruction is correct, and the fifteen dimensional constraints of Section~\ref{sec:data-geometry} do.
+The degenerate control does not show that the models are calibrated, and the benchmark measures that and its answer is mostly negative.
+The extrapolation stamp does not make a prediction outside the envelope accurate, and it only tells the reader that the prediction is an extrapolation.
+Each control closes one route by which a number with nothing behind it could be shown, and Section~\ref{sec:validation} reports the counts of the committed artifacts.
+A passing control is therefore a statement about the plumbing of the system, and the accuracy of any prediction remains the subject of the benchmark of Section~\ref{sec:results}.
+

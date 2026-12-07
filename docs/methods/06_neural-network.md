@@ -10,7 +10,7 @@ weights.
 
 The 2012 paper specifies the network completely:
 
-- seven inputs, one hidden layer of $N$ logistic units, one linear output; the single hidden layer is
+- seven inputs, one hidden layer of $`N`$ logistic units, one linear output; the single hidden layer is
   justified with Cybenko's universal-approximation result (Cybenko 1989);
 - trained separately on each stiffness group, on that group's rows only, with the group chosen by the
   router of [methods/05](05_router-and-regressions.md);
@@ -22,12 +22,12 @@ The 2012 paper specifies the network completely:
 - published optima: 9 hidden units for the high-modulus group and 7 for the low-modulus group, which
   are the widths this product uses.
 
-The forward pass, with $\sigma$ the logistic function:
+The forward pass, with $`\sigma`$ the logistic function:
 
-$$
+```math
 \hat y = \sum_{j=1}^{N} w^{(2)}_j\,\sigma\!\left(\sum_{i=1}^{7} w^{(1)}_{ij} z_i + b^{(1)}_j\right) + b^{(2)},
 \qquad z_i = \frac{x_i - x_i^{\min}}{x_i^{\max} - x_i^{\min}}
-$$
+```
 
 ![The published network](../assets/fig-the-published-network.svg)
 
@@ -37,11 +37,11 @@ No mainstream Python library ships Levenberg-Marquardt for neural networks, and 
 would not be the published method, so the engine implements it in numpy. Each step solves a damped
 Gauss-Newton system:
 
-$$
+```math
 \left(J^{\top}J + \lambda I\right)\delta = -J^{\top} r
-$$
+```
 
-with $J$ the Jacobian of the residuals $r$ with respect to the weights. The damping $\lambda$ rises
+with $`J`$ the Jacobian of the residuals $`r`$ with respect to the weights. The damping $`\lambda`$ rises
 when a step increases the loss (the step moves toward gradient descent) and falls when it decreases it
 (toward Gauss-Newton) (Marquardt 1963). The Jacobian is hand-derived and the engine's tests check it
 against a central finite difference to better than 1e-7. The seed is drawn before any training, so a

@@ -18,6 +18,7 @@ import { MemoryRouter } from 'react-router';
 
 import { CITATIONS } from '../src/data/citations';
 import { IntroductionPage } from '../src/pages/Introduction';
+import type { BenchmarkArtifact } from '../src/lib/contract.types';
 
 const frontend = join(import.meta.dirname, '..');
 const executive = JSON.parse(readFileSync(join(frontend, '..', 'content', 'executive.json'), 'utf8'));
@@ -27,11 +28,11 @@ type Lang = 'en' | 'es';
 const LANGS: Lang[] = ['en', 'es'];
 const AREAS = ['problem', 'principles', 'math', 'pipeline', 'honesty'] as const;
 
-function render(lang: Lang, initial?: 'executive' | 'technical'): string {
+function render(lang: Lang, initial?: 'executive' | 'technical', benchmark?: BenchmarkArtifact): string {
   // renderToString reads the store's initial state (the server snapshot), so the language is set on it as well as on the live state.
   useLangStore.getInitialState().lang = lang;
   useLangStore.setState({ lang });
-  const page = createElement(IntroductionPage, { data: executive, base: '/', initial });
+  const page = createElement(IntroductionPage, { data: executive, base: '/', initial, benchmark });
   return renderToString(
     createElement(CitationsProvider, { items: CITATIONS, children: createElement(MemoryRouter, { children: page }) }),
   );
@@ -73,7 +74,7 @@ for (const lang of LANGS) {
     assert.deepEqual(labels.slice(0, 2), lang === 'en' ? ['Executive', 'Technical'] : ['Ejecutiva', 'Técnica']);
     assert.ok(html.indexOf('data-executive-view') > 0);
     assert.match(html, /data-executive-valid="true"/);
-    assert.match(html, /data-executive-schema="2\.0\.0"/);
+    assert.match(html, /data-executive-schema="2\.1\.0"/);
     assert.ok(text(html).includes(executive.title[lang]), 'the executive title is on the page');
   });
 
@@ -128,4 +129,62 @@ test('every id the page cites inline, and every id its sections list, is defined
 test('the page reads its numbers through lib/facts and writes no em-dash, no toFixed and no reading column of its own', () => {
   assert.match(source, /lib\/facts/);
   assert.doesNotMatch(source, /toFixed|\u2014|max-width|maxWidth/);
+});
+
+// ---------------------------------------------------------------------------------------------------- engine 0.5.0
+
+const committed = JSON.parse(readFileSync(join(frontend, '..', 'data', 'derived', 'benchmark.json'), 'utf8')) as BenchmarkArtifact;
+const nf = (v: number, d: number, lang: Lang) => (lang === 'es' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+
+for (const lang of LANGS) {
+  test(`${lang}: the technical view states the measured coverage, the two verdicts and the reading of the criterion, from the artifact`, () => {
+    const t = text(render(lang, 'technical', committed));
+    const pm = committed.verdict.proposed_methods!;
+    const pooled = pm['pooled-rock-factor'] as { clauses: { k0_score: { value: number } }; verdict_label: Record<Lang, string> };
+    assert.ok(t.includes(nf(pooled.clauses.k0_score.value, 3, lang)), 'the k0 score of the pooled factor');
+    assert.ok(t.includes(pooled.verdict_label[lang]), 'its verdict label');
+    const residual = pm['site-centred-residual'] as { verdict_label: Record<Lang, string> };
+    assert.ok(t.includes(residual.verdict_label[lang]), 'the residual verdict label');
+    const gp = committed.protocols['leave-one-site-out'].arms['gaussian-process'] as { supports: { geometry: { distribution: { coverage_90: number } } } };
+    assert.ok(t.includes(nf(gp.supports.geometry.distribution.coverage_90, 3, lang)), 'the Gaussian process coverage');
+    const m = committed.verdict.supports.all.null_pearson_r!;
+    assert.ok(t.includes(nf(m, 2, lang)), 'the null correlation behind the criterion reading');
+    assert.ok(!/NaN|undefined|not available|no disponible/.test(t), 'every figure resolved');
+  });
+}
+
+test('a planted wrong coverage is not on the page, and the page without the benchmark says nothing about the methods', () => {
+  const t = text(render('en', 'technical', committed));
+  assert.ok(!t.includes('0.123'));
+  const bare = text(render('en', 'technical', null as unknown as BenchmarkArtifact));
+  assert.ok(!/Gaussian process covers/.test(bare));
+});
+
+// ---------------------------------------------------------------------------------------------------- the manuscripts block
+
+import { manuscriptsOf } from '../src/data/manuscripts';
+
+const productJson = JSON.parse(readFileSync(join(frontend, '..', 'product.json'), 'utf8')) as { manuscripts: { kind: string; title: string; concept_doi?: string }[] };
+
+for (const lang of LANGS) {
+  test(`${lang}: every product.json manuscript with a concept DOI renders as a link to its DOI, titled as published`, () => {
+    // The build writes this global from product.json (vite.config.ts); the test does the same, through the same function.
+    (globalThis as Record<string, unknown>).__MANUSCRIPTS__ = manuscriptsOf(productJson.manuscripts);
+    const html = render(lang, 'technical', committed);
+    const listed = productJson.manuscripts.filter((m) => m.concept_doi);
+    assert.ok(listed.length >= 2, 'the technical report and the manuscript are declared');
+    for (const m of listed) {
+      const link = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].find((a) => a[1] === `https://doi.org/${m.concept_doi}`);
+      assert.ok(link, `${lang}: a link to https://doi.org/${m.concept_doi}`);
+      assert.equal(text(link[2]), m.title, `${lang}: the link text is the publication title, in English`);
+    }
+  });
+}
+
+test('a manuscript without a concept DOI is not linked, and the block holds no typed title or DOI', () => {
+  assert.doesNotMatch(source, /10\.5281/, 'the page reads the DOIs from product.json through data/manuscripts');
+  const module = readFileSync(join(frontend, 'src', 'data', 'manuscripts.ts'), 'utf8');
+  assert.match(module, /concept_doi/);
+  assert.match(readFileSync(join(frontend, 'vite.config.ts'), 'utf8'), /__MANUSCRIPTS__: JSON\.stringify\(manuscriptsOf\(product\.manuscripts\)\)/);
+  assert.deepEqual(manuscriptsOf([{ kind: 'a', title: 'x' }, { kind: 'b', title: 'y', concept_doi: '10.1/2' }]).map((m) => m.url), ['https://doi.org/10.1/2']);
 });

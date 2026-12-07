@@ -2,6 +2,69 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.11.000] - 2026-12-07
+
+The engine `blastfrag` 0.5 (0.5.1), with this product's own methods for a mine it has not seen: a partially pooled rock factor and a site-centred residual learner, each judged by the criterion it declared before the bake, and both refuted on it; two published interval methods (a Gaussian process and quantile gradient boosting) beside them. The app on the shared shell 0.26.4 and the product template 0.15.017, with a guided story. The notebooks to the content bar. The technical report and a manuscript on the pooled rock factor, published on Zenodo. No number of an arm of 0.10.001 moved: `scripts/compare_committed_numbers.py v0.10.001` lists only added paths, version stamps and the verdict fields the two interval methods change.
+
+### Base
+
+- Moved the shared shell from 0.18.0 to 0.26.4, pinned exactly, and adapted the app to its API (executive schema 2.1.0, single react-router, build identity from `build.json`, per-route static pages from `materialize-routes`).
+- Took the product template to 0.15.017: the guards (SDD, base integrity, content standards, template residue, deploy place, doc paths, CI budget, readiness, manuscripts and manuscript depth), the gate runner, the story-mode check and the static server, verbatim.
+- Added a guided story of four steps on the real Murgul campaign (`/story/measure`, `/story/predict`, `/story/distribute`, `/story/decide`): each step has a numeric headline, three sourced callouts anchored on the drawing, a docked panel linked to the scene and one shared cursor with play and pause.
+- Added the Visualization catalog (V1 to V6) and the tiered Method ladder (M-1 to M-5 and BS-1 to BS-5) to the SDD, and declared `showcase.story_routes` in `product.json`.
+- Added `data-pipeline/requirements.txt`, which includes the root pipeline pins, and `scripts/.template_residue_allow`.
+- Removed the product's own 404 page script: the base writes the per-route pages and the 404 page at build time.
+- No measured number changed: `data/derived` and `frontend/public/data` are those of v0.10.001.
+
+### Engine and bake
+
+- Moved the engine from blastfrag 0.4.0 to 0.5.1, pinned exactly in `requirements-precompute.txt`, `notebooks/requirements.txt` and every notebook. 0.5.1 fixes the portable reader of quantile boosting, which compared 64-bit inputs where scikit-learn compares 32-bit ones (4 of 3,828 fixtures of the four new arms went the other way at a split, the largest by 2.2 percent); the fixture test now holds every arm, quantile boosting included, to its fixtures exactly.
+- Added four arms to the bake, the case artifacts, the models files and the benchmark: `pooled-rock-factor` and `site-centred-residual` (this product's proposed methods, each judged by its own declared criterion, both refuted) and `gaussian-process` and `quantile-boosting` (two published interval methods).
+- Added to the benchmark the 90 percent intervals and the distribution scores of the interval arms, the k-shot curve, the prior sweep, the posterior predictive check, the twin-excluded protocol, each site's pooled rock factor and the verdicts of both proposed methods, in English and Spanish. Contracts: benchmark 2.1.0, case artifact 2.1.0 and models file 1.1.0, all additive (every new field is optional and the schema constants are unchanged).
+- Added the units gate (`data-pipeline/pipeline/core/units_gate.py`): the bake stops, writing nothing, on a size or a bound of an interval outside the observable range, and the artifact check repeats it over the shipped files.
+- Added `scripts/compare_committed_numbers.py`, which lists every path of the committed numbers that differs between two revisions.
+- Added the method pages 13 to 16, the results page 07 and the engine 0.5.0 feature folder of the SDD (ladder rows M-6 and M-7, BS-1, BS-2 and NC-1).
+
+### App
+
+- Methodology: six topics, with the Gaussian process, quantile gradient boosting, the partially pooled rock factor and the site-centred residual learner each by name, with equations, algorithms, references and views run by the browser engine on the committed models.
+- Experiments: the k-shot curve of the pooled rock factor in "A site it has not seen" (score band per k and the model's own error curve, with the sites absent at a k named), a new "Intervals" topic (coverage, width, prior sweep, posterior predictive check) and the pooled site factors with their intervals in "By site".
+- Benchmark: the verdicts of the two proposed methods against their declared criteria, a 90 percent coverage column on the four arms, and live re-scoring of the four new kinds in the browser at a relative 1e-12 for points and intervals.
+- Workbench: the four arms answer on a changed design with their 90 percent band; the factor arms map the factor and its interval through the Kuznetsov size, and the residual learner and the two geometry methods say why they abstain.
+- Introduction and story read the measured result of the four methods from the artifacts; the verdict sentence follows `depends_on_support` instead of a fixed claim.
+- Tests: the consumer parity test names the engine 0.5.0 maps, and every new view is tested on a committed value and on a planted wrong one.
+- Introduction: a "Manuscripts" block links the technical report and the pooled rock factor manuscript by title and concept DOI, read from `product.json` at build time without its method ids.
+
+### Notebooks
+
+- Notebooks: every equation is display mathematics with its symbols defined; level 2 and above carry a sensitivity section and an own-data section computed with `blastfrag`, and every notebook reaches the source, word and figure floors (English and Spanish).
+- Notebooks: the published-network notebook is retitled as a lesson (how the network behaves) and gains the Marquardt and Cybenko sources.
+- Notebooks: a level 3 notebook on the published claims about the curve forms (topic 03), and `caos.methods` on the level 3 notebooks, so that every published method of the ladder is run by one.
+- Notebooks: `notebooks/coverage.json` maps every method, contract, stage and package to the notebooks that teach them; the portable-document notebook gains a section on the readiness document and the API routes.
+- Docs: the mathematics of 13 pages is written as fenced `math` blocks and backtick inline math, so GitHub renders it as written.
+- Moved the notebooks to blastfrag 0.5.0 (the pin in every notebook, `notebooks/README.md` and both tree indexes) and re-executed all of them in place; the numbers are unchanged except the model-file digests and the engine stamp of the portable-model notebook, which follow the re-bake, and floating-point noise of the order of 1e-15 in the reproduction checks.
+- Kept the earlier numbers of the notebooks that list the default predictors (01-03, 04-04, 05-01, 05-02) by filtering the four new predictors out of the list they run, since the new predictors have their own notebooks.
+- Added the level 3 pair `05-learned-arms/04-two-published-predictors-that-give-an-interval` on the Gaussian process and quantile boosting: kernel choice by grouped cross-validation, the three quantile levels and the coverage of their 90 percent intervals at a campaign they have not seen.
+- Added the topic `07-learning-at-a-new-mine` with four pairs: a level 1 campaign level and a new mine, a level 2 step-by-step pooled rock factor, and two level 4 pairs on the pooled rock factor (the declared criterion, the closed-form floor, the k-shot curve, the verdict refuted on its first clause) and on the site-centred residual learner (the verdict refuted, with its interval), each taught as a negative result with the verdict in its own text.
+- Re-levelled four notebooks whose method is no longer one of the product's own claims: `01-the-data/03` to level 2, `06-design-response/03` to level 2, `02-kuznetsov-prediction/04` and `04-benchmark-protocol/04` to level 3, with their Evidence sections and beyond metadata removed.
+- Updated `notebooks/coverage.json` (M-6 and M-7 to the interval notebook, BS-1 and BS-2 to topic 07, the retired method ids removed) and the two tree indexes (topic 07 with its reason for no level 3, the product's own methods table).
+
+### Manuscripts
+
+- Regenerated the pooled rock factor manuscript from the committed bake of blastfrag 0.5.0 (benchmark digest beginning ca3a4eeac3c0): the evaluation-protocol section now carries the interval metrics, the k-shot sampling scheme and the stored criteria with their clauses, the result numbers are read from the benchmark, and the ablation was rerun on 0.5.0.
+- Aligned the pooled manuscript title with `product.json` and removed wording the voice check refuses.
+- Extended the technical report to the four new arms: the Gaussian process, quantile boosting and a section presenting the pooled rock factor and the site-centred residual learner with the clause, value and threshold of each outcome (both refuted on their stored criteria).
+- Rebuilt the technical report tables and figures from the benchmark for four more arms, with new generated macros for every number that was typed before; claims that the bake could not support (timings, byte counts, fixture counts, per-site rankings) were generated or removed.
+- Updated `manuscripts/technical-report/coverage.json` to the ladder ids M-1 to M-7, BS-1, BS-2 and NC-1 and dropped the retired ids.
+- Both manuscripts regenerate byte for byte over two runs of `make_tables.py` and `make_figures.py`; the depth, voice and internal-name checks pass.
+- Fixed the findings of the independent review of 2026-12-07 in both manuscripts: ranges of the published learned arms generated from the bake, the log-error and interval-coverage statements corrected, the transferred line stated as different from the tau = 0 case, per-site coverage added to the posterior predictive table, the prior-sweep draw count stated, the residual criterion's blind spot for a significant loss disclosed, seven method algorithms added to the technical report, and its bibliography now prints the DOI and URL of every entry.
+- Published both on Zenodo: the technical report v0.11.000 (DOI 10.5281/zenodo.24945935, concept 10.5281/zenodo.24945934) and the pooled rock factor manuscript v0.01 (DOI 10.5281/zenodo.24945944, concept 10.5281/zenodo.24945943); each PDF prints its DOI and version; `product.json` and the README carry the concept DOIs.
+
+### Fixed
+
+- `scripts/check_guards.py` lets a PDF figure under `manuscripts/<name>/figures/` through only when that manuscript's `scripts/make_figures.py` generates it; any other tracked PDF still fails.
+- The old-schema test of the view guard derives the older version from the installed shell's schema, so it keeps planting a version the shell refuses.
+
 ## [0.10.001] - 2026-11-11
 
 The internal method-tier names out of the app, the notebooks and the README; each method by its name; the tier-name gate in CI. No number changed.

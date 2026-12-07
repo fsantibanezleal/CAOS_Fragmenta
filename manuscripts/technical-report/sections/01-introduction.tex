@@ -1,0 +1,39 @@
+\section{Introduction}\label{sec:introduction}
+\subsection{The problem and its context}\label{sec:intro-context}
+Blasting is the first stage of size reduction in mining, and what it produces is fed to every later stage.
+A suitable, uniform size distribution raises loader and excavator productivity through better diggability and fill factors, raises crusher and mill throughput and lowers the energy spent on size reduction, and a uniform distribution removes the need to re-blast oversize boulders~\cite{hudaverdi2010}; an efficient blast also saves what would be spent on secondary blasting and on the crushing and grinding that follow~\cite{amoako2022}.
+The cost sits in one department and the benefit in another.
+Drilling and blasting are reported at 12 to 15 percent of total mining costs~\cite{ausimm2008detonators}, while integrated programmes report concentrator throughput gains of about 5 to 20 percent at many operations~\cite{esen2007} and up to 15 percent in test blasts at one gold mine~\cite{cox2003}.
+Concentrators use 53.2 percent of the electricity of Chilean copper mining in 2023, their electricity per unit of fine copper rose by 113.9 percent between 2001 and 2023~\cite{cochilco2024energy}, and the same agency projects that the electricity of copper mining grows by 31.4 percent against 20.7 percent for production from 2023 to 2034~\cite{cochilco2024projection}.
+Falling ore grades make the pressure persistent: a global study reports a fall of the copper grade of about a quarter in ten years~\cite{calvo2016}.
+Mine and plant are run on separate budgets and indicators that often reduce each other's output~\cite{cebrian2014,scott2002}, so a mean fragment size predicted at the blast is an input to a decision that nobody prices in full.
+The people who face the question are the drill and blast engineer, who sets the pattern, the explosive and the timing for each blast; the mine superintendent, who delivers the muckpile to the crusher; and the concentrator manager, who needs the feed size ahead of time.
+
+\subsection{What a prediction is worth at an unseen mine}\label{sec:intro-question}
+The question of this report is narrower and it has a number in it: what is the prediction of a mean fragment size $x_{50}$ for a bench blast worth at a mine that the model was not fitted on.
+Closed-form energy laws descend from Kuznetsov~\cite{kuznetsov1973} and have been extended many times~\cite{ouchterlony2019}, and since 2012 a series of learned models has been fitted to the same 97 published blasts: a neural network published with its full specification~\cite{kulatilake2012}, support-vector regression~\cite{amoako2022}, forests, boosting and, in 2025, a stacked ensemble that reports 0.943 from one random 80/20 split~\cite{sui2025}.
+Rows from one site share a rock, a rig, an explosive and a measurement method, and one quarry supplies 22 of the 97 rows, so a random split leaves rows of the same site on both sides, and a model can score well by recognising the site and not by modelling the blast.
+The statistical literature recommends holding out whole groups for grouped data~\cite{roberts2017} and catalogues how leakage inflates reported performance~\cite{kapoor2023}.
+This report applies that recommendation to the published predictors of the corpus.
+
+\subsection{Contributions}\label{sec:intro-contributions}
+The report contributes the following, each stated with the section where it is measured.
+\begin{enumerate}
+\item A common protocol for the whole ladder of predictors on the same rows: repeated random splits, a deduplicated random split, and a pooled whole-site hold-out with a site-resampled interval and an acceptance criterion pinned by a hash, with every grouped score on two row sets (Section~\ref{sec:protocol}).
+\item A measurement that \betweenShare{} percent of the variance of $\ln x_{50}$ lies between sites and that the Young modulus takes one value per site, together with the gap between the random and the whole-site score of every arm (Sections~\ref{sec:data} and~\ref{sec:results}).
+\item A rock factor predicted from the modulus over the training sites only, which removes from the Kuznetsov law the constant that it otherwise reads from the held-out site (Section~\ref{sec:rockfactor}).
+\item Reproductions of the published predictors with their published settings, including the placement of published single-split figures among \nDraws{} reproduced draws, the seed-dependence of the published network, and five transcription defects of the corpus found by an integrity check (Sections~\ref{sec:data-defects} and~\ref{sec:results-published}).
+\item A recovery of the absolute geometry from the ratios and the source prose with fifteen dimensional checks, and a refusal discipline in which every cell is a number or a reason (Sections~\ref{sec:data-geometry} and~\ref{sec:controls}).
+\item Two methods proposed here and judged by criteria fixed in advance in the engine: a rock factor partially pooled across sites, with exact inference, a predictive distribution and a curve of the value of measured blasts (Section~\ref{sec:pooled-method}), and a monotone residual learner on inputs centred by site (Section~\ref{sec:residual-method}); both are refuted on their criteria and the clause, value and threshold are reported (Section~\ref{sec:results-proposed}).
+\item Two interval-returning learned arms added to the ladder, a Gaussian process with a kernel chosen by site-grouped validation and quantile gradient boosting (Sections~\ref{sec:gp} and~\ref{sec:quantile}), with the calibration of all four interval arms on the three protocols (Section~\ref{sec:results-intervals}).
+\item A system that replays the committed evidence, recomputes the closed forms and walks the exported learned models in the browser with tested parity (Section~\ref{sec:architecture}).
+\end{enumerate}
+
+\subsection{Structure of the report}\label{sec:intro-structure}
+Section~\ref{sec:problem} states the problem mathematically and Section~\ref{sec:notation} collects the notation.
+Section~\ref{sec:data} describes the data and the eight data contracts, Section~\ref{sec:architecture} the system, and Section~\ref{sec:methods} every method of the ladder by family.
+Section~\ref{sec:protocol} gives the experimental protocol and Section~\ref{sec:results} the results; Section~\ref{sec:validation} states how the results are known to be correct.
+Sections~\ref{sec:discussion} and~\ref{sec:limitations} interpret the results and bound them, Section~\ref{sec:reproducibility} lists the commands that regenerate every table and figure, and Section~\ref{sec:conclusions} concludes.
+The two appendices give the parameters of every method with their origin (Section~\ref{sec:app-parameters}) and the list of arms with the source of each and the statement of what it was fitted on (Section~\ref{sec:app-arms}).
+A reader who wants only the answer to the question of Section~\ref{sec:intro-question} can read the criterion in Section~\ref{sec:protocol-criterion}, its outcome in Section~\ref{sec:results-outcome} and the interpretation in Section~\ref{sec:discussion}; a reader who wants to reproduce a number starts from Section~\ref{sec:reproducibility}, and a reader who wants to reuse a document starts from the contracts of Section~\ref{sec:data}.
+

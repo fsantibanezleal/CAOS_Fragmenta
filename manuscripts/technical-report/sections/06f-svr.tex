@@ -1,0 +1,57 @@
+\subsection{Support-vector regression with two published parameterisations}\label{sec:svr}
+Two sources fit support-vector regression to this corpus and reach opposite conclusions about the kernel.
+The first searches 2700 combinations of four kernels and chooses a radial kernel with $C = 5.25$ and $\varepsilon = 0.04$, noting that radial models generalise better~\cite{amoako2022}.
+The second uses a polynomial kernel of degree 5 with $C = 1$ and reports it as the worst of its three single learners~\cite{sui2025}.
+Both are reproduced and kept separate as two arms, because averaging them would hide the disagreement.
+All other parameters take the defaults of the library that the engine calls.
+
+\paragraph{The model.}
+Support-vector regression~\cite{smola2004} expands the prediction over the support vectors $\mathbf{s}_i$ of the training rows with an epsilon-insensitive loss, on inputs standardised with the mean $\mu_j$ and the standard deviation $\sigma_j$ of the training rows of the split:
+\begin{equation}\label{eq:svr}
+\hat y(\mathbf z) = \sum_i \alpha_i\,K(\mathbf s_i,\mathbf z) + c,\qquad z_j = \frac{x_j-\mu_j}{\sigma_j}.
+\end{equation}
+The two kernels are
+\begin{equation}\label{eq:kernels}
+K_{\mathrm{rbf}}(\mathbf s,\mathbf z) = e^{-\gamma\,\lVert \mathbf s-\mathbf z\rVert^2},\qquad K_{\mathrm{poly}}(\mathbf s,\mathbf z) = \bigl(\gamma\,\mathbf s\!\cdot\!\mathbf z + c_0\bigr)^{5},
+\end{equation}
+where $\gamma$ is the kernel scale and $c_0$ the polynomial offset.
+The coefficients $\alpha_i$ and the offset $c$ solve the convex problem that penalises, with weight $C$, only the training residuals larger than $\varepsilon$:
+\begin{equation}\label{eq:eps-loss}
+\ell_{\varepsilon}(r) = \max\bigl(0,\ |r| - \varepsilon\bigr),\qquad \min_{\mathbf w,c}\ \tfrac12\lVert\mathbf w\rVert^2 + C\sum_{i}\ell_{\varepsilon}\bigl(y_i-\hat y(\mathbf z_i)\bigr),
+\end{equation}
+so a row inside the tube of half-width $\varepsilon$ around the fit costs nothing, and only the rows on or outside the tube become support vectors.
+The loss of Equation~\ref{eq:eps-loss} makes the fit robust to a few large residuals but gives it no mechanism for a site that lies outside the cloud of the training rows: a kernel machine returns to its offset $c$ away from the support vectors, in the radial case, and extrapolates a polynomial of degree 5, in the other.
+
+\paragraph{Why the two kernels part under whole-site hold-out.}
+The radial kernel decays with distance and so degrades gracefully when a site lies outside the training cloud, while the degree-5 polynomial grows without bound.
+The benchmark confirms both behaviours (Section~\ref{sec:results-outcome}): the radial arm scores \lsoSvrRbf{} and the polynomial arm \lsoSvrPoly{} under whole-site hold-out, and the polynomial kernel has the largest gap between the random-split score and the whole-site score of all arms, \gapSvrPoly{} (Table~\ref{tab:sensitivity}).
+The polynomial kernel also abstains most among the learned arms under whole-site hold-out, on \abstSvrPoly{} blasts against \abstSvrRbf{} for the radial kernel; the arms refuse a prediction outside the plausible size range of 0.001 to 3 m and carry the value in the reason.
+The two published parameterisations were selected on random splits of this corpus, which is the regime in which the radial kernel's advantage appears small and the polynomial kernel's failure is hidden.
+
+\paragraph{Placement of the published figure.}
+The source of the polynomial kernel reports one figure from one random 80/20 split, \pubPoly{}.
+Repeating that protocol \nDraws{} times places the figure among its draws: the median of the reproduced draws is \pubPolyMedian{}, and \pubPolyShare{} of \nDraws{} draws fall below the published figure.
+A single random split of 97 grouped rows has a wide spread, with a 5th to 95th percentile of \rndSvrPolyLo{} to \rndSvrPolyHi{} for this arm, so a figure from one split says little about the method until it is placed among repeats.
+
+\paragraph{Cost and export.}
+Training solves a quadratic program whose cost grows between quadratically and cubically with the number of rows, which is immaterial at 97 rows; a prediction costs one kernel evaluation per support vector.
+The radial kernel of each training scope is exported to the portable model files and the browser reproduces its predictions to a relative difference of $10^{-12}$.
+The polynomial kernel is not exported, because the live lane shows one kernel per family and the radial kernel is the better of the two under every protocol.
+
+Algorithm~\ref{alg:svr} states the fit of the two parameterisations, which differ only in the kernel and its constants.
+
+\begin{algorithm}[t]
+\caption{Support-vector regression, radial and polynomial parameterisations.}\label{alg:svr}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes; the variant (radial: $C=5.25$, $\varepsilon=0.04$; polynomial: degree $5$, $C=1$)
+\Ensure a fitted model; a prediction in metres or an abstention
+\If{there are fewer than ten measured rows} \State refuse to fit
+\EndIf
+\State standardise each input by the mean and the standard deviation of the training rows, with a unit divisor where the deviation is zero
+\State solve the convex problem of Equation~\ref{eq:eps-loss} with the kernel of the variant from Equation~\ref{eq:kernels}, the other parameters at the library defaults
+\State to predict, standardise the blast with the training moments and evaluate Equation~\ref{eq:svr}
+\If{the value lies outside the plausible size range of $0.001$ to $3$ m} \State abstain and carry the value in the reason
+\Else \State return the value
+\EndIf
+\end{algorithmic}
+\end{algorithm}

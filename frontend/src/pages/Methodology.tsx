@@ -28,8 +28,8 @@ export default function Methodology() {
       lede={
         <>
           {es
-            ? 'Diez predictores del tamaño medio en cuatro familias, cada uno transcrito de su fuente primaria con cada símbolo definido, junto con lo que este producto fija donde la fuente no dice nada, y dónde falla cada uno. Seis temas recorren las familias de métodos, y cómo se mide la varianza explicada '
-            : 'Ten predictors of the mean size in four families, each transcribed from its primary source with every symbol defined, together with what this product sets where the source is silent, and where each one fails. Six topics walk the method families, and how variance explained '}
+            ? 'Los predictores del tamaño medio, cada uno transcrito de su fuente primaria con cada símbolo definido, junto con lo que este producto fija donde la fuente no dice nada, dónde falla cada uno y los dos métodos que propone este producto, el factor de roca parcialmente agrupado y el aprendiz de residuo centrado por sitio. Seis temas recorren las familias de métodos, y cómo se mide la varianza explicada '
+            : 'The predictors of the mean size, each transcribed from its primary source with every symbol defined, together with what this product sets where the source is silent, where each one fails, and the two methods this product proposes, the partially pooled rock factor and the site-centred residual learner. Six topics walk the method families, and how variance explained '}
           <InlineMath tex="R^2_{\mathrm{id}}" />
           {es ? ' bajo tres protocolos, con intervalos por remuestreo de sitios, está en ' : ' is measured under three protocols, with site-resampled intervals, is on '}
           <Link to="/experiments">{es ? 'Experimentos' : 'Experiments'}</Link>.

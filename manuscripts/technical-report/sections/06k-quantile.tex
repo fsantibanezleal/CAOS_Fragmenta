@@ -1,0 +1,55 @@
+\subsection{Quantile gradient boosting at three levels}\label{sec:quantile}
+A quantile regression estimates a chosen quantile of the target given the inputs, with no assumption about the shape of the conditional distribution; two quantiles bound an interval and the middle one gives a point prediction~\cite{koenker1978}.
+Wang and colleagues build prediction intervals for blast fragmentation with a quantile gradient-boosted model, with a genetic algorithm tuning its settings~\cite{wang2026}.
+The arm of this report is the method and not their tuned model: it uses scikit-learn's gradient boosting with the quantile loss, in place of the LightGBM library of that study, so that the engine adds no dependency, and it fixes one small declared model instead of tuning one on ten sites.
+The target is $\ln x_{50}$ and the inputs are the seven standardised inputs of Section~\ref{sec:problem}, as for the Gaussian process of Section~\ref{sec:gp}.
+
+\paragraph{The loss and the model.}
+For a level $\alpha\in(0,1)$ the quantile, or pinball, loss of a prediction $f$ of a target $y$ is
+\begin{equation}\label{eq:pinball}
+\rho_\alpha(y-f)=\begin{cases}\alpha\,(y-f), & y\ge f,\\ (\alpha-1)\,(y-f), & y<f,\end{cases}
+\end{equation}
+which penalises an under-prediction with weight $\alpha$ and an over-prediction with weight $1-\alpha$.
+Its minimiser over constants is the $\alpha$-quantile of the target, and for $\alpha=0.5$ it is half the absolute error, whose minimiser is the median~\cite{koenker1978}.
+A boosted model of $M$ stages builds the prediction additively, $f_M(\mathbf z)=f_0+\nu\sum_{m=1}^{M}h_m(\mathbf z)$, where $\nu$ is the learning rate, $f_0$ the starting constant and each $h_m$ a regression tree fitted to the negative gradient of the loss at the current prediction~\cite{friedman2001}.
+For the pinball loss that negative gradient takes only two values, because the loss is piecewise linear,
+\begin{equation}\label{eq:pinball-gradient}
+-\frac{\partial\rho_\alpha(y_i-f)}{\partial f}\bigg|_{f=f_{m-1}(\mathbf z_i)}=\begin{cases}\alpha, & y_i> f_{m-1}(\mathbf z_i),\\ \alpha-1, & y_i\le f_{m-1}(\mathbf z_i),\end{cases}
+\end{equation}
+so that each tree is fitted to the signs of the residuals, weighted by the level, and the model moves its $\alpha$-quantile estimate up where fewer than a share $\alpha$ of the nearby targets lie below it and down where more do.
+One model is fitted per level, at $\alpha\in\{0.05,0.5,0.95\}$, with $M=150$ trees of depth $2$, learning rate $\nu=0.05$, a minimum of $5$ training blasts in a leaf and a fixed seed of zero, so that a refit on the same rows returns the same model.
+The small model is declared in the engine and is not tuned on the ten sites, so that no score of this work selected it.
+
+\paragraph{The interval and what it does not give.}
+The point prediction is $\exp f^{(0.5)}(\mathbf z)$, the exponential of the median model, and the 90 percent interval is spanned by the exponentials of the three predictions,
+\begin{equation}\label{eq:quantile-interval}
+[\ell,u]=\Bigl[\exp\min_{\alpha}f^{(\alpha)}(\mathbf z),\ \exp\max_{\alpha}f^{(\alpha)}(\mathbf z)\Bigr],
+\end{equation}
+which puts the three levels in order when the separately fitted models cross, so that the interval always holds its own point prediction.
+The three models are fitted independently and nothing forces them not to cross; the ordering is a repair that keeps the interval valid.
+Three quantiles are not a distribution function, so the arm carries an interval and no predictive distribution, and it has no continuous ranked probability score of the predictive law (Section~\ref{sec:protocol-metrics}); its interval is judged by its coverage and its mean log width alone.
+The arm is a conditional-quantile model and not a Bayesian one: its interval reflects the spread of the training targets around the fitted quantile, not the uncertainty of the fit, so away from the training rows it does not widen the way the process of Section~\ref{sec:gp} does.
+
+\paragraph{Complexity, parameters and implementation.}
+A fit costs three boosted models of $M$ trees of depth two on $n$ rows of seven inputs, that is of the order of $3\,M\,d\,n\log n$ operations with $d=7$ inputs scanned per split; a prediction walks $3M$ trees of depth two.
+The levels, the number of trees, the depth, the learning rate and the leaf size are constants of the engine's class \texttt{QuantileBoosting}, listed in Appendix~\ref{sec:app-parameters}; the module is \texttt{blastfrag.learned} of the engine \engineVersionShort{}.
+The arm abstains with a stated reason when fewer than ten measured blasts are available.
+Under whole-site hold-out on the \nGeom{} blasts with geometry the arm scores \qbScoreGeom{} with a site-resampled 95 percent interval from \qbGeomLo{} to \qbGeomHi{}, and its 90 percent interval covers \qbCov{} of the held-out blasts with a mean log width of \qbWidth{} (Section~\ref{sec:results-intervals}); the interval is the narrowest of the four arms that return one, and it covers less than the nominal 0.90.
+
+Algorithm~\ref{alg:quantile} states the fit and the interval of the quantile arm.
+
+\begin{algorithm}[t]
+\caption{Quantile gradient boosting: three models on the logarithm of the size.}\label{alg:quantile}
+\begin{algorithmic}[1]
+\Require training rows with measured sizes
+\Ensure three fitted models, one per level; a point and a 90 percent interval
+\If{there are fewer than ten measured rows} \State refuse to fit
+\EndIf
+\State standardise each input by the mean and the standard deviation of the training rows; take $y=\ln x_{50}$
+\For{each level $\alpha\in\{0.05,0.5,0.95\}$}
+  \State fit boosted trees under the pinball loss of Equation~\ref{eq:pinball}: $150$ trees of depth $2$, learning rate $0.05$, at least $5$ rows per leaf, seed $0$
+\EndFor
+\State to predict, evaluate the three models at the standardised blast; let $\ell$ and $u$ be the smallest and the largest of the three values and $m$ the median model
+\State return $e^{m}$ with the interval $[e^{\ell},e^{u}]$ (Equation~\ref{eq:quantile-interval}), so that crossed levels never exclude the point; no distribution is returned
+\end{algorithmic}
+\end{algorithm}

@@ -1,0 +1,15 @@
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Arm & Blasts answered & Mean prediction (m) & RMSE (m) & Bias (m) \\
+\midrule
+Kuznetsov, transferred rock factor & 5 & 0.164 & 0.021 & $-$0.013 \\
+published regression & 5 & 0.606 & 0.429 & +0.429 \\
+published network & 5 & 0.362 & 0.186 & +0.186 \\
+SVR, radial kernel & 5 & 0.086 & 0.093 & $-$0.091 \\
+random forest & 5 & 0.305 & 0.131 & +0.128 \\
+gradient boosting & 5 & 0.373 & 0.199 & +0.196 \\
+stacking ensemble & 5 & 0.374 & 0.200 & +0.198 \\
+null (training mean) & 5 & -- & 0.128 & +0.126 \\
+\bottomrule
+\end{tabular}

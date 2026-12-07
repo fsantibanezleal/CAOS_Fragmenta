@@ -15,9 +15,9 @@ The sentence the engine evaluates, verbatim:
 > halves are required: a margin over a null that is itself deeply negative is not skill, it is two
 > models failing by different amounts.
 
-$$
+```math
 \text{generalises} \iff R^2_{\mathrm{LOSO}}(\text{best learned}) > 0 \ \wedge\ R^2_{\mathrm{LOSO}}(\text{best learned}) - R^2_{\mathrm{LOSO}}(\text{null}) \ge 0.10
-$$
+```
 
 **Its history, as it happened.** It was first written before the first run as a margin over the null
 alone. That run produced a best learned arm at -0.034 against a null at -0.216, and the margin-only
@@ -50,7 +50,7 @@ score, and the criterion, is reported on both row sets:
 The current outcome on both:
 
 <!-- facts:verdict -->
-Over every blast (97), the best learned arm held out by site is gradient boosting at -0.034 (-2.23 to 0.42), and the criterion is not met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
+Over every blast (97), the best learned arm held out by site is quantile boosting at 0.049 (-1.45 to 0.49), and the criterion is met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
 <!-- /facts -->
 
 The six blasts that separate the two row sets are the Miami campaign, the finest fragments in the

@@ -1,0 +1,36 @@
+\section{Problem formulation}\label{sec:problem}
+\subsection{Inputs, output and estimand}\label{sec:problem-estimand}
+A blast $i$ is described by a vector of seven dimensionless or normalised inputs
+\begin{equation}\label{eq:inputs}
+\mathbf{z}_i = \Bigl(\tfrac{S}{B},\ \tfrac{H}{B},\ \tfrac{B}{D},\ \tfrac{T}{B},\ P_f,\ X_B,\ E\Bigr)_i ,
+\end{equation}
+where $S$, $B$, $H$ and $T$ are the spacing, burden, bench height and stemming in metres, $D$ is the hole diameter in millimetres, $P_f$ is the powder factor in kg\,m$^{-3}$, $X_B$ is the in-situ block size in metres and $E$ is the Young modulus of the rock in GPa; the first four entries and $B/D$ are ratios, and the units of the last three are as stated.
+The output is the measured mean fragment size $x_{50}$ in metres, the mesh size through which half of the mass passes.
+Each blast belongs to a site $s(i)$ among ten sites, and the corpus is $\mathcal{C} = \{(\mathbf{z}_i, x_{50,i}, s(i))\}_{i=1}^{97}$.
+A predictor is a function that maps a blast to a prediction $\hat x_{50}$ or to a refusal with a reason, fitted on a set of training rows $\mathcal{T}\subset\mathcal{C}$.
+The closed-form predictors also need the absolute pattern, which the corpus does not publish and which Section~\ref{sec:data-geometry} reconstructs.
+The quantity estimated in this report is the out-of-site performance of a predictor,
+\begin{equation}\label{eq:estimand}
+\theta(f) = \mathbb{E}_{s}\Bigl[\,\ell\bigl(f_{\mathcal{C}\setminus s},\ s\bigr)\Bigr],\qquad \ell(f,s) = \text{error of}\ f\ \text{on the blasts of site}\ s ,
+\end{equation}
+the expected error on a site that was not used to fit $f$, with the expectation over sites; the pooled whole-site score of Equation~\ref{eq:loso} estimates it with ten sites, and its site-resampled interval states how well ten sites determine it.
+It differs from the quantity that a random split estimates, which is the error on rows drawn from the sites that the model has already seen.
+
+\subsection{Assumptions and where each comes from}\label{sec:problem-assumptions}
+Six assumptions bound the formulation.
+First, the corpus is the published table without the five transcription defects of Section~\ref{sec:data-defects}, an assumption that the integrity check supports.
+Second, the target is the mean size measured by the method of the site, and the sites differ in method, so a site effect includes a measurement effect (Section~\ref{sec:limitations}).
+Third, every blast used ANFO, so the relative weight strength is 100 and the explosive is not a variable.
+Fourth, the subdrill is zero and the drilling deviation is zero because no source publishes them.
+Fifth, a predictor may use only the training rows of its split for everything that it fits, and what a source fitted on the whole corpus is flagged and reported as in-sample.
+Sixth, the plausible range of a mean size is 0.001 to 3 m, and a prediction outside it is refused with the value in the reason.
+The scope is exact for the data as published and for the geometry (arithmetic checked against the source prose), modelled for the rock factors, the curve shapes and the learned models, and absent for mechanistic simulation, non-ideal detonation, flyrock, vibration and downstream comminution.
+
+\subsection{Objective}\label{sec:problem-objective}
+The objective of the work is twofold.
+For a user, it is to state for each predictor the score that a prediction can be expected to reach at a mine that was not used to fit it, with the uncertainty that ten sites allow, and to refuse where no defensible number exists.
+For the field, it is to decide whether the learned predictors generalise across sites, by the criterion of Equation~\ref{eq:criterion}, which requires a positive score and a margin of at least 0.10 over the null, so that a better score under a random split cannot be read as transfer.
+The work does not claim a better predictor of mean size: its claim is about what an existing predictor, fitted or published, is worth under a stated validation, and about the conditions under which the application should say nothing.
+A second objective follows from the first, which is that every number the application shows can be traced to an artifact, a protocol and a seed, so that a reader can check the claim without trusting the report.
+The sections that follow state the data, the system and the methods that serve both objectives, then the protocol and the results that test them.
+

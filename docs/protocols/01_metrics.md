@@ -8,11 +8,11 @@ abstentions.
 
 ## 1. Variance explained about the identity line
 
-For measured sizes $y_i$ and predictions $\hat y_i$ over the scored rows:
+For measured sizes $`y_i`$ and predictions $`\hat y_i`$ over the scored rows:
 
-$$
+```math
 R^2_{\mathrm{id}} = 1 - \frac{\sum_i (y_i - \hat y_i)^2}{\sum_i (y_i - \bar y)^2}
-$$
+```
 
 It compares the predictions with the 1:1 line, so a bias (every prediction 5 cm high) or a wrong scale
 (predictions twice as spread as the measurements) lowers it. It is 1 for a perfect prediction, 0 for a
@@ -22,12 +22,12 @@ under that name.
 
 ## 2. The squared correlation
 
-$$
+```math
 r = \frac{\sum_i (y_i - \bar y)(\hat y_i - \bar{\hat y})}{\sqrt{\sum_i (y_i - \bar y)^2\,\sum_i (\hat y_i - \bar{\hat y})^2}}
-$$
+```
 
-The source papers report $r^2$ as "R2". It is invariant to any linear rescaling of the predictions, so
-a model that is consistently 30 percent high has the same $r^2$ as one that is right. The two
+The source papers report $`r^2`$ as "R2". It is invariant to any linear rescaling of the predictions, so
+a model that is consistently 30 percent high has the same $`r^2`$ as one that is right. The two
 statistics are carried on every score, side by side.
 
 **An example from the published hold-out.** The 2012 paper's printed classical column has a squared
@@ -37,10 +37,10 @@ as barely better than a constant, depending on which statistic is called "R2".
 
 ## 3. Errors in metres and percent
 
-$$
+```math
 \mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_i (y_i - \hat y_i)^2},\qquad
 \mathrm{MAPE} = \frac{100}{n}\sum_i \left|\frac{y_i - \hat y_i}{y_i}\right|
-$$
+```
 
 RMSE is reported per site in [results/04](../results/04_per-site.md), next to each campaign's mean
 measured size, because an error of 0.1 m means something different at Miami (mean 0.08 m) than at

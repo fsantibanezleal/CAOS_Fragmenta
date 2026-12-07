@@ -1,0 +1,91 @@
+\subsection{Rosin-Rammler size distribution on the Kuznetsov mean size}\label{sec:rosin}
+A crusher is specified against the size that 80 percent of the fragments pass, an oversize limit and a fines fraction, which are points on the curve away from the median.
+The mean size alone does not say how much of a muckpile is oversize or how much is fines; the shape of the curve does.
+The engine therefore builds a passing curve around the Kuznetsov mean size with three shapes.
+All three share that mean size, so for the mean size alone they are one predictor, and the benchmark of Section~\ref{sec:protocol} counts them once.
+
+\paragraph{Rosin-Rammler written on the mean size.}
+With the fraction passing a mesh of size $x$ written $P(x)$, the two-parameter form is set so that $x_{50}$ is the median rather than the characteristic size~\cite{amoako2022}:
+\begin{equation}\label{eq:rr}
+P(x) = 1 - \exp\!\left[-\ln 2\left(\frac{x}{x_{50}}\right)^{n}\right],\qquad x_p = x_{50}\left(\frac{-\ln(1-p)}{\ln 2}\right)^{1/n}.
+\end{equation}
+The constant $\ln 2 \approx 0.693$ makes half of the mass pass at $x_{50}$; the characteristic size, through which 63.2 percent passes, is $x_{50}/(\ln 2)^{1/n}$.
+The second part of Equation~\ref{eq:rr} gives any percentile in closed form, and in particular $P_{80} = x_{50}(\ln 5/\ln 2)^{1/n}$.
+The form follows from fixing the median: setting $P(x_{50}) = 1/2$ requires the exponent to equal $\ln 2$ at $x = x_{50}$, which fixes the scale, and solving $P(x_p) = p$ for $x_p$ gives the second part of the equation.
+The slope of the curve on a logarithmic size axis at the median is $\mathrm{d}P/\mathrm{d}\ln x = (n\ln 2)/2 \approx 0.347\,n$, so the index $n$ is the steepness of the curve at the median, and doubling it doubles that slope.
+The ratio of the sizes that 80 and 20 percent of the mass pass is $x_{80}/x_{20} = (\ln 5/\ln(5/4))^{1/n} \approx 7.2^{1/n}$, which is about 7.2 for $n = 1$ and about 2.7 for $n = 2$, the two ends of the usual range, so the index is also a direct statement of how wide a size band a crusher feed will contain.
+The engine evaluates this form at the Kuznetsov mean size of Section~\ref{sec:kuznetsov}, so the curve has no input of its own other than the index.
+The consequence for use is that every number the application reports from this curve, such as the size that 80 percent of the mass passes, inherits the error of the mean size and adds the uncertainty of the index, which no source in the corpus measures; the curve is a model of the distribution and not a measurement of it.
+
+
+
+\paragraph{Cunningham's uniformity index.}
+The index $n$ sets how tightly the curve gathers around its median.
+As printed in the source~\cite{amoako2022}, with the burden $B$ and spacing $S$ in metres, the hole diameter $d$ in millimetres, the standard deviation of drilling accuracy $W$ in metres, the bottom-charge and column-charge lengths $\mathrm{BCL}$ and $\mathrm{CCL}$, the charge length $L$ and the bench height $H$:
+\begin{equation}\label{eq:uniformity}
+n = \left(2.2 - 14\frac{B}{d}\right)\sqrt{\frac{1 + S/B}{2}}\left(1 - \frac{W}{B}\right)\left(\left|\frac{\mathrm{BCL}-\mathrm{CCL}}{L}\right| + 0.1\right)^{0.1}\frac{L}{H}.
+\end{equation}
+The index is multiplied by 1.1 for a staggered pattern.
+High values mean uniform sizing and low values a wide spread that carries both oversize and fines; the source gives the usual range as 0.7 to 2.
+Three decisions of the engine make Equation~\ref{eq:uniformity} computable on this corpus.
+The first concerns units: the burden is in metres and the diameter in millimetres, so $B/d$ is about 0.027 for a 4.5 m burden on a 165 mm hole and not the dimensionless burden-to-diameter ratio of 27.27 that the corpus tabulates for the same hole; read as that ratio, the leading factor becomes $2.2 - 382$ and the index falls to about $-380$, and a test asserts that the index lands in a physical band on every reconstructable blast.
+The second concerns the charge distribution: the corpus does not publish a split between bottom and column charge, a single continuous ANFO column has no such split, and the term reduces to $0.1^{0.1}\approx 0.794$ instead of an invented split.
+The third sets $W = 0$ because no source publishes the drilling deviation, and the subdrill is zero for the same reason, so $L = \max(H - T, 0)$.
+Where the index leaves its band the pattern is unusual and the equation is not broken: the blasts below the band have a charge column that is short relative to the bench because the stemming takes most of the hole, and the degenerate control of Section~\ref{sec:controls} has no charge column at all and an index of exactly zero.
+
+\subsection{Swebrec and the crush-zone composition}\label{sec:shapes}
+Two further shapes use the same mean size and differ from the Rosin-Rammler curve of Equation~\ref{eq:rr} only in how the fine and the coarse ends are drawn.
+
+\paragraph{Swebrec.}
+Ouchterlony's three-parameter function adds an explicit upper size $x_{\max}$ and an undulation exponent $b$ that shapes the fines branch~\cite{ouchterlony2005}:
+\begin{equation}\label{eq:swebrec}
+P(x) = \frac{1}{1 + \left[\dfrac{\ln(x_{\max}/x)}{\ln(x_{\max}/x_{50})}\right]^{b}},\qquad 0 < x < x_{\max}.
+\end{equation}
+Here $x_{50}$ is the Kuznetsov mean size, $x_{\max}$ is the larger of the burden and the spacing (a convention stated in the source), and $b = 2$ by default and user-adjustable because no published fit exists for this corpus.
+The function passes half of the mass at $x_{50}$ and all of it at $x_{\max}$.
+The source reports that it is more adaptable and predicts fines better; a bauxite-mine study of 24 blasts measured by image analysis found the two-parameter form closer to the measurement~\cite{babaeian2019}, so Swebrec is more adaptable in general and not better everywhere.
+The percentile of Equation~\ref{eq:swebrec} also has a closed form: with $r = ((1-p)/p)^{1/b}$ the percentile is $x_p = x_{\max}(x_{50}/x_{\max})^{r}$, which for the default $b = 2$ and $p = 0.8$ gives $x_{80} = \sqrt{x_{\max}x_{50}}$, the geometric mean of the upper size and the mean size.
+Two properties follow from the definition and are what the engine relies on: the function passes exactly half of the mass at $x_{50}$ because the logarithmic ratio there equals one, and it tends to zero as $x$ tends to zero because the logarithm grows without bound, so the fines branch has a finite undulation that the exponent $b$ controls.
+
+
+\paragraph{The crush-zone composition.}
+Two-component models separate two mechanisms: tensile fracturing produces the coarse fraction, and compressive-shear fracturing in the zone crushed around the hole produces the fines.
+A major shortfall of the Kuz-Ram model is the underestimation of fines~\cite{amoako2022}, and the composition addresses it.
+The engine composes two branches by mass: the coarse branch is the Rosin-Rammler curve above, the fines branch is a second Rosin-Rammler curve with its median at a crossover size $x_c$ and a lower uniformity $n_f$, and the fines branch carries exactly its stated mass fraction $w$:
+\begin{equation}\label{eq:crush}
+P(x) = w\,P_{\mathrm{RR}}(x;\,x_c,\,n_f) + (1-w)\,P_{\mathrm{RR}}(x;\,x_{50},\,n),\qquad 0\le w<1,\ x_c<x_{50},
+\end{equation}
+where $P_{\mathrm{RR}}(x;\,m,\,k) = 1 - \exp[-\ln 2\,(x/m)^k]$.
+A crossover at or above the mean size leaves no coarse branch to compose with, and the engine refuses it.
+The composition does not keep $x_{50}$ as its own median, which is a consequence of the construction and not a defect: at $x = x_{50}$ the composition passes $w\,P_{\mathrm{RR}}(x_{50};\,x_c,\,n_f) + (1-w)/2$, and because $x_{50} > x_c$ the first term exceeds $w/2$, so the composition passes more than half of the mass at $x_{50}$ and its median lies below it by an amount that grows with $w$.
+The three curves therefore share the parameter $x_{50}$ and not the median.
+A reader who needs a curve whose median is the Kuznetsov mean size reads the Rosin-Rammler curve of Equation~\ref{eq:rr}, and a reader who needs the extra fines of the compressive-shear zone reads the composition.
+
+The structure is sourced and its constants are not, because the 1999 proceedings that introduced them are not held; $x_c$, $n_f$ and $w$ are user parameters with starting values of 0.01 m, 0.8 and 0.05, and every curve reports that its constants are not published.
+Figure~\ref{fig:distributions} draws the three curves through one mean size for a blast at Murgul.
+A revision of the Kuz-Ram equations in 2005 for electronic delay detonators multiplies the mean size by a timing factor and a rock-factor correction and gives the index a timing-scatter factor; none of the four multipliers is printed in a source held for this work, so they default to one, and the timing factor is a scalar with no spatial structure.
+
+\paragraph{Where the shapes fail and what would validate them.}
+No dataset held for this work carries a measured passing curve, so no shape is validated here and every $P_{80}$ the application shows is a model output labelled as one.
+A validation needs blasts with both the design and a curve measured by sieving or by calibrated image analysis, and three-dimensional scanning of the muckpile~\cite{li2023} is a measurement channel that a future corpus could use.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{fig-distributions.pdf}
+\caption{Three passing curves through one mean size for blast Mg1 at Murgul: Rosin-Rammler with the Cunningham uniformity index, Swebrec and the crush-zone composition; the mean size is the Kuznetsov prediction and no curve is validated against a measured curve.}\label{fig:distributions}
+\end{figure}
+
+Algorithm~\ref{alg:shapes} states how a curve is evaluated from the mean size.
+
+\begin{algorithm}[t]
+\caption{Passing curve at a given percentile or size, for the three shapes.}\label{alg:shapes}
+\begin{algorithmic}[1]
+\Require the Kuznetsov mean size $x_{50}$ of a blast, its design, the shape, and a percentile $p$ or a size $x$
+\Ensure the size at $p$ or the mass passing at $x$, or an abstention with its reason
+\State if $x_{50}$ is not available, abstain with the reason of the Kuznetsov arm
+\If{the shape is Rosin-Rammler} \State compute $n$ from Equation~\ref{eq:uniformity} with the units of the section and evaluate Equation~\ref{eq:rr}
+\ElsIf{the shape is Swebrec} \State take $x_{\max}$ as the larger of burden and spacing, $b=2$ unless set, and evaluate Equation~\ref{eq:swebrec}
+\Else \State if the crossover size is not below $x_{50}$, refuse; otherwise compose the two Rosin-Rammler branches of Equation~\ref{eq:crush} by the fines mass fraction
+\EndIf
+\State report the curve as a model output carrying the provenance of its constants
+\end{algorithmic}
+\end{algorithm}

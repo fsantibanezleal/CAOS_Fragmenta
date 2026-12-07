@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark.schema.json",
   "title": "Benchmark",
-  "description": "Contract 2 (artifact), catalog row benchmark 2.0.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
+  "description": "Contract 2 (artifact), catalog row benchmark 2.1.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -332,6 +332,20 @@
               }
             }
           }
+        },
+        "proposed_methods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "pooled-rock-factor": {
+              "$ref": "#/$defs/pooledVerdict"
+            },
+            "site-centred-residual": {
+              "$ref": "#/$defs/residualVerdict"
+            }
+          },
+          "description": "The verdict of each of the two proposed methods on its own criterion, whatever it says (engine 0.5.0)."
         }
       }
     },
@@ -986,6 +1000,28 @@
         }
       },
       "description": "The published hold-out and field blasts, with what each source printed for them."
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "pooled_rock_factor": {
+          "$ref": "#/$defs/pooledExtension"
+        },
+        "site_centred_residual": {
+          "$ref": "#/$defs/residualExtension"
+        },
+        "twin_excluded": {
+          "$ref": "#/$defs/twinExcluded"
+        }
+      },
+      "description": "What the two proposed methods add beside the arms (engine 0.5.0); absent when the extensions were not run, in which case their verdicts say not evaluated."
+    },
+    "engine_schema": {
+      "type": "string",
+      "pattern": "^blastfrag\\.benchmark/v\\d+(\\.\\d+)?$",
+      "description": "The engine document this one was built from."
     }
   },
   "$defs": {
@@ -1183,6 +1219,15 @@
               }
             }
           }
+        },
+        "distribution_repeats": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/drawSummary"
+          }
+        },
+        "selection_counts": {
+          "$ref": "#/$defs/selectionCounts"
         }
       }
     },
@@ -1350,6 +1395,44 @@
               }
             }
           }
+        },
+        "intervals_90_m": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "fit_summaries": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/pooledFit"
+              },
+              {
+                "$ref": "#/$defs/residualFit"
+              },
+              {
+                "$ref": "#/$defs/kernelFit"
+              }
+            ]
+          }
+        },
+        "selection_counts": {
+          "$ref": "#/$defs/selectionCounts"
         }
       }
     },
@@ -1546,6 +1629,21 @@
         },
         "declared_not_published": {
           "type": "boolean"
+        },
+        "hyperparameter_grid_points": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "monotone_signs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "enum": [
+              -1,
+              0,
+              1
+            ]
+          }
         }
       }
     },
@@ -1673,6 +1771,32 @@
             "string",
             "null"
           ]
+        },
+        "rock_factor_pooled": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "median",
+            "low_90",
+            "high_90",
+            "basis"
+          ],
+          "properties": {
+            "median": {
+              "type": "number"
+            },
+            "low_90": {
+              "type": "number"
+            },
+            "high_90": {
+              "type": "number"
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "The site's rock factor under the partially pooled fit on every site: the posterior median and the 90 percent interval; basis says whether the site has its own posterior or sits on the population line."
         }
       }
     },
@@ -1706,6 +1830,9 @@
         "n_sites": {
           "type": "integer",
           "minimum": 0
+        },
+        "distribution": {
+          "$ref": "#/$defs/distributionScore"
         }
       }
     },
@@ -1800,6 +1927,1358 @@
           "minLength": 1
         }
       }
+    },
+    "distributionScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_90",
+        "crps_ln",
+        "level",
+        "mae_log",
+        "mean_log_width_90",
+        "n_abstained",
+        "n_scored",
+        "n_with_distribution",
+        "n_with_interval",
+        "r2_identity",
+        "r2_ln"
+      ],
+      "properties": {
+        "coverage_90": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "crps_ln": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "level": {
+          "type": "number"
+        },
+        "mae_log": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mean_log_width_90": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_abstained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_scored": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_with_distribution": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_with_interval": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "r2_identity": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "r2_ln": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "description": "The probabilistic score of an arm that returns an interval (engine 0.5.0): the share of held-out blasts inside the 90 percent interval, the mean log width, the continuous ranked probability score on ln x50 (null for an arm that carries an interval and no distribution) and the errors on the log scale."
+    },
+    "pooledFit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n_grid_cells_kept",
+        "n_sites",
+        "posterior_mean_sigma",
+        "posterior_mean_tau",
+        "thin_sites"
+      ],
+      "properties": {
+        "n_grid_cells_kept": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_sites": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "posterior_mean_sigma": {
+          "type": "number"
+        },
+        "posterior_mean_tau": {
+          "type": "number"
+        },
+        "thin_sites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What the partially pooled fit kept: the grid cells, the sites, the posterior means of the two spreads."
+    },
+    "residualFit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inner_mse",
+        "inner_mse_without_correction",
+        "selected",
+        "selection"
+      ],
+      "properties": {
+        "inner_mse": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "inner_mse_without_correction": {
+          "type": "number"
+        },
+        "selected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "l2_regularization",
+            "learning_rate",
+            "max_depth",
+            "max_iter"
+          ],
+          "properties": {
+            "l2_regularization": {
+              "type": "number"
+            },
+            "learning_rate": {
+              "type": "number"
+            },
+            "max_depth": {
+              "type": "integer"
+            },
+            "max_iter": {
+              "type": "integer"
+            }
+          }
+        },
+        "selection": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "The residual learner's nested search: the error of each setting, the error of the anchor alone, the one chosen."
+    },
+    "kernelFit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernel_scores",
+        "selected_kernel",
+        "selection"
+      ],
+      "properties": {
+        "kernel_scores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "selected_kernel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "The Gaussian process's kernel choice inside the training sites: the mean log predictive density of each kernel and the one chosen."
+    },
+    "selectionCounts": {
+      "type": "object",
+      "description": "How many folds or draws chose each setting or kernel.",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "kShot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by_k",
+        "ks",
+        "median_site_mae_log",
+        "n_draws",
+        "per_site",
+        "s_sigma",
+        "s_tau",
+        "seed"
+      ],
+      "properties": {
+        "by_k": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "comparator",
+              "k",
+              "n_draws",
+              "pooled",
+              "skipped_sites"
+            ],
+            "properties": {
+              "comparator": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "coverage_90",
+                  "crps_ln",
+                  "mae_log",
+                  "mean_log_width_90",
+                  "n_scored",
+                  "r2_identity",
+                  "r2_identity_p05",
+                  "r2_identity_p95"
+                ],
+                "properties": {
+                  "coverage_90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "crps_ln": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mae_log": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mean_log_width_90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n_scored": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "r2_identity": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "r2_identity_p05": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "r2_identity_p95": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "k": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n_draws": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pooled": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "coverage_90",
+                  "crps_ln",
+                  "mae_log",
+                  "mean_log_width_90",
+                  "n_scored",
+                  "r2_identity",
+                  "r2_identity_p05",
+                  "r2_identity_p95"
+                ],
+                "properties": {
+                  "coverage_90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "crps_ln": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mae_log": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mean_log_width_90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n_scored": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "r2_identity": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "r2_identity_p05": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "r2_identity_p95": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "skipped_sites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "ks": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "median_site_mae_log": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "comparator",
+              "n_sites",
+              "pooled"
+            ],
+            "properties": {
+              "comparator": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "n_sites": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pooled": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "n_draws": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "per_site": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "comparator_mae_log",
+                "n_draws",
+                "n_scored",
+                "pooled_coverage_90",
+                "pooled_mae_log",
+                "skipped"
+              ],
+              "properties": {
+                "comparator_mae_log": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "n_draws": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "n_scored": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pooled_coverage_90": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "pooled_mae_log": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "skipped": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "s_sigma": {
+          "type": "number",
+          "description": "The prior scale of the within-site scatter the curve was run with."
+        },
+        "s_tau": {
+          "type": "number",
+          "description": "The prior scale of the between-site spread the curve was run with."
+        },
+        "seed": {
+          "type": "integer"
+        }
+      },
+      "description": "Each held-out site with k of its blasts revealed (k of 0, 1, 2, 3, 5): the pooled arm against the same equation with the factor back-solved from the revealed blasts alone, pooled over sites and per site; a site with fewer than k plus one resolvable blasts is skipped for that k and listed in skipped_sites."
+    },
+    "pooledExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k_shot",
+        "prior_sensitivity",
+        "posterior_predictive_check",
+        "full_corpus_fit"
+      ],
+      "properties": {
+        "k_shot": {
+          "$ref": "#/$defs/kShot"
+        },
+        "prior_sensitivity": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "coverage_90",
+              "crps_ln",
+              "k3_median_site_mae_log",
+              "mae_log",
+              "posterior_mean_sigma",
+              "posterior_mean_tau",
+              "r2_identity_geometry",
+              "s_tau"
+            ],
+            "properties": {
+              "coverage_90": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "crps_ln": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "k3_median_site_mae_log": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mae_log": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "posterior_mean_sigma": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "posterior_mean_tau": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "r2_identity_geometry": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "s_tau": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "posterior_predictive_check": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "inside",
+              "interval_90",
+              "n",
+              "observed_mean_d",
+              "pit",
+              "predictive_median",
+              "site"
+            ],
+            "properties": {
+              "inside": {
+                "type": "boolean"
+              },
+              "interval_90": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "observed_mean_d": {
+                "type": "number"
+              },
+              "pit": {
+                "type": "number"
+              },
+              "predictive_median": {
+                "type": "number"
+              },
+              "site": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "full_corpus_fit": {
+          "$ref": "#/$defs/pooledFit"
+        }
+      }
+    },
+    "residualExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison",
+        "full_corpus_fit",
+        "partial_dependence",
+        "search"
+      ],
+      "properties": {
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all",
+            "geometry"
+          ],
+          "properties": {
+            "all": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "best_family_arm",
+                    "best_family_score",
+                    "difference",
+                    "family_scores",
+                    "interval_95",
+                    "n_blasts_compared",
+                    "score"
+                  ],
+                  "properties": {
+                    "best_family_arm": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "best_family_score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "difference": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "family_scores": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "interval_95": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "n_blasts_compared": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "geometry": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "best_family_arm",
+                    "best_family_score",
+                    "difference",
+                    "family_scores",
+                    "interval_95",
+                    "n_blasts_compared",
+                    "score"
+                  ],
+                  "properties": {
+                    "best_family_arm": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "best_family_score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "difference": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "family_scores": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "interval_95": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "n_blasts_compared": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "full_corpus_fit": {
+          "$ref": "#/$defs/residualFit"
+        },
+        "partial_dependence": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "g",
+              "grid",
+              "sign"
+            ],
+            "properties": {
+              "g": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "grid": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "sign": {
+                "type": "integer",
+                "enum": [
+                  -1,
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "search": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "inner_mse",
+              "params"
+            ],
+            "properties": {
+              "inner_mse": {
+                "type": "number"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "l2_regularization",
+                  "learning_rate",
+                  "max_depth",
+                  "max_iter"
+                ],
+                "properties": {
+                  "l2_regularization": {
+                    "type": "number"
+                  },
+                  "learning_rate": {
+                    "type": "number"
+                  },
+                  "max_depth": {
+                    "type": "integer"
+                  },
+                  "max_iter": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "twinExcluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arms",
+        "n_folds",
+        "twins"
+      ],
+      "properties": {
+        "arms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "per_site",
+              "plain_supports",
+              "supports"
+            ],
+            "properties": {
+              "per_site": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/siteError"
+                }
+              },
+              "plain_supports": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "all",
+                      "geometry"
+                    ],
+                    "properties": {
+                      "all": {
+                        "$ref": "#/$defs/supportScore"
+                      },
+                      "geometry": {
+                        "$ref": "#/$defs/supportScore"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "supports": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "all",
+                  "geometry"
+                ],
+                "properties": {
+                  "all": {
+                    "$ref": "#/$defs/supportScore"
+                  },
+                  "geometry": {
+                    "$ref": "#/$defs/supportScore"
+                  }
+                }
+              },
+              "fit_summaries": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/pooledFit"
+                    },
+                    {
+                      "$ref": "#/$defs/residualFit"
+                    },
+                    {
+                      "$ref": "#/$defs/kernelFit"
+                    }
+                  ]
+                }
+              },
+              "intervals_90_m": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "selection_counts": {
+                "$ref": "#/$defs/selectionCounts"
+              },
+              "common": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "n_folds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "twins": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "The held-out score of the Kuznetsov-family arms with the twin of each held-out site removed from training (Reocin and Reocin-UG are the two parts of one mine)."
+    },
+    "pooledVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "criterion_digest",
+            "criterion_id",
+            "refuted_by_any_clause",
+            "clauses",
+            "statement",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "refuted_by_any_clause": {
+              "type": "boolean"
+            },
+            "clauses": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "coverage_90",
+                "k0_score",
+                "k3_gain"
+              ],
+              "properties": {
+                "coverage_90": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "k0_score": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "k3_gain": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value",
+                    "k3_median_site_mae_log",
+                    "transfer_k0_median_site_mae_log"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "k3_median_site_mae_log": {
+                      "type": "number"
+                    },
+                    "transfer_k0_median_site_mae_log": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "enum": [
+                "supported",
+                "partial",
+                "refuted"
+              ]
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "criterion_digest",
+            "criterion_id",
+            "reason",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "const": "not evaluated"
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ],
+      "description": "The pooled rock factor against its declared, hash-pinned criterion (criterion_digest is the SHA-256 of the declaration): supported, partial or refuted, with the value, floor and result of every clause."
+    },
+    "residualVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "criterion_digest",
+            "criterion_id",
+            "finding",
+            "statement",
+            "supports",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "finding": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            },
+            "supports": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "all",
+                "geometry"
+              ],
+              "properties": {
+                "all": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "best_family_arm",
+                        "best_family_score",
+                        "difference",
+                        "evaluated",
+                        "interval_95",
+                        "interval_includes_zero",
+                        "margin_met",
+                        "reading",
+                        "refuted",
+                        "score"
+                      ],
+                      "properties": {
+                        "best_family_arm": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "best_family_score": {
+                          "type": "number"
+                        },
+                        "difference": {
+                          "type": "number"
+                        },
+                        "evaluated": {
+                          "const": true
+                        },
+                        "interval_95": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "interval_includes_zero": {
+                          "type": "boolean"
+                        },
+                        "margin_met": {
+                          "type": "boolean"
+                        },
+                        "reading": {
+                          "$ref": "#/$defs/text"
+                        },
+                        "refuted": {
+                          "type": "boolean"
+                        },
+                        "score": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "evaluated"
+                      ],
+                      "properties": {
+                        "evaluated": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                "geometry": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "best_family_arm",
+                        "best_family_score",
+                        "difference",
+                        "evaluated",
+                        "interval_95",
+                        "interval_includes_zero",
+                        "margin_met",
+                        "reading",
+                        "refuted",
+                        "score"
+                      ],
+                      "properties": {
+                        "best_family_arm": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "best_family_score": {
+                          "type": "number"
+                        },
+                        "difference": {
+                          "type": "number"
+                        },
+                        "evaluated": {
+                          "const": true
+                        },
+                        "interval_95": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "interval_includes_zero": {
+                          "type": "boolean"
+                        },
+                        "margin_met": {
+                          "type": "boolean"
+                        },
+                        "reading": {
+                          "$ref": "#/$defs/text"
+                        },
+                        "refuted": {
+                          "type": "boolean"
+                        },
+                        "score": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "evaluated"
+                      ],
+                      "properties": {
+                        "evaluated": {
+                          "const": false
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "verdict": {
+              "enum": [
+                "not refuted",
+                "refuted",
+                "depends on the row set",
+                "not evaluated"
+              ]
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "criterion_digest",
+            "criterion_id",
+            "reason",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "const": "not evaluated"
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ],
+      "description": "The residual learner against its declared, hash-pinned criterion, on both row sets."
     }
   }
 }

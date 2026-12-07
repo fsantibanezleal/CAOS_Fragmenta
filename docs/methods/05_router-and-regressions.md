@@ -18,13 +18,13 @@ spacing-to-burden ratio has no effect on membership (lambda 0.988, F 0.971, sign
 
 The discriminant function, Hudaverdi et al. (2010) Eq. 8, canonical correlation 0.973:
 
-$$
+```math
 L = 4.467\tfrac{S}{B} - 0.551\tfrac{H}{B} - 0.123\tfrac{B}{D} + 1.642\tfrac{T}{B} - 3.005\,P_f + 0.309\,X_B + 0.208\,E + 3.577
-$$
+```
 
-A blast goes to group 1 when $L > 11.821$, the midpoint between the two group centroids measured on
+A blast goes to group 1 when $`L > 11.821`$, the midpoint between the two group centroids measured on
 the corpus. It reproduces the published membership of all 109 labelled blasts (97 corpus, 12 hold-out)
-with no error, and the groups do not overlap: the low group's maximum $L$ is 10.318 and the high
+with no error, and the groups do not overlap: the low group's maximum $`L`$ is 10.318 and the high
 group's minimum 13.067. Because it is a function of the inputs rather than a site label, it routes
 designs the corpus does not contain.
 
@@ -37,15 +37,15 @@ accuracy bounds theirs.
 ## 3. The two published power laws
 
 Each group has its own power law in the seven ratios, Hudaverdi et al. (2010) Eqs. 9 and 10 (the same
-as Kulatilake et al. 2012, Eqs. 15 and 16), with $x_{50}$ in metres:
+as Kulatilake et al. 2012, Eqs. 15 and 16), with $`x_{50}`$ in metres:
 
-$$
+```math
 x_{50}^{(1)} = 208\left(\tfrac{S}{B}\right)^{2.788}\left(\tfrac{H}{B}\right)^{0.112}\left(\tfrac{B}{D}\right)^{0.027}\left(\tfrac{T}{B}\right)^{-0.321}P_f^{-0.360}X_B^{0.233}E^{-1.802}
-$$
+```
 
-$$
+```math
 x_{50}^{(2)} = 0.60\left(\tfrac{S}{B}\right)^{0.547}\left(\tfrac{H}{B}\right)^{0.535}\left(\tfrac{B}{D}\right)^{0.427}\left(\tfrac{T}{B}\right)^{-0.101}P_f^{-0.115}X_B^{0.434}E^{-1.202}
-$$
+```
 
 | | Group 1, high modulus | Group 2, low modulus |
 |---|---|---|
@@ -79,9 +79,9 @@ carried with its published inputs and the inconsistency recorded.
 The refit takes the same functional form and fits it on each split's training rows. In logarithms it
 is linear, so it is ordinary least squares with no optimiser:
 
-$$
+```math
 \ln x_{50} = \ln c_g + \sum_{j=1}^{7} \beta_{g,j}\,\ln z_j,\qquad g \in \{1, 2\}\ \text{chosen by the router}
-$$
+```
 
 It refuses to fit a group with seven or fewer rows, because seven exponents from seven rows is an
 interpolation. A prediction outside the plausible size range (0.001 to 3 m) is refused with the value
@@ -123,7 +123,7 @@ Provenance: it is routed by the published discriminant, which was fitted on this
 
 The gap between the two is the measure of what the published coefficients know about the held-out
 site. With nine sites left, the refit's group-1 exponents can swing far from the published ones (the
-Murgul fold puts an exponent of about $-13.7$ on the spacing ratio), which is the extrapolation the
+Murgul fold puts an exponent of about $`-13.7`$ on the spacing ratio), which is the extrapolation the
 plausibility guard catches.
 
 ## In the application

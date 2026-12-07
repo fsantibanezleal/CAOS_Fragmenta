@@ -1,0 +1,18 @@
+{
+  "kind": "manuscript",
+  "title_support": [
+    "tab:main-loso",
+    "tab:kshot",
+    "tab:sweep",
+    "tab:criteria",
+    "fig:kshot",
+    "fig:coverage"
+  ],
+  "methods": {},
+  "contracts": {},
+  "claims": {
+    "BS-1": "sec:pooled-rock-factor",
+    "BS-2": "sec:site-centred-residual",
+    "NC-1": "sec:experimental-design"
+  }
+}

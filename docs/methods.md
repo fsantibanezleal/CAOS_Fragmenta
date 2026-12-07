@@ -1,6 +1,6 @@
 # Methods
 
-Ten predictors of the mean fragment size in four families, each transcribed from its primary source
+Fourteen predictors of the mean fragment size in four families, each transcribed from its primary source
 with every symbol defined, what this product sets where the source is silent, and where each one
 fails on this corpus. Read in order; each page ends with its evidence, rendered from the committed
 benchmark, and its sources.
@@ -14,6 +14,10 @@ benchmark, and its sources.
 | 5 | [Router and regressions](methods/05_router-and-regressions.md) | `group-discriminant`, `published-regression`, `refitted-regression` |
 | 6 | [The published network](methods/06_neural-network.md) | `published-neural-net` |
 | 7 | [Kernels, forests, boosting, stacking](methods/07_kernels-and-ensembles.md) | `svr-rbf`, `svr-poly`, `random-forest`, `xgboost`, `stacking` |
+| 13 | [The partially pooled rock factor](methods/13_pooled-rock-factor.md) | `pooled-rock-factor`, its k-shot curve, prior sweep and predictive check |
+| 14 | [The site-centred residual learner](methods/14_site-centred-residual.md) | `site-centred-residual` |
+| 15 | [Gaussian process](methods/15_gaussian-process.md) | `gaussian-process` |
+| 16 | [Quantile boosting](methods/16_quantile-boosting.md) | `quantile-boosting` |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure

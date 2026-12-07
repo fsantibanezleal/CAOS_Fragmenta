@@ -1,0 +1,32 @@
+\section{Limitations}\label{sec:limitations}
+
+\subsection{Internal validity}
+The criterion of the residual learner, written before the run and pinned by its digest, refutes the learner only when the interval of its difference to the best Kuznetsov arm includes zero; it would return a significant loss as not refuted (Section~\ref{sec:design-criteria}), and the criteria were not edited after the run to repair that.
+The corpus has ten sites, nine of them with a resolvable geometry and a recoverable factor, and every statement about the between-site spread rests on nine means.
+The site-resampled intervals are wide for that reason, and the percentile bootstrap is approximate at nine units; none of the interval statements should be read as exact.
+The criteria were stated as thresholds, not tests, and written into the engine before the scored run was read, but the first full run had been started before the criteria were committed; the criteria file did not change in between and its digests were already pinned in a test, and no output of that run had been read when they were committed; a reader can check the digests but not the order of events.
+The tolerance and the floors were chosen by the author of both the method and the criteria; a different author might have set stricter ones.
+Both proposed methods were run once, with no tuning against the whole-site scores: the grid of the residual learner was chosen by nested leave-one-site-out inside each fold and the prior scale by a fixed default, with the sweep reported for the scale and not used to select it.
+
+\subsection{External validity}
+The corpus is bench blasting in quarries and in open-pit and underground mines, as printed in the tables of one source study, with image analysis stated for three of the ten sites.
+The measurement operator is not a covariate of the model: the corpus prints the measurement system for three sites and none for the other seven, so a between-site difference may be a difference in imaging as well as in rock.
+The inputs that the residual learner sees are \NDesignShareLo{} to \NDesignShareHi{} percent between-site, so they describe sites as much as blasts.
+The corpus contains one pair of twin sites, Reocin and Reocin-UG, whose presence helps the scores of the proposed methods (Section~\ref{sec:res-twin}).
+Fragmentation at a production blast is also not a mean size from an image; the connection between the two is outside this paper and is the main open question for a user.
+Nine sites also bound what the intervals can claim for a mine whose modulus lies outside the range of the training sites: the line is extrapolated there, and the uncertainty term of the line widens the interval, but nothing in the corpus tests that widening.
+
+\subsection{Construct validity}
+The target of the pooled rock factor is the site factor implied by the measured sizes under the Kuznetsov design term, a construct that depends on the design term being right.
+If the exponents or the strength correction of the design term were wrong for a site, the factor would absorb the error and the pooling would regard it as a rock property.
+The Kuznetsov equation is an empirical relation, and the exponents are the published ones; this paper does not re-estimate them.
+The score is variance explained about the identity line in metres, which weighs coarse blasts more than fine ones; the mean absolute log error and the continuous ranked probability score in $\ln x_{50}$ are read beside it for that reason, and they do not reproduce its order.
+On the \NKShotNZero{} blasts with geometry the mean absolute error of $\ln x_{50}$ is \NMaeLnPool{} for the pooled rock factor and \NMaeLnRes{} for the residual learner, the reverse of the order of their scores, and \NNMaeBeatRes{} other arms have a lower error than the residual learner (the lowest is \NMaeLnBest{}, for the \NMaeLnBestArm{}); the continuous ranked probability score is \NCrpsPool{} for the pooled rock factor, \NCrpsGp{} for the Gaussian process and \NCrpsRes{} for the residual learner.
+The ranking of Table~\ref{tab:main-loso} is therefore a ranking on variance explained in metres.
+A further construct issue is the abstention: six blasts of one site have no resolvable geometry, so every claim about the Kuznetsov-based arms is a claim about the \NKShotNZero{} blasts that remain, and a method that handled the missing diameter would be scored on a different set.
+
+\subsection{Scope of the novelty and the comparison set}
+The related-work search was bounded to the sources cited in Section~\ref{sec:related-work}; a method that applies a hierarchical model to a rock factor, or a monotone residual correction to a blast-fragmentation equation, may exist outside them, and the claim of novelty is limited to what was searched.
+The splits of two recent learned predictors (Gao et al. and Wang et al.) are not available, so the comparison with them is a replication of the method under the engine's folds and not a reproduction of their reported numbers.
+The Gaussian process uses five kernels chosen by site-grouped cross-validation, which is a reading of the source; the quantile arm uses the quantile loss of scikit-learn and not the original library.
+The comparison does not include transfer-learning or foundation-model predictors of tabular data, which have been proposed for small samples \citep{hollmann2025} and which the nine-site structure of this corpus would test in the same way.
