@@ -15,7 +15,7 @@
       "k3_median_site_mae_log": 0.22996517154269774,
       "k3_r2_identity": 0.5745899163518435,
       "k3_coverage_90": 0.90625,
-      "process_seconds": 33.953125
+      "process_seconds": 36.15625
     },
     "pooled-mode": {
       "r2_identity": 0.1761392232204455,
@@ -30,7 +30,7 @@
       "k3_median_site_mae_log": 0.22986668074664865,
       "k3_r2_identity": 0.5754141136518259,
       "k3_coverage_90": 0.90625,
-      "process_seconds": 14.09375,
+      "process_seconds": 13.546875,
       "difference_to": {
         "reference": "pooled-full",
         "point": -0.0005389155111671373,
@@ -53,7 +53,7 @@
       "k3_median_site_mae_log": 0.23096718858362628,
       "k3_r2_identity": 0.5831349369021173,
       "k3_coverage_90": 0.90625,
-      "process_seconds": 31.4375,
+      "process_seconds": 33.328125,
       "difference_to": {
         "reference": "pooled-full",
         "point": 0.03882655443480787,
@@ -73,7 +73,7 @@
       "crps_ln": 0.316444207881544,
       "mae_log": 0.43735368398623325,
       "n_scored": 91,
-      "process_seconds": 28.09375,
+      "process_seconds": 26.8125,
       "difference_to": {
         "reference": "pooled-full",
         "point": 0.023789139008906446,
@@ -93,7 +93,7 @@
       "crps_ln": 0.29463795394094533,
       "mae_log": 0.39026754719966705,
       "n_scored": 91,
-      "process_seconds": 27.421875,
+      "process_seconds": 24.21875,
       "difference_to": {
         "reference": "residual-full",
         "point": 0.05318143606767434,
@@ -113,7 +113,7 @@
       "crps_ln": 0.31756169262574746,
       "mae_log": 0.4248927016035754,
       "n_scored": 91,
-      "process_seconds": 26.3125,
+      "process_seconds": 24.828125,
       "difference_to": {
         "reference": "residual-full",
         "point": -0.0911114052167028,
