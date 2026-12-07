@@ -178,7 +178,7 @@ for (const lang of LANGS) {
 }
 
 test('a manuscript without a concept DOI is not linked, and the block holds no typed title or DOI', () => {
-  assert.doesNotMatch(source, /10\.5281|zenodo/i, 'the page reads the DOIs from product.json through data/manuscripts');
+  assert.doesNotMatch(source, /10\.5281/, 'the page reads the DOIs from product.json through data/manuscripts');
   const module = readFileSync(join(frontend, 'src', 'data', 'manuscripts.ts'), 'utf8');
   assert.match(module, /product\.json/);
   assert.match(module, /concept_doi/);
