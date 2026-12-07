@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from planting import edit
+from planting import edit as _plain_edit
 from test_adv_pipeline import (
     BENCHMARK,
     DERIVED,
@@ -38,41 +38,49 @@ VERDICTS = "data-pipeline/pipeline/verdict_texts.py"
 UNITS_GATE = "data-pipeline/pipeline/core/units_gate.py"
 
 GATES: dict[str, tuple[str, ...]] = {
-    "E5-001": (ENGINE + "test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements",),
-    "E5-002": (ENGINE + "test_the_four_arms_are_in_every_protocol_of_the_benchmark",),
-    "E5-003": (ENGINE + "test_the_arms_that_return_an_interval_carry_it_and_its_distribution_scores",),
-    "E5-004": (ENGINE + "test_every_case_predicts_with_the_four_arms_and_the_interval_arms_carry_theirs",),
-    "E5-005": (ENGINE + "test_the_models_files_carry_the_arms_the_browser_re_scores",),
-    "E5-006": (ENGINE + "test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest",),
-    "E5-007": (ENGINE + "test_every_sentence_of_a_proposed_verdict_is_in_both_languages",),
-    "E5-008": (ENGINE + "test_the_extensions_carry_the_curve_the_sweep_the_check_and_the_twin_run",),
-    "E5-009": (ENGINE + "test_every_site_has_its_pooled_rock_factor_with_an_interval_around_the_median",),
-    "E5-010": (ENGINE + "test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languages",),
-    "E5-011": (
+    "EF-001": (ENGINE + "test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements",),
+    "EF-002": (ENGINE + "test_the_four_arms_are_in_every_protocol_of_the_benchmark",),
+    "EF-003": (ENGINE + "test_the_arms_that_return_an_interval_carry_it_and_its_distribution_scores",),
+    "EF-004": (ENGINE + "test_every_case_predicts_with_the_four_arms_and_the_interval_arms_carry_theirs",),
+    "EF-005": (ENGINE + "test_the_models_files_carry_the_arms_the_browser_re_scores",),
+    "EF-006": (ENGINE + "test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest",),
+    "EF-007": (ENGINE + "test_every_sentence_of_a_proposed_verdict_is_in_both_languages",),
+    "EF-008": (ENGINE + "test_the_extensions_carry_the_curve_the_sweep_the_check_and_the_twin_run",),
+    "EF-009": (ENGINE + "test_every_site_has_its_pooled_rock_factor_with_an_interval_around_the_median",),
+    "EF-010": (ENGINE + "test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languages",),
+    "EF-011": (
         ENGINE
         + "test_the_pooled_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers",
     ),
-    "E5-012": (ENGINE + "test_an_engine_reason_or_reading_the_catalogue_does_not_know_stops_the_bake",),
-    "E5-013": (ENGINE + "test_a_verdict_the_engine_could_not_evaluate_is_named_never_silent",),
-    "E5-014": (UNITS + "test_every_committed_case_artifact_is_in_the_observable",),
-    "E5-015": (UNITS + "test_the_bake_refuses_to_write_a_document_with_a_violation",),
-    "E5-016": (UNITS + "test_an_interval_bound_in_millimetres_is_found",),
-    "E5-017": (ENGINE + "test_the_k_shot_curve_lists_the_sites_it_skipped_because_they_have_too_few_blasts",),
+    "EF-012": (ENGINE + "test_an_engine_reason_or_reading_the_catalogue_does_not_know_stops_the_bake",),
+    "EF-013": (ENGINE + "test_a_verdict_the_engine_could_not_evaluate_is_named_never_silent",),
+    "EF-014": (UNITS + "test_every_committed_case_artifact_is_in_the_observable",),
+    "EF-015": (UNITS + "test_the_bake_refuses_to_write_a_document_with_a_violation",),
+    "EF-016": (UNITS + "test_an_interval_bound_in_millimetres_is_found",),
+    "EF-017": (ENGINE + "test_the_k_shot_curve_lists_the_sites_it_skipped_because_they_have_too_few_blasts",),
 }
 
 ARTIFACT = (
-    "E5-001",
-    "E5-002",
-    "E5-003",
-    "E5-004",
-    "E5-005",
-    "E5-006",
-    "E5-007",
-    "E5-008",
-    "E5-009",
-    "E5-010",
-    "E5-014",
+    "EF-001",
+    "EF-002",
+    "EF-003",
+    "EF-004",
+    "EF-005",
+    "EF-006",
+    "EF-007",
+    "EF-008",
+    "EF-009",
+    "EF-010",
+    "EF-014",
+    "EF-017",
 )
+
+
+def edit(repo: Path, rel: str, old: str, new: str, *, count: int = 1) -> None:
+    """The planting edit, for a source file whose lines end in CRLF in a Windows checkout."""
+    if b"\r\n" in (repo / rel).read_bytes():
+        old, new = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
+    _plain_edit(repo, rel, old, new, count=count)
 
 
 def _pin(repo: Path) -> None:
@@ -81,27 +89,24 @@ def _pin(repo: Path) -> None:
 
 def _benchmark(repo: Path) -> None:
     def plant(b: dict) -> None:
-        del b["protocols"]["dedup-random"]["arms"]["gaussian-process"]  # E5-002
-        row = b["protocols"]["leave-one-site-out"]["arms"]["quantile-boosting"]  # E5-003
+        del b["protocols"]["dedup-random"]["arms"]["gaussian-process"]  # EF-002
+        row = b["protocols"]["leave-one-site-out"]["arms"]["quantile-boosting"]  # EF-003
         row["intervals_90_m"].pop(next(iter(row["intervals_90_m"])))
         proposed = b["verdict"]["proposed_methods"]
-        proposed["pooled-rock-factor"]["criterion_digest"] = "0" * 64  # E5-006
-        proposed["site-centred-residual"]["statement"]["es"] = ""  # E5-007
-        del b["extensions"]["pooled_rock_factor"]["k_shot"]  # E5-008
-        pooled = b["site_meta"]["Murgul"]["rock_factor_pooled"]  # E5-009
+        proposed["pooled-rock-factor"]["criterion_digest"] = "0" * 64  # EF-006
+        proposed["site-centred-residual"]["statement"]["es"] = ""  # EF-007
+        shot = b["extensions"]["pooled_rock_factor"]["k_shot"]  # EF-017, a site listed as skipped that was scored
+        shot["by_k"][-1]["skipped_sites"].append("Murgul")
+        del shot["median_site_mae_log"]  # EF-008, the curve lost its summary
+        pooled = b["site_meta"]["Murgul"]["rock_factor_pooled"]  # EF-009
         pooled["median"] = pooled["low_90"] / 2.0
-        b["engine_version"] = "engine-stamp-old"  # E5-001, the stamp
-        shot = b["extensions"]["pooled_rock_factor"][
-            "k_shot"
-        ]  # E5-017, a skipped site that is no longer listed
-        row = next(r for r in shot["by_k"] if r["skipped_sites"])
-        row["skipped_sites"].pop()
+        b["engine_version"] = "engine-stamp-old"  # EF-001, the stamp
 
     mutate(repo, BENCHMARK, plant)
 
 
 def _case(repo: Path) -> None:
-    def interval(a: dict) -> None:  # E5-004: the interval no longer holds its point
+    def interval(a: dict) -> None:  # EF-004: the interval no longer holds its point
         cells = a["predictions"]["site-centred-residual"]
         cell = cells[first_answered(cells)]
         low, high = cell["interval_90_m"]
@@ -109,21 +114,21 @@ def _case(repo: Path) -> None:
 
     mutate(repo, case_path("real-murgul"), interval)
 
-    def silent(a: dict) -> None:  # E5-010: a refusal that lost its Spanish
+    def silent(a: dict) -> None:  # EF-010: a refusal that lost its Spanish
         for cell in a["predictions"]["pooled-rock-factor"].values():
             cell["reason"]["es"] = ""
 
     mutate(repo, case_path("real-miami"), silent)
 
-    def millimetres(a: dict) -> None:  # E5-014: a size in millimetres
+    def millimetres(a: dict) -> None:  # EF-014: a size in millimetres
         cells = a["predictions"]["kuznetsov"]
         cells[first_answered(cells)]["x50_m"] *= 1000.0
 
-    mutate(repo, case_path("real-soma"), millimetres)
+    mutate(repo, case_path("real-akdaglar"), millimetres)
 
 
 def _models(repo: Path) -> None:
-    def plant(m: dict) -> None:  # E5-005
+    def plant(m: dict) -> None:  # EF-005
         del m["arms"]["quantile-boosting"]
 
     mutate(repo, f"{DERIVED}/models/Murgul.json", plant)
@@ -145,51 +150,51 @@ def test_every_engine_0_5_gate_passes_on_the_clean_copy(repo: Path) -> None:
 
 
 def test_e5_001_an_engine_pin_that_moved_back_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-001"][0], "requirements-precompute.txt")
+    planted.must_fail(GATES["EF-001"][0], "requirements-precompute.txt")
 
 
 def test_e5_002_a_protocol_without_one_of_the_four_arms_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-002"][0], "gaussian-process")
+    planted.must_fail(GATES["EF-002"][0], "gaussian-process")
 
 
 def test_e5_003_an_interval_arm_with_a_blast_missing_its_interval_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-003"][0], "quantile-boosting")
+    planted.must_fail(GATES["EF-003"][0], "quantile-boosting")
 
 
 def test_e5_004_an_interval_that_does_not_hold_its_point_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-004"][0], "site-centred-residual")
+    planted.must_fail(GATES["EF-004"][0], "site-centred-residual")
 
 
 def test_e5_005_a_models_file_without_one_of_the_four_arms_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-005"][0], "Murgul")
+    planted.must_fail(GATES["EF-005"][0], "Murgul")
 
 
 def test_e5_006_a_proposed_verdict_with_another_criterion_digest_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-006"][0], "criterion_digest")
+    planted.must_fail(GATES["EF-006"][0], "criterion_digest")
 
 
 def test_e5_007_a_proposed_verdict_sentence_without_its_spanish_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-007"][0], "statement")
+    planted.must_fail(GATES["EF-007"][0], "statement")
 
 
 def test_e5_008_an_extension_block_that_lost_the_k_shot_curve_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-008"][0], "k_shot")
+    planted.must_fail(GATES["EF-008"][0], "median_site_mae_log")
 
 
 def test_e5_009_a_site_factor_whose_median_left_its_interval_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-009"][0], "Murgul")
+    planted.must_fail(GATES["EF-009"][0], "Murgul")
 
 
 def test_e5_010_an_abstention_that_lost_its_spanish_reason_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-010"][0], "pooled-rock-factor")
+    planted.must_fail(GATES["EF-010"][0], "pooled-rock-factor")
 
 
 def test_e5_014_a_millimetre_prediction_in_a_shipped_case_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-014"][0], "real-soma")
+    planted.must_fail(GATES["EF-014"][0], "real-akdaglar")
 
 
 def test_e5_017_a_skipped_site_the_k_shot_curve_no_longer_lists_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["E5-017"][0], "skipped_sites")
+    planted.must_fail(GATES["EF-017"][0], "skipped_sites")
 
 
 def _source_plant(repo: Path, rid: str, rel: str, old: str, new: str, *says: str) -> None:
@@ -201,7 +206,7 @@ def _source_plant(repo: Path, rid: str, rel: str, old: str, new: str, *says: str
 def test_e5_011_an_english_sentence_that_drifted_from_the_engines_text_is_found(repo: Path) -> None:
     _source_plant(
         repo,
-        "E5-011",
+        "EF-011",
         VERDICTS,
         "by its declared criterion. At zero",
         "by its declared test. At zero",
@@ -212,13 +217,13 @@ def test_e5_011_an_english_sentence_that_drifted_from_the_engines_text_is_found(
 def test_e5_012_a_reading_the_catalogue_does_not_know_that_no_longer_stops_the_bake_is_found(
     repo: Path,
 ) -> None:
-    _source_plant(repo, "E5-012", VERDICTS, "    if text not in _READINGS:", "    if False:", "a new reading")
+    _source_plant(repo, "EF-012", VERDICTS, "    if text not in _READINGS:", "    if False:", "a new reading")
 
 
 def test_e5_013_a_not_evaluated_verdict_without_its_spanish_reason_is_found(repo: Path) -> None:
     _source_plant(
         repo,
-        "E5-013",
+        "EF-013",
         VERDICTS,
         '"the extensions were not run": "no se calcularon las extensiones"',
         '"the extensions were not run": ""',
@@ -229,7 +234,7 @@ def test_e5_013_a_not_evaluated_verdict_without_its_spanish_reason_is_found(repo
 def test_e5_015_a_units_gate_that_no_longer_stops_the_bake_is_found(repo: Path) -> None:
     _source_plant(
         repo,
-        "E5-015",
+        "EF-015",
         UNITS_GATE,
         "    if problems:\n        shown",
         "    if False:\n        shown",
@@ -239,8 +244,8 @@ def test_e5_015_a_units_gate_that_no_longer_stops_the_bake_is_found(repo: Path) 
 
 def test_e5_016_an_interval_check_that_stopped_looking_is_found(repo: Path) -> None:
     edit(repo, UNITS_GATE, "    if interval is None:\n        return []", "    if True:\n        return []")
-    outcomes, out = run_gates(repo, *GATES["E5-016"])
-    Run(outcomes, out).must_fail(GATES["E5-016"][0], "problems")
+    outcomes, out = run_gates(repo, *GATES["EF-016"])
+    Run(outcomes, out).must_fail(GATES["EF-016"][0], "problems")
 
 
 def test_e5_018_a_moved_number_of_the_previous_release_is_found_by_the_comparison(tmp_path: Path) -> None:

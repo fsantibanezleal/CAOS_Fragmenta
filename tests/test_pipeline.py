@@ -501,6 +501,11 @@ def test_the_verdict_reports_that_it_depends_on_the_row_set(benchmark):
     # Engine 0.5.0: both row sets now meet the criterion (quantile boosting over every blast, stacking over the
     # blasts with geometry), so the verdict no longer flips with the row set; the row sets stay reported.
     assert verdict["depends_on_support"] is False
+    supports = verdict["supports"]
+    # the flag is what the two row sets say, whichever way they fall
+    assert verdict["depends_on_support"] == (
+        supports["all"]["generalises_across_sites"] != supports["geometry"]["generalises_across_sites"]
+    )
     assert verdict["supports"]["all"]["generalises_across_sites"] is True
     assert verdict["supports"]["geometry"]["generalises_across_sites"] is True
     assert verdict["sites_outside_geometry_support"] == ["Miami"]

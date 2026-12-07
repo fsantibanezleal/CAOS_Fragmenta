@@ -95,7 +95,7 @@ against Cunningham's own text, and the timing and crush-zone constants are user-
 UNVERIFIED: which burden the authors of the Soma narrative intended (5 m with a 175 mm hole, or 6 m with a 210 mm
 hole); the product uses 210 mm and carries the discrepancy as a note of the case.
 
-UNVERIFIED: the DOIs of the five rows added for engine 0.5.0 are as the engine's method pages (`docs/methods/09` to `12` in CAOS_BlastFrag) print
+UNVERIFIED: the DOIs of the five rows added for engine 0.5.0 are as the engine's method pages (the pages 09 to 12 of the engine repository CAOS_BlastFrag, under its docs/methods) print
 them and were not resolved again; the pages of Wang et al. 2026 (China Safety Science Journal 36(2), 163-171), whose quantile LightGBM the
 quantile boosting arm replicates, carry no DOI and were not held.
 
