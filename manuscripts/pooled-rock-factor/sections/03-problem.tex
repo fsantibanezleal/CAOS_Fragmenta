@@ -98,6 +98,18 @@ $\mathbf z_{ij}$ & six inputs other than $E$ centred on the site mean & mixed \\
 $g$ & monotone boosted correction of the design response & ln m \\
 $R^2_{\mathrm{id}}$ & variance explained about the identity line, in metres & -- \\
 CRPS & continuous ranked probability score of the predictive law of $\ln x_{50}$ & ln m \\
+$\mathcal S$, $\mathcal I_s$ & set of sites, the blasts of site $s$ & --, -- \\
+$\mathbf w_i$ & the seven inputs of blast $i$ & mixed \\
+$\mathcal T_s$, $\mathcal H_s$, $\hat f_{-s}$ & training blasts, held-out blasts and predictor of the fold that holds out site $s$ & --, --, -- \\
+$\mathcal R$, $\bar x_{\mathcal R}$ & set of scored blasts, the mean measured size over it & --, m \\
+$[\ell_i,u_i]$, $\mathrm{cov}_{90}$, $\bar w_{90}$ & 90 percent interval of blast $i$, coverage and mean log width over the scored blasts & m, --, -- \\
+$\mathrm{MAE}_{\ln}$ & mean absolute error of $\ln x_{50}$ & ln m \\
+$B$, $\mathcal R^{*(b)}$, $[\ell,u]$ & number of site resamples, the $b$th resampled set, 95 percent percentile interval of a score & count, --, -- \\
+$\Delta$ & difference of two scores on the same blasts & -- \\
+$D$, $\varsigma_{s,k,d}$ & draws per $k$, seed of draw $d$ at site $s$ and count $k$ & count, -- \\
+$\mathcal K_{s,k,d}$, $\mathcal M_{s,k,d}$ & revealed blasts and scored blasts of that draw & --, -- \\
+$e_{s,k}$, $M_k$ & site error at $k$ revealed blasts, its median over sites & ln m, ln m \\
+$h(c)$, $\epsilon$ & SHA-256 digest of a criterion record, the comparison tolerance & --, -- \\
 \bottomrule
 \end{tabular}
 \end{table}

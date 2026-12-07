@@ -125,7 +125,7 @@ With nine sites the posterior of $\tau$ is wide, which is why the intervals of t
 \subsection{Parameters, complexity and implementation}
 Table~\ref{tab:parameters} lists every constant of the method; none is tuned on the data, and the only one whose influence is examined is $s_\tau$, by the sweep of Section~\ref{sec:results}.
 Per node, the marginal likelihood costs $O(J)$ and the posterior of the line $O(1)$; the posterior of the site factors with the line integrated out is a $J\times J$ solve, $O(J^3)$ per retained node, needed only for a site that has revealed blasts.
-With $J\le10$ and a few hundred retained nodes these costs are small: the leave-one-site-out sweep, the 900 fits of the curve at $k=3$ over nine sites and 100 draws, and 2,000 site resamples of the score take \NAblPoolFullSeconds{} seconds of processor time on one thread (Section~\ref{sec:reproducibility}).
+With $J\le10$ and a few hundred retained nodes these costs are small: the leave-one-site-out sweep, the 900 fits of the curve at $k=3$ over nine sites and NKDraws{} draws, and NNBoot{} site resamples of the score take \NAblPoolFullSeconds{} seconds of processor time on one thread (Section~\ref{sec:reproducibility}).
 The method is implemented in the module \texttt{blastfrag.pooling} of the engine \texttt{blastfrag} 0.5.0, class \texttt{PooledRockFactor}, with \texttt{numpy} as its only numerical dependency, so that the same numbers are reproduced by a consumer that evaluates the portable export of the arm.
 
 \begin{table}[tbp]\centering
@@ -136,16 +136,16 @@ The method is implemented in the module \texttt{blastfrag.pooling} of the engine
 Constant & Value & Role \\
 \midrule
 $s_\beta$ & 10 & prior scale of the intercept and slope of the line \\
-$s_\tau$, $s_\sigma$ & 1, 0.5 & half-normal prior scales of the between-site and within-site spread \\
+$s_\tau$, $s_\sigma$ & \NPriorTau, \NPriorSigma & half-normal prior scales of the between-site and within-site spread \\
 Quadrature grid & $81\times81$, $[0.005,3]$, log-spaced & nodes of the two spreads \\
 Pruned posterior mass & $10^{-8}$ & lightest nodes dropped from the mixture \\
 Revealed blasts $k$ & 0, 1, 2, 3, 5 & $k$-shot curve \\
-Draws per $k>0$ & 100 & seeded random choices of the revealed blasts, per site \\
+Draws per $k>0$ & \NKDraws & seeded random choices of the revealed blasts, per site \\
 Prior sweep $s_\tau$ & 0.25, 0.5, 1, 2 & sensitivity of the result to the prior \\
 Boosting depth, $\ell_2$ penalty & $\{2,3\}$, $\{1,10,100\}$ & grid of the residual learner \\
 Learning rate, iterations & $(0.1,30)$, $(0.1,90)$ & grid of the residual learner \\
 Minimum leaf size & 8 & residual learner \\
-Site resamples & 2,000 & intervals of every whole-site score \\
+Site resamples & \NNBoot & intervals of every whole-site score \\
 \bottomrule
 \end{tabular}
 \end{table}

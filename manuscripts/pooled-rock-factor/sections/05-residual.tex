@@ -104,7 +104,7 @@ A final limit is that the response is learned across sites but applied within on
 \subsection{Parameters, complexity and implementation}
 The constants are in Table~\ref{tab:parameters}.
 The boosting uses squared-error loss, a minimum leaf size of 8, no early stopping and a fixed random seed of zero; with no subsampling the fit is deterministic, and a model with fewer iterations equals the first stages of one with more, so one fit per family of settings and its staged predictions give exactly what separate fits would.
-One fit of the learner needs one inner pooled fit per training site and, in each inner fold, six boosted fits (one per family of settings); the whole-site sweep of ten fits, with its 2,000 site resamples, takes \NResFullSeconds{} seconds of processor time on one thread.
+One fit of the learner needs one inner pooled fit per training site and, in each inner fold, six boosted fits (one per family of settings); the whole-site sweep of ten fits, with its NNBoot{} site resamples, takes \NResFullSeconds{} seconds of processor time on one thread.
 The method is implemented in the module \texttt{blastfrag.residual} of \texttt{blastfrag} 0.5.0, class \texttt{SiteCentredResidual}, which depends on the pooled arm and on \texttt{scikit-learn}.
 The learned correction is exported to plain arrays so that a consumer without \texttt{scikit-learn} evaluates it.
 

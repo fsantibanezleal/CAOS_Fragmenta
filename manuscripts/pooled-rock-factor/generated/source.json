@@ -1,6 +1,6 @@
 {
-  "source": "engine benchmark document",
-  "sha256": "f2d43e1f513af9b96de0d994375113302d2c627c749ed320a3a9554f014b544c",
-  "schema": "blastfrag.benchmark/v3.1",
-  "dataset_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073"
+  "source": "data/derived/benchmark.json",
+  "sha256": "ca3a4eeac3c0ede5abbe0b5829ecb1c7aa77b67f0431047b3457563a51b6a38f",
+  "schema": "fragmenta.benchmark/v3",
+  "dataset_digest": null
 }

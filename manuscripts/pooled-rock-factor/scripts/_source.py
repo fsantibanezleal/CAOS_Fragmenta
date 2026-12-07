@@ -92,9 +92,26 @@ def interval(lo: float | None, hi: float | None, nd: int = 2) -> str:
     return f"[{f(lo, nd)}, {f(hi, nd)}]"
 
 
+def det(entry: dict) -> dict:
+    """An arm's record: the engine document nests it under ``detail``, the product's baked benchmark holds it directly."""
+    return entry["detail"] if "detail" in entry else entry
+
+
 def lso(doc: dict, arm: str) -> dict:
-    return doc["protocols"]["leave-one-site-out"]["arms"][arm]["detail"]
+    return det(doc["protocols"]["leave-one-site-out"]["arms"][arm])
 
 
 def support(doc: dict, arm: str, which: str = "geometry") -> dict:
     return lso(doc, arm)["supports"][which]
+
+
+def run(main) -> None:
+    """Run a script's ``main``; a field the benchmark document lacks stops it with a message that names the field."""
+    import traceback
+
+    try:
+        main()
+    except KeyError as err:
+        frame = traceback.extract_tb(err.__traceback__)[-1]
+        sys.exit(f"the benchmark document has no field {err.args[0]!r} (read at {Path(frame.filename).name}:{frame.lineno}); "
+                 "no default is substituted")

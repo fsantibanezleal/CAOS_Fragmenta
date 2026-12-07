@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 
-from _source import FIGURES, NAMES, ORDER, load_doc, parse_args, site_context, support  # noqa: E402
+from _source import FIGURES, NAMES, ORDER, det, load_doc, parse_args, run, site_context, support  # noqa: E402
 
 plt.rcParams.update({
     "pdf.fonttype": 42, "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5, "legend.fontsize": 7.5,
@@ -176,7 +176,7 @@ def fig_coverage(doc):
     fig, (a, b) = plt.subplots(1, 2, figsize=(6.8, 2.9), gridspec_kw={"width_ratios": [1.3, 1]})
     x = np.arange(len(arms))
     held = [support(doc, arm)["distribution"]["coverage_90"] for arm in arms]
-    rand = [P["random-8020"]["arms"][arm]["detail"]["distribution_repeats"]["coverage_90"]["median"] for arm in arms]
+    rand = [det(P["random-8020"]["arms"][arm])["distribution_repeats"]["coverage_90"]["median"] for arm in arms]
     a.bar(x - 0.18, held, 0.34, color=BLUE, label="whole-site hold-out")
     a.bar(x + 0.18, rand, 0.34, color="white", edgecolor=GREY, hatch="//", label="random 80/20, median")
     a.axhline(0.9, color="black", lw=0.8, ls=":")
@@ -241,7 +241,7 @@ def fig_persite(doc):
     arms = ("pooled-rock-factor", "kuznetsov-transfer", "site-centred-residual", "kuznetsov-capped")
     colors = {"pooled-rock-factor": BLUE, "kuznetsov-transfer": GREY, "site-centred-residual": ORANGE, "kuznetsov-capped": GREEN}
     hatch = {"pooled-rock-factor": "", "kuznetsov-transfer": "//", "site-centred-residual": "..", "kuznetsov-capped": "xx"}
-    sites = [s for s in doc["protocols"]["leave-one-site-out"]["arms"]["pooled-rock-factor"]["detail"]["per_site"] if s != "Miami"]
+    sites = [s for s in det(doc["protocols"]["leave-one-site-out"]["arms"]["pooled-rock-factor"])["per_site"] if s != "Miami"]
     sites.sort(key=lambda s: -lso_rmse(doc, "kuznetsov-transfer", s))
     fig, ax = plt.subplots(figsize=(6.6, 3.0))
     x = np.arange(len(sites))
@@ -256,7 +256,7 @@ def fig_persite(doc):
 
 
 def lso_rmse(doc, arm, site):
-    return doc["protocols"]["leave-one-site-out"]["arms"][arm]["detail"]["per_site"][site]["rmse_m"]
+    return det(doc["protocols"]["leave-one-site-out"]["arms"][arm])["per_site"][site]["rmse_m"]
 
 
 def main() -> None:
@@ -278,4 +278,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

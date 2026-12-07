@@ -10,7 +10,7 @@ Both proposed methods were run once, with no tuning against the whole-site score
 \subsection{External validity}
 The corpus is bench blasting in quarries and in open-pit and underground mines, as printed in the tables of one source study, with image analysis stated for three of the ten sites.
 The measurement operator is not a covariate of the model: the corpus prints the measurement system for three sites and none for the other seven, so a between-site difference may be a difference in imaging as well as in rock.
-The inputs that the residual learner sees are 53 to 85 percent between-site, so they describe sites as much as blasts.
+The inputs that the residual learner sees are \NDesignShareLo{} to \NDesignShareHi{} percent between-site, so they describe sites as much as blasts.
 The corpus contains one pair of twin sites, Reocin and Reocin-UG, whose presence helps the scores of the proposed methods (Section~\ref{sec:res-twin}).
 Fragmentation at a production blast is also not a mean size from an image; the connection between the two is outside this paper and is the main open question for a user.
 Nine sites also bound what the intervals can claim for a mine whose modulus lies outside the range of the training sites: the line is extrapolated there, and the uncertainty term of the line widens the interval, but nothing in the corpus tests that widening.
@@ -20,7 +20,7 @@ The target of the pooled rock factor is the site factor implied by the measured 
 If the exponents or the strength correction of the design term were wrong for a site, the factor would absorb the error and the pooling would regard it as a rock property.
 The Kuznetsov equation is an empirical relation, and the exponents are the published ones; this paper does not re-estimate them.
 The score is variance explained about the identity line in metres, which weighs coarse blasts more than fine ones; the mean absolute log error and the continuous ranked probability score in $\ln x_{50}$ are reported beside it for that reason, and they order the arms as the score does at the top of Table~\ref{tab:main-loso}.
-A further construct issue is the abstention: six blasts of one site have no resolvable geometry, so every claim about the Kuznetsov-based arms is a claim about the 91 blasts that remain, and a method that handled the missing diameter would be scored on a different set.
+A further construct issue is the abstention: six blasts of one site have no resolvable geometry, so every claim about the Kuznetsov-based arms is a claim about the \NKShotNZero{} blasts that remain, and a method that handled the missing diameter would be scored on a different set.
 
 \subsection{Scope of the novelty and the comparison set}
 The related-work search was bounded to the sources cited in Section~\ref{sec:related-work}; a method that applies a hierarchical model to a rock factor, or a monotone residual correction to a blast-fragmentation equation, may exist outside them, and the claim of novelty is limited to what was searched.

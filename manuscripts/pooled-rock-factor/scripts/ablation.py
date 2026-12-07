@@ -8,7 +8,7 @@ variants reproduce the benchmark document and the script checks that they do. No
 is the engine's method with one component removed. Output: ``generated/ablation.json``.
 
 Run with BLAS pinned to one thread:
-    python ablation.py --doc <engine benchmark document> --engine <blastfrag 0.5.0 checkout>
+    python ablation.py   (the installed blastfrag==0.5.0; --engine <checkout> only to run a source tree instead)
 """
 
 from __future__ import annotations
@@ -23,15 +23,16 @@ import time
 for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(var, "1")
 
-from _source import GENERATED, load_doc, parse_args  # noqa: E402
+from _source import GENERATED, det, load_doc, parse_args, run  # noqa: E402
 
 
 def main() -> None:
     args = parse_args(__doc__)
-    if args.engine is None:
-        sys.exit("--engine <blastfrag checkout> is required")
-    sys.path.insert(0, str(args.engine))
+    if args.engine is not None:
+        sys.path.insert(0, str(args.engine))
     import blastfrag as bf
+    if bf.__version__ != "0.05.000":
+        sys.exit(f"the ablation needs the engine blastfrag 0.5.0 (version string 0.05.000); found {bf.__version__}")
     from blastfrag import pooling, residual
     from blastfrag.geometry import has_absolute_geometry
     from blastfrag.metrics import bootstrap_difference_interval, bootstrap_interval, distribution_score
@@ -150,8 +151,8 @@ def main() -> None:
         out["variants"][key]["difference_to"] = {"reference": ref, "point": point, "interval_95": [lo, hi]}
     arms = doc["protocols"]["leave-one-site-out"]["arms"]
     reference = {
-        "pooled-full": arms["pooled-rock-factor"]["detail"]["supports"]["geometry"]["score"]["r2_identity"],
-        "residual-full": arms["site-centred-residual"]["detail"]["supports"]["geometry"]["score"]["r2_identity"],
+        "pooled-full": det(arms["pooled-rock-factor"])["supports"]["geometry"]["score"]["r2_identity"],
+        "residual-full": det(arms["site-centred-residual"])["supports"]["geometry"]["score"]["r2_identity"],
     }
     out["reference_check"] = {
         k: {"document": v, "recomputed": out["variants"][k]["r2_identity"],
@@ -164,4 +165,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)

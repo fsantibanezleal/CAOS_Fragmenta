@@ -7,13 +7,14 @@ table. Reads ``generated/ablation.json`` for the ablation table. Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from pathlib import Path
 
 import numpy as np
 
-from _source import (GENERATED, NAMES, ORDER, f, interval, load_doc, lso, parse_args, site_context, support,
+from _source import (GENERATED, NAMES, ORDER, det, f, interval, load_doc, lso, parse_args, run, site_context, support,
                      write_source_receipt)
 
 K_LABELS = ("Zero", "One", "Two", "Three", "Five")
@@ -94,7 +95,7 @@ def main() -> None:
     ]
     for support_name, label_ in (("all", "all 97 blasts"), ("geometry", "91 blasts with geometry")):
         s = rv["supports"][support_name]
-        body.append(f"Residual, {label_} & score {f(0.05, 2)} above {NAMES[s['best_family_arm']]} and interval of the difference excludes zero & "
+        body.append(f"Residual, {label_} & refuted if the score is not {f(0.05, 2)} above the best Kuznetsov-family arm ({NAMES[s['best_family_arm']]}) and the interval of the difference includes zero & "
                     f"{f(s['difference'])} {interval(*s['interval_95'])} & {'refuted' if s['refuted'] else 'met'} \\\\")
     tex_table(GENERATED / "tab_criteria.tex", "Clause & Requirement & Measured & Outcome", body, "p{3.7cm}p{5.6cm}p{3.2cm}l")
     N["PoolDigest"] = pv["criterion_digest"][:12]
@@ -182,14 +183,14 @@ def main() -> None:
 
     # ---- random protocols and the gap
     def rep(arm: str, proto: str) -> str:
-        r = P[proto]["arms"][arm]["detail"]["repeats"]
+        r = det(P[proto]["arms"][arm])["repeats"]
         return f"{f(r['median'])} [{f(r['p05'], 2)}, {f(r['p95'], 2)}]"
 
     gap = doc["verdict"]["protocol_gap_random_minus_grouped"]
     body = []
     for arm in ("pooled-rock-factor", "site-centred-residual", "quantile-boosting", "gaussian-process", "random-forest", "xgboost",
                 "stacking", "kuznetsov-capped", "kuznetsov-transfer", "null"):
-        coverage = P["random-8020"]["arms"][arm]["detail"].get("distribution_repeats", {})
+        coverage = det(P["random-8020"]["arms"][arm]).get("distribution_repeats", {})
         cov = f(coverage["coverage_90"]["median"]) if coverage else "--"
         if arm == "pooled-rock-factor" and coverage:
             N["PoolRandomCov"] = cov
@@ -221,7 +222,7 @@ def main() -> None:
         body.append(f"{p['max_depth']} & {p['l2_regularization']:g} & {p['learning_rate']:g} & {p['max_iter']} & {f(row['inner_mse'], 4)} \\\\")
     tex_table(GENERATED / "tab_search.tex", "Depth & $\\ell_2$ penalty & Learning rate & Iterations & Inner error (mean squared, ln)",
               body, "rrrrr")
-    counts = P["leave-one-site-out"]["arms"]["site-centred-residual"]["detail"]["selection_counts"]
+    counts = det(P["leave-one-site-out"]["arms"]["site-centred-residual"])["selection_counts"]
     parts = []
     for key, n in sorted(counts.items(), key=lambda kv: -kv[1]):
         kv = dict(item.split("=") for item in key.split(", "))
@@ -301,10 +302,10 @@ def main() -> None:
         "GpScoreGeo": f(gp["score"]["r2_identity"]), "GpCov": f(gp["distribution"]["coverage_90"]), "GpCrps": f(gp["distribution"]["crps_ln"]),
         "GpScoreAll": f(gpa["score"]["r2_identity"]), "GpLo": f(gpa["interval_95"][0], 2), "GpHi": f(gpa["interval_95"][1], 2),
         "NullScoreAll": f(support(doc, "null", "all")["score"]["r2_identity"]), "NullPearson": f(doc["verdict"]["null_pearson_r"], 2),
-        "PoolRandomMedian": f(P["random-8020"]["arms"]["pooled-rock-factor"]["detail"]["repeats"]["median"]),
-        "ResRandomMedian": f(P["random-8020"]["arms"]["site-centred-residual"]["detail"]["repeats"]["median"]),
-        "PoolDedupMedian": f(P["dedup-random"]["arms"]["pooled-rock-factor"]["detail"]["repeats"]["median"]),
-        "ResDedupMedian": f(P["dedup-random"]["arms"]["site-centred-residual"]["detail"]["repeats"]["median"]),
+        "PoolRandomMedian": f(det(P["random-8020"]["arms"]["pooled-rock-factor"])["repeats"]["median"]),
+        "ResRandomMedian": f(det(P["random-8020"]["arms"]["site-centred-residual"])["repeats"]["median"]),
+        "PoolDedupMedian": f(det(P["dedup-random"]["arms"]["pooled-rock-factor"])["repeats"]["median"]),
+        "ResDedupMedian": f(det(P["dedup-random"]["arms"]["site-centred-residual"])["repeats"]["median"]),
         "NRepeats": str(doc["n_repeats"]),
         "KHalf": f(float(fit["posterior_mean_sigma"]) ** 2 / float(fit["posterior_mean_tau"]) ** 2, 2),
         "WeightOne": f(float(fit["posterior_mean_tau"]) ** 2 / (float(fit["posterior_mean_tau"]) ** 2 + float(fit["posterior_mean_sigma"]) ** 2), 2),
@@ -317,6 +318,12 @@ def main() -> None:
             N[f"TheoryBackMae{key}"] = f(math.sqrt(2 / math.pi) * math.sqrt(s2 * (1 + 1 / k)))
             N[f"WeightK{key}"] = f(k * t2 / (k * t2 + s2), 2)
     n_min = min(p["n"] for p in pooled_ext["posterior_predictive_check"])
+    # the constants of the protocol, as the benchmark document records them
+    N.update({"NBoot": str(doc["n_boot"]), "BenchSeed": str(doc["seed"]), "KDraws": str(ks["n_draws"]), "KSeed": str(ks["seed"]),
+              "PriorTau": f(ks["s_tau"], 2), "PriorSigma": f(ks["s_sigma"], 2),
+              "NSiteFolds": str(P["leave-one-site-out"]["n_folds"]),
+              "NRandomDraws": str(det(P["random-8020"]["arms"]["pooled-rock-factor"])["repeats"]["n"]),
+              "FloorZero": f(c["k0_score"]["floor"])})
     N["MinSiteBlasts"] = str(n_min)
     N["WeightRatio"] = f(t2 / (s2 / n_min), 1)
     N["SigmaSqOverNmin"] = f(s2 / n_min, 4)
@@ -337,9 +344,9 @@ def main() -> None:
     N["XgbScoreAll"] = f(support(doc, "xgboost", "all")["score"]["r2_identity"])
     N["RfScoreAll"] = f(support(doc, "random-forest", "all")["score"]["r2_identity"])
     N["StackScoreAll"] = f(support(doc, "stacking", "all")["score"]["r2_identity"])
-    N["StackRandom"] = f(P["random-8020"]["arms"]["stacking"]["detail"]["repeats"]["median"])
-    N["RfRandom"] = f(P["random-8020"]["arms"]["random-forest"]["detail"]["repeats"]["median"])
-    N["XgbRandom"] = f(P["random-8020"]["arms"]["xgboost"]["detail"]["repeats"]["median"])
+    N["StackRandom"] = f(det(P["random-8020"]["arms"]["stacking"])["repeats"]["median"])
+    N["RfRandom"] = f(det(P["random-8020"]["arms"]["random-forest"])["repeats"]["median"])
+    N["XgbRandom"] = f(det(P["random-8020"]["arms"]["xgboost"])["repeats"]["median"])
 
     # the share of the variance of every input that lies between sites
     feats = ["$S/B$", "$H/B$", "$B/D$", "$T/B$", "$P_f$", "$X_B$", "$E$"]
@@ -361,6 +368,52 @@ def main() -> None:
     if ab_path.is_file():
         N["ResFullSeconds"] = f"{json.loads(ab_path.read_text(encoding='utf-8'))['variants']['residual-full']['process_seconds']:.0f}"
 
+    # ---- the identity of the document every number was read from
+    N["BenchSha"] = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    N["CorpusDigest"] = doc["corpus_digest"][:12]
+    N["DocSchema"] = doc["schema"]
+    N["EngineSchema"] = doc["engine_schema"]
+    N["AppVersion"] = doc["app_version"]
+
+    # ---- the numbers the prose quotes beside the tables (every one is read from the document, none typed)
+    for key, arm in (("Xgb", "xgboost"), ("Stack", "stacking"), ("Rf", "random-forest"), ("Svr", "svr-rbf"), ("Net", "published-neural-net")):
+        N[f"{key}ScoreGeo"] = f(support(doc, arm)["score"]["r2_identity"])
+    for key, arm in (("Pool", "pooled-rock-factor"), ("Res", "site-centred-residual"), ("Rf", "random-forest"), ("Xgb", "xgboost"),
+                     ("Stack", "stacking"), ("Capped", "kuznetsov-capped"), ("Transfer", "kuznetsov-transfer")):
+        N[f"Gap{key}"] = f(gap[arm])
+    theory = {k: math.sqrt(2 / math.pi) * math.sqrt(s2 + t2 * s2 / (k * t2 + s2)) for k in ks["ks"]}
+    measured = {row["k"]: row["pooled"]["mae_log"] for row in ks["by_k"]}
+    N["AgreeAll"] = f(max(abs(theory[k] - measured[k]) for k in ks["ks"]))
+    N["AgreePos"] = f(max(abs(theory[k] - measured[k]) for k in ks["ks"] if k >= 1))
+    three = ks["median_site_mae_log"]["3"]
+    N["PoolingGain"] = f(three["comparator"] - three["pooled"])
+    N["PoolWidthFactor"] = f(math.exp(pg["distribution"]["mean_log_width_90"]), 1)
+    shifts = []
+    for arm in ("pooled-rock-factor", "site-centred-residual", "quantile-boosting", "gaussian-process", "random-forest", "xgboost",
+                "stacking", "kuznetsov-capped", "kuznetsov-transfer", "null"):
+        shifts.append(abs(det(P["random-8020"]["arms"][arm])["repeats"]["median"] - det(P["dedup-random"]["arms"][arm])["repeats"]["median"]))
+    N["DedupMaxShift"] = f(max(shifts))
+    tw = twin["arms"]
+    for key, arm in (("Pool", "pooled-rock-factor"), ("Res", "site-centred-residual")):
+        dist = tw[arm]["supports"]["geometry"]["distribution"]
+        N[f"TwinCov{key}"] = f(dist["coverage_90"])
+        N[f"TwinInside{key}"] = str(round(dist["coverage_90"] * dist["n_with_interval"]))
+        N[f"TwinN{key}"] = str(dist["n_with_interval"])
+    for key, arm in (("Pool", "pooled-rock-factor"), ("Res", "site-centred-residual"), ("Transfer", "kuznetsov-transfer")):
+        N[f"TwinDrop{key}"] = f(tw[arm]["plain_supports"]["geometry"]["score"]["r2_identity"] - tw[arm]["supports"]["geometry"]["score"]["r2_identity"])
+    pd_max = max(max(abs(v) for v in e["g"]) for e in pd_all.values())
+    pd_con = max(max(abs(v) for v in e["g"]) for e in pd_all.values() if e["sign"] != 0)
+    N["PdMaxPercent"] = f"{100 * (math.exp(pd_max) - 1):.0f}"
+    N["PdConstrainedPercent"] = f"{100 * (math.exp(pd_con) - 1):.0f}"
+    N["InnerGain"] = f(fs["inner_mse_without_correction"] - min(r["inner_mse"] for r in res_ext["search"]), 3)
+    N["SweepTauSpan"] = f(max(r["posterior_mean_tau"] for r in sweep) - min(r["posterior_mean_tau"] for r in sweep), 2)
+    N["SweepScoreSpan"] = f(max(r["r2_identity_geometry"] for r in sweep) - min(r["r2_identity_geometry"] for r in sweep), 3)
+    N["PriorFactor"] = f(max(r["s_tau"] for r in sweep) / min(r["s_tau"] for r in sweep), 0)
+    if ab_path.is_file():
+        ab_all = json.loads(ab_path.read_text(encoding="utf-8"))["variants"]
+        N["AblCovPoints"] = f(100 * (ab_all["pooled-full"]["coverage_90"] - ab_all["pooled-mode"]["coverage_90"]), 1)
+        N["AblCovBlasts"] = str(round((ab_all["pooled-full"]["coverage_90"] - ab_all["pooled-mode"]["coverage_90"]) * ab_all["pooled-full"]["n_scored"]))
+
     with open(GENERATED / "numbers.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("% generated by scripts/make_tables.py from the benchmark document; do not edit\n")
         for key, value in N.items():
@@ -369,4 +422,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(main)
