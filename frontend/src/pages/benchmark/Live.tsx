@@ -15,7 +15,10 @@ import { f, facts } from '../../lib/facts';
 import { ParityPlot } from '../../viz/plots';
 import { tr, type TopicData } from './shared';
 
-const LIVE_ARMS = ['random-forest', 'xgboost', 'stacking', 'published-neural-net', 'svr-rbf', 'refitted-regression'];
+const LIVE_ARMS = ['random-forest', 'xgboost', 'stacking', 'published-neural-net', 'svr-rbf', 'refitted-regression', 'gaussian-process', 'quantile-boosting'];
+/** The two methods that return a rock factor, not a size: the Kuznetsov size needs a geometry the held-out rows do not carry. */
+const FACTOR_ARMS = ['pooled-rock-factor', 'site-centred-residual'];
+const within = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.abs(b);
 
 type LiveSet = 'published-2012' | 'field-2025';
 
@@ -38,25 +41,51 @@ export default function Live({ b, corpus }: TopicData) {
   const live = useMemo(() => {
     if (!corpus) return null;
     const arms = fittedArms(corpus);
-    const out: Record<string, { r2: number | null; rmse: number | null; n: number; predictions: Record<string, number | null>; parity: number }> = {};
+    const out: Record<string, { r2: number | null; rmse: number | null; n: number; predictions: Record<string, number | null>; parity: number; covered: number | null; withInterval: number }> = {};
     for (const name of LIVE_ARMS) {
       const model = arms[name];
       if (!model) continue;
       const predictions: Record<string, number | null> = {};
       const pairs: [number, number][] = [];
       let parity = 0;
+      let covered = 0;
+      let withInterval = 0;
       rows.forEach((row) => {
-        const { value } = predictModel(model, row.features);
+        const { value, interval } = predictModel(model, row.features);
         predictions[row.blast_id] = value;
         if (value !== null) pairs.push([row.x50_m, value]);
+        if (interval) {
+          withInterval += 1;
+          if (interval[0] <= row.x50_m && row.x50_m <= interval[1]) covered += 1;
+        }
         const i = corpus.fixtures.inputs.findIndex((input) => input.blast_id === row.blast_id);
         const expected = i >= 0 ? corpus.fixtures.expected[name]?.[i] : undefined;
-        if (expected !== undefined && expected !== null && value !== null && Math.abs(expected - value) <= 1e-12 * Math.abs(expected)) parity += 1;
+        const band = i >= 0 ? corpus.fixtures.expected_interval_90_m?.[name]?.[i] : undefined;
+        const sameBand = !band || (interval !== undefined && interval !== null && within(interval[0], band[0]) && within(interval[1], band[1]));
+        if (expected !== undefined && expected !== null && value !== null && within(value, expected) && sameBand) parity += 1;
       });
-      out[name] = { ...score(pairs), predictions, parity };
+      out[name] = { ...score(pairs), predictions, parity, covered: withInterval ? covered : null, withInterval };
     }
     return out;
   }, [corpus, rows]);
+  // The two rock-factor methods re-scored on the shipped blasts of every site, each as a site with no data, against the original fitted arms.
+  const factors = useMemo(() => {
+    if (!corpus) return null;
+    const arms = fittedArms(corpus);
+    return FACTOR_ARMS.filter((name) => arms[name]).map((name) => {
+      let factorEqual = 0;
+      let bandEqual = 0;
+      const n = corpus.fixtures.inputs.length;
+      corpus.fixtures.inputs.forEach((input, i) => {
+        const { value, interval } = predictModel(arms[name], input.features, 'en', { siteMean: corpus.fixtures.site_means?.[input.site] });
+        const want = corpus.fixtures.expected[name]?.[i];
+        const band = corpus.fixtures.expected_factor_interval_90?.[name]?.[i];
+        if (value !== null && want !== undefined && want !== null && within(value, want)) factorEqual += 1;
+        if (interval && band && within(interval[0], band[0]) && within(interval[1], band[1])) bandEqual += 1;
+      });
+      return { name, n, factorEqual, bandEqual };
+    });
+  }, [corpus]);
   const points = live?.[arm]
     ? rows
         .filter((r) => live[arm].predictions[r.blast_id] !== null)
@@ -101,6 +130,7 @@ export default function Live({ b, corpus }: TopicData) {
                 <th>{t('variance explained, live', 'varianza explicada, en vivo')}</th>
                 <th>RMSE</th>
                 <th>{t('scored', 'puntuadas')}</th>
+                <th title={t('blasts whose measured size is inside the arm’s own 90 percent interval, computed here', 'tiros cuyo tamaño medido queda dentro del intervalo del 90 por ciento del propio predictor, calculado aquí')}>{t('inside its 90 percent interval', 'dentro de su intervalo del 90 por ciento')}</th>
                 <th>{t('equal to the original model', 'iguales al modelo original')}</th>
               </tr>
             </thead>
@@ -111,6 +141,7 @@ export default function Live({ b, corpus }: TopicData) {
                   <td className={(live[a].r2 ?? -1) > 0 ? 'fr-ok' : 'fr-bad'}>{f(live[a].r2)}</td>
                   <td>{formatSize(live[a].rmse)}</td>
                   <td>{live[a].n} / {rows.length}</td>
+                  <td>{live[a].covered === null ? t('no interval', 'sin intervalo') : `${live[a].covered} / ${live[a].withInterval}`}</td>
                   <td>{live[a].parity} / {rows.length}</td>
                 </tr>
               ))}
@@ -119,6 +150,32 @@ export default function Live({ b, corpus }: TopicData) {
           <div className="fr-parity-box">
             <ParityPlot points={points} height={380} />
           </div>
+          <p>
+            {t(
+              `The two methods of this product return a rock factor, not a size: the Kuznetsov size at a factor of one needs the absolute geometry of the pattern, which the held-out rows do not carry. They are re-scored here on the ${corpus?.fixtures.inputs.length ?? ''} shipped blasts, each as a blast of a site with no data, and compared with the original fitted arms: the site-centred residual takes the mean design of the planned blasts of the site, which the models file carries per site.`,
+              `Los dos métodos de este producto entregan un factor de roca, no un tamaño: el tamaño de Kuznetsov con factor uno necesita la geometría absoluta del patrón, que las filas retenidas no traen. Aquí se vuelven a puntuar sobre los ${corpus?.fixtures.inputs.length ?? ''} tiros incluidos, cada uno como un tiro de un sitio sin datos, y se comparan con los predictores originales ajustados: el residuo centrado por sitio toma el diseño medio de los tiros planificados del sitio, que el archivo de modelos trae por sitio.`,
+            )}
+          </p>
+          <table className="fr-table">
+            <thead>
+              <tr>
+                <th>{t('arm', 'predictor')}</th>
+                <th>{t('blasts re-scored', 'tiros vueltos a puntuar')}</th>
+                <th>{t('rock factor equal to the original', 'factor de roca igual al original')}</th>
+                <th>{t('90 percent factor interval equal to the original', 'intervalo del 90 por ciento del factor igual al original')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(factors ?? []).map((row) => (
+                <tr key={row.name}>
+                  <td>{ARM_BY_ID.get(row.name)?.label[lang] ?? row.name}</td>
+                  <td>{row.n}</td>
+                  <td className={row.factorEqual === row.n ? 'fr-ok' : 'fr-bad'}>{row.factorEqual} / {row.n}</td>
+                  <td className={row.bandEqual === row.n ? 'fr-ok' : 'fr-bad'}>{row.bandEqual} / {row.n}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </>
       ) : (
         <div className="fr-loading">{t('Loading the models', 'Cargando los modelos')}</div>
