@@ -25,7 +25,7 @@
 <text class="hd" x="602.0" y="52">in the browser</text>
 <rect class="bx bx-accent" x="22.0" y="64.0" width="270.0" height="80.0" rx="6"/>
 <text class="hd" x="32.0" y="85.0">Engine package</text>
-<text class="mu" x="32.0" y="104.0">blastfrag 0.05.000 (PyPI)</text>
+<text class="mu" x="32.0" y="104.0">blastfrag 0.05.001 (PyPI)</text>
 <text class="mu" x="32.0" y="118.0">models, corpora, protocols, metrics,</text>
 <text class="mu" x="32.0" y="132.0">export</text>
 <rect class="bx" x="22.0" y="154.0" width="270.0" height="66.0" rx="6"/>

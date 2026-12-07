@@ -38,7 +38,7 @@ VERDICTS = "data-pipeline/pipeline/verdict_texts.py"
 UNITS_GATE = "data-pipeline/pipeline/core/units_gate.py"
 
 GATES: dict[str, tuple[str, ...]] = {
-    "EF-001": (ENGINE + "test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements",),
+    "EF-001": (ENGINE + "test_the_engine_is_pinned_to_0_5_1_in_the_precompute_and_notebook_requirements",),
     "EF-002": (ENGINE + "test_the_four_arms_are_in_every_protocol_of_the_benchmark",),
     "EF-003": (ENGINE + "test_the_arms_that_return_an_interval_carry_it_and_its_distribution_scores",),
     "EF-004": (ENGINE + "test_every_case_predicts_with_the_four_arms_and_the_interval_arms_carry_theirs",),

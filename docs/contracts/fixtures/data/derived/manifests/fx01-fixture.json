@@ -1,5 +1,5 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 64686,
@@ -9,10 +9,10 @@
  "case_id": "fx01-fixture",
  "category": "real-campaign",
  "controls": {},
- "digest": "b09c62fd150140e476302f151aff95b91da4a36deaad7573619581ba5d29f133",
+ "digest": "6fdc87a5c310fe63675b40304b513ff156798df3516b9af465801540af355aaa",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "medium, 0.23 to 0.38 m measured",

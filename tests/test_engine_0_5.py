@@ -48,13 +48,13 @@ def cases() -> dict[str, dict]:
 # ---------------------------------------------------------------------------------------------
 
 
-def test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements():
+def test_the_engine_is_pinned_to_0_5_1_in_the_precompute_and_notebook_requirements():
     for name in ("requirements-precompute.txt", "notebooks/requirements.txt"):
-        assert re.search(r"^blastfrag==0\.5\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
+        assert re.search(r"^blastfrag==0\.5\.1\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "05", "000"))  # the stamp of engine 0.5.0, never a literal
+    assert bf.__version__ == ".".join(("0", "05", "001"))  # the stamp of engine 0.5.1, never a literal
 
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
