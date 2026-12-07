@@ -15,10 +15,10 @@
    "passed": true
   }
  },
- "digest": "89cb5857f984d3e30b9a45d110de2eb7c55c7793d4b5076b55e84960878ee38a",
+ "digest": "0bb7fce619835e87993a09d4e984279f040fbd164951cf8b7ecfa6034e94197d",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "the generating arm recovers its own truth to within 1e-9",

@@ -638,7 +638,7 @@
   }
  },
  "controls": {},
- "digest": "5288419700c9b60e9037f8a0b9355f68a72026c3e3a659ba74e1015c25919494",
+ "digest": "d49c21ae183feed68b0926e332ac5fd728764e79fda4dc086421e1b030d4e5e9",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -2157,7 +2157,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "28ff255a13abb7e225105c8fea0b60df96546e08c5a58135eaeb7644bbb375b2",
+  "digest": "c2167f6145926d37c8974126625e7d0e142034b694687e44cadb6174248c3a9d",
   "path": "models/Akdaglar.json",
   "scope": "Akdaglar"
  },
@@ -6498,7 +6498,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.000"
+   "version": "0.05.001"
   },
   "held_out_site": "Akdaglar",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Akdaglar",

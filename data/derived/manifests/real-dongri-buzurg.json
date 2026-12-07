@@ -9,10 +9,10 @@
  "case_id": "real-dongri-buzurg",
  "category": "real-campaign",
  "controls": {},
- "digest": "43dec87c3ea246a7c9b0b112c3854dc675e1f7dba698ae31f03aaab6bf24556e",
+ "digest": "c91d18f814287590c614f45223d80da13621e527a258568c397af3ea0457028f",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "medium, 0.23 to 0.76 m measured",

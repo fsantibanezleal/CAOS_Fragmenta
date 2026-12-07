@@ -9,10 +9,10 @@
  "case_id": "synth-ibsd-capped",
  "category": "structural-control",
  "controls": {},
- "digest": "8395f777d7dc222ccee5c125a84e49e66bda212f19ed4d61e19ee0922ea6b941",
+ "digest": "9765a1b2878b3afad68e4af922487ae9f2ce7c031fb3b3c57a7d39cefba60e4b",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "coarse tail dominated by the block size, not by the powder factor",

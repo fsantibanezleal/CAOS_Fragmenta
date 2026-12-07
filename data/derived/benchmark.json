@@ -1670,7 +1670,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "c643bf5850077d67306e835cb23a5b9f751ff60f295e7c868810ccf76da8215c",
+ "digest": "917375bdf7119197589e4fa9f37573caeeed2febc3cb4e505ea37d5321c32a21",
  "duplicate_groups": [
   [
    "En1",
@@ -1705,7 +1705,7 @@
   ]
  ],
  "engine_schema": "blastfrag.benchmark/v3.1",
- "engine_version": "0.05.000",
+ "engine_version": "0.05.001",
  "extensions": {
   "pooled_rock_factor": {
    "full_corpus_fit": {

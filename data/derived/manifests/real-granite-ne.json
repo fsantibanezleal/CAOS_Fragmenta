@@ -16,10 +16,10 @@
    "unstamped": []
   }
  },
- "digest": "56ced3bef9a7f0c5e02cbbde09f918ab6abdb6b52c5444b15aea1e0840f5a08a",
+ "digest": "06fad0ff347a6896c89b34decbc49b2d1dc2194081ac0a0fa0dec5aaa0910ece",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "fine, 0.146 to 0.200 m measured, every prediction stamped extrapolated",

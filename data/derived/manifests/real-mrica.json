@@ -9,10 +9,10 @@
  "case_id": "real-mrica",
  "category": "real-campaign",
  "controls": {},
- "digest": "c0b65fc78e87373cb40a073be7f1dd5f4d8d9d89e822f77bc5562c83babd9052",
+ "digest": "60aea4d95b23ccb680064714564b695283f717f543d27534b92ccbd2caa2890d",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "fine, 0.13 to 0.21 m measured",

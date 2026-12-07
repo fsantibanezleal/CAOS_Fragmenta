@@ -9,10 +9,10 @@
  "case_id": "real-reocin-ug",
  "category": "real-campaign",
  "controls": {},
- "digest": "3f7b00e37c901a5af10b525cf1afe0a56dea9dd1d01bfce77b8d5b48e628100c",
+ "digest": "3761bdbc77c78f976d3360a7bf5630cfb1751ae72b8858a2f88fa62ddbf6504c",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "coarse, 0.51 to 0.69 m measured",

@@ -16,10 +16,10 @@
    "passed": true
   }
  },
- "digest": "94b8f52ee6a2230ec934120dfb57339392ebd8cca7ffd19780f2a0ccd054be02",
+ "digest": "652927dddcbf56743b255b0175587d0d968e68b175860bf949d74844a236322b",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "every arm abstains, with a reason",

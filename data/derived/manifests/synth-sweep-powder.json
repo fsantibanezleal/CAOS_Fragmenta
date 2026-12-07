@@ -9,10 +9,10 @@
  "case_id": "synth-sweep-powder",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "b31448438fb75cced30ed944bb360a6353eb696b2e424164b416955c620d263e",
+ "digest": "a809142bfbbcd14409a751ae96f27e2b76072f33d0860fa1ff989eaa2b870c35",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "monotonic: finer as the powder factor rises",

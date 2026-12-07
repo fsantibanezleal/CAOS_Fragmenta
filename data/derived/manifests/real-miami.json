@@ -15,10 +15,10 @@
    "passed": true
   }
  },
- "digest": "3041b9bf8abccf382b9116b3d75cb7c95e8c4c39b7efe24e2721ade6c44b6d60",
+ "digest": "c8531cd2c61434c43d3f33262f84ec52d67f28bcc78e4fdeecd6961804b7562e",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "the Kuznetsov predictor abstains on all six; the ratio arms answer",

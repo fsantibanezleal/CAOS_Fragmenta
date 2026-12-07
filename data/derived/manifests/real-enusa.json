@@ -9,10 +9,10 @@
  "case_id": "real-enusa",
  "category": "real-campaign",
  "controls": {},
- "digest": "5747bfb51c8767c2e65fd314b34524894db3d07fcce7bf8f3a02219e17b16a23",
+ "digest": "d782f8fe3b937770cdd4f59f4d625372ae74c670ffc35aa4b9cb518ce7c5ebc0",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "coarse, 0.26 to 0.64 m measured",
