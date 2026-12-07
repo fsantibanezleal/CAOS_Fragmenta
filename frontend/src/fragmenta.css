@@ -112,6 +112,16 @@
   color: var(--color-fg);
 }
 
+/* The Introduction's manuscripts: publication titles are long, so a title wraps anywhere rather than widen the page. */
+.fr-manuscripts {
+  margin-top: 18px;
+  min-width: 0;
+}
+
+.fr-manuscripts a {
+  overflow-wrap: anywhere;
+}
+
 .fr-reasons {
   list-style: none;
   margin: 0;
