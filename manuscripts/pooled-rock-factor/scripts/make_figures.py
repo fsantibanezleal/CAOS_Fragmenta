@@ -11,7 +11,8 @@ import math
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
+import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 
 from _source import FIGURES, NAMES, ORDER, load_doc, parse_args, site_context, support  # noqa: E402
@@ -52,12 +53,12 @@ def fig_sites(ctx, rows):
         ax.scatter(i + rng.uniform(-0.18, 0.18, len(y)), y, s=14, color=BLUE, alpha=0.75, edgecolor="none", zorder=3)
         ax.hlines(y.mean(), i - 0.32, i + 0.32, color=ORANGE, lw=2, zorder=4)
     ax.set_xticks(range(len(order)))
-    ax.set_xticklabels([f"{r['site']}\n{r['E']:g} GPa" for r in rows], fontsize=6.8)
+    ax.set_xticklabels([f"{r['site'].replace('-', '-' + chr(10))}\n{r['E']:g} GPa" for r in rows], fontsize=6.8)
     ax.set_ylabel("ln $x_{50}$  ($x_{50}$ in m)")
     ax.set_xlabel("Site, in increasing Young modulus")
     ax.scatter([], [], s=14, color=BLUE, label="blast")
     ax.plot([], [], color=ORANGE, lw=2, label="site mean")
-    ax.legend(loc="upper left", frameon=False)
+    ax.legend(loc="lower right", frameon=False)
     fig.savefig(FIGURES / "fig-sites.pdf")
 
 
@@ -78,7 +79,7 @@ def fig_lines(rows):
             ax.annotate(r["site"], (xi, di), textcoords="offset points", xytext=(4, 4), fontsize=6.5, color=BLUE)
     ax.set_xlabel("ln $E$  ($E$ in GPa)")
     ax.set_ylabel("log rock factor of the site")
-    ax.legend(loc="lower right", frameon=False, fontsize=6.8)
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), frameon=False, fontsize=6.8, ncol=1)
     fig.savefig(FIGURES / "fig-lines.pdf")
 
 
@@ -104,7 +105,8 @@ def fig_shrinkage(doc, rows):
     a.scatter(x, theta, color=BLUE, s=20, zorder=4, label="shrunk estimate")
     a.set_xlabel("ln $E$  ($E$ in GPa)")
     a.set_ylabel("log rock factor")
-    a.legend(loc="lower right", frameon=False, fontsize=6.5)
+    a.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), frameon=False, fontsize=6.3, ncol=1)
+    fig.subplots_adjust(wspace=0.35)
     ns = np.arange(1, 26)
     b.plot(ns, tau**2 / (tau**2 + sigma**2 / ns), color=BLUE, lw=1.2)
     b.scatter(n, w, color=ORANGE, marker="s", s=22, zorder=3)
@@ -178,12 +180,13 @@ def fig_coverage(doc):
     a.set_xticklabels(["pooled", "residual", "Gaussian\nprocess", "quantile\nboosting"])
     a.set_ylim(0.6, 1.0)
     a.set_ylabel("coverage of the 90% interval")
-    a.legend(loc="lower left", frameon=False, fontsize=6.5)
+    a.legend(loc="lower left", bbox_to_anchor=(0.0, 1.0), frameon=False, fontsize=6.5, ncol=2)
     sweep = doc["extensions"]["pooled_rock_factor"]["prior_sensitivity"]
     s = [r["s_tau"] for r in sweep]
     b.plot(s, [r["coverage_90"] for r in sweep], color=BLUE, marker="o", ms=4, label="coverage")
     b.axhline(0.9, color="black", lw=0.8, ls=":")
     b.set_xscale("log")
+    b.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     b.set_xticks(s)
     b.set_xticklabels([f"{v:g}" for v in s])
     b.set_xlabel("prior scale of the between-site spread, $s_\\tau$")

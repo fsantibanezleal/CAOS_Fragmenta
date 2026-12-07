@@ -35,7 +35,7 @@ By the rule fixed beforehand, the pooled rock factor is refuted because of H1 an
 The pooled rock factor loses the zero-shot comparison because of one site and one assumption.
 Its prediction for a new site rests on a line of the log rock factor against $\ln E$ through the nine training sites (Section~\ref{sec:pooled-rock-factor}); the transferred rock factor of the comparator rests on a line of the same form through the same sites, but through the factors recovered from published predictions and not through the factors implied by the measured sizes.
 Table~\ref{tab:lines} and Figure~\ref{fig:lines} show that the two lines differ.
-The factors recovered from published predictions follow $\ln E$ closely ($R^2=\NRecoveredRsq$, slope \NRecoveredSlope, residual standard deviation \NRecoveredSd), a reason that this paper does not test being that the published predictions compute their rock factor from the modulus.
+The factors recovered from published predictions follow $\ln E$ closely ($R^2=\NRecoveredRsq$, slope \NRecoveredSlope, residual standard deviation \NRecoveredSd); a possible reason, which this paper does not test, is that the published predictions compute their rock factor from the modulus.
 The factors implied by the measured sizes do not ($R^2=\NImpliedRsq$, slope \NImpliedSlope, residual standard deviation \NImpliedSd).
 The pooled rock factor is trained on the factors implied by the measured sizes (the second line), and the transferred line on the recovered factors (the first line).
 The widest gap is at \NWorstSite, where the implied factor is \NWorstImplied{} and the recovered factor \NWorstRecovered.
@@ -105,7 +105,7 @@ The posterior predictive check places the observed mean signal of each held-out 
 \caption{Posterior predictive check of the nine sites with a resolvable geometry: observed mean signal $\bar d$, the median and 90 percent interval of its predictive distribution when the site is left out, and the probability integral transform of the observed value.}\label{tab:ppc}
 \fittable{\input{generated/tab_ppc.tex}}
 \end{table}
-\NPpcInside{} of the nine observed means fall inside their 90 percent intervals; the exception is \NPpcOutSite, whose observed mean of \NPpcOutObserved{} lies above the upper limit of \NPpcOutHi{} (probability integral transform \NPpcOutPit).
+In \NPpcInside{} of the nine cases the observed mean falls inside its 90 percent interval; the exception is \NPpcOutSite, whose observed mean of \NPpcOutObserved{} lies above the upper limit of \NPpcOutHi{} (probability integral transform \NPpcOutPit).
 \begin{figure}[tbp]\centering
 \includegraphics[width=0.78\textwidth]{fig-ppc.pdf}
 \caption{Observed mean signal of each held-out site against its 90 percent predictive interval from the model fitted on the other sites; the one site outside its interval is the manganese open pit in micaceous schist.}\label{fig:ppc}
@@ -155,4 +155,5 @@ Figure~\ref{fig:persite} breaks the error into held-out sites.
 The errors of all four arms are concentrated in the same few sites, and the order of the arms differs from site to site, so that no arm is best everywhere.
 The largest errors fall on the sites whose rock factor departs from the line of the modulus, in particular \NWorstSite, which carries \NWorstImplied{} against \NWorstRecovered{} in the two factors of Table~\ref{tab:lines}.
 This is a statement about the errors of the four arms in the figure and not a claim that the figure explains them: the number of sites is too small for a regression of the error on site properties.
-The same figure shows that the proposed methods do not remove the dependence of the error on the site: the sites with the largest error under the transferred line remain the sites with the largest error under the pooled rock factor.
+Dongri-Buzurg has the largest error for every arm.
+At Soma and at the two Reocin sites the pooled rock factor and the residual learner err more than the transferred line, and at Mrica and Murgul less or about equally, so the gain or loss against the transferred line is a property of the site and the proposed methods do not remove the dependence of the error on it.
