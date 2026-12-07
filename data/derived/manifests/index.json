@@ -1,8 +1,8 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "benchmark": {
   "bytes": 610225,
-  "digest": "0866cdcfa01ee8375588bbbb30e7138f5e1aae176156c609c448a5fb633183b8",
+  "digest": "c643bf5850077d67306e835cb23a5b9f751ff60f295e7c868810ccf76da8215c",
   "path": "benchmark.json",
   "verdict": "The learned tier generalises across sites: quantile-boosting explains 0.049 of the variance and exceeds a constant predictor by 0.266. Apart from arms whose source fitted them on this corpus, no arm has a site-resampled 95 percent interval above zero: with ten sites, none of them is distinguishable from predicting the corpus mean. The null's held-out predictions correlate with the measurements at -0.79: holding out a coarse site lowers the training mean, so any margin over the null under this protocol is larger than the skill it measures."
  },
@@ -13,7 +13,7 @@
    "case_id": "ctrl-degenerate",
    "category": "negative-control",
    "controls_passed": true,
-   "digest": "311dfc2cbdc54ab6801ac7b349788bc4146763bb90601ad4a134c8cbc198906b",
+   "digest": "94b8f52ee6a2230ec934120dfb57339392ebd8cca7ffd19780f2a0ccd054be02",
    "lane": "live",
    "manifest_path": "manifests/ctrl-degenerate.json",
    "real_or_synthetic": "synthetic",
@@ -29,7 +29,7 @@
    "case_id": "ctrl-oracle",
    "category": "positive-control",
    "controls_passed": true,
-   "digest": "5e750b4649321a3d0e60357e149c0c280270af9eb2f9214160202ee185626704",
+   "digest": "89cb5857f984d3e30b9a45d110de2eb7c55c7793d4b5076b55e84960878ee38a",
    "lane": "live",
    "manifest_path": "manifests/ctrl-oracle.json",
    "real_or_synthetic": "synthetic",
@@ -45,7 +45,7 @@
    "case_id": "real-akdaglar",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "700bd8a6577f4e8b1395f1b9fb922d0603c03b57a16df6996cfcce882c99e8d0",
+   "digest": "5288419700c9b60e9037f8a0b9355f68a72026c3e3a659ba74e1015c25919494",
    "lane": "live",
    "manifest_path": "manifests/real-akdaglar.json",
    "real_or_synthetic": "real",
@@ -61,7 +61,7 @@
    "case_id": "real-dongri-buzurg",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "14cda7c4afda73581e6f61758e2a1cf55af641c0f4be67f4c3ee6ca256aa77f3",
+   "digest": "43dec87c3ea246a7c9b0b112c3854dc675e1f7dba698ae31f03aaab6bf24556e",
    "lane": "live",
    "manifest_path": "manifests/real-dongri-buzurg.json",
    "real_or_synthetic": "real",
@@ -77,7 +77,7 @@
    "case_id": "real-enusa",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "3e6088a50a8110da1b816d2c079521182b28d1ce0b65d6217ef73dfe69f81b15",
+   "digest": "5747bfb51c8767c2e65fd314b34524894db3d07fcce7bf8f3a02219e17b16a23",
    "lane": "live",
    "manifest_path": "manifests/real-enusa.json",
    "real_or_synthetic": "real",
@@ -93,7 +93,7 @@
    "case_id": "real-granite-ne",
    "category": "extrapolation-control",
    "controls_passed": true,
-   "digest": "4dc8ad74afd1690938be800ebb692ca78e9dc2dda5296e86ba963ebe2487091b",
+   "digest": "56ced3bef9a7f0c5e02cbbde09f918ab6abdb6b52c5444b15aea1e0840f5a08a",
    "lane": "live",
    "manifest_path": "manifests/real-granite-ne.json",
    "real_or_synthetic": "real",
@@ -109,7 +109,7 @@
    "case_id": "real-miami",
    "category": "negative-control",
    "controls_passed": true,
-   "digest": "f82b2519e4e7fe35910540de15dcb078a176982f7595c7cb1c45ecd09a33a443",
+   "digest": "3041b9bf8abccf382b9116b3d75cb7c95e8c4c39b7efe24e2721ade6c44b6d60",
    "lane": "live",
    "manifest_path": "manifests/real-miami.json",
    "real_or_synthetic": "real",
@@ -125,7 +125,7 @@
    "case_id": "real-mrica",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "53f251a489ef4e0e21e412a278ddd9b5235080f87db5d67a84809ed8d8f9cbc1",
+   "digest": "c0b65fc78e87373cb40a073be7f1dd5f4d8d9d89e822f77bc5562c83babd9052",
    "lane": "live",
    "manifest_path": "manifests/real-mrica.json",
    "real_or_synthetic": "real",
@@ -141,7 +141,7 @@
    "case_id": "real-murgul",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "e72cf117c340523be6e0cad338280768021f2a4fb597e9102b56886bf25f350b",
+   "digest": "18e4f08fd6a085ddbe36e52bc00136ba81f516cc405767dfbb30b2f003bdeca0",
    "lane": "live",
    "manifest_path": "manifests/real-murgul.json",
    "real_or_synthetic": "real",
@@ -157,7 +157,7 @@
    "case_id": "real-ozmert",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "27f20878182efee1fa3971b64ee7f3546cac8178ae17cf23012d1faa40517a36",
+   "digest": "32addf8ea75de92e6b83bc0b8e27ed69d435ceea009a6bdc5645153297a33e33",
    "lane": "live",
    "manifest_path": "manifests/real-ozmert.json",
    "real_or_synthetic": "real",
@@ -173,7 +173,7 @@
    "case_id": "real-reocin",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "c62009e6b1252209934347f19b02cc61a782b15488fb728ac562af1584ae2ffa",
+   "digest": "ff8b3b296a2084fcca269c16719fea22adec5c539dcb43cbf6974ee4ff24ea61",
    "lane": "live",
    "manifest_path": "manifests/real-reocin.json",
    "real_or_synthetic": "real",
@@ -189,7 +189,7 @@
    "case_id": "real-reocin-ug",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "a75fe72c07d38523d951bfff23372a165570b7c1d4dcaf5f00ba00e81870a11c",
+   "digest": "3f7b00e37c901a5af10b525cf1afe0a56dea9dd1d01bfce77b8d5b48e628100c",
    "lane": "live",
    "manifest_path": "manifests/real-reocin-ug.json",
    "real_or_synthetic": "real",
@@ -205,7 +205,7 @@
    "case_id": "real-soma",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "b9b0f82ca483c18584ff2d273393ca332ed200fba03879e578cfab660b74c835",
+   "digest": "c396378a93ae782f0a07a0fee81dfc453eb11de049b1725d2548058ca31429ba",
    "lane": "live",
    "manifest_path": "manifests/real-soma.json",
    "real_or_synthetic": "real",
@@ -221,7 +221,7 @@
    "case_id": "synth-ibsd-capped",
    "category": "structural-control",
    "controls_passed": true,
-   "digest": "ee9e323a30c66141cc0bc658a17d97eb7032d7df598b2095721acfd318d74612",
+   "digest": "8395f777d7dc222ccee5c125a84e49e66bda212f19ed4d61e19ee0922ea6b941",
    "lane": "live",
    "manifest_path": "manifests/synth-ibsd-capped.json",
    "real_or_synthetic": "synthetic",
@@ -237,7 +237,7 @@
    "case_id": "synth-sweep-burden",
    "category": "parameter-sweep",
    "controls_passed": true,
-   "digest": "b64971509953f97a482a0790cc0b8337109d9a1f0fa9a3a108a52408652269f6",
+   "digest": "22cb9f12705a50168d0a23875c02079b41e224f9ed700e1e6b33aee6c7845444",
    "lane": "live",
    "manifest_path": "manifests/synth-sweep-burden.json",
    "real_or_synthetic": "synthetic",
@@ -253,7 +253,7 @@
    "case_id": "synth-sweep-powder",
    "category": "parameter-sweep",
    "controls_passed": true,
-   "digest": "77bdc63f7d2e3deea8b6b4d59a85028481c605f24a3d756869b4b0dcac3b0f5d",
+   "digest": "b31448438fb75cced30ed944bb360a6353eb696b2e424164b416955c620d263e",
    "lane": "live",
    "manifest_path": "manifests/synth-sweep-powder.json",
    "real_or_synthetic": "synthetic",
@@ -282,7 +282,7 @@
     "xgboost"
    ],
    "bytes": 477071,
-   "digest": "11679c62401d1a9fe5fb914d28056a16fea919385a0e31e661eaf07d59689c2a",
+   "digest": "28ff255a13abb7e225105c8fea0b60df96546e08c5a58135eaeb7644bbb375b2",
    "path": "models/Akdaglar.json",
    "scope": "Akdaglar"
   },
@@ -301,7 +301,7 @@
     "xgboost"
    ],
    "bytes": 478640,
-   "digest": "723f2103d7c733e3249b355b45adc852735828bb920f6045b6d84e1524603a54",
+   "digest": "4cf66e986e765dc351c0fb131b558d005a84c2557480ac3466c4efb31604765a",
    "path": "models/Dongri-Buzurg.json",
    "scope": "Dongri-Buzurg"
   },
@@ -320,7 +320,7 @@
     "xgboost"
    ],
    "bytes": 474197,
-   "digest": "daa964b899dec1a056ff08b4ac7bc27859316d79b78cd132b648f8e3d4d93fb5",
+   "digest": "84b59c3bddceeb5051dca278b191b29bdf4a81d08f83f5b6d4745de75e3e6a68",
    "path": "models/Enusa.json",
    "scope": "Enusa"
   },
@@ -339,7 +339,7 @@
     "xgboost"
    ],
    "bytes": 480476,
-   "digest": "d0ce831464c7209b451c9bacb656b1d816cd22c47a27dd005d123f08a528642a",
+   "digest": "2e96380f57e76179482262ce979f0270b2ef1ff33e58cdcf6f4e21a3d9c42ded",
    "path": "models/Miami.json",
    "scope": "Miami"
   },
@@ -358,7 +358,7 @@
     "xgboost"
    ],
    "bytes": 527892,
-   "digest": "d94b3a8a50010d990d2ac596ac9b009575fc5a79fe404a4f23ecb410215cfea3",
+   "digest": "ab0157c292ef71fa60c33af6e03ef3bfdec8dd657550dd8efe592a8aa8920f7c",
    "path": "models/Mrica.json",
    "scope": "Mrica"
   },
@@ -377,7 +377,7 @@
     "xgboost"
    ],
    "bytes": 478417,
-   "digest": "81970577268ca59cef968cc71b3a010babf6fead71307a1c26cdaff7c2d7291b",
+   "digest": "2731c35b76946d9a9424392d96d9135993b49b49008153999057beceb3c4e352",
    "path": "models/Murgul.json",
    "scope": "Murgul"
   },
@@ -396,7 +396,7 @@
     "xgboost"
    ],
    "bytes": 481326,
-   "digest": "7a1519b47e074ebc6fffb1b821fe3e55ccebb188ccfb5ca7f422deabb3e91449",
+   "digest": "45e999fcaafcdcc463e9f3a076bca806594a2fba32b6189917a3c49c0124064a",
    "path": "models/Ozmert.json",
    "scope": "Ozmert"
   },
@@ -415,7 +415,7 @@
     "xgboost"
    ],
    "bytes": 471788,
-   "digest": "112ff9fbb496ccc2a8de0b879855ed3bb1bba1305ec170dcd372f13bc100f032",
+   "digest": "f518990ae66c22d053c27cbb0ef0e73d1a4b9912f91cd2f8bdabf9a1f756ab95",
    "path": "models/Reocin.json",
    "scope": "Reocin"
   },
@@ -434,7 +434,7 @@
     "xgboost"
    ],
    "bytes": 486475,
-   "digest": "3c111b7fc01af74b65599e3055ff60d98fcb11f9b8db72bb46c0f4db2421091b",
+   "digest": "5b6d424b4c6cadae170874cad792cc7c7a8eb06977da05a034f7be80237a6a67",
    "path": "models/Reocin-UG.json",
    "scope": "Reocin-UG"
   },
@@ -453,7 +453,7 @@
     "xgboost"
    ],
    "bytes": 494171,
-   "digest": "96052f44913e965d4e2cbce15dccef7354d543c98d6ed2066249ccccd4354c90",
+   "digest": "49aec3a8754e58ae2e5900c2a1bf4c1d39cc5e86f79ed13d56a786beea410f0f",
    "path": "models/Soma.json",
    "scope": "Soma"
   },
@@ -472,7 +472,7 @@
     "xgboost"
    ],
    "bytes": 497535,
-   "digest": "2e52f4fa4f39114af894b01675a9be888f9fc6c6ab1e659698c51aea9fbe01ba",
+   "digest": "7a988a617e7d8bd9454fa85760fa53e6e893d672ee6662f0080573822054cbcd",
    "path": "models/corpus.json",
    "scope": "corpus"
   }

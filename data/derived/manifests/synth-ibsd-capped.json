@@ -1,5 +1,5 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 95514,
@@ -9,7 +9,7 @@
  "case_id": "synth-ibsd-capped",
  "category": "structural-control",
  "controls": {},
- "digest": "ee9e323a30c66141cc0bc658a17d97eb7032d7df598b2095721acfd318d74612",
+ "digest": "8395f777d7dc222ccee5c125a84e49e66bda212f19ed4d61e19ee0922ea6b941",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.000"

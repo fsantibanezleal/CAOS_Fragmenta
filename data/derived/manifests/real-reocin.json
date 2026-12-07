@@ -1,5 +1,5 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 94640,
@@ -9,7 +9,7 @@
  "case_id": "real-reocin",
  "category": "real-campaign",
  "controls": {},
- "digest": "c62009e6b1252209934347f19b02cc61a782b15488fb728ac562af1584ae2ffa",
+ "digest": "ff8b3b296a2084fcca269c16719fea22adec5c539dcb43cbf6974ee4ff24ea61",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.000"

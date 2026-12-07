@@ -1,5 +1,5 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 103770,
@@ -9,7 +9,7 @@
  "case_id": "real-enusa",
  "category": "real-campaign",
  "controls": {},
- "digest": "3e6088a50a8110da1b816d2c079521182b28d1ce0b65d6217ef73dfe69f81b15",
+ "digest": "5747bfb51c8767c2e65fd314b34524894db3d07fcce7bf8f3a02219e17b16a23",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.000"

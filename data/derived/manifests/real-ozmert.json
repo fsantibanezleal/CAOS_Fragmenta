@@ -1,5 +1,5 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 81574,
@@ -9,7 +9,7 @@
  "case_id": "real-ozmert",
  "category": "real-campaign",
  "controls": {},
- "digest": "27f20878182efee1fa3971b64ee7f3546cac8178ae17cf23012d1faa40517a36",
+ "digest": "32addf8ea75de92e6b83bc0b8e27ed69d435ceea009a6bdc5645153297a33e33",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.000"

@@ -1,5 +1,5 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 50748,
@@ -16,7 +16,7 @@
    "unstamped": []
   }
  },
- "digest": "4dc8ad74afd1690938be800ebb692ca78e9dc2dda5296e86ba963ebe2487091b",
+ "digest": "56ced3bef9a7f0c5e02cbbde09f918ab6abdb6b52c5444b15aea1e0840f5a08a",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.000"

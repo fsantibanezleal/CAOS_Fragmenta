@@ -169,7 +169,7 @@
    "unstamped": []
   }
  },
- "digest": "4dc8ad74afd1690938be800ebb692ca78e9dc2dda5296e86ba963ebe2487091b",
+ "digest": "56ced3bef9a7f0c5e02cbbde09f918ab6abdb6b52c5444b15aea1e0840f5a08a",
  "distributions": {},
  "geometry_report": {},
  "live_models": {
@@ -186,7 +186,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "2e52f4fa4f39114af894b01675a9be888f9fc6c6ab1e659698c51aea9fbe01ba",
+  "digest": "7a988a617e7d8bd9454fa85760fa53e6e893d672ee6662f0080573822054cbcd",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -1280,7 +1280,7 @@
   }
  },
  "provenance": {
-  "app_version": "0.10.001",
+  "app_version": "0.11.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
