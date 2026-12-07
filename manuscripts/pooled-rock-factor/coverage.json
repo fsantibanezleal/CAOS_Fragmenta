@@ -11,7 +11,8 @@
   "methods": {},
   "contracts": {},
   "claims": {
-    "BS-6": "sec:pooled-rock-factor",
-    "BS-7": "sec:site-centred-residual"
+    "BS-1": "sec:pooled-rock-factor",
+    "BS-2": "sec:site-centred-residual",
+    "NC-1": "sec:experimental-design"
   }
 }
