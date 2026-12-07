@@ -40,6 +40,8 @@ Beside it, for every arm that returns an interval or a distribution, the engine 
 with $X$ and $X'$ independent draws from $F$, a strictly proper score \citep{gneiting2007}; for a Gaussian mixture both terms are closed-form double sums.
 The quantile arm gives three quantiles and no distribution, so it has no CRPS.
 Coverage is the share of scored blasts whose measured size lies in the interval.
+The mean log width of the interval, $\ln(\mathrm{hi}/\mathrm{lo})$ averaged over the scored blasts, is read beside the coverage, because an interval that is wide enough covers anything and a coverage figure without a width is not an evidence of skill.
+Blasts on which an arm abstains are excluded from every score of that arm and counted; the scored number appears in each table that depends on it.
 
 \subsection{Protocol}
 Three protocols are run on the same corpus.
@@ -64,3 +66,9 @@ The ablation of Section~\ref{sec:ablation} removes one component at a time.
 For the pooled rock factor it collapses the grid to the cell of largest posterior mass (a plug-in of the two spreads, the empirical-Bayes alternative that ignores the uncertainty in $\tau$), and removes the line in $\ln E$ by mapping every site's modulus to a common value.
 For the residual learner it removes the centring of the inputs and then the monotone constraints, and it takes the anchor alone as the reference.
 Each variant is the engine's method with one component removed and nothing else changed, scored by the same whole-site folds and the same resamples as the full method.
+Each ablation answers a question about one component.
+The collapsed grid asks whether integrating over the uncertainty of the two spreads changes a prediction or only an interval.
+The removed line asks whether the one structural assumption of the pooled rock factor, a dependence of the site factor on the modulus, earns its place.
+The uncentred learner asks what is lost, or gained, by the centring that makes the learner a within-site model, and the unconstrained learner asks what the physical signs contribute.
+The anchor alone, the pooled rock factor with no correction, is the reference for the full residual learner, so that the contribution of the correction is a difference to a model that has the same anchor.
+The paired difference to the reference carries its own site-resampled interval.

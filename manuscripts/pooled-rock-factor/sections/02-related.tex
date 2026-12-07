@@ -22,6 +22,7 @@ These models need inputs that the seven-ratio corpus of Section~\ref{sec:problem
 Grouping by stiffness is a hard assignment of each blast to one of two rock classes, where partial pooling lets each site sit between a population line and its own evidence.
 \citet{amoako2022} compare a network and support vector regression, selecting the radial kernel from a grid of 2,700 settings.
 The line fit of predicted against measured used in these papers is not the variance explained about the identity line that we use as the metric, which is why the comparison of Section~\ref{sec:results} reruns every method instead of quoting its published number.
+None of these papers states a hold-out by site in the text we read, so their scores say how well a model reproduces blasts at sites it has seen.
 
 \subsection{Kernel and tree ensembles}
 \citet{sui2025} stack a random forest \citep{breiman2001} and gradient-boosted trees \citep{chen2016} with a linear meta-learner \citep{wolpert1992} on the same 97 blasts, on one random 80/20 split, report $R^2=0.943$ for the stack and rank the Young modulus as the dominant feature; they also validate on five blasts from a granite mine whose modulus lies below the training range.
@@ -34,17 +35,22 @@ Under random splits the rows of one site appear on both sides, so these scores m
 Quantile regression minimises the check loss of \citet{koenker1978}, and boosting follows \citet{friedman2001}.
 Both methods are the only interval methods for fragmentation we found, and the coverage of their intervals at a mine outside the training data is the open question.
 We run both on the same whole-site folds as the proposed methods (Section~\ref{sec:experimental-design}).
+A Gaussian process has a predictive variance that is exact under its kernel, but its kernel is a covariance over the input space, so a site that lies in a region with no training sites reverts to the prior of the process; it has no term that says which rows belong to one mine.
+A quantile model estimates each quantile as a separate function and offers no joint law, so the three quantiles it returns can cross, and the mean log width of its interval is not tied to any estimate of the between-site spread.
 
 \subsection{Partial pooling and hierarchical models}
 Partial pooling places the units of a grouped data set, here the sites, in a population with an estimated spread and shrinks each unit toward the population mean by the weight that the within-unit and between-unit variances imply.
 The half-normal prior on a between-group spread that we use follows \citet{gelman2006}, who recommend a weakly informative prior for that scale when the number of groups is small.
 The fit of a hierarchical model is judged by the posterior predictive check of \citet{gelman1996}, which places an observed quantity in its predictive distribution, and the quality of a predictive distribution by the continuous ranked probability score, a strictly proper score \citep{gneiting2007}.
 We found no work that puts a population distribution over the rock factor of the Kuznetsov equation or reports a predictive distribution for an unseen mine; the search was run with a web search engine only and bibliographic databases were not available, so the statement is bounded by that.
+The method is the one that the grouped-data statistics literature uses for units that differ by an unmeasured amount, and its novelty for this problem is the application: the unit is the mine and the quantity pooled is the rock factor.
 
 \subsection{Bayesian and conformal predictive intervals}
 A Bayesian predictive interval has its nominal coverage under the joint law that the prior and the likelihood define; conformal prediction gives a distribution-free coverage guarantee under exchangeability of the units \citep{angelopoulos2021}.
 With ten sites, a conformal guarantee that treats the site as the exchangeable unit is coarse: the smallest attainable miscoverage with nine calibration sites is of the order of one in ten.
 The predictive interval that we propose inherits its coverage from the model, which is the assumption the tests of Section~\ref{sec:results} examine.
+The two routes answer different questions: a conformal interval is valid whatever the model if the units are exchangeable, and wide when the units are few, whereas a Bayesian interval is as narrow as the model's structure justifies and is wrong in exactly the way the model is wrong.
+The coverage of the pooled intervals at held-out sites is the measured test of which of these matters here, and the posterior predictive check of Section~\ref{sec:res-calibration} is the model-side test.
 The tabular foundation model of \citet{hollmann2025} predicts small tables by supplying the training rows as context; no use of it on fragmentation was found, and it would still have to be told which rows belong to one site.
 
 \subsection{Residual learning on physical baselines, monotone constraints and invariance}
@@ -52,8 +58,13 @@ A learned correction added to a physical baseline keeps the baseline's behaviour
 We found no published model for fragmentation that adds a learned residual to the Kuznetsov or Kuz-Ram form and is evaluated by whole-site hold-out; the searches behind this statement were run with a web search engine only.
 Gradient boosting \citep{friedman2001} admits a monotone constraint per input, which encodes the sign of a physical partial derivative.
 Methods that seek predictors invariant across environments are the other route to transfer across sites \citep{peters2016,arjovsky2019}; they are not run here, and with nine sites the environments would be single sites.
+The residual learner of this paper takes a simpler route to the same end: it removes the between-site part of every input by centring, so that what the learner sees is, by construction, the same kind of quantity at every site.
+A monotone constraint then restricts it to the direction that the equation itself prescribes, and the learner is evaluated by the protocol that exposes whether the learned part transfers.
+Whether a model of this kind transfers across sites is an empirical question that the published work on this corpus does not address.
 
 \subsection{Where the proposed methods stand}
 The partially pooled rock factor sits between the hard grouping of \citet{hudaverdi2010}, which assigns each blast to one of two classes, and the per-site calibration of the Kuznetsov equation, which treats each site alone; it contributes a stated population spread, a predictive distribution at a new site and a quantified update from $k$ blasts.
 The site-centred residual learner sits between the Kuznetsov equation and the learned predictors of \citet{sui2025}, \citet{gao2018} and \citet{wang2026}: it keeps the equation's site term and lets a learner see only the variation inside a site.
 Neither method is run on a richer description of rock than the seven ratios, so the methods that need one are outside the comparison.
+What distinguishes the two proposals from the published methods is therefore not the model class, since a hierarchy, a boosted tree and a Kuznetsov design term are all established, but the question they are built to answer and the protocol that scores them: a prediction at a mine whose blasts the model has never seen, with a stated uncertainty and a measured value for each further blast.
+A reader who needs only a point prediction at a seen site is served by the published learned predictors, whose scores under random splitting are high; the proposals are for the other case.

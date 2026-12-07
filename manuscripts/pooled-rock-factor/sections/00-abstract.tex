@@ -3,11 +3,11 @@ A mine that a prediction model has not seen brings one number that the blast des
 On \NNBlasts{} published bench blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and published learned predictors that score \NXgbRandom{} to \NRfRandom{} under a random split score near zero or below when a whole site is held out.
 We propose two methods for the site level.
 The first places the rock factor of each site in a hierarchy that shrinks it toward a line in Young's modulus, with exact Gaussian conditionals, a quadrature over the two spreads, a predictive distribution at a new site and an update from $k$ measured blasts.
-The second adds to that factor a monotone boosted correction of the design response, learned on inputs centred within each site.
-Both are compared with the Kuznetsov family and the published learned predictors on the same whole-site folds, under criteria fixed before the scored run.
+The second adds a monotone boosted correction of the design response, learned on inputs centred within each site.
+Both are compared with the Kuznetsov family and published learned predictors on whole-site folds, under criteria stated before the run.
 The pooled intervals are calibrated: 90 percent coverage is \NPoolCov{}, between \NSweepCovLo{} and \NSweepCovHi{} over a sweep of the prior scale.
-After one measured blast the pooled factor scores \NKShotPoolOne{} against \NKShotCompOne{} for a factor back-solved from that blast.
-With no blast it scores \NPoolScore{} against \NTransferScore{} for a line through factors recovered from published predictions, which refutes the method on its criterion.
-The residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, a difference of \NResDiff{} with a site-resampled interval from \NResDiffLo{} to \NResDiffHi{}, and is refuted: ten sites do not support a within-site design response.
-Nine sites with a recoverable factor bound every conclusion.
+After one blast it scores \NKShotPoolOne{} against \NKShotCompOne{} for a factor back-solved from that blast.
+With no blast it scores \NPoolScore{} against \NTransferScore{} for a transferred line, which refutes the method on its criterion.
+The residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, with a site-resampled interval of the difference from \NResDiffLo{} to \NResDiffHi{}, and is refuted.
+Nine sites bound every conclusion.
 \end{abstract}

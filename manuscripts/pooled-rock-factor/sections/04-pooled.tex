@@ -43,6 +43,13 @@ Given the spreads, the line and the site factors have Gaussian conditional poste
 \begin{equation}\label{eq:theta}
 \theta_j\mid\mathbf d,\tau,\sigma\sim\mathcal N\!\Big(w_j\bar d_j+(1-w_j)\,\mathbf x_j^{\top}\mathbf m,\;w_j\tfrac{\sigma^2}{n_j}+(1-w_j)^2\,\mathbf x_j^{\top}P^{-1}\mathbf x_j\Big),\quad w_j=\frac{\tau^2}{\tau^2+\sigma^2/n_j}.
 \end{equation}
+Two identities make the marginal likelihood cheap.
+The sum of squares about the site factor splits as $\sum_i(d_{ij}-\theta_j)^2=\mathrm{SS}_j+n_j(\bar d_j-\theta_j)^2$, so the blasts of a site enter the likelihood of $\theta_j$ only through $\bar d_j$ and $\mathrm{SS}_j$, and integrating $\theta_j$ leaves a Gaussian in $\bar d_j$ and the first bracket of Equation~\ref{eq:marginal}.
+With $V=\mathrm{diag}(v_j)$ and $\mathbf X$ the $J\times2$ matrix of regressors, the covariance of the stacked means is $V+s_\beta^2\mathbf X\mathbf X^{\top}$, and
+\begin{equation}\label{eq:woodbury}
+\log\det\!\left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)=\sum_j\log v_j+\log\det M,\qquad \left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)^{-1}=V^{-1}-s_\beta^2V^{-1}\mathbf X M^{-1}\mathbf X^{\top}V^{-1},
+\end{equation}
+with $M=\mathbf I_2+s_\beta^2\mathbf X^{\top}V^{-1}\mathbf X$, so that no matrix larger than $2\times2$ is factorised for any node of the grid.
 The weight $w_j$ is the share of the site's own evidence in its rock factor: a site with many blasts, or a large $\tau$, keeps its own mean, and a site with one blast is pulled to the line.
 Figure~\ref{fig:shrinkage} shows the shrinkage that the full corpus implies at the posterior means of the two spreads.
 
@@ -76,10 +83,17 @@ A site with $k$ revealed blasts enters the training set as one more site with $n
 \end{equation}
 with $s_*^2=w_*\sigma_b^2/k+(1-w_*)^2\mathbf x_*^{\top}P^{-1}\mathbf x_*$, where $P$ and $\mathbf m$ now include the revealed site.
 Nothing about the held-out site other than its modulus, its design and its $k$ revealed blasts enters a prediction.
+A blast without a resolvable geometry has no design term, so the method abstains on it and the abstention is counted, not scored as an error; in the corpus this is the case of the six blasts of the one site that prints no hole diameter.
+A revealed blast without geometry is likewise not used.
+When fewer than $k+1$ resolvable blasts exist at a site, that site has nothing left to score at that $k$ and is skipped for it, so that the number of scored blasts falls with $k$ (Table~\ref{tab:kshot}).
+The quantile of the mixture is found by bisection on its distribution function, which is monotone, so the interval limits are exact to the tolerance of the bisection and no sampling is involved.
 
 \subsection{Algorithm}
 Algorithm~\ref{alg:pooled} states the fit and the prediction.
 The quadrature is the only loop that depends on the number of nodes; the predictive quantiles need one distribution-function evaluation per bisection step on a mixture of a few hundred Gaussians.
+The fit is deterministic: the grid, the priors and the pruning threshold are constants, there is no initial value, no iteration to a tolerance and no random number, so two fits on the same blasts return the same bytes, which the engine's tests assert and which two complete runs of the benchmark confirmed.
+The prediction for a held-out site never reads its measured sizes at $k=0$, a property that the engine's tests check by perturbing those sizes and comparing the prediction.
+Steps 3 to 6 are a batch over nodes and work with log weights shifted by their maximum before exponentiation; the prediction step needs the posterior of the line only at the retained nodes.
 
 \begin{algorithm}[tbp]
 \caption{Fit and prediction of the partially pooled rock factor with an optional $k$-shot update.}\label{alg:pooled}
@@ -99,6 +113,14 @@ The quadrature is the only loop that depends on the number of nodes; the predict
 \State Return $\exp(\text{median})$ as the point prediction and the exponentials of the 5th and 95th percentiles as the 90 percent interval
 \end{algorithmic}
 \end{algorithm}
+
+\subsection{Relation to simpler estimators}
+Three simpler estimators are special cases or neighbours of the model, and Section~\ref{sec:theory} compares their risks.
+The site mean $\bar d_j$ is the no-pooling estimate; at a new site it needs $k\ge1$ blasts, and with $k$ blasts it equals the factor back-solved from them that the experiments use as comparator.
+The line through the site means is the complete-pooling estimate; at $k=0$ it is the only information the model has, and its fit to nine points with an unknown spread is what the zero-shot prediction inherits.
+The plug-in estimator that fixes $\tau$ and $\sigma$ at their most probable values is the empirical-Bayes analogue; it is the model of the collapsed-grid ablation of Section~\ref{sec:ablation}, and it differs from the full model only in that it ignores the uncertainty of the two spreads.
+The full model is thus a weighted average over all of these, the weights being the posterior of the spreads, and its advantage over each is bounded by how far the posterior is from a point.
+With nine sites the posterior of $\tau$ is wide, which is why the intervals of the full model and of the plug-in differ in coverage and not in point prediction.
 
 \subsection{Parameters, complexity and implementation}
 Table~\ref{tab:parameters} lists every constant of the method; none is tuned on the data, and the only one whose influence is examined is $s_\tau$, by the sweep of Section~\ref{sec:results}.

@@ -35,6 +35,11 @@ The constraint vector passed to the boosting, in the order of Equation~\ref{eq:c
 where $0$ leaves an input unconstrained.
 The correction is constrained to the sign of the equation so that the total response $\kappa+g$ never reverses the equation's own direction.
 The derivation uses the exponent $-19/30$ of the strength correction as printed by \citet{hudaverdi2010}; the signs do not depend on its value, only on its sign.
+The constraints do two jobs.
+They keep the correction physically admissible, since a boosted tree fitted to ten sites can otherwise learn a spurious reversal, such as a coarser fragmentation at a higher powder factor, from a handful of blasts.
+They also act as a regulariser: a monotone model has far fewer degrees of freedom than an unconstrained one of the same depth, which matters when the number of within-site degrees of freedom of the whole corpus, the 97 blasts less the ten site means, is 87.
+Because the inputs are centred, the constraint applies to the deviation of an input from its site mean, which at a fixed hole diameter is the quantity that the derivation holds fixed.
+The stemming ratio and the block size are left free: the equation has no term in them, so any response of $g$ to them is a departure from the equation, and the experiment lets the data show whether there is one.
 
 \subsection{Selection of the hyperparameters without the held-out site}
 Twelve settings of the boosting are searched: depth 2 or 3, an $\ell_2$ penalty of 1, 10 or 100, and two pairs of learning rate and iteration count.
@@ -55,10 +60,17 @@ The training target of $g$ is the residual of each training blast from its site'
 \end{equation}
 with the 90 percent interval of the pooled predictive distribution moved so that its median equals this point; the width of the interval is therefore that of the pooled rock factor, and the interval of the residual learner is calibrated only to the extent that the pooled one is.
 The anchor error of a held-out site passes straight into the prediction; the learner cannot repair it.
+Shifting the interval by the correction keeps the pooled model's statement about the spread of the sites and of the blasts, which is the part of the uncertainty that the learner does not reduce.
+A tighter interval would require a model of the residual's own scatter, and with the correction near zero there is no evidence on the corpus that it is smaller than the pooled model's $\sigma$.
+The coverage of the learner is therefore reported beside the pooled coverage and not as a separate calibration claim, and the score on the point prediction is the measure on which the learner is judged.
 
 \subsection{Algorithm}
 Algorithm~\ref{alg:residual} states the fit.
 The prediction on a held-out site calls the pooled predictive median once per site and the boosted model once per blast.
+The procedure is nested: the outer loop of the evaluation holds one site out, and inside its training sites the loop of lines 2 to 9 holds each site out again, so that the setting of the boosting is chosen without the outer held-out site and without the inner one.
+Line 6 exploits the fact that boosting with a fixed learning rate is additive in its stages, so that the model of $m$ iterations is the first $m$ stages of the model of $M>m$ iterations; one fit per family therefore gives the error of every iteration count in it.
+Line 10 stores the error of the correction-free anchor beside the best setting, which is the check that the learner is worth keeping inside the training sites before it is evaluated on a new one.
+No step reads an outcome of the held-out site: its anchor is the zero-shot median of the pooled factor, and its inputs are centred on its own planned design.
 
 \begin{algorithm}[tbp]
 \caption{Fit of the site-centred residual learner with nested leave-one-site-out selection.}\label{alg:residual}
@@ -78,6 +90,16 @@ The prediction on a held-out site calls the pooled predictive median once per si
 \State At prediction, centre each blast of an unseen site on the mean design of that site's planned blasts; return Equation~\ref{eq:resid-predict}
 \end{algorithmic}
 \end{algorithm}
+
+\subsection{What the correction can and cannot express}
+The model of Equation~\ref{eq:resid-model} is additive in three terms, and each term has one source of information.
+The anchor carries everything that differs between sites and is estimated from the modulus and the training sites' means.
+The design term carries the physics of the equation and has no free constant.
+The correction carries only what is left: the departure of a blast's log size from its site's anchor and design term, as a function of the deviation of its design from the site's mean design.
+If the corpus contained no such structure, a flexible $g$ would fit noise, and the inner search of the preceding subsection would return the setting with the smallest correction, so that the method would reduce to the anchor; that is the outcome the experiment allows and, as Section~\ref{sec:results} shows, the one the data produce.
+The correction cannot repair an anchor error: if a held-out site's rock factor is mis-estimated by $\delta$ in $\ln A$, every blast of the site is mis-predicted by $\delta$ and the centred inputs, which have mean zero at the site, give $g$ no way to see it.
+It also cannot use a site-level covariate such as the block size mean, because centring removes it; Section~\ref{sec:ablation} tests what that costs.
+A final limit is that the response is learned across sites but applied within one: it assumes that the within-site response to the design is the same function at every mine, which is the exchangeability assumption of the hierarchy transferred from the factor to the slope.
 
 \subsection{Parameters, complexity and implementation}
 The constants are in Table~\ref{tab:parameters}.
