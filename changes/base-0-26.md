@@ -1,7 +1,0 @@
-- Moved the shared shell from 0.18.0 to 0.26.4, pinned exactly, and adapted the app to its API (executive schema 2.1.0, single react-router, build identity from `build.json`, per-route static pages from `materialize-routes`).
-- Took the product template to 0.15.017: the guards (SDD, base integrity, content standards, template residue, deploy place, doc paths, CI budget, readiness, manuscripts and manuscript depth), the gate runner, the story-mode check and the static server, verbatim.
-- Added a guided story of four steps on the real Murgul campaign (`/story/measure`, `/story/predict`, `/story/distribute`, `/story/decide`): each step has a numeric headline, three sourced callouts anchored on the drawing, a docked panel linked to the scene and one shared cursor with play and pause.
-- Added the Visualization catalog (V1 to V6) and the tiered Method ladder (M-1 to M-5 and BS-1 to BS-5) to the SDD, and declared `showcase.story_routes` in `product.json`.
-- Added `data-pipeline/requirements.txt`, which includes the root pipeline pins, and `scripts/.template_residue_allow`.
-- Removed the product's own 404 page script: the base writes the per-route pages and the 404 page at build time.
-- No measured number changed: `data/derived` and `frontend/public/data` are those of v0.10.001.

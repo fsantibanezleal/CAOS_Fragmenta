@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STAMP_LEAVES = ("engine_version", "app_version", "digest", "bytes")
 STAMP_SUFFIXES = ("_bytes", "engine.version")
 
-#: The paths engine 0.5.0 declares it moves (see ``changes/engine-0-5.md``): the verdict of the criterion on
+#: The paths engine 0.5.0 declares it moves (see the 0.11.000 entry of ``CHANGELOG.md``): the verdict of the criterion on
 #: the published learned predictors, whose arm set gained the Gaussian process and quantile boosting, and
 #: the lists of arms.
 DEFAULT_ALLOWED = (
