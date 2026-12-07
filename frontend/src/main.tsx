@@ -1,4 +1,4 @@
-import { AppShell, applyTheme, CitationsProvider, Landing, readTheme, STANDARD_ROUTES, type ShellConfig } from '@fasl-work/caos-app-shell';
+import { AppShell, applyTheme, CitationsProvider, Landing, LinkedViewProvider, readTheme, STANDARD_ROUTES, type ShellConfig } from '@fasl-work/caos-app-shell';
 import '@fasl-work/caos-app-shell/styles.css';
 // The shell's chart (the parity plot) is sized by its own stylesheet: without it the plot has no height.
 import '@fasl-work/caos-app-shell/chart.css';
@@ -16,6 +16,7 @@ import Experiments from './pages/Experiments';
 import Implementation from './pages/Implementation';
 import Introduction from './pages/Introduction';
 import Methodology from './pages/Methodology';
+import Story from './pages/story/Story';
 import { focusForwardTarget, ROUTE_TABLE, type PageName } from './routes';
 import Workbench from './workbench/Workbench';
 
@@ -35,6 +36,8 @@ const config: ShellConfig = {
   // documentation route scrolls inside the main container, so the header and footer stay in view. This replaces
   // the `fixedRoutes` of 0.6.x, under which only the App route was bounded.
   contain: true,
+  // The guided story is a stage with its own frame (ADR-0082): it takes the viewport, the shell's header is not drawn over it.
+  immersiveRoutes: ['/story'],
   architecture,
   footer: {
     // ONE line at the reading width (ADR-0016 section 2, the Lidar3D footer). The long forms live
@@ -72,6 +75,7 @@ const ELEMENT: Record<PageName, ReactNode> = {
   implementation: <Implementation />,
   experiments: <Experiments />,
   benchmark: <Benchmark />,
+  story: <Story />,
   'focus-forward': <FocusForward />,
 };
 
@@ -80,11 +84,13 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <CitationsProvider items={CITATIONS}>
         <AppShell config={config}>
+          <LinkedViewProvider>
           <Routes>
             {ROUTE_TABLE.map((r) => (
               <Route key={r.path} path={r.path} element={ELEMENT[r.page]} />
             ))}
           </Routes>
+          </LinkedViewProvider>
         </AppShell>
       </CitationsProvider>
     </BrowserRouter>

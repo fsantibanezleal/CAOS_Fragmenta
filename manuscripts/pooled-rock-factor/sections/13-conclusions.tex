@@ -1,0 +1,8 @@
+\section{Conclusions}\label{sec:conclusions}
+We proposed two methods for the site level of blast fragmentation: a partially pooled rock factor with exact Bayesian inference and a closed-form curve of the value of measured blasts, and a site-centred monotone residual learner on top of it.
+Against criteria fixed before the scored run, both are refuted.
+The pooled rock factor scores \NPoolScore{} at a new site against \NTransferScore{} for the transferred line, because the factors implied by the measured sizes follow the modulus much more weakly than the factors recovered from published predictions.
+Its intervals cover \NPoolCov{} of the blasts with geometry (\NSweepCovLo{} to \NSweepCovHi{} across the prior) at a width of a factor of \NPoolWidthFactor{}, a pooled figure that hides a range by site from \NSiteCovMin{} at \NSiteCovMinSite{} to full coverage at \NNSitesFullCov{} sites, and its three-blast error beats the zero-shot line by \NKThreeGain, and after one measured blast it scores \NKShotPoolOne{} against \NKShotCompOne{} for the back-solved factor, with a 5th percentile of \NKOnePoolPfive{} against \NKOneCompPfive.
+The residual learner scores \NResScore{} against \NResBest{}, and its correction is nearly flat: the within-site response is not learnable from ten sites.
+The ablation finds no component whose removal changes a score beyond the noise of ten sites, and removing the centring raises the learner's score, a lead for future work and not a result.
+The next step is not another learner on the same ten sites, but more sites and the site-level covariates, including the measurement operator, that would let the line of the pooled factor carry signal.

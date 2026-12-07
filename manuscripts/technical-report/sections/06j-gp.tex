@@ -1,0 +1,66 @@
+\subsection{Gaussian process regression with a kernel chosen by site-grouped validation}\label{sec:gp}
+Gaussian process regression places a prior directly on the function that maps the inputs to the log size, so that a prediction at a new blast is a distribution and not a number, and the width of that distribution grows where the training rows are far from the new blast~\cite{rasmussen2006}.
+It was applied to rock fragmentation in surface mines by Gao and colleagues~\cite{gao2018}, who compare five covariance functions and report the process as better than the support-vector and neuro-fuzzy models they set beside it; the pages of that paper held for this work do not state the split they used, so the arm below reproduces the method and does not claim to reproduce their numbers.
+The arm is the engine's implementation of that method on the seven standardised inputs of Section~\ref{sec:problem}, with the natural logarithm of the mean size as target, so that the predictive law of the size is log-normal and the point prediction is its median.
+
+\paragraph{The model.}
+Let $\mathbf z\in\mathbb R^7$ be the standardised inputs (each centred on the training mean and divided by the training standard deviation) and $y=\ln x_{50}$ the target, centred and scaled by the training mean and standard deviation of the target (the library's \texttt{normalize\_y}).
+The prior is a zero-mean process with covariance
+\begin{equation}\label{eq:gp-kernel}
+k(\mathbf z,\mathbf z')=c\,k_0(\mathbf z,\mathbf z')+\sigma_n^{2}\,\delta_{\mathbf z\mathbf z'},
+\end{equation}
+where $c$ is a constant amplitude with bounds $[10^{-3},10^{3}]$, $\sigma_n^2$ the variance of a white-noise term with bounds $[10^{-5},10]$ and initial value $0.1$, and $k_0$ one of five base kernels of the distance $r=\lVert\mathbf z-\mathbf z'\rVert$ with a length scale $\ell\in[10^{-2},10^{2}]$:
+\begin{equation}\label{eq:gp-base}
+\begin{aligned}
+k_{\mathrm{RBF}}&=\exp\!\Bigl(-\tfrac{r^{2}}{2\ell^{2}}\Bigr), &
+k_{3/2}&=\Bigl(1+\tfrac{\sqrt3\,r}{\ell}\Bigr)\exp\!\Bigl(-\tfrac{\sqrt3\,r}{\ell}\Bigr),\\
+k_{5/2}&=\Bigl(1+\tfrac{\sqrt5\,r}{\ell}+\tfrac{5r^{2}}{3\ell^{2}}\Bigr)\exp\!\Bigl(-\tfrac{\sqrt5\,r}{\ell}\Bigr), &
+k_{\mathrm{RQ}}&=\Bigl(1+\tfrac{r^{2}}{2\alpha\ell^{2}}\Bigr)^{-\alpha},
+\end{aligned}
+\end{equation}
+and the fifth, the dot product $k_{\mathrm{DP}}=\sigma_0^{2}+\mathbf z\cdot\mathbf z'$, which makes the process a Bayesian linear regression.
+These are the five families compared by Gao and colleagues, in the order that breaks a tie of the selection: radial basis, Mat\'ern with smoothness $3/2$, Mat\'ern with smoothness $5/2$, rational quadratic and dot product~\cite{gao2018,rasmussen2006}.
+The Mat\'ern kernels are rougher than the radial basis, which assumes a function that is infinitely differentiable, and the choice among them is a choice of how fast the log size may change between two blasts that differ little in their inputs.
+Given the training matrix $K$ with entries $k(\mathbf z_i,\mathbf z_j)$ and the vector $\mathbf y$ of normalised targets, the predictive law of the normalised target at a new input $\mathbf z_*$ is Gaussian with
+\begin{equation}\label{eq:gp-predict}
+\mu_*=\mathbf k_*^{\top}K^{-1}\mathbf y,\qquad s_*^{2}=k(\mathbf z_*,\mathbf z_*)-\mathbf k_*^{\top}K^{-1}\mathbf k_*,
+\end{equation}
+where $K$ already contains the noise variance on its diagonal and $\mathbf k_*$ is the vector of covariances between $\mathbf z_*$ and the training inputs.
+The mean and the standard deviation are mapped back to the scale of $\ln x_{50}$ by the training statistics of the target, and because the noise term is kept in $s_*^2$ the interval is for a new blast and not for the mean function.
+The 90 percent interval is the exponential of the 5th and 95th percentiles of that Gaussian, and the point prediction is $\exp\mu_*$, the median of the log-normal law.
+The hyperparameters $c$, $\ell$, $\sigma_n^2$ and the kernel-specific parameters are set by maximising the log marginal likelihood of the training rows with the library's optimiser, with no restart and a fixed seed, so that a refit on the same rows returns the same process.
+
+\paragraph{The choice of kernel without the held-out site.}
+Choosing the kernel on the rows that the protocol later scores would let a held-out site influence the model that predicts it.
+The engine therefore chooses the kernel inside the training rows by cross-validation grouped by site (Algorithm~\ref{alg:gp}): the training sites are split into three groups of folds, each kernel is fitted on the sites outside a fold and scored on the sites inside it, and the score is the mean log predictive density of the validation blasts,
+\begin{equation}\label{eq:gp-select}
+\mathrm{LPD}(k_0)=\frac{1}{n}\sum_{(\mathbf z_i,y_i)\in\text{validation}}\Bigl[-\tfrac12\ln\bigl(2\pi s_i^{2}\bigr)-\tfrac{(y_i-\mu_i)^{2}}{2s_i^{2}}\Bigr],\qquad k_0^{\star}=\arg\max_{k_0}\mathrm{LPD}(k_0),
+\end{equation}
+with the standard deviation floored at $10^{-9}$ and with ties going to the earlier kernel of the list.
+A density score rewards a kernel for a wide interval where the validation sites are far from the training sites and for a narrow one where they are near, so the choice is made on the quantity that the interval is later judged by and not on the error of the point alone.
+The selected kernel is then refitted on all the training rows.
+Under the leave-one-site-out protocol the choice is repeated in each of the \gpFolds{} folds, and the folds chose the radial basis \gpKernelRadialBasis{} times, the Mat\'ern kernel of smoothness $3/2$ \gpKernelMaternThreeHalves{} times, the one of smoothness $5/2$ \gpKernelMaternFiveHalves{} times, the rational quadratic \gpKernelRationalQuadratic{} times and the dot product \gpKernelDotProduct{} times.
+
+\begin{algorithm}[t]
+\caption{Gaussian process with the kernel chosen by cross-validation grouped by site inside the training rows.}\label{alg:gp}
+\begin{algorithmic}[1]
+\Require training blasts with at least ten measured sizes; kernels $\mathcal K=(\mathrm{RBF},3/2,5/2,\mathrm{RQ},\mathrm{DP})$
+\Ensure fitted process $\mathcal{GP}$ and the selected kernel
+\State standardise the inputs and take $y=\ln x_{50}$ for the training blasts
+\State $F\gets\min(3,\text{number of training sites})$ folds, each a union of whole sites
+\For{each kernel $k_0\in\mathcal K$}
+  \State $\mathrm{LPD}(k_0)\gets$ mean over the folds of the log predictive density of Equation~\ref{eq:gp-select} on the sites of the fold, the process fitted on the other sites
+\EndFor
+\State $k_0^{\star}\gets$ the kernel of largest $\mathrm{LPD}$, the earlier of two equal ones
+\State fit $\mathcal{GP}$ with kernel $k_0^{\star}$ on all training rows by maximising the log marginal likelihood
+\State predict $\mu_*$, $s_*$ of Equation~\ref{eq:gp-predict}; return $\exp\mu_*$ and $\exp(\mu_*\pm1.645\,s_*)$ on the log scale of the target
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Complexity, parameters and implementation.}
+One fit factorises an $n\times n$ matrix, which costs $O(n^{3})$ time and $O(n^{2})$ memory; with $n$ of at most \nBlasts{} rows this is negligible, and the cost of the arm is dominated by the optimiser's repeated evaluations of the marginal likelihood, by the five kernels and by the three folds of the selection, that is fifteen validation fits and one final fit per training set.
+A prediction costs $O(n)$ for the vector $\mathbf k_*$ and $O(n^{2})$ for the variance.
+The arm is implemented in the module \texttt{blastfrag.learned} of the engine $\mathtt{blastfrag}$ \engineVersionShort{} on scikit-learn's Gaussian process regressor; the numbers of this report are read from the benchmark that the engine produced.
+The arm abstains with a stated reason when fewer than ten measured blasts are available.
+Like every learned arm it reads the Young modulus, which takes one value per site, so under whole-site hold-out it is asked about a modulus it has never seen at a site it has never seen, and an interval that is calibrated under a random split need not be calibrated there.
+Section~\ref{sec:results-intervals} reports what the arm measured on the three protocols: a coverage of \gpCov{} under whole-site hold-out on the \nGeom{} blasts with geometry against the nominal 0.90, a mean log width of \gpWidth{}, and a variance explained of \gpScoreGeom{}.

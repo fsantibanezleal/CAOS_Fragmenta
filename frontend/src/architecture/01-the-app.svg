@@ -46,7 +46,7 @@
 <rect class="bx bx-bad" x="602.0" y="64.0" width="276.0" height="150.0" rx="6"/>
 <text class="hd" x="612.0" y="85.0">What it finds</text>
 <text class="mu" x="612.0" y="104.0">learned arms explain a median 0.36 to</text>
-<text class="mu" x="612.0" y="118.0">0.75 on random splits and lose 0.74 to</text>
+<text class="mu" x="612.0" y="118.0">0.75 on random splits and lose 0.45 to</text>
 <text class="mu" x="612.0" y="132.0">4.94 with a site held out</text>
 <text class="mu" x="612.0" y="146.0">the Kuznetsov equation scores about 0.30</text>
 <text class="mu" x="612.0" y="160.0">under every protocol (0.311 held out by</text>
@@ -91,7 +91,7 @@
 <rect class="bx bx-bad" x="602.0" y="64.0" width="276.0" height="150.0" rx="6"/>
 <text class="hd" x="612.0" y="85.0">Lo que encuentra</text>
 <text class="mu" x="612.0" y="104.0">los aprendidos explican una mediana de</text>
-<text class="mu" x="612.0" y="118.0">0.36 a 0.75 al azar y pierden de 0.74 a</text>
+<text class="mu" x="612.0" y="118.0">0.36 a 0.75 al azar y pierden de 0.45 a</text>
 <text class="mu" x="612.0" y="132.0">4.94 con el sitio excluido</text>
 <text class="mu" x="612.0" y="146.0">la ecuación de Kuznetsov puntúa cerca de</text>
 <text class="mu" x="612.0" y="160.0">0.30 en todo protocolo (0.311 con el</text>

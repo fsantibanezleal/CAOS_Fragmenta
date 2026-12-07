@@ -31,6 +31,8 @@ async function fetchJson<T>(path: string): Promise<T> {
   const pending = (async () => {
     const response = await fetch(bust(path));
     if (!response.ok) {
+      // The body of a 404 (the site's 404 page) is read and dropped, so the response completes and the page can go idle.
+      await response.text().catch(() => '');
       throw new Error(`${path} returned ${response.status}`);
     }
     // A missing artifact on Pages comes back as the SPA fallback page with a 200, so the status
@@ -334,6 +336,50 @@ export const ARMS: ArmMeta[] = [
     },
     distribution: false,
     source: { en: 'Sui et al. 2025, section 4', es: 'Sui et al. 2025, sección 4' },
+  },
+  {
+    id: 'gaussian-process',
+    tier: 'learned',
+    label: { en: 'Gaussian process regression', es: 'Regresión por procesos gaussianos' },
+    blurb: {
+      en: 'Gaussian process on the seven standardised inputs with a log target, its kernel chosen among five by cross-validation grouped by site inside the training rows. It returns a 90 percent interval from its own predictive variance. The setting of one 2018 study; the split that study used is not stated.',
+      es: 'Proceso gaussiano sobre las siete entradas estandarizadas con objetivo logarítmico, con su núcleo elegido entre cinco por validación cruzada agrupada por sitio dentro de las filas de entrenamiento. Entrega un intervalo del 90 por ciento desde su propia varianza predictiva. El planteo de un estudio de 2018; la partición que usó ese estudio no se declara.',
+    },
+    distribution: true,
+    source: { en: 'Gao et al. 2018, doi:10.1007/s00366-017-0544-8', es: 'Gao et al. 2018, doi:10.1007/s00366-017-0544-8' },
+  },
+  {
+    id: 'quantile-boosting',
+    tier: 'learned',
+    label: { en: 'Quantile gradient boosting', es: 'Potenciación por gradiente cuantílica' },
+    blurb: {
+      en: 'Gradient boosting with the pinball loss at the levels 0.05, 0.5 and 0.95 on the log size: the median is the point and the outer levels are the 90 percent interval. A small declared model, after one 2026 study that tuned a larger one.',
+      es: 'Potenciación por gradiente con la pérdida de pinball en los niveles 0,05, 0,5 y 0,95 sobre el logaritmo del tamaño: la mediana es el punto y los niveles extremos son el intervalo del 90 por ciento. Un modelo pequeño declarado, según un estudio de 2026 que afinó uno mayor.',
+    },
+    distribution: false,
+    source: { en: 'Wang et al. 2026, China Safety Science Journal 36(2), 163-171', es: 'Wang et al. 2026, China Safety Science Journal 36(2), 163-171' },
+  },
+  {
+    id: 'pooled-rock-factor',
+    tier: 'statistical',
+    label: { en: 'Partially pooled rock factor', es: 'Factor de roca parcialmente agrupado' },
+    blurb: {
+      en: 'The Kuznetsov rock factor of each site pooled toward a line in the log of Young’s modulus, with the spreads integrated on a declared grid: exact inference, a 90 percent predictive interval, and a factor that updates with each blast of a new site revealed. The method this product proposes; it abstains where the geometry is unpublished.',
+      es: 'El factor de roca de Kuznetsov de cada sitio agrupado hacia una recta en el logaritmo del módulo de Young, con las dispersiones integradas sobre una grilla declarada: inferencia exacta, un intervalo predictivo del 90 por ciento y un factor que se actualiza con cada tiro revelado de un sitio nuevo. El método que propone este producto; se abstiene donde la geometría no está publicada.',
+    },
+    distribution: true,
+    source: { en: 'Kuznetsov 1973 with Cunningham’s correction (Hudaverdi et al. 2010, Eq. 1); the pooling is the method of this product', es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1); el agrupamiento es el método de este producto' },
+  },
+  {
+    id: 'site-centred-residual',
+    tier: 'learned',
+    label: { en: 'Site-centred residual learner', es: 'Aprendiz de residuo centrado por sitio' },
+    blurb: {
+      en: 'The pooled rock factor as the anchor of each site plus a monotone gradient-boosted correction of the six non-modulus inputs, each centred on the mean of its own site, with the hyperparameters chosen by nested leave-one-site-out. The method this product proposes; it needs the mean design of the planned blasts of the site.',
+      es: 'El factor de roca agrupado como ancla de cada sitio más una corrección monótona por potenciación de los seis datos de entrada distintos del módulo, cada uno centrado en la media de su propio sitio, con los hiperparámetros elegidos por dejar un sitio fuera anidado. El método que propone este producto; necesita el diseño medio de los tiros planificados del sitio.',
+    },
+    distribution: true,
+    source: { en: 'the pooled rock factor of this product plus a monotone histogram boosting correction (Friedman 2001)', es: 'el factor de roca agrupado de este producto más una corrección monótona por potenciación de histogramas (Friedman 2001)' },
   },
 ];
 

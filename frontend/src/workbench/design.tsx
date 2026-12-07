@@ -19,7 +19,7 @@ import {
 } from '@fasl-work/caos-app-shell';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { answersOnDesign, DESIGN_ARMS, designRefusal, ENVELOPE, outsideEnvelope, type DesignContext } from '../engine/design';
+import { answersOnDesign, DESIGN_ARMS, designOf, designRefusal, ENVELOPE, outsideEnvelope, type DesignContext } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
 import { evaluateSurface, isoLines, SURFACE_N, type Surface } from '../engine/surface';
 import { ARM_BY_ID, FEATURE_LABEL, formatSize } from '../lib/artifacts';
@@ -94,15 +94,23 @@ interface Layout {
   plotH: number;
 }
 
+/** The context an arm answers in: the case's recovered factor, its models, the planned blasts of its site and whether its site has a geometry. */
+export function designContext(sel: Selection, lang: Lang): DesignContext {
+  return {
+    rockFactor: sel.blast.rock_factor,
+    models: sel.models,
+    lang,
+    siteDesigns: sel.artifact.blasts.map((b) => designOf(b)),
+    noGeometryReason: sel.blast.has_geometry ? null : sel.artifact.predictions['pooled-rock-factor']?.[sel.blast.blast_id]?.reason?.[lang] ?? sel.blast.geometry_reason?.[lang] ?? null,
+  };
+}
+
 function SurfaceView({ sel, onDesign }: { sel: Selection; onDesign: (design: LiveBlast) => void }) {
   const lang = useShellLang();
   const tokens = useThemeTokens();
   const arm = surfaceArm(sel.armId);
   const quantity = sel.controls.quantity;
-  const ctx: DesignContext = useMemo(
-    () => ({ rockFactor: sel.blast.rock_factor, models: sel.models, lang }),
-    [sel.blast.rock_factor, sel.models, lang],
-  );
+  const ctx: DesignContext = useMemo(() => designContext(sel, lang), [sel.blast, sel.artifact, sel.models, lang]);
   // The other ratios are held at the current design; the surface recomputes only when they, the model or the case move.
   const held = useMemo(
     () => ({ ...sel.design, B_over_D: ENVELOPE.B_over_D[0], S_over_B: ENVELOPE.S_over_B[0] }),
@@ -381,11 +389,11 @@ function SurfaceCanvas({
 
 function ArmsOnDesignView({ sel }: { sel: Selection }) {
   const lang = useShellLang();
-  const ctx: DesignContext = useMemo(() => ({ rockFactor: sel.blast.rock_factor, models: sel.models, lang }), [sel.blast.rock_factor, sel.models, lang]);
+  const ctx: DesignContext = useMemo(() => designContext(sel, lang), [sel.blast, sel.artifact, sel.models, lang]);
   const answers = useMemo(() => answersOnDesign(sel.design, sel.holeMm, ctx), [sel.design, sel.holeMm, ctx]);
   const outside = outsideEnvelope(sel.design);
   const measured = sel.asFired ? sel.blast.x50_measured_m : null;
-  const values = DESIGN_ARMS.flatMap((arm) => [answers[arm]?.value, sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.x50_m]).filter(
+  const values = DESIGN_ARMS.flatMap((arm) => [answers[arm]?.value, answers[arm]?.interval?.[1], sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.x50_m]).filter(
     (v): v is number => typeof v === 'number',
   );
   if (measured) values.push(measured);
@@ -407,8 +415,8 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
       provenance={provenanceOf(sel, true)}
       dataKey={sel.stateKey}
       note={{
-        en: `Filled: the design in the rail, live. Ring: the blast as fired, baked. A changed design has not been fired, so nothing here is a score.${outsideText('en')}${refusalText('en')}`,
-        es: `Relleno: el diseño del panel, en vivo. Anillo: el tiro tal como se disparó, horneado. Un diseño cambiado no se ha disparado, así que nada aquí es un puntaje.${outsideText('es')}${refusalText('es')}`,
+        en: `Filled: the design in the rail, live. Ring: the blast as fired, baked. The bar through a point is the arm’s 90 percent interval, live; the dashed line under a row is the baked one. A changed design has not been fired, so nothing here is a score.${outsideText('en')}${refusalText('en')}`,
+        es: `Relleno: el diseño del panel, en vivo. Anillo: el tiro tal como se disparó, horneado. La barra que cruza un punto es el intervalo del 90 por ciento del predictor, en vivo; la línea discontinua bajo una fila es el horneado. Un diseño cambiado no se ha disparado, así que nada aquí es un puntaje.${outsideText('es')}${refusalText('es')}`,
       }}
     >
       <Stage label={title}>
@@ -441,6 +449,7 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
                 const cy = 8 + i * rowH + rowH / 2;
                 const live = answers[arm];
                 const baked = sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.x50_m;
+                const bakedBand = sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.interval_90_m;
                 const on = arm === sel.armId;
                 const label = fitted[i];
                 return (
@@ -454,12 +463,25 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
                         </tspan>
                       ))}
                     </text>
+                    {bakedBand ? (
+                      <line x1={x(bakedBand[0])} y1={cy + 7} x2={x(bakedBand[1])} y2={cy + 7} stroke="var(--color-fg-subtle)" strokeWidth={1.5} strokeDasharray="3 3" data-band="baked" />
+                    ) : null}
+                    {live?.interval ? (
+                      <g data-band="live" stroke="var(--color-accent)" strokeWidth={2}>
+                        <line x1={x(live.interval[0])} y1={cy} x2={x(live.interval[1])} y2={cy} />
+                        <line x1={x(live.interval[0])} y1={cy - 4} x2={x(live.interval[0])} y2={cy + 4} />
+                        <line x1={x(live.interval[1])} y1={cy - 4} x2={x(live.interval[1])} y2={cy + 4} />
+                      </g>
+                    ) : null}
                     {typeof baked === 'number' ? <circle cx={x(baked)} cy={cy} r={5} fill="none" stroke="var(--color-fg-subtle)" strokeWidth={1.5} /> : null}
                     {live?.value !== null && live?.value !== undefined ? (
                       <circle cx={x(live.value)} cy={cy} r={5.5} fill="var(--color-accent)" />
                     ) : (
                       <text x={left + 6} y={cy + 4} fill="var(--color-fg-faint)" fontSize={10.5}>
-                        {live ? t(lang, 'abstains', 'se abstiene') : t(lang, 'loading', 'cargando')}
+                        {live?.reason ? <title>{live.reason}</title> : null}
+                        {live
+                          ? `${t(lang, 'abstains', 'se abstiene')}${live.reason ? `: ${fitLabel(live.reason, Math.max(60, right - left - 90), 10.5, 1).lines[0]}` : ''}`
+                          : t(lang, 'loading', 'cargando')}
                       </text>
                     )}
                   </g>

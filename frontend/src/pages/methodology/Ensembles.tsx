@@ -4,15 +4,16 @@
  * models file, the scores from the committed benchmark.
  */
 
-import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, Equation, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
+import { Part, type PartProps } from './Part';
 import { f, facts } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { EnsembleDiagram } from '../../viz/Diagrams';
 import { exportedArm, type TopicData } from './shared';
 
-export default function Ensembles({ b, corpus }: TopicData) {
+export default function Ensembles({ b, corpus, embedded, last }: TopicData & PartProps) {
   const es = useShellLang() === 'es';
   const stack = exportedArm(corpus, 'stacking', 'stacking');
   const weights = stack ? stack.meta.coef : null;
@@ -25,9 +26,8 @@ export default function Ensembles({ b, corpus }: TopicData) {
   const n = (v: number | undefined) => (v === undefined ? notAvailable() : f(v, 0));
   const percent = (share: number | undefined) => (share === undefined ? notAvailable() : f(Math.round(share * 100), 0));
   return (
-    <DocSection
-      area="method"
-      kind="learned"
+    <Part
+      embedded={embedded}
       title={{ en: 'Kernels, forests, boosting and the ensemble', es: 'Núcleos, bosques, potenciación y el ensamble' }}
       refs={SECTION_REFS['m-ensembles']}
     >
@@ -79,11 +79,11 @@ export default function Ensembles({ b, corpus }: TopicData) {
           : `Because the boosting model reproduces its training rows almost exactly, the combiner gives it almost all the weight, and the ensemble behaves like its boosting learner under every protocol: ${f(F?.random('stacking')?.r2_identity)} and ${f(F?.random('xgboost')?.r2_identity)} at the median random split, ${f(F?.site('stacking'))} and ${f(F?.site('xgboost'))} with the site held out. The ${f(pub?.published)} published for the ensemble lies above ${percent(pub?.share_of_draws_below)} of 100 reproductions of its protocol, and the ${f(poly?.published)} of the polynomial kernel above ${percent(poly?.share_of_draws_below)}: a figure from one split says little about the method until it is placed among its repeats.`}
       </p>
       <EnsembleDiagram boostingWeight={weights?.[1]} forestWeight={weights?.[0]} />
-      <Callout variant="honest" title={es ? 'Dos juegos de parámetros, y una lectura' : 'Two parameter sets, and one reading'}>
+      <Callout variant={embedded && !last ? 'note' : 'honest'} title={es ? 'Dos juegos de parámetros, y una lectura' : 'Two parameter sets, and one reading'}>
         {es
           ? 'La fuente imprime dos juegos de parámetros para sus aprendices: uno al afinarlos solos (bosque con semilla 1 y 50 árboles, potenciación con tasa 1,9) y el final al construir el ensamble. No dice sin ambigüedad cuál produjo sus cifras individuales de 0,797 y 0,758, así que los predictores individuales de este producto usan el final y no se presentan como reproducciones de esas dos cifras. Que la validación cruzada cancelada sea la del combinador es una lectura de este producto; la fuente no detalla el mecanismo.'
           : 'The source prints two parameter sets for its learners: one when tuning them alone (forest at seed 1 with 50 trees, boosting at a rate of 1.9) and the final one when building the ensemble. It does not say unambiguously which produced its standalone figures of 0.797 and 0.758, so this product’s standalone arms use the final set and are not presented as reproductions of those two figures. That the cancelled cross-validation is the combiner’s is this product’s reading; the source does not spell out the mechanism.'}
       </Callout>
-    </DocSection>
+    </Part>
   );
 }

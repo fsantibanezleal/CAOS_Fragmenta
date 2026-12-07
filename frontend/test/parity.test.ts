@@ -469,6 +469,18 @@ test('every field in every shipped artifact is named in the generated TypeScript
     'benchmark.diagnostics.resampling_importance',
     'benchmark.diagnostics.resampling_importance.*.mean_increase_in_mse',
     'benchmark.diagnostics.resampling_importance.*.share',
+    // Engine 0.5.0: the maps keyed by a k, a site, an arm, a blast or a feature.
+    'benchmark.extensions.pooled_rock_factor.k_shot.median_site_mae_log',
+    'benchmark.extensions.pooled_rock_factor.k_shot.per_site', 'benchmark.extensions.pooled_rock_factor.k_shot.per_site.*',
+    'benchmark.extensions.site_centred_residual.comparison.*.family_scores',
+    'benchmark.extensions.site_centred_residual.partial_dependence',
+    'benchmark.extensions.twin_excluded.arms', 'benchmark.extensions.twin_excluded.twins',
+    'benchmark.extensions.twin_excluded.arms.*.per_site', 'benchmark.extensions.twin_excluded.arms.*.fit_summaries',
+    'benchmark.extensions.twin_excluded.arms.*.intervals_90_m', 'benchmark.extensions.twin_excluded.arms.*.selection_counts',
+    'benchmark.extensions.twin_excluded.arms.*.supports',
+    'benchmark.protocols.*.arms.*.fit_summaries', 'benchmark.protocols.*.arms.*.fit_summaries.*',
+    'benchmark.protocols.*.arms.*.fit_summaries.*.*', 'benchmark.verdict.proposed_methods',
+    'benchmark.protocols.*.arms.*.intervals_90_m', 'benchmark.protocols.*.arms.*.selection_counts',
     // Schema v3 (0.06.000): the width sweep, keyed by a stiffness group or a support.
     'benchmark.network_width_sweep.published_protocol', 'benchmark.network_width_sweep.published_widths',
     'benchmark.network_width_sweep.leave_one_site_out.hidden',

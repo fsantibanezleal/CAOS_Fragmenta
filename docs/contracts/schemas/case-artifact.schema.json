@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "case-artifact.schema.json",
   "title": "CaseArtifact",
-  "description": "Contract 2 (artifact), catalog row case-artifact 2.0.0: the per-case artifact the web replays, written by data-pipeline/pipeline/stages/export.py build_case_artifact to data/derived/<case>/case.json. digest is the SHA-256 of the canonical serialisation of the rest of the payload (sorted keys, compact separators); no value is NaN or Infinity (a non-finite float is exported as null). Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, representative_blast_id names a blast, every prediction arm answers every blast. Every reason (an arm's abstention, a score note, the geometry and degenerate-design notes of a blast, the geometry report's reason) is a bilingual text, written as such by the pipeline from 2.0.0 (BL-039).",
+  "description": "Contract 2 (artifact), catalog row case-artifact 2.1.0: the per-case artifact the web replays, written by data-pipeline/pipeline/stages/export.py build_case_artifact to data/derived/<case>/case.json. digest is the SHA-256 of the canonical serialisation of the rest of the payload (sorted keys, compact separators); no value is NaN or Infinity (a non-finite float is exported as null). Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, representative_blast_id names a blast, every prediction arm answers every blast. Every reason (an arm's abstention, a score note, the geometry and degenerate-design notes of a blast, the geometry report's reason) is a bilingual text, written as such by the pipeline from 2.0.0 (BL-039).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -532,6 +532,22 @@
             "integer",
             "null"
           ]
+        },
+        "interval_90_m": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The central 90 percent predictive interval of the size in metres, [low, high], for an arm that returns one (the partially pooled rock factor, the site-centred residual, the Gaussian process, quantile boosting); null for every other arm and for a refusal. Optional in the contract (an earlier artifact has none), always written by the bake of engine 0.5.0 onward."
         }
       },
       "allOf": [

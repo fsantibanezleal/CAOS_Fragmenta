@@ -13,33 +13,33 @@ hole breaks. With Cunningham's explosive-strength correction it is the basis of 
 and both of this product's held sources print it in this form, with the size in centimetres, the
 volume in cubic metres and the charge in kilograms:
 
-$$
+```math
 x_{50} = A\left(\frac{V}{Q}\right)^{0.8} Q^{1/6}\left(\frac{\mathrm{RWS}}{115}\right)^{-19/30}
 \qquad\text{(Hudaverdi et al. 2010, Eq. 1)}
-$$
+```
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $x_{50}$ | mean fragment size | cm in the equation; metres everywhere else in this product |
-| $A$ | rock factor | dimensionless, 0.8 to 22 |
-| $V$ | rock volume broken per hole, $B\,S\,H$ | m3 |
-| $Q$ | explosive mass in that hole, $P_f\,V$ | kg |
+| $`x_{50}`$ | mean fragment size | cm in the equation; metres everywhere else in this product |
+| $`A`$ | rock factor | dimensionless, 0.8 to 22 |
+| $`V`$ | rock volume broken per hole, $`B\,S\,H`$ | m3 |
+| $`Q`$ | explosive mass in that hole, $`P_f\,V`$ | kg |
 | RWS | weight strength relative to ANFO | ANFO 100, TNT 115 |
 
-Because $V/Q$ is the reciprocal of the powder factor $K$, Amoako, Jha and Zhong (2022) write the same
-equation in $K$:
+Because $`V/Q`$ is the reciprocal of the powder factor $`K`$, Amoako, Jha and Zhong (2022) write the same
+equation in $`K`$:
 
-$$
+```math
 x_{50} = A\,K^{-0.8}\,Q^{1/6}\left(\frac{115}{\mathrm{RWS}}\right)^{19/20},\qquad K = \frac{Q}{V}
 \qquad\text{(Amoako et al. 2022, Eq. 3)}
-$$
+```
 
-The two forms agree on the energy term and differ on the strength exponent: $-19/30$ on
-$\mathrm{RWS}/115$ in one and $19/20$ on $115/\mathrm{RWS}$ in the other, which separates the results by
+The two forms agree on the energy term and differ on the strength exponent: $`-19/30`$ on
+$`\mathrm{RWS}/115`$ in one and $`19/20`$ on $`115/\mathrm{RWS}`$ in the other, which separates the results by
 about 8 percent at an RWS of 140. On this corpus it does not matter in practice, because every blast
 used ANFO (RWS 100), and back-solving the rock factor from the published predictions settles it
-anyway: with the $-19/30$ form the recovered factor is near constant within each site, and with the
-other it is not. The $-19/30$ form is the default; the engine ships the other as a named variant.
+anyway: with the $`-19/30`$ form the recovered factor is near constant within each site, and with the
+other it is not. The $`-19/30`$ form is the default; the engine ships the other as a named variant.
 
 ![The classical model, term by term](../assets/fig-the-classical-model-term-by-term.svg)
 
@@ -47,7 +47,7 @@ other it is not. The $-19/30$ form is the default; the engine ships the other as
 
 Two things the corpus does not print.
 
-**The absolute pattern.** $V$ and $Q$ come from the pattern in metres, recovered from the ratios and
+**The absolute pattern.** $`V`$ and $`Q`$ come from the pattern in metres, recovered from the ratios and
 the hole diameters stated in the source prose ([data/03](../data/03_geometry.md)). For the Miami
 campaign the source publishes no absolute dimension, so the six Miami blasts are not reconstructed and
 both classical arms abstain there, each with the reason in the artifact.
@@ -61,9 +61,9 @@ both classical arms abstain there, each with the reason in the artifact.
 - `kuznetsov-transfer`: the factor predicted from the Young modulus by a line fitted over the
   training sites only, one point per site, so the arm uses nothing from the held-out site:
 
-$$
+```math
 \ln \hat A = a + b \ln \bar E_s,\qquad (a, b)\ \text{fitted by least squares over the training sites with a recovered factor}
-$$
+```
 
 The transfer line is a calibration of this product and the engine, not a published relation. With
 fewer than three training sites it refuses to fit. On the whole corpus:
@@ -133,17 +133,17 @@ so the modulus carries most of what the site factor knew.
 
 A blast breaks blocks; it does not fuse them, so no fragment can be larger than the in-situ block it came
 from. Hudaverdi, Kulatilake and Kuzu frame blasting as exactly that transformation, from the in-situ block
-size distribution to the blasted one, yet the equation above never reads the block size $X_B$. No held
+size distribution to the blasted one, yet the equation above never reads the block size $`X_B`$. No held
 source prints a cap, so the engine (blastfrag 0.4.0) implements one as a **declared modelling choice**,
 named `declared_not_published` in its provenance:
 
-$$
+```math
 x_{50,\mathrm{cap}} = \min\left(x_{50},\; X_B\right)
-$$
+```
 
-and, on a passing curve, the mass above $X_B$ is read as unbroken blocks at that size: the curve is
-unchanged below $X_B$ and passes everything at and above it. Clamping rather than renormalising is the
-choice, because dividing by the passing fraction at $X_B$ would move that mass into the fines, which no
+and, on a passing curve, the mass above $`X_B`$ is read as unbroken blocks at that size: the curve is
+unchanged below $`X_B`$ and passes everything at and above it. Clamping rather than renormalising is the
+choice, because dividing by the passing fraction at $`X_B`$ would move that mass into the fines, which no
 mechanism here supports.
 
 <!-- facts:cap -->

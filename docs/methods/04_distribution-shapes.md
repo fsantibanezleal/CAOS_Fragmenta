@@ -16,53 +16,53 @@ muckpile is oversize or how much is fines; the curve's shape does.
 
 ## 2. Rosin-Rammler written on the mean size
 
-$$
+```math
 P(x) = 1 - \exp\!\left[-0.693\left(\frac{x}{x_{50}}\right)^{n}\right]
 \qquad\text{(Amoako et al. 2022, Eq. 5)}
-$$
+```
 
-$P(x)$ is the fraction passing a mesh of size $x$. The 0.693 is $\ln 2$, which makes $x_{50}$ the
+$`P(x)`$ is the fraction passing a mesh of size $`x`$. The 0.693 is $`\ln 2`$, which makes $`x_{50}`$ the
 50 percent size rather than the characteristic size; the characteristic size, through which 63.2
-percent passes, is $x_{50}/0.693^{1/n}$. Any percentile follows in closed form:
+percent passes, is $`x_{50}/0.693^{1/n}`$. Any percentile follows in closed form:
 
-$$
+```math
 x_p = x_{50}\left(\frac{-\ln(1-p)}{\ln 2}\right)^{1/n},\qquad
 P_{80} = x_{50}\left(\frac{\ln 5}{\ln 2}\right)^{1/n}
-$$
+```
 
 ## 3. The uniformity index
 
 Cunningham's index sets how tightly the curve gathers around its median. As printed in Amoako et al.
 (2022), Eq. 7:
 
-$$
+```math
 n = \left(2.2 - 14\frac{B}{d}\right)\sqrt{\frac{1 + S/B}{2}}\left(1 - \frac{W}{B}\right)
 \left(\left|\frac{\mathrm{BCL}-\mathrm{CCL}}{L}\right| + 0.1\right)^{0.1}\frac{L}{H}
-$$
+```
 
 | Symbol | Meaning | Unit |
 |---|---|---|
-| $B, S$ | burden and spacing | m |
-| $d$ | hole diameter | **mm** |
-| $W$ | standard deviation of drilling accuracy | m |
+| $`B, S`$ | burden and spacing | m |
+| $`d`$ | hole diameter | **mm** |
+| $`W`$ | standard deviation of drilling accuracy | m |
 | BCL, CCL | bottom-charge and column-charge lengths | m |
-| $L$ | charge length, $H + J - T$ floored at zero; subdrill $J = 0$ here, as no source publishes it | m |
-| $H$ | bench height | m |
+| $`L`$ | charge length, $`H + J - T`$ floored at zero; subdrill $`J = 0`$ here, as no source publishes it | m |
+| $`H`$ | bench height | m |
 
 Multiply by 1.1 for a staggered pattern. High values mean uniform sizing; low values a wide spread
 carrying both oversize and fines. The source gives the usual range as 0.7 to 2.
 
 **Three decisions of this product.**
 
-1. **The unit trap in $B/d$.** The burden is in metres and the diameter in millimetres, so $B/d$ is
+1. **The unit trap in $`B/d`$.** The burden is in metres and the diameter in millimetres, so $`B/d`$ is
    about 0.027 for a 4.5 m burden on a 165 mm hole. It is not the dimensionless burden-to-diameter
    ratio the corpus tabulates (27.27 for the same hole). Read as the ratio, the leading term becomes
-   $2.2 - 382$ and the index goes to about $-380$. A test asserts the index lands in a physical band
+   $`2.2 - 382`$ and the index goes to about $`-380`$. A test asserts the index lands in a physical band
    on every reconstructable blast.
 2. **The charge-distribution term.** The corpus does not publish a split between bottom and column
    charge. A single continuous ANFO column has no such split, so the term reduces to
-   $0.1^{0.1} \approx 0.794$ rather than an invented split.
-3. **Drilling deviation $W = 0$**, because no source publishes it.
+   $`0.1^{0.1} \approx 0.794`$ rather than an invented split.
+3. **Drilling deviation $`W = 0`$**, because no source publishes it.
 
 Where the index leaves its band, the pattern is unusual rather than the equation broken: 62 of the 91
 reconstructable blasts sit inside 0.7 to 2, and every one below the band has a charge column short
@@ -75,15 +75,15 @@ of 1.17 burdens in a bench 1.33 burdens tall, and its index is 0.18. The degener
 Ouchterlony's three-parameter function adds an explicit upper size and an undulation that shapes the
 fines branch. As printed in Amoako et al. (2022), Eqs. 10 and 11:
 
-$$
+```math
 P(x) = \frac{1}{1 + \left[\dfrac{\ln(x_{\max}/x)}{\ln(x_{\max}/x_{50})}\right]^{b}},\qquad 0 < x < x_{\max}
-$$
+```
 
 | Parameter | Value here | Source |
 |---|---|---|
-| $x_{50}$ | the classical mean size | [methods/02](02_classical-mean-size.md) |
-| $x_{\max}$ | the larger of burden and spacing | convention stated in the source |
-| $b$ | 2 by default, user-adjustable | no published fit for this corpus |
+| $`x_{50}`$ | the classical mean size | [methods/02](02_classical-mean-size.md) |
+| $`x_{\max}`$ | the larger of burden and spacing | convention stated in the source |
+| $`b`$ | 2 by default, user-adjustable | no published fit for this corpus |
 
 Amoako and colleagues write that it is more adaptable and predicts fines better. Babaeian et al.
 (2019) report a bauxite mine, 24 blasts measured by image analysis, where the two-parameter form
@@ -97,18 +97,18 @@ coarse fraction, and compressive-shear fracturing in the crushed zone around the
 fines. Amoako et al. (2022) put the motivation plainly: a major shortfall of the Kuz-Ram model is the
 underestimation of fines. The engine composes the two branches by mass. The coarse branch is the
 classical Rosin-Rammler curve; the fines branch is a second Rosin-Rammler curve with its median at the
-crossover size and a lower uniformity; the fines branch carries exactly its stated mass fraction $w$:
+crossover size and a lower uniformity; the fines branch carries exactly its stated mass fraction $`w`$:
 
-$$
+```math
 P(x) = w\,P_{\mathrm{RR}}(x;\ x_c,\ n_f) + (1 - w)\,P_{\mathrm{RR}}(x;\ x_{50},\ n),
 \qquad 0 \le w < 1,\quad x_c < x_{50}
-$$
+```
 
-where $P_{\mathrm{RR}}(x;\,m,\,k) = 1 - \exp[-\ln 2\,(x/m)^k]$. A crossover at or above the mean size
+where $`P_{\mathrm{RR}}(x;\,m,\,k) = 1 - \exp[-\ln 2\,(x/m)^k]`$. A crossover at or above the mean size
 leaves no coarse branch to compose with, and the engine refuses it.
 
 The structure is sourced; its constants are not, because the 1999 papers that introduced them are
-proceedings not held for this work. So $x_c$, $n_f$ and $w$ are user parameters with stated starting
+proceedings not held for this work. So $`x_c`$, $`n_f`$ and $`w`$ are user parameters with stated starting
 values (0.01 m, 0.8 and 0.05 in the engine), not published ones, and every curve carries
 `constants_are_published: false` in its detail.
 

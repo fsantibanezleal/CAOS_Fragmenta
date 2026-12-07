@@ -8,7 +8,8 @@ import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/ca
 import { SECTION_REFS } from '../../data/citations';
 import { f, facts, iv } from '../../lib/facts';
 import { SupportsDiagram } from '../../viz/Diagrams';
-import { label, tr, type TopicData, verdictText } from './shared';
+import { label, tr, type TopicData, verdictText, verdictVariant } from './shared';
+import { ProposedMethods } from './ProposedMethods';
 
 export default function Verdict({ b }: TopicData) {
   const lang = useShellLang();
@@ -28,7 +29,7 @@ export default function Verdict({ b }: TopicData) {
         area="caveat"
         refs={SECTION_REFS['b-caveat']}
       >
-        <Callout variant={v.generalises_across_sites && !v.depends_on_support ? 'note' : 'strong'} title={t('What the benchmark writes', 'Lo que escribe el benchmark')}>
+        <Callout variant={verdictVariant(b)} title={t('What the benchmark writes', 'Lo que escribe el benchmark')}>
           {verdictText(b, lang)}
         </Callout>
         <p>
@@ -118,6 +119,7 @@ export default function Verdict({ b }: TopicData) {
           )}
         </p>
       </DocSection>
+      <ProposedMethods b={b} />
     </>
   );
 }

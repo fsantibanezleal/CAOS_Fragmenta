@@ -77,6 +77,11 @@ const ROUTES = [
   '/experiments/',
   '/benchmark',
   '/benchmark/',
+  // The guided story (ADR-0082): a step is a stage the shell gate measures in depth (G21); here it must load clean.
+  '/story/measure',
+  '/story/predict',
+  '/story/distribute',
+  '/story/decide',
 ];
 // An old link of the product, and where it has to arrive (0.08.000): the root with a query is the old App link, and
 // /focus/<id> was the product's own focus page, now the shell's Focus mode on the App.
@@ -512,7 +517,8 @@ for (const [w, h] of VIEWPORTS) {
           if (order.join() !== want.join()) fail(where, `the header order is ${order.join(' ')}, not ${want.join(' ')}`);
           else pass(`${where} header order`, 'App, Introduction, Methodology, Implementation, Experiments, Benchmark');
         }
-        if (!isLanding && !isApp) {
+        const isStory = route.startsWith('/story/');
+        if (!isLanding && !isApp && !isStory) {
           const scroll = await page.evaluate(() => {
             const content = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
             const tall = content > window.innerHeight + 2;
@@ -535,7 +541,9 @@ for (const [w, h] of VIEWPORTS) {
 
         // ADR-0071 and ADR-0017, asserted. These were all failing before 0.03.000, and none of them
         // was visible from any check that did not open a browser at a stated size.
-        if (!info.pageRoot) {
+        if (!info.pageRoot && isStory) {
+          // an immersive stage is not a page: it fills the viewport and the shell gate measures it (G21)
+        } else if (!info.pageRoot) {
           fail(where, 'the page root is not the shell .page-body, so this route picked its own width');
         } else if (!info.pageRoot.wide && Math.abs(info.pageRoot.gutterLeft - info.pageRoot.gutterRight) > 2) {
           fail(
@@ -579,7 +587,7 @@ for (const [w, h] of VIEWPORTS) {
         // opened and every figure in it measured. Figures scale with their viewBox, so their text
         // geometry does not depend on the viewport; one width is enough.
         // The root is the Introduction again (checked as /introduction), so only the other routes are swept.
-        const isDoc = !isLanding && !isApp;
+        const isDoc = !isLanding && !isApp && !isStory;
         if (isDoc && w === 1600) {
           const footer = await footerLines(page);
           if (!footer) fail(where, 'no footer');

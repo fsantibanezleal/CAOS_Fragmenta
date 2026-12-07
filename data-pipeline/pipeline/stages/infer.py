@@ -22,11 +22,16 @@ from ..cases.fragmenta_cases import Case
 from ..model.blasts import apply_variant, is_degenerate
 from .preprocess import PreprocessResult
 
-__all__ = ["DISTRIBUTION_ARMS", "InferResult", "arm_catalogue", "run"]
+__all__ = ["DISTRIBUTION_ARMS", "GROUPED_ARMS", "InferResult", "arm_catalogue", "run"]
 
 
 #: Arms that produce a whole size distribution, not only a mean size.
 DISTRIBUTION_ARMS = ("kuz-ram", "swebrec", "crush-zone")
+
+#: Arms that predict a site's planned blasts together: the site-centred residual centres each input on the
+#: mean design of the site's blasts, so its engine reader takes them as one set (a single blast would be
+#: centred on itself). Every other arm answers one blast at a time.
+GROUPED_ARMS = ("site-centred-residual",)
 
 
 def arm_catalogue(
@@ -105,9 +110,13 @@ def run(
 
     predictions: dict[str, dict[str, bf.Prediction]] = {}
     written: dict[str, dict[str, reasons.Reason]] = {}
+    usable = [b for b in blasts if is_degenerate(b) is None]
     for name, arm in arms.items():
         row: dict[str, bf.Prediction] = {}
         why: dict[str, reasons.Reason] = {}
+        together = (
+            {p.blast_id: p for p in arm.predict(usable)} if name in GROUPED_ARMS and usable else {}
+        )
         for blast in blasts:
             if is_degenerate(blast) is not None:
                 # The design-level guard fires BEFORE any arm runs. A ratio-only model would happily
@@ -117,7 +126,7 @@ def run(
                 row[blast.blast_id] = _degenerate_prediction(name, blast, refusal["en"])
                 why[blast.blast_id] = refusal
                 continue
-            prediction = arm.predict_one(blast)
+            prediction = together[blast.blast_id] if name in GROUPED_ARMS else arm.predict_one(blast)
             if blast.meta.get("extrapolated") or case.category == "extrapolation-control":
                 prediction = _stamp_extrapolated(prediction)
             row[blast.blast_id] = prediction
@@ -163,11 +172,13 @@ def _variant_response(
         row: dict[str, float | None] = {}
         for variant in case.variants:
             values: list[float] = []
-            for blast in blasts:
-                perturbed = apply_variant(blast, variant)
-                if is_degenerate(perturbed) is not None:
-                    continue
-                prediction = arm.predict_one(perturbed)
+            perturbed = [apply_variant(blast, variant) for blast in blasts]
+            perturbed = [b for b in perturbed if is_degenerate(b) is None]
+            # The whole planned design moves together, so a site-centred arm centres on the moved design.
+            predictions = arm.predict(perturbed) if name in GROUPED_ARMS and perturbed else (
+                [arm.predict_one(b) for b in perturbed]
+            )
+            for prediction in predictions:
                 if prediction.x50_m is not None:
                     values.append(prediction.x50_m)
             row[variant.id] = sum(values) / len(values) if values else None

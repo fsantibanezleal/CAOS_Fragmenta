@@ -1,18 +1,18 @@
 {
- "app_version": "0.10.001",
+ "app_version": "0.11.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 82340,
+  "bytes": 103770,
   "format": "json",
   "path": "real-enusa/case.json"
  },
  "case_id": "real-enusa",
  "category": "real-campaign",
  "controls": {},
- "digest": "8e01e9808c26984ff8ed66c76829899861ac5a149c7392a732c472061228162d",
+ "digest": "d782f8fe3b937770cdd4f59f4d625372ae74c670ffc35aa4b9cb518ce7c5ebc0",
  "engine": {
   "package": "blastfrag",
-  "version": "0.04.000"
+  "version": "0.05.001"
  },
  "expected_band": {
   "en": "coarse, 0.26 to 0.64 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 82340,
+  "trace_bytes": 103770,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

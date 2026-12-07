@@ -37,13 +37,13 @@ identical, which keeps each file at about 240 kB.
 
 | Kind | What is stored | How it is evaluated |
 |---|---|---|
-| `network` | the router; per group the input bounds, the target range, the hidden width and eight weight vectors ($W_1$ row-major, $b_1$, $W_2$, $b_2$) | min-max scale, logistic hidden layer, linear output, clamp to $[0, 1]$, rescale, average the eight |
-| `svr` | standardisation, kernel, $\gamma$, degree, $c_0$, support vectors, dual coefficients, intercept | $\hat y = \sum_i \alpha_i K(\mathbf s_i, \mathbf z) + b$ |
+| `network` | the router; per group the input bounds, the target range, the hidden width and eight weight vectors ($`W_1`$ row-major, $`b_1`$, $`W_2`$, $`b_2`$) | min-max scale, logistic hidden layer, linear output, clamp to $`[0, 1]`$, rescale, average the eight |
+| `svr` | standardisation, kernel, $`\gamma`$, degree, $`c_0`$, support vectors, dual coefficients, intercept | $`\hat y = \sum_i \alpha_i K(\mathbf s_i, \mathbf z) + b`$ |
 | `forest` | standardisation; every tree as four arrays `left`, `right`, `feature`, `t` | walk left when the input is at most `t`; a leaf when `left` is -1; mean over trees |
 | `xgboost` | the same arrays, `t` a 32-bit split or leaf value; `base_score` | walk left when the input is strictly below `t`; base score plus leaves |
-| `stacking` | the forest, the booster and the meta-learner's weights and intercept | $w_F\,\hat y_{\mathrm{RF}} + w_B\,\hat y_{\mathrm{XGB}} + c$ |
-| `power-law` | the router; per group the intercept and seven exponents | $c_g \prod_j z_j^{\beta_{g,j}}$ |
-| `kuznetsov-transfer` | the fitted line $\ln A = a + b \ln E$ | returns the rock factor; the browser's classical equation does the rest |
+| `stacking` | the forest, the booster and the meta-learner's weights and intercept | $`w_F\,\hat y_{\mathrm{RF}} + w_B\,\hat y_{\mathrm{XGB}} + c`$ |
+| `power-law` | the router; per group the intercept and seven exponents | $`c_g \prod_j z_j^{\beta_{g,j}}`$ |
+| `kuznetsov-transfer` | the fitted line $`\ln A = a + b \ln E`$ | returns the rock factor; the browser's classical equation does the rest |
 
 ## 4. Matching the libraries to the last bit
 
@@ -57,16 +57,16 @@ Three details decide whether a port agrees exactly:
    one blast where an input equalled a split value.
 3. **XGBoost's leaf sum is accumulated in 32 bits**, starting from the base score.
 
-$$
+```math
 z_j^{(32)} = \mathrm{fl}_{32}\!\left(\frac{x_j - \mu_j}{\sigma_j}\right),\qquad
 s_k = \mathrm{fl}_{32}\big(s_{k-1} + \ell_k(z^{(32)})\big),\quad s_0 = \mathrm{fl}_{32}(b_0)
-$$
+```
 
 ## 5. What the tests hold
 
 `frontend/test/learned.test.ts` loads every committed models file and compares the walker with the
 fixtures at all 116 blasts: the forest, the booster and the stack exactly, and the network, the kernel
-and the power law to a relative difference below $10^{-12}$ (they call an exponential or a power, and
+and the power law to a relative difference below $`10^{-12}`$ (they call an exponential or a power, and
 the last bits of those differ between libraries); more than 8000 fixtures are checked. Abstentions must
 agree too, including the refusal of a design whose output leaves the plausible range. A second test
 checks that every learned prediction a case artifact replays is what that case's models file returns,

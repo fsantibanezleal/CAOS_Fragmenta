@@ -24,8 +24,8 @@ Narayanan (2023) catalogue how leakage between training and test rows inflates r
 
 ## 2. Repeated random draws
 
-Each of the $K = 100$ draws is scored on its own test rows, and the protocol is summarised by the
-median and the 5th and 95th percentiles of $\{R^2_{\mathrm{id},k}\}_{k=1}^{K}$. The draws are never
+Each of the $`K = 100`$ draws is scored on its own test rows, and the protocol is summarised by the
+median and the 5th and 95th percentiles of $`\{R^2_{\mathrm{id},k}\}_{k=1}^{K}`$. The draws are never
 pooled, because a row lands in several test sets. A published figure from one random split is placed
 among the draws by the share of draws below it ([results/03](../results/03_protocol-sensitivity.md)).
 
@@ -34,13 +34,13 @@ among the draws by the share of draws below it ([results/03](../results/03_proto
 Each blast is predicted once, by an arm fitted on the other nine sites, and the pooled out-of-fold
 predictions are scored together:
 
-$$
+```math
 R^2_{\mathrm{LOSO}} = 1 - \frac{\sum_{i} \left(y_i - \hat y_i^{(-s(i))}\right)^2}{\sum_i (y_i - \bar y)^2}
-$$
+```
 
-where $\hat y_i^{(-s(i))}$ is the prediction of a model fitted without the site $s(i)$ of blast $i$.
+where $`\hat y_i^{(-s(i))}`$ is the prediction of a model fitted without the site $`s(i)`$ of blast $`i`$.
 Averaging per-fold scores instead would weight the six-blast sites like the 22-blast quarry, and a
-per-fold $R^2$ on six rows of one campaign mostly measures how little that campaign varies.
+per-fold $`R^2`$ on six rows of one campaign mostly measures how little that campaign varies.
 
 **Everything fitted is fitted on the training rows of the fold**: the input standardisation, the
 weights, the trees, the meta-learner and the transfer rock-factor line. What cannot be refitted (the
@@ -53,14 +53,14 @@ recovered from published predictions) is flagged in the artifact's provenance an
 The same rule governs the App: every learned model shown on a real campaign was fitted on the corpus
 without that campaign. The bake asserts it for every case:
 
-$$
+```math
 \mathcal{T}_c = \mathcal{C} \setminus \{\,i : s(i) = s_c\,\},\qquad \forall\, i \in c:\ i \notin \mathcal{T}_c
-$$
+```
 
 ## 4. The two controls
 
 **The null** predicts the mean measured size of the training rows of each split. It is the reference
-every score is read against: a positive $R^2_{\mathrm{id}}$ beats it on the scored rows' own mean, a
+every score is read against: a positive $`R^2_{\mathrm{id}}`$ beats it on the scored rows' own mean, a
 margin over the null beats it on the training mean. Under leave one site out the null has a property
 that matters for the criterion: holding out a coarse site lowers the training mean, so the null
 predicts low exactly where the measurement is high, and its predictions correlate negatively with the

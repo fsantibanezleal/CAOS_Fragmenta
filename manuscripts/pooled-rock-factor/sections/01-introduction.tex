@@ -1,0 +1,45 @@
+\section{Introduction}\label{sec:introduction}
+The mean fragment size $x_{50}$ of a blasted bench is the first quantity downstream of the drill pattern that a mine can act on.
+It sets the productivity of the loading fleet, the feed that reaches the primary crusher and, through the crusher and the mill, the energy spent per tonne of ore; the choice of powder factor, burden and spacing is therefore made against a prediction of $x_{50}$.
+The prediction in daily use is the Kuznetsov equation, which relates $x_{50}$ to the rock volume and the explosive mass of one hole through a single empirical constant, the rock factor $A$ \citep{kuznetsov1973,hudaverdi2010}.
+Everything the equation knows about a particular rock is carried by that one constant, and the constant is not observable before the blast: it is assigned from a coarse rock description or calibrated from earlier blasts at the same mine.
+The question that decides what a prediction is worth is therefore not how well a model interpolates between blasts of a mine it has already seen, but how well it transfers to a mine it has not.
+
+The data that exist to answer that question are few and clustered.
+The corpus on which the published learned predictors of fragmentation were trained and compared holds \NNBlasts{} bench blasts from \NNAllSites{} sites \citep{hudaverdi2010,kulatilake2012,sui2025}.
+Between-site differences account for \NBetweenShare{} percent of the variance of $\ln x_{50}$ in it (Figure~\ref{fig:sites}), and the Young modulus $E$, the input that the published studies rank first, takes exactly one value per site.
+A tree or a network that splits on $E$ therefore holds a label of the site and not a law of the rock.
+The consequence is measured in Section~\ref{sec:results}: the random forest, the gradient-boosted trees and the stacking ensemble score \NRfRandom{}, \NXgbRandom{} and \NStackRandom{} under a random 80/20 split and \NRfScoreAll{}, \NXgbScoreAll{} and \NStackScoreAll{} when each site is held out whole, while the Kuznetsov equation, whose only site-dependent term is one rock factor, keeps between \NTransferScore{} and \NCappedScore{}.
+
+The published methods for fragmentation return a point prediction.
+The two published methods that also return an interval, Gaussian process regression \citep{gao2018} and quantile boosting \citep{wang2026}, state in the pages available to us neither a split by site nor what their intervals cover at a mine outside the training data.
+No published fragmentation predictor that we found places a population distribution over the rock factor of the mines it learns from, so that the factor of a new mine receives a stated prior spread and each measured blast at the mine updates it by a stated amount (Section~\ref{sec:related-work} gives the search and its limits).
+That is the gap this paper addresses: the one number that a new mine brings, inferred with its uncertainty, and the question of how many measured blasts are worth having.
+
+We propose two methods.
+The \emph{partially pooled rock factor} treats the sites as a sample from a population, shrinks each site's rock factor toward a line in $\ln E$ by the amount the data justify, and returns a predictive distribution for a site the model has not seen.
+Conditional on the two variance parameters every quantity is Gaussian and closed form, so the only numerical integral is two-dimensional and is done on a fixed grid, exactly up to that grid and without sampling.
+A site with $k$ measured blasts enters as one more site, which gives a curve of accuracy against $k$.
+The \emph{site-centred residual learner} adds to the pooled factor a monotone gradient-boosted correction of the design response, learned from the six inputs other than $E$ after each is centred on the mean of its own site, so that no input can name the site.
+
+The contributions are as follows.
+\begin{enumerate}
+\item The model, its exact conditional posterior, the quadrature bound, and propositions on the risk of three estimators of a new site's rock factor, on the predicted curve of error against $k$, and on the calibration of the predictive interval (Sections~\ref{sec:pooled-rock-factor} and \ref{sec:theory}).
+\item The site-centred residual learner, with monotone signs derived from the Kuznetsov equation and hyperparameters chosen by nested whole-site validation (Section~\ref{sec:site-centred-residual}).
+\item A test of both against the Kuznetsov family and the published learned predictors run on the same whole-site folds, with criteria for refutation fixed as data and pinned by a digest before the scored run, a coverage check of every interval method, a sweep of the prior, a posterior predictive check, a run without the twin site, and ablations (Sections~\ref{sec:experimental-design} to \ref{sec:ablation}).
+\item A reading of the outcome that is mostly negative: why the pooled point prediction at a new site loses to a transferred line, what the pooling does buy, and what the nine sites cannot establish (Sections~\ref{sec:discussion} and \ref{sec:limitations}).
+\end{enumerate}
+
+The main result is that both methods are refuted by their criteria, for different reasons.
+The pooled rock factor passes its calibration clause (coverage \NPoolCov{} against a floor of 0.80) and its clause on three measured blasts (a gain of \NKThreeGain{} against 0.05 needed), and fails its clause on the point prediction at a new site: its score of \NPoolScore{} is below the floor of \NPoolFloor{} set by the transferred line.
+The cause is in the data and not in the inference: the line through the factors that the measured sizes imply explains \NImpliedRsq{} of their variance in $\ln E$, whereas the line through factors recovered from published predictions explains \NRecoveredRsq{} (Table~\ref{tab:lines}).
+The residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, and the interval of the difference includes zero.
+
+Section~\ref{sec:related-work} reviews the published predictors and the statistical tools the methods draw on.
+Section~\ref{sec:problem-formulation} states the problem, Sections~\ref{sec:pooled-rock-factor} and \ref{sec:site-centred-residual} the two methods, and Section~\ref{sec:theory} their theory.
+Section~\ref{sec:experimental-design} gives the hypotheses, data, comparators, metrics and statistics, Sections~\ref{sec:results} and \ref{sec:ablation} the measurements, and Sections~\ref{sec:discussion} to \ref{sec:conclusions} their interpretation, limits, reproduction and conclusions.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.92\textwidth]{fig-sites.pdf}
+\caption{Natural logarithm of the measured mean fragment size of every blast of the corpus, by site in increasing Young modulus, with each site mean; between-site differences carry most of the variance.}\label{fig:sites}
+\end{figure}

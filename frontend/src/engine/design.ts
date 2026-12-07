@@ -59,13 +59,22 @@ export const DESIGN_ARMS = [
   'random-forest',
   'xgboost',
   'stacking',
+  'gaussian-process',
+  'quantile-boosting',
+  'pooled-rock-factor',
+  'site-centred-residual',
 ] as const;
+
+/** The arms that return a factor, not a size: the answer is the Kuznetsov size at that factor, and so is its interval. */
+const FACTOR_ARMS: readonly string[] = ['kuznetsov-transfer', 'pooled-rock-factor', 'site-centred-residual'];
 
 export const DEFAULT_HOLE_MM = 165;
 
 export interface Answer {
   value: number | null;
   reason: string | null;
+  /** The arm's 90 percent interval in metres, for an arm that returns one (engine 0.5.0); absent for the others. */
+  interval?: [number, number] | null;
 }
 
 export interface DesignContext {
@@ -74,6 +83,10 @@ export interface DesignContext {
   /** The case's training-scope models, or null while they load. */
   models: ModelsFile | null;
   lang: Lang;
+  /** The planned blasts of the case's site: the residual learner centres on their mean design. Absent or empty: it says so. */
+  siteDesigns?: LiveBlast[] | null;
+  /** Why the case's site has no absolute geometry, in the interface language, or null where it has one: the two methods that need it abstain. */
+  noGeometryReason?: string | null;
 }
 
 /** The design of a blast as fired: its seven ratios. */
@@ -117,6 +130,13 @@ function plausible(value: number, lang: Lang): Answer {
     : { value: null, reason: lang === 'es' ? 'fuera del rango plausible de tamaño' : 'outside the plausible size range' };
 }
 
+/** The mean of an arm's non-modulus inputs over the site's planned blasts, in the order of the arm's `inputs`; undefined when there are none. */
+function siteMeanOf(model: unknown, designs: LiveBlast[] | null | undefined): number[] | undefined {
+  const names = (model as { inputs?: string[] }).inputs;
+  if (!names || !designs?.length) return undefined;
+  return names.map((name) => designs.reduce((sum, d) => sum + (d as unknown as Record<string, number>)[name], 0) / designs.length);
+}
+
 /** A cache of the fitted arms per models file, so a grid of designs does not rebuild them per cell. */
 const armsCache = new WeakMap<ModelsFile, ReturnType<typeof fittedArms>>();
 function armsOf(models: ModelsFile) {
@@ -152,11 +172,16 @@ export function answerOnDesign(arm: string, design: LiveBlast, holeMm: number, c
       const model = arms[arm];
       if (!model) return undefined;
       const x = FEATURES.map((k) => design[k]);
-      if (arm === 'kuznetsov-transfer') {
-        const factor = predictModel(model, x, ctx.lang).value;
-        return factor === null
-          ? { value: null, reason: es ? 'sin factor de roca' : 'no rock factor' }
-          : plausible(kuznetsovX50M(pattern, factor), ctx.lang);
+      if (FACTOR_ARMS.includes(arm)) {
+        if (arm !== 'kuznetsov-transfer' && ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason, interval: null };
+        const siteMean = arm === 'site-centred-residual' ? siteMeanOf(model, ctx.siteDesigns) : undefined;
+        const out = predictModel(model, x, ctx.lang, { siteMean });
+        if (out.value === null) return { value: null, reason: out.reason ?? (es ? 'sin factor de roca' : 'no rock factor'), interval: null };
+        const answer = plausible(kuznetsovX50M(pattern, out.value), ctx.lang);
+        if (answer.value === null || !out.interval) return { ...answer, interval: null };
+        // The Kuznetsov size grows with the factor, so the interval maps end to end.
+        const band: [number, number] = [kuznetsovX50M(pattern, out.interval[0]), kuznetsovX50M(pattern, out.interval[1])];
+        return { ...answer, interval: band.every(Number.isFinite) ? band : null };
       }
       return predictModel(model, x, ctx.lang);
     }

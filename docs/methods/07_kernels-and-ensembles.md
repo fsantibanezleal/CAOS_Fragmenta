@@ -9,34 +9,34 @@ fitted on this same corpus, reproduced with their published hyperparameters.
 
 Two sources fit support-vector regression to this corpus and reach opposite conclusions about the
 kernel. Amoako et al. (2022) search 2700 combinations of four kernels and choose a radial kernel with
-$C = 5.25$ and $\varepsilon = 0.04$, noting that radial models generalise better. Sui et al. (2025) use
-a degree-5 polynomial with $C = 1$ and report it as the worst of their three single learners. Both
+$`C = 5.25`$ and $`\varepsilon = 0.04`$, noting that radial models generalise better. Sui et al. (2025) use
+a degree-5 polynomial with $`C = 1`$ and report it as the worst of their three single learners. Both
 are reproduced, and kept separate; averaging them would hide the disagreement.
 
 The regression is an expansion over the support vectors with an epsilon-insensitive loss (Smola and
 Schölkopf 2004), on standardised inputs:
 
-$$
+```math
 \hat y(\mathbf z) = \sum_{i} \alpha_i\,K(\mathbf s_i, \mathbf z) + c,\qquad
 K_{\mathrm{rbf}} = e^{-\gamma\lVert \mathbf s_i - \mathbf z\rVert^2},\qquad
 K_{\mathrm{poly}} = (\gamma\,\mathbf s_i\!\cdot\!\mathbf z + c_0)^{5}
-$$
+```
 
-$$
+```math
 z_j = \frac{x_j - \mu_j}{\sigma_j},\quad (\mu_j, \sigma_j)\ \text{from the training rows of the split}
-$$
+```
 
 ## 2. Random forest and gradient boosting
 
-The random forest averages $M$ regression trees, each grown on a bootstrap sample of the training rows
+The random forest averages $`M`$ regression trees, each grown on a bootstrap sample of the training rows
 with a random subset of the inputs considered at each split (Breiman 2001). Gradient boosting adds
-small trees, each fitted to the residual of the ones before, scaled by a learning rate $\eta$, from a
-base value $b_0$ (Chen and Guestrin 2016):
+small trees, each fitted to the residual of the ones before, scaled by a learning rate $`\eta`$, from a
+base value $`b_0`$ (Chen and Guestrin 2016):
 
-$$
+```math
 \hat y_{\mathrm{RF}}(\mathbf z) = \frac{1}{M}\sum_{m=1}^{M} T_m(\mathbf z),\qquad
 \hat y_{\mathrm{XGB}}(\mathbf z) = b_0 + \sum_{k=1}^{K} \eta\, f_k(\mathbf z)
-$$
+```
 
 | | Published final setting (Sui et al. 2025) | Used here |
 |---|---|---|
@@ -51,10 +51,10 @@ its training fit exceeds 0.98 of variance explained.
 The 2025 ensemble combines the forest and the boosting model with a linear meta-learner, chosen by the
 source to avoid overfitting from excess complexity:
 
-$$
+```math
 \hat y_{\mathrm{stack}} = w_B\,\hat y_{\mathrm{XGB}} + w_F\,\hat y_{\mathrm{RF}} + c,\qquad
 (w_B, w_F, c) = \arg\min \sum_{i\in\mathrm{train}}\left(y_i - w_B\,\hat y_{\mathrm{XGB}}(\mathbf z_i) - w_F\,\hat y_{\mathrm{RF}}(\mathbf z_i) - c\right)^2
-$$
+```
 
 **Which predictions the meta-learner is fitted on.** In Wolpert's formulation of stacking (1992), the
 meta-learner is trained on out-of-sample predictions of the base learners, produced by

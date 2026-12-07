@@ -1,0 +1,152 @@
+\section{The partially pooled rock factor}\label{sec:pooled-rock-factor}
+The first proposed method keeps the Kuznetsov equation and changes what is done with its one free constant.
+Instead of one line through the site factors, or one factor per site, it treats the sites as a sample from a population, shrinks each site toward a line in $\ln E$ by as much as the data justify, and returns a predictive distribution and not a number.
+It also answers a question that a point predictor cannot: how many measured blasts at a new mine are worth having.
+
+\subsection{The hierarchy}
+Let sites $j=1,\dots,J$ have $n_j$ blasts with resolvable geometry and a measured size.
+The site signal $d_{ij}$ of Equation~\ref{eq:signal} is modelled in two levels,
+\begin{align}
+d_{ij}&=\theta_j+\varepsilon_{ij}, & \varepsilon_{ij}&\sim\mathcal N(0,\sigma^2), \label{eq:level1}\\
+\theta_j&=\mathbf x_j^{\top}\boldsymbol\beta+u_j, & u_j&\sim\mathcal N(0,\tau^2),\quad \mathbf x_j=(1,\ln E_j)^{\top}, \label{eq:level2}
+\end{align}
+with $\theta_j=\ln A_j$, so that $\tau$ is the spread of the site factors that the modulus does not explain and $\sigma$ is the scatter between blasts of one site.
+The priors are fixed and weakly informative on the scale of a log factor, which is of order one:
+\begin{equation}\label{eq:priors}
+\boldsymbol\beta\sim\mathcal N(\mathbf 0,s_\beta^2\mathbf I_2),\quad \tau\sim\mathrm{HalfNormal}(s_\tau),\quad \sigma\sim\mathrm{HalfNormal}(s_\sigma),
+\end{equation}
+with $s_\beta=10$, $s_\tau=1$ and $s_\sigma=0.5$ \citep{gelman2006}.
+The fixed-effect special case $\tau=0$ is a line through the site means $\bar d_j$ of the signal of Equation~\ref{eq:signal}, that is, through the factors that the measured sizes imply.
+The transferred rock factor that Section~\ref{sec:experimental-design} uses as a comparator has the same form but is fitted through the factors recovered from published predictions, over the training sites, and not through the factors that the measured sizes imply; the two lines differ in slope and in variance explained (Table~\ref{tab:lines}), and Section~\ref{sec:res-lines} builds on that difference.
+A site with a single resolvable blast still enters, with a sum of squares of zero; the method needs at least three sites with resolvable geometry and refuses to fit with fewer.
+
+The two spreads have a direct reading in the units of the problem.
+Because $d_{ij}$ is a difference of natural logarithms, $\tau=0.3$ means that the rock factors of two sites of the same modulus differ typically by a factor of $e^{0.3}\approx1.35$, and $\sigma=0.3$ that two blasts of one site, after the design is accounted for, differ by the same factor.
+The two limits of $\tau$ are the two simple estimators between which the model interpolates: as $\tau\to0$ every site factor lies on the line, which is complete pooling and ignores each site's own blasts, and as $\tau\to\infty$ the line carries no weight and every site is estimated from its own mean, which is no pooling.
+The data choose where between these limits the sites sit through the posterior of $\tau$, and that is what distinguishes the method from a rule that fixes the blend in advance.
+The model also assumes that the site factors are exchangeable given their modulus: nothing but $E_j$ is allowed to distinguish one site from another, and Section~\ref{sec:limitations} returns to what that excludes.
+Half-normal priors on the two standard deviations, and not inverse-gamma priors on the variances, are used because the inverse-gamma family with a small shape places its mass away from zero and drives the estimate of a group-level spread when there are few groups \citep{gelman2006}; with nine sites that is the situation here.
+
+\subsection{Exact conditionals}
+Everything is Gaussian once $(\tau,\sigma)$ is fixed.
+Per site, the mean $\bar d_j$ and the within-site sum of squares $\mathrm{SS}_j=\sum_i(d_{ij}-\bar d_j)^2$ are sufficient, and integrating $\theta_j$ through Equation~\ref{eq:level2} gives site means that are Gaussian with variance $v_j=\tau^2+\sigma^2/n_j$ about the line, so that
+\begin{equation}\label{eq:means}
+\bar d_j\mid\boldsymbol\beta,\tau,\sigma\sim\mathcal N\!\left(\mathbf x_j^{\top}\boldsymbol\beta,\;v_j\right).
+\end{equation}
+Stacking the means in $\mathbf y$ and the regressors in $\mathbf X$, and integrating $\boldsymbol\beta$ through its prior, gives the marginal likelihood of the spreads in closed form,
+\begin{equation}\label{eq:marginal}
+\log p(\mathbf d\mid\tau,\sigma)=\sum_j\Big[-\tfrac{n_j-1}{2}\log(2\pi\sigma^2)-\tfrac12\log n_j-\tfrac{\mathrm{SS}_j}{2\sigma^2}\Big]+\log\mathcal N\!\left(\mathbf y;\mathbf 0,\,s_\beta^2\mathbf X\mathbf X^{\top}+\mathrm{diag}(v_j)\right).
+\end{equation}
+Given the spreads, the line and the site factors have Gaussian conditional posteriors,
+\begin{equation}\label{eq:beta}
+\boldsymbol\beta\mid\mathbf d,\tau,\sigma\sim\mathcal N\!\left(\mathbf m,P^{-1}\right),\quad P=s_\beta^{-2}\mathbf I_2+\sum_j\frac{\mathbf x_j\mathbf x_j^{\top}}{v_j},\quad \mathbf m=P^{-1}\sum_j\frac{\mathbf x_j\bar d_j}{v_j},
+\end{equation}
+\begin{equation}\label{eq:theta}
+\theta_j\mid\mathbf d,\tau,\sigma\sim\mathcal N\!\Big(w_j\bar d_j+(1-w_j)\,\mathbf x_j^{\top}\mathbf m,\;w_j\tfrac{\sigma^2}{n_j}+(1-w_j)^2\,\mathbf x_j^{\top}P^{-1}\mathbf x_j\Big),\quad w_j=\frac{\tau^2}{\tau^2+\sigma^2/n_j}.
+\end{equation}
+Two identities make the marginal likelihood cheap.
+The sum of squares about the site factor splits as $\sum_i(d_{ij}-\theta_j)^2=\mathrm{SS}_j+n_j(\bar d_j-\theta_j)^2$, so the blasts of a site enter the likelihood of $\theta_j$ only through $\bar d_j$ and $\mathrm{SS}_j$, and integrating $\theta_j$ leaves a Gaussian in $\bar d_j$ and the first bracket of Equation~\ref{eq:marginal}.
+With $V=\mathrm{diag}(v_j)$ and $\mathbf X$ the $J\times2$ matrix of regressors, the covariance of the stacked means is $V+s_\beta^2\mathbf X\mathbf X^{\top}$, and
+\begin{equation}\label{eq:woodbury}
+\begin{aligned}\log\det\!\left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)&=\sum_j\log v_j+\log\det M,\\ \left(V+s_\beta^2\mathbf X\mathbf X^{\top}\right)^{-1}&=V^{-1}-s_\beta^2V^{-1}\mathbf X M^{-1}\mathbf X^{\top}V^{-1},\end{aligned}
+\end{equation}
+with $M=\mathbf I_2+s_\beta^2\mathbf X^{\top}V^{-1}\mathbf X$, so that no matrix larger than $2\times2$ is factorised for any node of the grid.
+The weight $w_j$ is the share of the site's own evidence in its rock factor: a site with many blasts, or a large $\tau$, keeps its own mean, and a site with one blast is pulled to the line.
+Figure~\ref{fig:shrinkage} shows the shrinkage that the full corpus implies at the posterior means of the two spreads.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.98\textwidth]{fig-shrinkage.pdf}
+\caption{Left: site means of the signal and their shrunk estimates at the posterior means of the spreads for the nine sites; right: the weight $w_j$ on a site's own mean against its number of blasts.}\label{fig:shrinkage}
+\end{figure}
+
+\subsection{Quadrature over the two spreads}
+The posterior of the two spreads is the only part that is not Gaussian,
+\begin{equation}\label{eq:spreads}
+p(\tau,\sigma\mid\mathbf d)\propto p(\mathbf d\mid\tau,\sigma)\,\mathrm{HalfNormal}(\tau;s_\tau)\,\mathrm{HalfNormal}(\sigma;s_\sigma).
+\end{equation}
+We evaluate it on an $81\times81$ grid of nodes $(\tau_a,\sigma_b)$, log-spaced over $[0.005,3]$ for each spread, with the weight $\pi_{ab}$ of a node proportional to Equation~\ref{eq:spreads} times the Jacobian $\tau_a\sigma_b$ of the logarithmic spacing; the weights are normalised and the lightest nodes whose total mass is at most $10^{-8}$ are dropped, which leaves a few hundred nodes (\NGridCells{} on the full corpus).
+Every posterior or predictive quantity is then the $\pi_{ab}$-weighted mixture over the nodes of the Gaussians of Equations~\ref{eq:beta} and~\ref{eq:theta}.
+The marginal likelihood of Equation~\ref{eq:marginal} is computed per node without forming any matrix larger than $2\times2$, through the matrix determinant lemma and the Woodbury identity applied to $M=\mathbf I_2+s_\beta^2\sum_j\mathbf x_j\mathbf x_j^{\top}/v_j$.
+The inference is therefore exact up to the grid, deterministic, and free of any random number; Proposition~\ref{prop:grid} of Section~\ref{sec:theory} bounds the only approximation.
+A sampler would add a dependency, a seed, a warm-up and a convergence diagnostic to answer a question that has two unknowns once the conditionals are integrated, and its Monte Carlo error would prevent a consumer from reproducing the numbers on another machine.
+
+\subsection{Prediction at a new site and the update from $k$ blasts}
+For a site $*$ with modulus $E_*$ and no measured blast, a new blast with design term $\kappa_{\mathrm{new}}$ has, at node $(\tau_a,\sigma_b)$, the Gaussian predictive law
+\begin{equation}\label{eq:predict0}
+\ln x_{50,\mathrm{new}}\mid\mathbf d,\tau_a,\sigma_b\sim\mathcal N\!\Big(\kappa_{\mathrm{new}}+\mathbf x_*^{\top}\mathbf m,\;\sigma_b^2+\tau_a^2+\mathbf x_*^{\top}P^{-1}\mathbf x_*\Big),
+\end{equation}
+and the predictive distribution is the mixture of these laws with weights $\pi_{ab}$.
+The point prediction is $\exp$ of the median of the mixture, and the 90 percent interval is the exponential of its 5th and 95th percentiles, found by bisection on the mixture distribution function.
+The term $\mathbf x_*^{\top}P^{-1}\mathbf x_*$ is the uncertainty of the line at $E_*$; it is large for a modulus outside the range of the training sites, and the interval widens accordingly.
+A site with $k$ revealed blasts enters the training set as one more site with $n_*=k$, with its sum of squares computed from the revealed blasts only; the predictive law of a remaining blast is then Equation~\ref{eq:predict0} with the site's own posterior of Equation~\ref{eq:theta},
+\begin{equation}\label{eq:predictk}
+\ln x_{50,\mathrm{new}}\mid\mathbf d,\tau_a,\sigma_b\sim\mathcal N\!\Big(\kappa_{\mathrm{new}}+\mu_*,\;\sigma_b^2+s_*^2\Big),\quad \mu_*=w_*\bar d_*+(1-w_*)\mathbf x_*^{\top}\mathbf m,\quad w_*=\frac{k\tau_a^2}{k\tau_a^2+\sigma_b^2},
+\end{equation}
+with $s_*^2=w_*\sigma_b^2/k+(1-w_*)^2\mathbf x_*^{\top}P^{-1}\mathbf x_*$, where $P$ and $\mathbf m$ now include the revealed site.
+Nothing about the held-out site other than its modulus, its design and its $k$ revealed blasts enters a prediction.
+A blast without a resolvable geometry has no design term, so the method abstains on it and the abstention is counted, not scored as an error; in the corpus this is the case of the six blasts of the one site that prints no hole diameter.
+A revealed blast without geometry is likewise not used.
+When fewer than $k+1$ resolvable blasts exist at a site, that site has nothing left to score at that $k$ and is skipped for it, so that the number of scored blasts falls with $k$ (Table~\ref{tab:kshot}).
+The quantile of the mixture is found by bisection on its distribution function, which is monotone, so the interval limits are exact to the tolerance of the bisection and no sampling is involved.
+
+\subsection{Algorithm}
+Algorithm~\ref{alg:pooled} states the fit and the prediction.
+The quadrature is the only loop that depends on the number of nodes; the predictive quantiles need one distribution-function evaluation per bisection step on a mixture of a few hundred Gaussians.
+The fit is deterministic: the grid, the priors and the pruning threshold are constants, there is no initial value, no iteration to a tolerance and no random number, so two fits on the same blasts return the same bytes, which the engine's tests assert and which two complete runs of the benchmark confirmed.
+The prediction for a held-out site never reads its measured sizes at $k=0$, a property that the engine's tests check by perturbing those sizes and comparing the prediction.
+Steps 3 to 6 are a batch over nodes and work with log weights shifted by their maximum before exponentiation; the prediction step needs the posterior of the line only at the retained nodes.
+
+\begin{algorithm}[tbp]
+\caption{Fit and prediction of the partially pooled rock factor with an optional $k$-shot update.}\label{alg:pooled}
+\begin{algorithmic}[1]
+\Require training blasts with measured size and resolvable geometry; held-out modulus $E_*$ and planned design; $k$ revealed blasts of the held-out site (possibly none); prior scales $s_\beta,s_\tau,s_\sigma$
+\State Compute $\kappa_{ij}$ and $d_{ij}=\ln x_{50,ij}-\kappa_{ij}$ for every blast; form $n_j$, $\bar d_j$, $\mathrm{SS}_j$, $\ln E_j$ per site, adding the revealed blasts as one more site
+\State Build $81$ log-spaced values of $\tau$ and of $\sigma$ on $[0.005,3]$ and their product grid
+\For{each node $(\tau_a,\sigma_b)$}
+  \State $v_j\gets\tau_a^2+\sigma_b^2/n_j$; evaluate $\log p(\mathbf d\mid\tau_a,\sigma_b)$ by Equation~\ref{eq:marginal}
+  \State $\log\pi_{ab}\gets\log p(\mathbf d\mid\tau_a,\sigma_b)+\log\mathrm{HN}(\tau_a;s_\tau)+\log\mathrm{HN}(\sigma_b;s_\sigma)+\log\tau_a+\log\sigma_b$
+\EndFor
+\State Normalise $\pi$; drop the lightest nodes of total mass $10^{-8}$; renormalise
+\For{each retained node}
+  \State $P,\mathbf m\gets$ Equation~\ref{eq:beta}; if the site has revealed blasts, $\mu_*,s_*^2\gets$ Equation~\ref{eq:predictk}; else $\mathbf x_*^{\top}\mathbf m$ and $\tau_a^2+\mathbf x_*^{\top}P^{-1}\mathbf x_*$
+\EndFor
+\State The predictive law of $\ln x_{50,\mathrm{new}}$ is $\sum_{ab}\pi_{ab}\,\mathcal N(\kappa_{\mathrm{new}}+\text{mean}_{ab},\,\sigma_b^2+\text{variance}_{ab})$
+\State Return $\exp(\text{median})$ as the point prediction and the exponentials of the 5th and 95th percentiles as the 90 percent interval
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Relation to simpler estimators}
+Three simpler estimators are special cases or neighbours of the model, and Section~\ref{sec:theory} compares their risks.
+The site mean $\bar d_j$ is the no-pooling estimate; at a new site it needs $k\ge1$ blasts, and with $k$ blasts it equals the factor back-solved from them that the experiments use as comparator.
+The line through the site means is the complete-pooling estimate; at $k=0$ it is the only information the model has, and its fit to nine points with an unknown spread is what the zero-shot prediction inherits.
+The plug-in estimator that fixes $\tau$ and $\sigma$ at their most probable values is the empirical-Bayes analogue; it is the model of the collapsed-grid ablation of Section~\ref{sec:ablation}, and it differs from the full model only in that it ignores the uncertainty of the two spreads.
+The full model is thus a weighted average over all of these, the weights being the posterior of the spreads, and its advantage over each is bounded by how far the posterior is from a point.
+With nine sites the posterior of $\tau$ is wide, which is why the intervals of the full model and of the plug-in differ in coverage and not in point prediction.
+
+\subsection{Parameters, complexity and implementation}
+Table~\ref{tab:parameters} lists every constant of the method; none is tuned on the data, and the only one whose influence is examined is $s_\tau$, by the sweep of Section~\ref{sec:results}.
+Per node, the marginal likelihood costs $O(J)$ and the posterior of the line $O(1)$; the posterior of the site factors with the line integrated out is a $J\times J$ solve, $O(J^3)$ per retained node.
+With $J\le10$ and a few hundred retained nodes these costs are small: the leave-one-site-out sweep, the fits of the curve at $k=3$ over nine sites and \NKDraws{} draws, and \NNBoot{} site resamples of the score take \NAblPoolFullSeconds{} seconds of processor time on one thread (Section~\ref{sec:reproducibility}).
+The method is implemented in the module \texttt{blastfrag.pooling} of the engine \texttt{blastfrag} 0.5.0, class \texttt{PooledRockFactor}, with \texttt{numpy} as its only numerical dependency, so that the same numbers are reproduced by a consumer that evaluates the portable export of the arm.
+
+\begin{table}[tbp]\centering
+\caption{Constants of the two proposed methods and of the evaluation, with the value used and the place where it enters; none is tuned on the corpus.}\label{tab:parameters}
+\footnotesize
+\begin{tabular}{p{3.6cm}p{3.2cm}p{7.0cm}}
+\toprule
+Constant & Value & Role \\
+\midrule
+$s_\beta$ & 10 & prior scale of the intercept and slope of the line \\
+$s_\tau$, $s_\sigma$ & \NPriorTau, \NPriorSigma & half-normal prior scales of the between-site and within-site spread \\
+Quadrature grid & $81\times81$, $[0.005,3]$, log-spaced & nodes of the two spreads \\
+Pruned posterior mass & $10^{-8}$ & lightest nodes dropped from the mixture \\
+Revealed blasts $k$ & 0, 1, 2, 3, 5 & $k$-shot curve \\
+Draws per $k>0$ & \NKDraws{} (\NPriorSweepDraws{} in the prior sweep) & seeded random choices of the revealed blasts, per site \\
+Prior sweep $s_\tau$ & 0.25, 0.5, 1, 2 & sensitivity of the result to the prior \\
+Boosting depth, $\ell_2$ penalty & $\{2,3\}$, $\{1,10,100\}$ & grid of the residual learner \\
+Learning rate, iterations & $(0.1,30)$, $(0.1,90)$ & grid of the residual learner \\
+Minimum leaf size & 8 & residual learner \\
+Site resamples & \NNBoot & intervals of every whole-site score \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,34 @@
+{
+  "kind": "technical-report",
+  "title_support": [
+    "tab:outcome",
+    "tab:every-arm",
+    "tab:sensitivity",
+    "fig:intervals",
+    "fig:protocol-gap"
+  ],
+  "methods": {
+    "M-1": "sec:kuznetsov",
+    "M-2": "sec:rosin",
+    "M-3": "sec:shapes",
+    "M-4": "sec:regressions",
+    "M-5": "sec:trees",
+    "M-6": "sec:gp",
+    "M-7": "sec:quantile",
+    "BS-1": "sec:pooled-method",
+    "BS-2": "sec:residual-method"
+  },
+  "contracts": {
+    "blast-record": "sec:data-blast-record",
+    "case-index": "sec:data-case-index",
+    "case-manifest": "sec:data-case-manifest",
+    "case-artifact": "sec:data-case-artifact",
+    "models-file": "sec:data-models-file",
+    "benchmark": "sec:data-benchmark",
+    "readiness": "sec:data-readiness",
+    "api": "sec:data-api"
+  },
+  "claims": {
+    "NC-1": "sec:protocol"
+  }
+}

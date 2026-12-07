@@ -70,10 +70,19 @@ export function IntervalChart({
   rows,
   range = [-1.2, 1],
   labels,
+  ticks: tickValues = [-1, -0.5, 0, 0.5, 1],
+  reference = 0,
+  decimals = 1,
+  ariaLabel,
 }: {
   rows: IntervalRow[];
   range?: [number, number];
   labels: Record<MarkKind, string>;
+  /** The axis ticks, and the value of the strong reference line (zero for a score; the nominal level for a coverage). */
+  ticks?: number[];
+  reference?: number;
+  decimals?: number;
+  ariaLabel?: string;
 }) {
   const es = useShellLang() === 'es';
   const [hover, setHover] = useState<string | null>(null);
@@ -84,7 +93,7 @@ export function IntervalChart({
   const top = 10;
   const H = top + rows.length * rowH + 34;
   const x = (v: number) => L + ((Math.min(Math.max(v, range[0]), range[1]) - range[0]) / (range[1] - range[0])) * (R - L);
-  const ticks = [-1, -0.5, 0, 0.5, 1].filter((t) => t >= range[0] && t <= range[1]);
+  const ticks = tickValues.filter((t) => t >= range[0] && t <= range[1]);
   const active = rows.find((r) => r.id === hover);
   const shape = (kind: MarkKind, cx: number, cy: number, clipped: boolean) => {
     const s = MARK_STYLE[kind];
@@ -111,12 +120,12 @@ export function IntervalChart({
         ))}
         <li className="fr-fine">{es ? 'hueco: más allá del eje, valor exacto en la lectura' : 'hollow: beyond the axis, exact value in the readout'}</li>
       </ul>
-      <svg viewBox={`0 0 ${W} ${H}`} className="fr-svg" role="img" aria-label={es ? 'Puntaje de cada predictor por protocolo' : 'Every arm’s score by protocol'} onPointerLeave={() => setHover(null)}>
-        <line x1={x(0)} y1={top - 4} x2={x(0)} y2={top + rows.length * rowH} stroke={FG} strokeWidth={1.2} />
+      <svg viewBox={`0 0 ${W} ${H}`} className="fr-svg" role="img" aria-label={ariaLabel ?? (es ? 'Puntaje de cada predictor por protocolo' : 'Every arm’s score by protocol')} onPointerLeave={() => setHover(null)}>
+        <line x1={x(reference)} y1={top - 4} x2={x(reference)} y2={top + rows.length * rowH} stroke={FG} strokeWidth={1.2} />
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={x(t)} y1={top - 4} x2={x(t)} y2={top + rows.length * rowH} stroke={BORDER} strokeDasharray={t === 0 ? undefined : '2 4'} />
-            <text x={x(t)} y={top + rows.length * rowH + 18} fill={MUTED} fontSize={11} textAnchor="middle">{num(t, 1)}</text>
+            <line x1={x(t)} y1={top - 4} x2={x(t)} y2={top + rows.length * rowH} stroke={BORDER} strokeDasharray={t === reference ? undefined : '2 4'} />
+            <text x={x(t)} y={top + rows.length * rowH + 18} fill={MUTED} fontSize={11} textAnchor="middle">{num(t, decimals)}</text>
           </g>
         ))}
         {rows.map((row, i) => {

@@ -83,12 +83,12 @@ export type FlatTree = Schemas['flatTree'];
 export type Router = Schemas['router'];
 export type Standardise = Schemas['standardise'];
 
-type Arm = Schemas['ModelsFile']['arms'][keyof Schemas['ModelsFile']['arms']];
+type Arm = NonNullable<Schemas['ModelsFile']['arms'][keyof Schemas['ModelsFile']['arms']]>;
 /** The groups of a network or a power law are named 1 and 2 in the schema; the walker reads them by the router's group id. */
 type ReadByGroupId<A> = A extends { groups: infer G } ? Omit<A, 'groups'> & { groups: Record<string, G[keyof G]> } : A;
-/** One fitted arm in the engine's portable form: the union of the seven arms the schema names. */
+/** One fitted arm in the engine's portable form: the union of the eleven arms the schema names. */
 export type PortableModel = ReadByGroupId<Arm>;
-/** The models file; its seven arms are named in the schema and the live walker reads them by arm id. */
+/** The models file; its eleven arms are named in the schema and the live walker reads them by arm id. */
 export type ModelsFile = Omit<Schemas['ModelsFile'], 'arms'> & { arms: Record<string, PortableModel> };
 
 export type Readiness = Schemas['Readiness'];

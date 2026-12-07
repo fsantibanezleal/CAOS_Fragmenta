@@ -1,0 +1,56 @@
+/*
+ * The guided story (ADR-0082). The shell's `.caos-story*` and `.caos-callout-*` classes are reserved (ADR-0078) and only
+ * used; everything here is the product's own `fr-story-*`, on the shell's tokens, in both themes.
+ */
+.fr-story { min-width: 0; }
+
+.fr-story-stage { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.fr-story-callouts { height: 100%; pointer-events: none; }
+/* padding-top is the band the callout cards measured (StoryStage); 86 px holds the first frame before it is measured */
+.fr-story-drawing { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding-top: 86px; }
+.fr-story-canvas { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; }
+.fr-story-svg { display: block; max-width: 100%; }
+
+.fr-story-grid { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 2 4; }
+.fr-story-base,
+.fr-story-zero { stroke: var(--color-fg-faint); stroke-width: 1; }
+.fr-story-ref { stroke: var(--color-warn); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.fr-story-mean { stroke: var(--color-accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fr-story-diagonal { stroke: var(--color-fg-faint); stroke-width: 1.5; }
+.fr-story-cursor { stroke: var(--color-accent); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: .85; }
+.fr-story-band { fill: var(--color-accent-soft); }
+.fr-story-tick { fill: var(--color-fg-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+.fr-story-axis { fill: var(--color-fg-subtle); font-size: 12px; }
+.fr-story-note { fill: var(--color-fg-subtle); font-size: 12px; }
+.fr-story-label { font-size: 12px; font-weight: 700; fill: var(--color-fg); }
+.fr-story-rowlabel { fill: var(--color-fg-subtle); font-size: 12px; }
+.fr-story-rowlabel.on { fill: var(--color-fg); font-weight: 700; }
+
+.fr-story-object { cursor: pointer; outline: none; }
+.fr-story-object:focus-visible .fr-story-hit { stroke: var(--color-fg); stroke-width: 3; fill: var(--color-accent-soft); }
+.fr-story-hit { fill: transparent; stroke: none; }
+.fr-story-dot { fill: var(--color-fg-subtle); stroke: var(--color-bg); stroke-width: 2; transition: r 200ms ease, fill 200ms ease; }
+.fr-story-dot.on { fill: var(--color-accent); }
+.fr-story-open { fill: var(--color-bg); stroke: var(--color-fg-subtle); stroke-width: 2; }
+.fr-story-link { stroke: var(--color-fg-faint); stroke-width: 2; }
+.fr-story-miss { fill: none; stroke: var(--color-bad); stroke-width: 2.5; }
+.fr-story-measured { fill: var(--color-bad); stroke: var(--color-bg); stroke-width: 2; }
+.fr-story-curve { fill: none; stroke-width: 2; opacity: .8; transition: stroke-width 200ms ease; }
+.fr-story-curve.on { stroke-width: 3.5; opacity: 1; }
+.fr-story-curvedot { stroke: var(--color-bg); stroke-width: 2; }
+
+.fr-story-key { pointer-events: none; }
+.fr-story-evidence { display: grid; align-content: start; gap: .55rem; }
+.fr-story-evidence h2 { margin: 0; font-size: 1.05rem; }
+.fr-story-evidence p { margin: 0; color: var(--color-fg-subtle); }
+.fr-story-evidence small { color: var(--color-fg-faint); }
+.fr-story-items { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.fr-story-items button { min-height: 2rem; padding: .3rem .55rem; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-fg-subtle); background: var(--color-surface-2); font: inherit; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.fr-story-items button[data-linked-selected="true"] { color: var(--color-fg); border-color: var(--color-accent); background: var(--color-accent-soft); }
+.fr-story-scrub { display: grid; gap: .25rem; color: var(--color-fg-subtle); font-size: .85rem; }
+.fr-story-scrub input { width: 100%; accent-color: var(--color-accent); }
+.fr-story-state { display: grid; gap: .6rem; max-width: 70rem; margin-inline: auto; padding: 1rem; }
+
+@media (max-width: 760px) {
+  .fr-story-drawing { padding-top: 130px; }
+}

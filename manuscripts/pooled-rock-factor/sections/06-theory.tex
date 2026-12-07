@@ -1,0 +1,70 @@
+\section{Theory}\label{sec:theory}
+This section states what the model of Section~\ref{sec:pooled-rock-factor} implies, with proofs, and the conditions under which each statement holds.
+Every proposition is a statement about the model and not about the corpus; Section~\ref{sec:results} measures how far the corpus is from the conditions.
+
+\subsection{Exactness of the quadrature}
+The only approximation in the inference is the replacement of the integral over $(\tau,\sigma)$ by a sum over the grid of Section~\ref{sec:pooled-rock-factor}.
+\begin{proposition}[Exactness up to the grid]\label{prop:grid}
+For fixed data, every posterior expectation computed by the grid mixture converges to its exact value as the grid is refined over $[t_0,t_1]^2$.
+The error from truncating the domain to $[t_0,t_1]^2$ is bounded by the prior mass outside the box times the supremum of the likelihood.
+Under the priors of Equation~\ref{eq:priors} the prior mass outside $[0.005,3]$ is $0.0067$ for $\tau$ (a half-normal of scale 1 has mass $0.0040$ below $0.005$ and $0.0027$ above $3$) and $0.0080$ for $\sigma$ (a half-normal of scale 0.5 has mass $0.0080$ below $0.005$ and about $2\times10^{-9}$ above $3$).
+\end{proposition}
+\begin{proof}
+Conditional on $(\tau,\sigma)$ the integrals over $(\boldsymbol\beta,\boldsymbol\theta)$ are exact Gaussian integrals, Equations~\ref{eq:means} to~\ref{eq:theta}.
+The remaining integral is two-dimensional over a smooth integrand, because the marginal likelihood of Equation~\ref{eq:marginal} is smooth and positive for $\tau\ge0$ and $\sigma>0$; a Riemann sum on the logarithmic grid, with the Jacobian $\tau_a\sigma_b$ of the spacing, therefore converges as the spacing goes to zero.
+The truncation error is the integral of the unnormalised posterior outside the box, which is at most the supremum of the likelihood times the prior mass outside.
+The masses are the half-normal tail values $P(|Z|>t_1/s)$ and $P(|Z|<t_0/s)$ for a standard normal $Z$ and prior scale $s$.
+\end{proof}
+The bound is conservative: the likelihood is small where the prior mass lies, near zero spread for $\sigma$ with 82 within-site degrees of freedom, so the realised truncation error is far below the product of the two factors.
+The proposition is the reason the method needs no sampler: the quantity that would otherwise be sampled is two-dimensional and smooth.
+The engine tests the quadrature against the full Gaussian density and direct conditioning on a small manufactured case, against a refined grid, and against a direct numerical integral over $(\tau,\sigma)$.
+
+\subsection{Risk of three estimators of a new site's rock factor}
+Let a new site have $\theta_*\sim\mathcal N(\mathbf x_*^{\top}\boldsymbol\beta,\tau^2)$ and $k$ revealed blasts, and fix $(\boldsymbol\beta,\tau,\sigma)$.
+Three estimators of $\theta_*$ are compared: the population line $\mu_0=\mathbf x_*^{\top}\boldsymbol\beta$, which is the transfer rule; the mean $\bar d_*$ of the revealed signals, which is the factor back-solved from the $k$ blasts and uses no pooling; and the pooled posterior mean $\mu_k=w_k\bar d_*+(1-w_k)\mu_0$ with $w_k=k\tau^2/(k\tau^2+\sigma^2)$.
+\begin{proposition}[Risk of the three estimators]\label{prop:risk}
+Their mean squared errors are
+\begin{equation}\label{eq:mse}
+\mathrm{MSE}(\mu_0)=\tau^2,\qquad \mathrm{MSE}(\bar d_*)=\frac{\sigma^2}{k},\qquad \mathrm{MSE}(\mu_k)=\Big(\frac1{\tau^2}+\frac k{\sigma^2}\Big)^{-1}\le\min\!\Big(\tau^2,\frac{\sigma^2}{k}\Big),
+\end{equation}
+and $\mathrm{MSE}(\mu_k)=w_k\,\sigma^2/k$.
+\end{proposition}
+\begin{proof}
+The error $\mu_0-\theta_*=-u_*$ has variance $\tau^2$.
+The error $\bar d_*-\theta_*$ is the mean of $k$ independent $\mathcal N(0,\sigma^2)$ errors, with variance $\sigma^2/k$.
+The estimator $\mu_k$ is the posterior mean of $\theta_*$ under a $\mathcal N(\mu_0,\tau^2)$ prior and a $\mathcal N(\theta_*,\sigma^2/k)$ observation, so its error variance averaged over the prior is the posterior variance, the inverse of the summed precisions.
+The inverse of a sum of two positive precisions lies below the inverse of either one, and $(\tau^{-2}+k\sigma^{-2})^{-1}=\tau^2\sigma^2/(k\tau^2+\sigma^2)=w_k\sigma^2/k$.
+\end{proof}
+The ratio $w_k$ is the share of the back-solved error that remains after pooling: at the posterior means of the spreads of Section~\ref{sec:results} it is \NWeightKOne{} at $k=1$, \NWeightKThree{} at $k=3$ and \NWeightKFive{} at $k=5$, so the advantage of pooling over back-solving is largest at the first blast and fades as $k$ grows.
+
+\begin{corollary}[Predicted curve of error against $k$]\label{cor:curve}
+Under the model, the error $e=\ln x_{50,\mathrm{new}}-\widehat{\ln x_{50}}$ of a further blast is $\mathcal N(0,\sigma^2+\mathrm{MSE}_k)$, so its expected absolute value is
+\begin{equation}\label{eq:curve}
+\E|e|(k)=\sqrt{\tfrac2\pi}\,\sqrt{\sigma^2+\frac{\tau^2\sigma^2}{k\tau^2+\sigma^2}},
+\end{equation}
+falling from $\sqrt{2/\pi}\sqrt{\sigma^2+\tau^2}$ at $k=0$ to $\sqrt{2/\pi}\,\sigma$ as $k$ grows; the factor back-solved from $k$ blasts has the curve $\sqrt{2/\pi}\sqrt{\sigma^2(1+1/k)}$, which is larger at every $k\ge1$ and undefined at $k=0$.
+The number of blasts that halves the site-level error variance is $k_{1/2}=\sigma^2/\tau^2$.
+\end{corollary}
+Equation~\ref{eq:curve} omits the uncertainty of the line, $\mathbf x_*^{\top}P^{-1}\mathbf x_*$, which adds to $\tau^2$ at $k=0$; it is the prediction against which the measured curve of Figure~\ref{fig:kshot} is read.
+
+\subsection{Calibration of the predictive interval}
+\begin{proposition}[Calibration under the model]\label{prop:calibration}
+If Equations~\ref{eq:level1} to~\ref{eq:priors} hold and sites are exchangeable given $\ln E$, the 90 percent predictive interval of Equations~\ref{eq:predict0} and~\ref{eq:predictk}, mixed over the exact posterior of $(\tau,\sigma)$, contains a new blast with probability $0.90$ under the joint law of parameters, training data and new observation that the priors and the likelihood define.
+\end{proposition}
+\begin{proof}
+The predictive distribution is the conditional distribution of the new observation given the training data under that joint law.
+An interval that holds a share $1-\alpha$ of that conditional distribution contains the observation with conditional probability $1-\alpha$ for every training data set; integrating the indicator over the training data gives $1-\alpha$ unconditionally.
+\end{proof}
+The proposition concerns the average over the prior predictive distribution of a new site; the coverage measured on one corpus of nine sites is a different quantity and falls below $0.90$ when a site deviation is heavy-tailed or skewed, when the factor is not linear in $\ln E$, or when the sites are not exchangeable.
+The acceptance criterion for calibration, a coverage of at least $0.80$ over the 91 resolvable blasts, is the tolerance stated in advance for that gap, and Section~\ref{sec:results} reports the measured coverage with its sensitivity to the prior.
+The same argument gives the coverage of the residual learner's interval no guarantee, because the interval is the pooled interval moved by the correction (Section~\ref{sec:site-centred-residual}).
+
+\subsection{Identifiability with nine sites, and the relation to the transferred line}
+The spread $\tau$ is identified only by the spread of the site means about the line in $\ln E$ after the within-site noise $\sigma^2/n_j$ is removed.
+When that spread is small relative to $\sigma^2/n_j$ the profile of Equation~\ref{eq:marginal} in $\tau$ is flat and the posterior of $\tau$ follows its prior; this is why the result is reported over a sweep of $s_\tau$, and a result that moves materially across the sweep rests on the prior.
+The scatter $\sigma$ is well identified, by 91 blasts and 82 within-site degrees of freedom.
+
+At $k=0$ the pooled point prediction is $\mathbf x_*^{\top}\mathbf m$ with $\mathbf m$ the generalised least-squares estimate of Equation~\ref{eq:beta} weighted by $1/v_j$, whereas the transferred line of Section~\ref{sec:experimental-design} is the ordinary least-squares line with equal weights on the site estimates.
+When $\tau^2$ is much larger than $\sigma^2/n_j$ the two weightings agree, so that a difference of the zero-shot scores cannot come from the weighting.
+At the posterior means of the spreads, $\tau^2=\NTauSq{}$ exceeds $\sigma^2/n_j\le\NSigmaSqOverNmin{}$ (the smallest site has \NMinSiteBlasts{} blasts) by a factor of at least \NWeightRatio{}.
+Any difference at $k=0$ must therefore come from which site factors enter the line, a point that Section~\ref{sec:results} measures; the gain of the pooled method at $k=0$ is its interval, not its point.

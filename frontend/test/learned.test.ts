@@ -37,7 +37,7 @@ test('the walker reproduces every fitted model at every fixture', () => {
     for (const [name, expected] of Object.entries(file.fixtures.expected)) {
       const model = arms[name];
       file.fixtures.inputs.forEach((input, i) => {
-        const { value } = predictModel(model, input.features);
+        const { value } = predictModel(model, input.features, 'en', { siteMean: file.fixtures.site_means?.[input.site] });
         const want = expected[i];
         if (want === null) {
           assert.equal(value, null, `${file.scope}/${name}/${input.blast_id}: expected a refusal`);
@@ -117,4 +117,89 @@ test('the live engine’s reasons are written in both languages, with the Spanis
   assert.equal(predictModel(unknown, x, 'es').reason, 'tipo de modelo desconocido');
   // The language is optional and defaults to English, as before.
   assert.equal(predictModel(unknown, x).reason, 'unknown model kind');
+});
+
+
+// Engine 0.5.0: the four arms' intervals, held to the original fitted arms' intervals at every fixture.
+// The same relative 1e-12 the point predictions use: an exponential and a Cholesky solve may differ in the last bits.
+const INTERVAL_TOLERANCE = 1e-12;
+
+test('the Gaussian process and the quantile boosting reproduce the 90 percent interval of the fitted arm at every fixture', () => {
+  let checked = 0;
+  for (const file of files) {
+    const arms = fittedArms(file);
+    for (const [name, wanted] of Object.entries(file.fixtures.expected_interval_90_m ?? {})) {
+      file.fixtures.inputs.forEach((input, i) => {
+        const { interval } = predictModel(arms[name], input.features);
+        const want = wanted[i];
+        if (want === null) return assert.equal(interval ?? null, null, `${file.scope}/${name}/${input.blast_id}`);
+        assert.ok(interval, `${file.scope}/${name}/${input.blast_id}: no interval, expected ${want}`);
+        for (const side of [0, 1]) {
+          const tolerance = INTERVAL_TOLERANCE * Math.abs(want[side]);
+          assert.ok(Math.abs(interval[side] - want[side]) <= tolerance, `${file.scope}/${name}/${input.blast_id}: ${interval[side]} against ${want[side]}`);
+        }
+        checked += 1;
+      });
+    }
+  }
+  assert.ok(checked > 2000, `only ${checked} intervals were checked`);
+});
+
+test('the pooled rock factor and the site-centred residual reproduce the factor interval of the fitted arm at every fixture', () => {
+  let checked = 0;
+  for (const file of files) {
+    const arms = fittedArms(file);
+    for (const [name, wanted] of Object.entries(file.fixtures.expected_factor_interval_90 ?? {})) {
+      file.fixtures.inputs.forEach((input, i) => {
+        const { interval } = predictModel(arms[name], input.features, 'en', { siteMean: file.fixtures.site_means?.[input.site] });
+        const want = wanted[i];
+        if (want === null) return assert.equal(interval ?? null, null);
+        assert.ok(interval, `${file.scope}/${name}/${input.blast_id}: no interval`);
+        for (const side of [0, 1]) {
+          assert.ok(Math.abs(interval[side] - want[side]) <= INTERVAL_TOLERANCE * Math.abs(want[side]), `${file.scope}/${name}/${input.blast_id}: ${interval[side]} against ${want[side]}`);
+        }
+        checked += 1;
+      });
+    }
+  }
+  assert.ok(checked > 2000, `only ${checked} factor intervals were checked`);
+});
+
+test('a planted wrong interval is rejected: the interval moves when the kernel scale does', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const gp = fittedArms(corpus)['gaussian-process'];
+  const input = corpus.fixtures.inputs[0];
+  const right = predictModel(gp, input.features).interval as [number, number];
+  const wrong = predictModel({ ...gp, noise: (gp as { noise: number }).noise * 4 } as typeof gp, input.features).interval as [number, number];
+  assert.ok(wrong[1] - wrong[0] > right[1] - right[0] + 1e-6, 'a larger noise level must widen the band');
+  const want = (corpus.fixtures.expected_interval_90_m?.['gaussian-process'] as [number, number][])[0];
+  assert.ok(Math.abs(wrong[1] - want[1]) > INTERVAL_TOLERANCE * want[1], 'the planted value must fail the parity tolerance');
+});
+
+test('the site-centred residual declines without the site mean design, in both languages, and the other arms need none', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const x = corpus.fixtures.inputs[0].features;
+  for (const lang of ['en', 'es'] as const) {
+    const refused = predictModel(arms['site-centred-residual'], x, lang);
+    assert.equal(refused.value, null);
+    assert.equal(refused.interval, null);
+    assert.match(refused.reason ?? '', lang === 'en' ? /mean design/ : /diseño medio/);
+  }
+  assert.ok(predictModel(arms['pooled-rock-factor'], x).value !== null);
+  assert.ok(predictModel(arms['gaussian-process'], x).interval);
+});
+
+test('the interval arms keep the point inside the band, and a refusal carries no interval', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  for (const name of ['gaussian-process', 'quantile-boosting', 'pooled-rock-factor']) {
+    for (const input of corpus.fixtures.inputs) {
+      const { value, interval } = predictModel(arms[name], input.features);
+      assert.ok(value !== null && interval, `${name}/${input.blast_id}`);
+      assert.ok(interval[0] <= value && value <= interval[1], `${name}/${input.blast_id}: ${value} outside ${interval}`);
+    }
+  }
+  const refused = predictModel(arms['gaussian-process'], [3, 15, 80, 0.1, 0.05, 10, 0.5]);
+  if (refused.value === null) assert.equal(refused.interval, null);
 });

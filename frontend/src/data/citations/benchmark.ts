@@ -12,6 +12,7 @@ export const BENCHMARK_CITATIONS: Citation[] = [];
 export const BENCHMARK_REFS: Record<string, string[]> = {
   'b-caveat': ['field2007', 'efron1979'],
   'b-verdict': ['roberts2017'],
+  'b-methods': ['gelman2006', 'friedman2001'],
   'b-arms': ['efron1979'],
   'b-persite': ['hudaverdi2010'],
   'b-comparison': ['kuznetsov1973'],

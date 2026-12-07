@@ -1,0 +1,69 @@
+\subsection{Kuznetsov mean size with the Cunningham strength term}\label{sec:kuznetsov}
+Kuznetsov~\cite{kuznetsov1973} related the mean fragment diameter of a blast to the explosive energy and to the rock volume that each hole breaks.
+With Cunningham's correction for explosive strength it is the basis of the Kuz-Ram family of models, and the corpus source~\cite{hudaverdi2010} prints it in the form used here, with the size in centimetres, the volume in cubic metres and the charge in kilograms:
+\begin{equation}\label{eq:kuznetsov}
+x_{50} = A\left(\frac{V}{Q}\right)^{0.8} Q^{1/6}\left(\frac{\mathrm{RWS}}{115}\right)^{-19/30},\qquad V = B\,S\,H,\quad Q = P_f\,V .
+\end{equation}
+In Equation~\ref{eq:kuznetsov} the rock factor $A$ is dimensionless and its published valid range is 0.8 to 22; $V$ is the rock volume broken by one hole; $Q$ is the explosive mass in it; and $\mathrm{RWS}$ is the weight strength of the explosive relative to ANFO (ANFO 100, TNT 115).
+Because $V/Q$ is the reciprocal of the powder factor $K = Q/V$, a second source~\cite{amoako2022} writes the same law in $K$:
+\begin{equation}\label{eq:kuznetsov-k}
+x_{50} = A\,K^{-0.8}\,Q^{1/6}\left(\frac{115}{\mathrm{RWS}}\right)^{19/20}.
+\end{equation}
+The two spellings agree on the energy term and differ on the strength exponent: $-19/30$ on $\mathrm{RWS}/115$ in Equation~\ref{eq:kuznetsov} against $19/20$ on $115/\mathrm{RWS}$ in Equation~\ref{eq:kuznetsov-k}.
+They separate the results by about 8 percent at an RWS of 140.
+On this corpus the choice is immaterial for the prediction, because every blast used ANFO (RWS of 100), and it is settled for the rock factor by the recovery of Section~\ref{sec:rockfactor}: with the $-19/30$ form the recovered factor is nearly constant within each site, and with the other it is not.
+The $-19/30$ form is therefore the default and the $19/20$ form is exposed as a named variant.
+
+\paragraph{What applying the law to the corpus requires.}
+The corpus publishes ratios and no lengths, so $V$ and $Q$ come from the absolute pattern that Section~\ref{sec:data-geometry} reconstructs from the ratios and the hole diameters stated in the source prose.
+The six Miami blasts have no reconstructable pattern, and the law abstains on them with that reason.
+The rock factor comes from one of two routes.
+The first is the factor recovered for the site by inverting Equation~\ref{eq:kuznetsov} on the published predictions of the 2012 paper; that route reads a constant derived from the very site it predicts, and the provenance of the arm says so.
+The second predicts the factor from the Young modulus by a line fitted over the training sites only, which uses nothing from the held-out site.
+In logarithms the transfer line is
+\begin{equation}\label{eq:transfer-line}
+\ln \hat A(E) = a + b\,\ln E,\qquad (a,b) = \arg\min_{a,b}\sum_{s\in\mathcal{S}_{\mathrm{train}}}\bigl(\ln A_s - a - b\ln \bar E_s\bigr)^2 ,
+\end{equation}
+where $A_s$ is the recovered factor of training site $s$ and $\bar E_s$ its modulus.
+Each training site contributes one point, so a 22-blast quarry and a six-blast mine weigh the same, and the fit refuses to run with fewer than three training sites.
+Fitted on the \tlSites{} sites that have a recovered factor, the line is $\ln A = \tlIntercept{} + \tlSlope{}\,\ln E$; every held-out site is predicted by a line refitted without it.
+The line is a calibration of this product and of the engine, not a published relation.
+Algorithm~\ref{alg:kuznetsov-transfer} lists the full procedure for one held-out site.
+
+\begin{algorithm}[t]
+\caption{Kuznetsov prediction with the transferred rock factor, for one held-out site.}\label{alg:kuznetsov-transfer}
+\begin{algorithmic}[1]
+\Require training sites $\mathcal{S}_{\mathrm{train}}$ with recovered factors $A_s$ and moduli $\bar E_s$; the blasts of the held-out site, each with $(B,S,H,P_f,E)$ and absolute geometry
+\Ensure a prediction $\hat x_{50}$ in metres for each blast, or an abstention with its reason
+\If{$|\mathcal{S}_{\mathrm{train}}| < 3$} \State abstain on every blast: the line is not identified
+\EndIf
+\State fit $(a,b)$ by ordinary least squares on $\{(\ln\bar E_s,\ln A_s)\}_{s\in\mathcal{S}_{\mathrm{train}}}$ \Comment{Equation~\ref{eq:transfer-line}}
+\For{each blast of the held-out site}
+  \If{absolute geometry is missing} \State abstain with the reason ``no reconstructable pattern''
+  \Else
+    \State $\hat A \gets \exp(a + b\ln E)$ \State $V \gets BSH$; $Q \gets P_f V$
+    \State $\hat x_{50} \gets 0.01\,\hat A\,(V/Q)^{0.8}\,Q^{1/6}\,(\mathrm{RWS}/115)^{-19/30}$ \Comment{centimetres to metres}
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{The in-situ cap.}
+A blast breaks blocks and does not fuse them, so no fragment is larger than the in-situ block it came from.
+The source frames blasting as exactly that transformation from an in-situ to a blasted size distribution, yet Equation~\ref{eq:kuznetsov} never reads the block size $X_B$.
+No source printed in the corpus papers gives a cap, so the engine implements one as a declared modelling choice, labelled as such in the provenance of the arm:
+\begin{equation}\label{eq:cap}
+\hat x_{50,\mathrm{cap}} = \min\bigl(\hat x_{50},\,X_B\bigr).
+\end{equation}
+On a passing curve the mass above $X_B$ is read as unbroken blocks at that size, so the curve is unchanged below $X_B$ and passes everything at and above it.
+The cap clamps rather than renormalises, because dividing by the passing fraction at $X_B$ would move the clamped mass into the fines, which no mechanism in the model supports.
+It binds on \nCapBind{} corpus blasts (Table~\ref{tab:cap}), in each of which the measured size also lies below the block, so the cap removes part of an over-prediction.
+
+\begin{table}[tbp]\centering
+\caption{The three corpus blasts on which the in-situ cap binds: the Kuznetsov prediction, the in-situ block size and the measured mean size, all in metres.}\label{tab:cap}
+\fittable{\input{generated/cap.tex}}
+\end{table}
+
+\paragraph{Cost and failure modes.}
+The law is a closed form of seven multiplications and three powers, so one prediction costs microseconds and the browser recomputes it live.
+It fails in three documented ways: it under-predicts the fine fraction, which motivates Section~\ref{sec:shapes}; its score has no dependence on the training rows, so it cannot adapt to a site; and its confidence interval under whole-site hold-out spans zero, which means that with ten sites its skill cannot be told apart from predicting the corpus mean (Section~\ref{sec:results-outcome}).

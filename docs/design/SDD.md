@@ -10,7 +10,8 @@ was checked by running it. The units of the 2026-10-05 gap cycle (`features/benc
 feature folder `features/base-0-08/` were completed after them, on 2026-10-18, from the code, the tests, the catalog
 and the measurements, and say so where it matters.** Release 0.09.000 (shell 0.18.0, template 0.10.000) was planned before its
 units in CAOS_MANAGE `plans/fragmenta/plan.md` section 11 (every dependency at its current release, the charts on the shell's
-`UPlotChart`, the notebooks and the README by areas); the base changes it needed were made in the shell first (0.17.0, 0.18.0). The science is designed in the engine's own SDD
+`UPlotChart`, the notebooks and the README by areas); the base changes it needed were made in the shell first (0.17.0, 0.18.0). The engine 0.5.0 integration (`features/engine-0-5/`) was specified on 2026-12-06 from a written brief and the entry review of that day:
+its requirements were fixed before its code, and its gates and plants were written with the code. The science is designed in the engine's own SDD
 (`docs/design/SDD.md` in CAOS_BlastFrag). The layout of this area is in [`README.md`](README.md).
 
 ## Problem and non-goals
@@ -18,7 +19,8 @@ units in CAOS_MANAGE `plans/fragmenta/plan.md` section 11 (every dependency at i
 Fragmenta answers what a prediction of the mean fragment size `x50` of a bench blast is worth at a mine the model
 has not seen. It runs the published predictors, from the 1973 classical equation to the 2025 stacking ensemble,
 over sixteen cases built on 97 published bench blasts, and scores them under the protocol the literature reports
-and under protocols that hold out whole campaigns. The reader is a blast engineer deciding how far to trust a
+and under protocols that hold out whole campaigns, beside two interval methods of the literature and two methods of its own
+(a partially pooled rock factor and a site-centred residual learner), each judged by a criterion declared before it was run. The reader is a blast engineer deciding how far to trust a
 prediction, or a researcher comparing a predictor on this corpus.
 
 Non-goals, each something a reader could reasonably assume:
@@ -38,7 +40,7 @@ Non-goals, each something a reader could reasonably assume:
 The executive view of the Introduction is data, kept apart from this document. One file frames the problem space of
 blast fragmentation for a decision maker, in English and Spanish, with a linked source for every figure and claim.
 It was written from the problem-context research before the view was built, is valid against the shell's
-`executive.schema.json` 2.0.0, and is rendered by the shell as the first view of the Introduction, where the product
+`executive.schema.json` 2.1.0, and is rendered by the shell as the first view of the Introduction, where the product
 lands. This document names the file and restates nothing of it.
 
 Data file: content/executive.json
@@ -71,11 +73,18 @@ figure stated here was read at its source or measured on the shipped data in the
 | The post-blast Bond work index falls as the specific charge rises, so the effect on the plant depends on the site | Seven blasts of a limestone quarry, 0.33 to 0.49 kilograms per cubic metre and 7.8 to 13.8 kilowatt-hours per tonne; the study states the index decreased as the charge increased | Ongen 2025, https://www.irsm.cas.cz/materialy/acta_content/2025_doi/Ongen_AGG_2025_0005.pdf |
 | The mine and the plant run on separate budgets and indicators, so the decision is taken without the downstream value | The abstract states that the separate indicators often reduce each other's output | Cebrian and Carrasco 2014, https://www.onemine.org/documents/mining-and-fragmentation-proposal-for-a-more-efficient-mine-management |
 | Learned predictors are tested here on whole held-out sites, because the published ones are single-site | The abstracts of the learned-predictor studies do not say that a whole mine was held out | Chen et al. 2025, https://doi.org/10.1007/s00521-025-11321-3; Gebretsadik et al. 2024, https://doi.org/10.1007/s42452-024-05888-0 |
+| The rock factor of each site is partially pooled toward a line in the Young modulus, with the two spreads integrated on a declared grid and no sampler | Given the spread between sites and the scatter inside a site, every conditional of the model is Gaussian, so two numbers are integrated, on an 81 by 81 log-spaced grid; a half-normal prior is the weakly informative choice for a between-group spread with few groups; the engine checks the grid against brute force, a refined grid and a direct integral | Gelman 2006, https://doi.org/10.1214/06-BA117A; Hudaverdi et al. 2010, https://doi.org/10.1002/nag.957 |
+| An arm that returns an interval is scored by the share of held-out blasts inside it, its mean log width and the continuous ranked probability score | The score is strictly proper and has a closed form for a mixture of Gaussians, so the pooled arm is scored on the whole predictive distribution and not on one quantile | Gneiting and Raftery 2007, https://doi.org/10.1198/016214506000001437 |
+| The site-centred residual learner is a boosted correction of six inputs centred on their own site, with the sign of each input taken from the Kuznetsov equation | The modulus takes one value per site, so a learner that splits on it holds a site label; centring removes the site level, and the signs follow from the equation at a fixed hole diameter | Friedman 2001, https://doi.org/10.1214/aos/1013203451; Hudaverdi et al. 2010, https://doi.org/10.1002/nag.957 |
+| Gaussian process regression ships with five kernels, chosen by cross-validation grouped by site inside the training rows | A published comparison of five kernels on blast fragmentation; the split the source used is not stated on the pages held, so the arm does not claim to reproduce its numbers | Gao et al. 2018, https://doi.org/10.1007/s00366-017-0544-8 |
+| Quantile boosting ships at the levels 0.05, 0.5 and 0.95 with the quantile loss | The loss is the check function of quantile regression; the published method used LightGBM, and this arm replicates the method with scikit-learn's boosting so no compiled dependency is added | Koenker and Bassett 1978, https://doi.org/10.2307/1913643 |
 | Requirements are written in EARS form, each with its gate | The five EARS patterns used in the requirements files | Mavin et al. 2009, https://doi.org/10.1109/RE.2009.9 |
 
 Choices with no source because they are the product's own: the kill criterion (the learned tier generalises across
 sites only if the best learned arm's variance explained held out by site is positive and at least 0.10 above the
-null's, declared and hash-pinned in the engine before the run), the sixteen cases, the six question groups of the App
+null's, declared and hash-pinned in the engine before the run), the criteria of the two proposed methods (declared as
+data in the engine before their first scored run, pinned by the SHA-256 digests `7985d3a9ff3a8ab737a8b40147613d0869db408641efef9f5c3465dd3e0d9310`
+for the pooled rock factor and `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e6dc4373a69807fb7b9fca1` for the residual learner, which the benchmark artifact carries), the sixteen cases, the six question groups of the App
 (grouped by the question, not by the method list, to stay at six peers), and the choice of one theme-aware inline SVG
 per figure.
 
@@ -85,6 +94,10 @@ against Cunningham's own text, and the timing and crush-zone constants are user-
 
 UNVERIFIED: which burden the authors of the Soma narrative intended (5 m with a 175 mm hole, or 6 m with a 210 mm
 hole); the product uses 210 mm and carries the discrepancy as a note of the case.
+
+UNVERIFIED: the DOIs of the five rows added for engine 0.5.0 are as the engine's method pages (the pages 09 to 12 of the engine repository CAOS_BlastFrag, under its docs/methods) print
+them and were not resolved again; the pages of Wang et al. 2026 (China Safety Science Journal 36(2), 163-171), whose quantile LightGBM the
+quantile boosting arm replicates, carry no DOI and were not held.
 
 UNVERIFIED: the DOIs and URLs above were not resolved again by this unit; they are as the dossiers recorded them when
 the sources were opened (2026-09-09 and 2026-10-16). For the 2007, 2008 and 2014 conference works only the abstracts
@@ -107,9 +120,9 @@ provider and a swap test.
 | blast-record | 1.0.0 | contract 1, ingestion: one corpus row, the seven features within the engine's bounds (`data-pipeline/pipeline/io/contract.py`) | `docs/contracts/schemas/blast-record.schema.json` |
 | case-index | 1.0.0 | `data/derived/manifests/index.json` (`fragmenta.index/v1`), the cases, the models files and the benchmark | `docs/contracts/schemas/case-index.schema.json` |
 | case-manifest | 1.0.0 | one manifest per case (`fragmenta.manifest/v1`): lane verdict, controls, flags | `docs/contracts/schemas/case-manifest.schema.json` |
-| case-artifact | 2.0.0 | one artifact per case (`fragmenta.case/v1`): blasts, predictions of 14 arms, scores, distributions, controls; every reason a bilingual `{en, es}` text since 2.0.0 | `docs/contracts/schemas/case-artifact.schema.json` |
-| models-file | 1.0.0 | the fitted arms of one training scope in the engine's portable format (`fragmenta.models/v1`) | `docs/contracts/schemas/models-file.schema.json` |
-| benchmark | 2.0.0 | the cross-case benchmark (`fragmenta.benchmark/v3`); the per-site abstention reason a bilingual text since 2.0.0 | `docs/contracts/schemas/benchmark.schema.json` |
+| case-artifact | 2.1.0 | one artifact per case (`fragmenta.case/v1`): blasts, predictions of 18 arms with a 90 percent interval for the arms that return one, scores, distributions, controls; every reason a bilingual `{en, es}` text since 2.0.0 | `docs/contracts/schemas/case-artifact.schema.json` |
+| models-file | 1.1.0 | the fitted arms of one training scope in the engine's portable format (`fragmenta.models/v1`), the four arms added by engine 0.5.0 included | `docs/contracts/schemas/models-file.schema.json` |
+| benchmark | 2.1.0 | the cross-case benchmark (`fragmenta.benchmark/v3`): the arms, the extensions of the two proposed methods and their verdicts; the per-site abstention reason a bilingual text since 2.0.0 | `docs/contracts/schemas/benchmark.schema.json` |
 | readiness | 1.0.0 | `data/derived/readiness.json` (`fragmenta.readiness/v1`): what is real in a build, row by row | `docs/contracts/schemas/readiness.schema.json` |
 | api | 1.0.0 | the dormant read-only API (`app/`), GET only | `docs/contracts/api.openapi.json` |
 
@@ -152,7 +165,7 @@ where none is recorded it says so.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
-| engine | blastfrag | 0.4.0 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
+| engine | blastfrag | 0.5.1 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
 | engine | numpy | 2.5.4 | arrays in the bake and in the runtime lane | none recorded |
 | engine | scikit-learn | 1.9.1 | the learned arms fitted in the bake | none recorded |
 | engine | xgboost | 3.4.1 | the gradient-boosted arm and the stacking base learner | none recorded |
@@ -168,7 +181,7 @@ where none is recorded it says so.
 | API | pydantic | 2.14.1 | the dormant API's models | none recorded |
 | API | uvicorn | 0.54.0 | the server the dormant API would use, never deployed | none recorded |
 | API | httpx2 | 2.16.0 | the test client of the dormant API (Starlette's `TestClient` runs on it) | httpx 0.28.1, replaced: Starlette deprecates it for its test client |
-| shell | @fasl-work/caos-app-shell | 0.18.0 | the shared app shell, pinned exactly (ADR-0078) | a hand-rolled shell, forbidden by ADR-0078 |
+| shell | @fasl-work/caos-app-shell | 0.26.4 | the shared app shell, pinned exactly (ADR-0078) | a hand-rolled shell, forbidden by ADR-0078 |
 | web | react | 19.3.1 | the UI | none recorded |
 | web | react-dom | 19.3.1 | the UI renderer | none recorded |
 | web | react-router | 8.5.0 | the routes | none recorded |
@@ -215,11 +228,14 @@ network after the install. Training is not a stage of its own: the learned arms 
   minutes on a loaded workstation against about two seconds on one thread. The full bake took 745 s at 0.06.000
   and 347 to 678 s in the three bakes of 0.07.000 on the development workstation, the same day and with the same
   pipeline (2026-10-05): the time follows the machine's load.
+  The full bake on blastfrag 0.5.0 took 2,790 s (46.5 minutes) on one BLAS thread on 2026-12-06, 16 cases, 11 models
+  files and the benchmark, most of it the benchmark's new extensions (the k-shot curve, the prior sweep, the nested
+  search of the residual); the engine's own benchmark document took 2,838.5 s of wall time and 1,630.9 s of CPU.
 - **Replayed**: the committed artifacts, copied into the site and fetched with the version in the address. Their
   size, measured on the committed files:
 
 <!-- facts:payload -->
-The committed artifacts come to about 4.2 MB: 2.7 MB of portable models, 370 kB of benchmark, 1.1 MB of cases and the manifests.
+The committed artifacts come to about 7.4 MB: 5.3 MB of portable models, 610 kB of benchmark, 1.4 MB of cases and the manifests.
 <!-- /facts -->
 
 - **Live, closed forms**: `frontend/src/engine/live.ts` recomputes the classical mean size, the regressions, the
@@ -235,13 +251,56 @@ The committed artifacts come to about 4.2 MB: 2.7 MB of portable models, 370 kB 
   workstation (2026-10-05), and at most 24 ms on the first call, which reads the models into the walk's cache;
   so it recomputes on every change, with no worker.
 
+## Visualization catalog
+
+The six view purposes of ADR-0082 for this product. The data contracts are the baked artifacts of `docs/contracts/`
+(`fragmenta.case/v1`, `fragmenta.benchmark/v1`); every view reads a committed artifact and names a missing number with its reason.
+
+| id | question | data contract | kind | interactions | linked views | placement |
+|---|---|---|---|---|---|---|
+| V1 | What blast is this, as a pattern of holes? | `fragmenta.case/v1` blasts: pattern, burden, spacing, bench height, stemming, charge column, hole count, per blast | The system: the plan and the bench elevation of the blast pattern, from the dimensions recovered from the source | Select a blast; inspect each dimension with its source and its unit; Focus mode | V2 charge and rock detail, V3 predicted against measured, V4 size curves | App Design group (bench and charge views) and story step 1 (measure) |
+| V2 | Which part of the design moves the predicted size? | Case design and rock factor, `fragmenta.case/v1` design response surface | Component detail: the charge column and the stemming of one hole, with the response of the mean size to the burden and the powder factor | Move burden and powder factor on the rail; read the response of every arm; select an arm | V1 pattern, V3 prediction, V4 size curves | App Design group (response surface) and Rock view |
+| V3 | How close is the predicted mean size to the measured one? | `fragmenta.case/v1` predictions per arm and measured x50 per blast; scores with their interval | Domain diagram: predicted against measured mean size per blast, with the identity line and the score | Select a blast or an arm; the same blast stays selected in every view; keyboard stepping | V1 pattern, V4 size curves, V5 benchmark | App Predict group and story step 2 (predict) |
+| V4 | What size distribution does each curve shape give for this blast? | `fragmenta.case/v1` distributions: sizes, passing fractions, x50, P80 per curve shape | Dynamics over size: the cumulative passing curves of the Kuz-Ram, three-parameter and crush-zone shapes against the in-situ block | Scrub the size cursor; read passing fraction per curve; select a curve | V3 prediction, V6 decision, V1 pattern | App Distribution view and story step 3 (distribute) |
+| V5 | Does any learned model beat the null on a campaign it never saw? | `fragmenta.benchmark/v1`: per arm, random-split and held-out-by-site scores, intervals, verdict | Method at work: the benchmark protocol, each learned arm scored with the campaign held out against the null and the oracle | Select an arm; switch the protocol; read the interval resampled over campaigns | V3 prediction, V6 decision | Benchmark page and story step 4 (decide) |
+| V6 | Does the design meet the crusher target? | `fragmenta.case/v1` P80 of the selected curve against a target and an oversize limit set on the rail | Decision comparison: the selected curve's P80 and oversize fraction against the target, in centimetres | Set the target P80 and the oversize limit; select an arm; read the verdict with its score | V4 size curves, V5 benchmark | App Against a target view and story step 4 (decide) |
+
+## Tradeoffs
+
+The decisions of engine 0.5.0 that the requirements fix, each with the options, the evidence and its label, the risk and the experiment that accepts it
+(CAOS_MANAGE `conventions/product-entry-readiness.md`, section 3). Labels: literature is a published result, estimate is a judgement not measured here,
+measured is a number of the shipped artifacts or of a run on the development workstation.
+
+| component | options | evidence | decision | risk and acceptance experiment |
+|---|---|---|---|---|
+| Inference of the pooled rock factor | Hamiltonian Monte Carlo through Stan or PyMC; exact conditioning with a quadrature over the two spreads; empirical Bayes at the maximum of the two spreads; variational inference | Estimate: a sampler adds a compiler toolchain or a tensor library to a wheel the product and its notebooks install, and its seed and toolchain would have to be pinned for the bake to stay byte-identical. Literature: every conditional is Gaussian given the two spreads. Measured: the benchmark of this release, which runs the grid inside every fold, the k-shot curve and the prior sweep, took 1,631 s of processor time on one thread | Exact quadrature on an 81 by 81 grid over [0.005, 3], deterministic, NumPy and SciPy only; HMC and variational inference rejected; empirical Bayes rejected because it ignores the uncertainty of the weakly identified between-site spread (with nine sites its coverage would be optimistic) | Risk: the grid is a numerical approximation. Accepted by the engine's agreement with brute force, a refined grid and a direct integral, by the coverage of 0.912 measured on held-out sites (`tests/test_engine_0_5.py`), by the prior sweep, and by two bakes of the benchmark byte-identical |
+| Residual learner | Monotone histogram gradient boosting (scikit-learn); a penalised additive model; a network with monotone layers | Estimate: scikit-learn is already a dependency of the engine; an additive-model library would be a new dependency; 97 rows leave a network dominated by variance | Monotone histogram gradient boosting with signs derived from the Kuznetsov equation, hyperparameters chosen by a nested leave-one-site-out over 12 settings | Risk: a correction that stays near zero. Accepted by the ablation the artifact carries (the error of the anchor alone beside the search) and by the declared criterion, which it failed |
+| Interval comparators | Gaussian process on the standardised inputs and the log target with five kernels; quantile boosting through LightGBM or through scikit-learn | Literature: five kernels compared by Gao et al. 2018; quantile LightGBM by Wang et al. 2026. Estimate: the method, not the library, is what is replicated | Both with scikit-learn, no new dependency; the kernel is chosen inside the training sites, never on the held-out site | Risk: the published numbers are not reproduced (the split of the source is unknown). Accepted by running both on every protocol, scored by the same coverage on the same blasts as the pooled arm |
+| Units gate | A bound on the linear range of the sizes; a bound on the log range; no gate | Measured: the refitted regression held out by site predicts up to 2.004 m for blasts that measured at most 0.96 m, against 1.90 m for the linear upper bound | One range of the log scale on each side (0.000417 to 46.08 m): a gate about units, not about accuracy | Risk: a gate that is too loose misses a size in decimetres. Accepted by the planted millimetre (x1000), centimetre (x100), NaN, constant-on-varying-inputs and unordered-interval tests (`tests/test_units_gate.py`). Rule (units convention): the gate stays loose and is about units, never about accuracy, so an honest but inaccurate prediction must not fail; the 2.004 m held out by site is inaccurate in the right unit, and the linear upper bound (1.90 m) would flag 8 cells of the corpus |
+
 ## Method ladder
 
-The ladder and one acceptance criterion per method are the engine's (its `features/ladder/`). The product's
-criterion per method is that it appears on every case with a number or a stated reason
-(`features/bake-and-cases/`), that its live lane matches the bake (`features/live-lanes/`), and that its
-benchmark entry carries its provenance (`features/benchmark-artifact/`). Three arms reuse the classical mean size
-and add only a curve shape (Kuz-Ram, Swebrec, the crush zone); they are counted once.
+Every method of the product is a row with its tier: `classical` (the established equations), `sota` (the current learned
+and curve-shape methods, replicated) or `beyond` (the product's own proposals, listed under "Beyond the state of the art").
+The engine's `features/ladder/` holds the full roster per arm; the product's criterion per method is that it appears on
+every case with a number or a stated reason (`features/bake-and-cases/`), that its live lane matches the bake
+(`features/live-lanes/`), and that its benchmark entry carries its provenance (`features/benchmark-artifact/`). Three
+arms reuse the classical mean size and add only a curve shape (Kuz-Ram, Swebrec, the crush zone); they are counted once. Earlier releases also
+listed as proposals the refusal of what cannot be computed, the integrity gate of the corpus and the portable models; they are engineering of the
+product, held by `features/bake-and-cases/`, `features/benchmark-artifact/` and `features/live-lanes/`, and they are not methods of this ladder. The
+rock factor predicted from the Young modulus is the transferred rock factor of M-1.
+
+| id | tier | method | acceptance criterion | gate |
+|---|---|---|---|---|
+| M-1 | classical | Kuznetsov mean size with the site rock factor, the transferred rock factor and the in-situ cap | Every case carries a number or a stated reason for each variant, and the live lane equals the bake to the artifact rounding | `frontend/test/parity.test.ts` |
+| M-2 | classical | The Kuz-Ram Rosin-Rammler size distribution on the Kuznetsov mean size | The curve passes through the mean size and its uniformity index, on every case with a mean size | `frontend/test/plots.test.ts` |
+| M-3 | sota | The Swebrec and crush-zone curve shapes on the same mean size | The three curve shapes share one mean size and differ only in shape, and the decide view reads the same P80 as the artifact | `frontend/test/learned.test.ts` |
+| M-4 | sota | The published statistical and neural predictors (discriminant, regression, neural network, support vector machines) | Each is scored on a random split and held out by site with a bootstrap over sites, from its documented provenance | `frontend/test/benchmark.test.ts` |
+| M-5 | sota | The ensemble learners (random forest, gradient boosting, stacking) | Each is scored on the same three protocols against the null and the oracle, and its portable document is evaluated in the browser to floating-point rounding | `frontend/test/learned.test.ts` |
+| M-6 | sota | Gaussian process regression on the standardised inputs and the log target, with five kernels chosen by cross-validation grouped by site | Each blast it answers carries a 90 percent interval that holds its point, and the benchmark reports its coverage and mean log width on every protocol | `tests/test_engine_0_5.py` |
+| M-7 | sota | Quantile gradient boosting at the levels 0.05, 0.5 and 0.95 | Each blast it answers carries a 90 percent interval that holds its point, and the benchmark reports its coverage and mean log width on every protocol | `tests/test_engine_0_5.py` |
+| BS-1 | beyond | The Kuznetsov rock factor of each site partially pooled toward a line in the Young modulus, exact inference, a predictive distribution and a k-shot curve | The verdict of its declared criterion is in the benchmark with the digest of the declaration, every clause with its value, and the k-shot curve and the prior sweep beside it | `tests/test_engine_0_5.py` |
+| BS-2 | beyond | A monotone boosted correction of the pooled anchor on inputs centred by site | The verdict of its declared criterion is in the benchmark on both row sets with the site-resampled interval of the difference to the best Kuznetsov-family arm | `tests/test_engine_0_5.py` |
 
 ## Cases
 
@@ -276,6 +335,12 @@ Sans), and only then publishes.
 - **The kill criterion** is the engine's, declared and hash-pinned: the learned tier generalises across sites only
   if the best learned arm's variance explained held out by site is both positive and at least 0.10 above the
   null's. The product reports its outcome on both row sets, and that it depends on six Miami blasts.
+- **The kill criteria of the two proposed methods** are the engine's, declared as data before their first scored run and pinned by digest. The
+  pooled rock factor is refuted if at zero revealed blasts its score is below the transfer arm's minus 0.02, or its 90 percent intervals cover less than
+  0.80, or three revealed blasts do not lower the median site error by 0.05 (partial when only the third fails). The residual learner is refuted if on both
+  row sets it is not 0.05 above the best Kuznetsov-family arm and the interval of the difference includes zero. Both were refuted, and the product reports
+  them as negative results, not as tuning targets.
+- **A unit that is wrong**: a size in millimetres or a NaN would be scored as if it answered the question. The units gate stops the bake and the release gate.
 - **A green gate measuring the wrong thing**: the gates read the built site's DOM and measure geometry, and each
   new check was first confirmed to fail on the defective build.
 - **The artifacts drift from the engine**: the re-bake test compares numbers to a named tolerance; the release gate
@@ -289,25 +354,56 @@ Sans), and only then publishes.
 |---|---|---|---|
 | ADR-0057 | two contracts, named stages, no internal package | yes: `data-pipeline/`, the contract catalog, the engine on PyPI | none |
 | ADR-0069 | method vertical with its acceptance criterion | yes, split with the engine | none |
-| ADR-0016, ADR-0017 | routes on the shared shell; documentation depth | yes, on shell 0.18.0 pinned exactly: the landing on the Introduction (executive view first), the App at `/app`, five documentation pages declaring their areas (`features/base-0-08/`) | none |
+| ADR-0016, ADR-0017 | routes on the shared shell; documentation depth | yes, on shell 0.26.4 pinned exactly: the landing on the Introduction (executive view first), the App at `/app`, five documentation pages declaring their areas (`features/base-0-08/`) | none |
 | ADR-0056 | the `docs/` wiki | yes | none |
 | ADR-0058 | architecture modal, five themed bilingual tabs | yes, generated from the artifacts | none |
 | ADR-0070 | Focus mode for the App: the open group in the full viewport, `?focus=1`, Escape or the exit button returns | yes: the App sets the shell's `focus`, an old `/focus/<id>` link forwards, and the shell gate runs with `--require-focus` (`features/base-0-08/`) | none |
 | ADR-0071 | the page is the viewport; one nav row; instrument at least half the App route | yes: rules 1 to 7 and 9 by the product's gate, rule 8 by the base's (G6) | none |
 | ADR-0074 | CI runs cheap checks only | yes: `scripts/check_ci_budget.py`; the one pytest command CI runs is the planted-defect suite | none |
-| ADR-0075 | design before code, every requirement gated | from 0.06.000, retroactively before; 0.08.000 designed from its sizing and catalog, this document completed after its units | `scripts/check_sdd.py`, `scripts/check_tech_matrix.py`, `scripts/check_notebooks.py` and `scripts/check_readme_areas.py` (template 0.11.000, verbatim) in the guards job |
-| ADR-0078 | rules live in the base | yes: the App is the base's `CaseWorkbench`, measured by `caos-shell-gate`; the template's guards run in CI | `.template-version` reads 0.11.000 (the base-integrity, documents, contracts, content-standards, residue, SDD, technology-table, notebooks and README-areas guards, the notebook runner and the gate runner taken verbatim) |
+| ADR-0075 | design before code, every requirement gated | from 0.06.000, retroactively before; 0.08.000 designed from its sizing and catalog, this document completed after its units | `scripts/check_sdd.py`, `scripts/check_tech_matrix.py`, `scripts/check_notebooks.py` and `scripts/check_readme_areas.py` (template 0.15.017, verbatim) in the guards job |
+| ADR-0078 | rules live in the base | yes: the App is the base's `CaseWorkbench`, measured by `caos-shell-gate`; the template's guards run in CI | `.template-version` reads 0.15.017 (the base-integrity, documents, contracts, content-standards, residue, SDD, technology-table, notebooks, README-areas, manuscript and story guards, the notebook runner and the gate runner taken verbatim) |
 | ADR-0080 | contract-first parallel delivery: catalog, one schema per boundary, providers, declared states, readiness | yes: `docs/contracts/`, `tests/contracts/`, `frontend/src/readiness/`, the template's contract guards | none |
+| ADR-0082 | showcase bar: the six views V1 to V6 in the SDD, and a guided story of three to six linked steps | yes: the catalog above; four steps on one real campaign at `/story/measure`, `/story/predict`, `/story/distribute`, `/story/decide`, declared in `product.json` `showcase.story_routes`, each a stage with three sourced callouts and a docked panel on one shared cursor (`frontend/src/pages/story/`); `frontend/scripts/check_story_mode.mjs` and the shell gate G21 measure it | none |
 | ADR-0067 | no em-dash, no emoji | yes: `scripts/check_content_standards.py` | none |
 
 ## Beyond the state of the art
 
-Each claim names what the product adds, the evidence that can be re-run (a level 4 notebook in each language under `notebooks/`) and the source it goes beyond.
+Each claim names what the product adds, the evidence that can be re-run (the baked benchmark artifact and the method page that states the method) and the source it goes beyond.
 
 | id | claim | evidence | goes beyond |
 |---|---|---|---|
-| BS-1 | The learned tier is judged by whole campaigns held out, with intervals that resample campaigns and a criterion declared before the run and pinned by a hash. | `notebooks/en/04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb`: every learned arm loses most of its random-split score (a median gap of 0.984) and no arm outside the in-sample ones has an interval above zero. | Sui et al. 2025, https://doi.org/10.3390/app15031254 (one random 80/20 split) and Roberts et al. 2017, https://doi.org/10.1111/ecog.02881 |
-| BS-2 | Refusal is a first-class result: the geometry is reconstructed or refused, and a guard refuses designs that are not blasts. | `notebooks/en/01-the-data/03-integrity-gate-and-negative-controls.ipynb`: the two negative controls (six blasts with no scale, six degenerate designs) pass in the committed artifacts. | Amoako, Jha and Zhong 2022, https://doi.org/10.3390/mining2020013 and Sui et al. 2025, https://doi.org/10.3390/app15031254 (predictors that return a number for any input vector) |
-| BS-3 | The corpus is held to the paper at every load: its printed statistics and a pinned digest are reproduced. | `notebooks/en/01-the-data/03-integrity-gate-and-negative-controls.ipynb`: four planted defects, the statistics catch two and the digest catches all four. | Hudaverdi, Kulatilake and Kuzu 2010, https://doi.org/10.1002/nag.957 (a table reused as given) |
-| BS-4 | A rock factor predicted from the Young modulus over the other sites, so the classical score uses nothing from the held-out site. | `notebooks/en/02-kuznetsov-prediction/04-a-rock-factor-that-uses-nothing-from-the-target-site.ipynb`: the score moves by 0.013 and both intervals span zero. | Kulatilake, Hudaverdi and Wu 2012, https://doi.org/10.1007/s10706-012-9496-3 (the factor estimated for each blast) |
-| BS-5 | Learned arms exported to portable documents that a browser evaluates, with fixtures and a content address. | `notebooks/en/06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb`: parity with a fresh fit to floating-point rounding. | Sui et al. 2025, https://doi.org/10.3390/app15031254 and Kulatilake et al. 2012, https://doi.org/10.1007/s10706-012-9496-3 (parameters and scores, no runnable form) |
+| BS-1 | The rock factor of each site is partially pooled toward a line in the Young modulus, with exact inference and a predictive distribution, so a mine the model has not seen receives an interval and a measured gain from each blast revealed at it. | `data/derived/benchmark.json` (`verdict.proposed_methods`, `extensions.pooled_rock_factor`) and `docs/methods/13_pooled-rock-factor.md`: refuted by its declared criterion, with calibrated intervals (coverage 0.912) and a gain from three revealed blasts of 0.078. | Kulatilake, Hudaverdi and Wu 2012, https://doi.org/10.1007/s10706-012-9496-3 (the factor estimated for each blast) and Gelman 2006, https://doi.org/10.1214/06-BA117A (a prior for a between-group spread) |
+| BS-2 | A boosted correction of the pooled anchor that sees only what varies inside a mine: monotone in the inputs the equation orders, and fed with inputs centred on their own site. | `data/derived/benchmark.json` (`verdict.proposed_methods`, `extensions.site_centred_residual`) and `docs/methods/14_site-centred-residual.md`: refuted by its declared criterion, 0.200 against 0.352 for the capped Kuznetsov arm, interval of the difference -0.675 to 0.134. | Sui et al. 2025, https://doi.org/10.3390/app15031254 (learned arms that split on the site's modulus) and Friedman 2001, https://doi.org/10.1214/aos/1013203451 |
+
+### BS-1, the partially pooled rock factor
+
+- **Hypothesis.** A rock factor shrunk toward a line in the Young modulus, by as much as the ten sites justify, (a) scores within 0.02 of the transferred line on a mine
+  it has not seen, (b) gives 90 percent intervals that cover at least 0.80 of the held-out blasts, and (c) after three blasts of the new mine are revealed
+  lowers the median site error of the log size by at least 0.05 against the transfer arm with none.
+- **Method.** The equation of Kuznetsov with the rock factor of site j written as a line in the log modulus plus a site effect, a Gaussian scatter inside the site, the
+  two spreads integrated exactly on a grid; the prediction is the median of a mixture of Gaussians and its 90 percent interval the 5th and 95th percentiles
+  (`docs/methods/13_pooled-rock-factor.md`).
+- **Evaluation.** Held out by site over the 91 blasts with resolvable geometry; the k-shot curve at 0, 1, 2, 3 and 5 revealed blasts with 100 seeded draws; the
+  prior sweep; the posterior predictive check; the run with the twin of each held-out site removed (`extensions` of the benchmark).
+- **Kill criterion.** `POOLED_KILL`, declared as data in the engine before the first scored run, with the three clauses above.
+- **Measured outcome.** Refuted: at zero revealed blasts it scores 0.177 against a floor of 0.278 (the transfer arm scores 0.298); its intervals cover 0.912 and
+  three revealed blasts lower the median site error from 0.308 to 0.230, a gain of 0.078. The calibration and the gain hold; the point prediction at a mine
+  never seen does not.
+
+### BS-2, the site-centred residual learner
+
+- **Hypothesis.** If a learner is allowed to see only what varies inside a mine, a correction of the pooled anchor adds at least 0.05 over the best arm of the Kuznetsov family.
+- **Method.** The pooled anchor plus the Kuznetsov design term plus a monotone gradient-boosted correction of six inputs centred on the site's mean design, with the signs
+  of the equation and a nested leave-one-site-out search over 12 settings (`docs/methods/14_site-centred-residual.md`).
+- **Evaluation.** Held out by site on both row sets, scored on the same blasts as the best arm of the family, with a site-resampled 95 percent interval of the difference.
+- **Kill criterion.** `RESIDUAL_KILL`: refuted if on both row sets the margin is below 0.05 and the interval includes zero.
+- **Measured outcome.** Refuted on both row sets: 0.200 against 0.352 for the capped Kuznetsov arm, a difference of -0.152 with interval -0.675 to 0.134; the finding is
+  that the within-site response is not learnable from ten sites with these inputs.
+
+## Novel contributions
+
+Content the product adds that is not a method of the ladder: a protocol, with its own evidence.
+
+| id | contribution | evidence | goes beyond |
+|---|---|---|---|
+| NC-1 | The evaluation protocol of the learned tier: whole campaigns held out, intervals that resample campaigns, a criterion declared before the run and pinned by a hash, and the same protocol applied to the two proposed methods, whose criteria are pinned too. | `data/derived/benchmark.json` (`kill_criterion`, `verdict`, `protocols.leave-one-site-out`): every learned arm loses most of its random-split score and no arm outside the in-sample ones has an interval above zero. | Sui et al. 2025, https://doi.org/10.3390/app15031254 (one random 80/20 split) and Roberts et al. 2017, https://doi.org/10.1111/ecog.02881 |

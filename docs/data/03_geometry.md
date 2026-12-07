@@ -8,15 +8,15 @@ campaigns, and fifteen dimensional constraints in the same prose check the resul
 
 ## 1. The arithmetic
 
-With the diameter $D$ in metres:
+With the diameter $`D`$ in metres:
 
-$$
+```math
 B = \tfrac{B}{D}\,D,\quad S = \tfrac{S}{B}\,B,\quad H = \tfrac{H}{B}\,B,\quad T = \tfrac{T}{B}\,B,\qquad
 V = B\,S\,H,\quad Q = P_f\,V,\quad L = \max(0,\ H + J - T)
-$$
+```
 
-$V$ is the rock volume and $Q$ the explosive mass per hole; $L$ is the charge length, with no subdrill
-$J$ published. The powder factor is carried as a field rather than derived from a charge geometry,
+$`V`$ is the rock volume and $`Q`$ the explosive mass per hole; $`L`$ is the charge length, with no subdrill
+$`J`$ published. The powder factor is carried as a field rather than derived from a charge geometry,
 because the corpus publishes it and does not publish the charge geometry.
 
 ![Recovering the absolute pattern](../assets/fig-recovering-the-absolute-pattern.svg)
@@ -39,9 +39,9 @@ Section 3 of Hudaverdi et al. (2010) describes each campaign in prose:
 **The ninth, derived.** Reocin underground states no diameter but an 18 m bench height. Inverting the
 chain,
 
-$$
+```math
 D = \frac{H}{(H/B)\,(B/D)},
-$$
+```
 
 returns 91.2 mm on all six of its rows, from two different bench-height ratios (5.00 on one row, 6.00 on
 five) and two different burden-diameter ratios (39.47 and 32.89): a six-fold internal check rather than
@@ -77,9 +77,9 @@ carries half a unit of the last digit, and the reconstruction inherits it throug
 burden from one ratio, spacing and bench height from two, with relative uncertainties adding over a
 product:
 
-$$
+```math
 \frac{\delta(xy)}{xy} \approx \frac{\delta x}{x} + \frac{\delta y}{y},\qquad \delta x = 0.005
-$$
+```
 
 That is why Enusa's 5.984 m passes against a stated 6 m, and why a ten percent change in a diameter
 fails.

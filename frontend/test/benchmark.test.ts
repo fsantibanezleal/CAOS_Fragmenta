@@ -20,7 +20,7 @@ import { MemoryRouter } from 'react-router';
 import { CITATIONS, SECTION_REFS } from '../src/data/citations';
 import { BENCHMARK_REFS } from '../src/data/citations/benchmark';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
-import { verdictText } from '../src/pages/benchmark/shared';
+import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
 
 // The charts import the uPlot stylesheet, which Node cannot load: the page modules are imported after this hook
@@ -127,7 +127,7 @@ function sections(html: string): { area: string | null; html: string }[] {
 
 /** The areas each topic carries, in the order of its sections (the mapping of the unit's brief). */
 const EXPECTED: [string, string[]][] = [
-  ['verdict', ['caveat', 'results']],
+  ['verdict', ['caveat', 'results', 'results']],
   ['arms', ['results', 'results', 'comparison']],
   ['published', ['comparison', 'robustness']],
   ['robustness', ['robustness']],
@@ -249,12 +249,54 @@ test('no topic prints a placeholder of a failed interpolation, in either languag
   }
 });
 
-test('the verdict callout keeps its logic: strong unless the tier generalises and the verdict does not depend on the row set', () => {
+test('the verdict callout keeps its logic: a note only when the criterion is met on both row sets, the interval clears zero and the null is not anti-correlated; otherwise strong', () => {
   const v = benchmark.verdict;
   const { html } = topicHtml('verdict', 'en');
-  const expected = v.generalises_across_sites && !v.depends_on_support ? 'note' : 'strong';
+  const all = v.supports.all;
+  const clean = v.generalises_across_sites && !v.depends_on_support && !!all.best_learned_interval_95 && all.best_learned_interval_95[0] > 0 && (all.null_pearson_r === null || all.null_pearson_r >= 0);
+  const expected = clean ? 'note' : 'strong';
+  assert.equal(verdictVariant(benchmark), expected);
   assert.match(html, new RegExp(`data-callout="${expected}"`), 'the variant the committed verdict gives');
+  // Engine 0.5.0: the criterion is met as written, but the interval spans zero and the null is anti-correlated, so the caveat stays strong.
+  assert.equal(v.generalises_across_sites, true);
   assert.equal(expected, 'strong', 'the committed verdict leaves exactly one strong callout for the caveat area');
+  // two-sided: a planted clean verdict is a note
+  const planted = { ...benchmark, verdict: { ...v, supports: { ...v.supports, all: { ...all, best_learned_interval_95: [0.1, 0.4] as [number, number], null_pearson_r: 0.2 } } } };
+  assert.equal(verdictVariant(planted as typeof benchmark), 'note');
+});
+
+test('the verdicts of the two methods are on the verdict topic, in the artifact’s own words and in both languages', () => {
+  const pm = benchmark.verdict.proposed_methods;
+  assert.ok(pm?.['pooled-rock-factor'] && pm['site-centred-residual']);
+  for (const lang of ['en', 'es'] as const) {
+    const text = textOf(topicHtml('verdict', lang).html);
+    for (const id of ['pooled-rock-factor', 'site-centred-residual'] as const) {
+      const verdict = pm[id];
+      assert.ok(verdict && 'statement' in verdict);
+      if (verdict && 'statement' in verdict) assert.ok(text.includes(verdict.statement[lang].slice(0, 60)), `${id} (${lang}): the artifact's statement`);
+    }
+    const pooled = pm['pooled-rock-factor'];
+    if (pooled && pooled.verdict !== 'not evaluated') {
+      for (const c of Object.values(pooled.clauses)) assert.ok(text.includes((lang === 'es' ? String(c.value.toFixed(3)).replace('.', ',') : c.value.toFixed(3))), `${lang}: clause value ${c.value}`);
+    }
+  }
+});
+
+test('the arms table gives the coverage of every arm that returns an interval and says so for the others', () => {
+  const html = textOf(topicHtml('arms', 'en').html);
+  const grouped = benchmark.protocols['leave-one-site-out'].arms['pooled-rock-factor'] as GroupedArmBlock;
+  const coverage = grouped.supports.all.distribution?.coverage_90;
+  assert.ok(coverage !== null && coverage !== undefined);
+  assert.ok(html.includes((coverage as number).toFixed(3)), 'the pooled coverage');
+  assert.match(html, /no interval/);
+  for (const id of ['Gaussian process regression', 'Quantile gradient boosting', 'Partially pooled rock factor', 'Site-centred residual learner']) assert.ok(html.includes(id), id);
+});
+
+test('the live panel re-scores the two published interval methods on the held-out rows and the two rock-factor methods on the fixtures', () => {
+  const text = textOf(topicHtml('live', 'en').html);
+  assert.match(text, /inside its 90 percent interval/);
+  assert.match(text, /rock factor equal to the original/);
+  assert.ok(text.includes(`${corpus.fixtures.inputs.length} / ${corpus.fixtures.inputs.length}`), 'every fixture of the two factor arms equals the original');
 });
 
 test('the references: every key the page lists is defined, every id exists in CITATIONS, no duplicate', () => {
@@ -291,4 +333,10 @@ test('content standards: no em-dash, arrow or emoji, no internal reference, no r
       assert.doesNotMatch(textOf(topicHtml(id, lang).html), /[\u2014\u2192\u2190]/u, `${id}: em-dash or arrow in the rendered text`);
     }
   }
+});
+
+test('a criterion digest wraps anywhere so a phone-width page does not scroll sideways (gate G5 at 390 px)', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
+  assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 2);
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });

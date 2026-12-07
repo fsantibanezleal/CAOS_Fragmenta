@@ -76,9 +76,9 @@ goes through one writer that fixes LF).
 a different order; the last bits differ at about 1e-16, an iterative solver amplifies that, and no pin
 removes it. The cross-environment check therefore compares numbers, not hashes:
 
-$$
+```math
 \frac{|a - b|}{\max(|a|, |b|)} \le 10^{-6}\quad \text{for every number in every artifact}
-$$
+```
 
 At version 0.04 this was measured by baking all sixteen cases on Windows and on Linux (Python 3.13,
 numpy 2.5.3, scikit-learn 1.9.0, xgboost 3.4.1): the worst relative difference was 2.7e-08, on
@@ -138,10 +138,10 @@ Measured on the committed files by `scripts/build_docs_results.py`, so the table
 <!-- facts:bake-output -->
 | | Count | Size |
 |---|---|---|
-| case artifacts | 16 | about 1.1 MB in all |
+| case artifacts | 16 | about 1.4 MB in all |
 | manifests | 16 plus the index | small |
-| benchmark | 1 | about 370 kB |
-| models files | 11 | about 2.7 MB in all, about 245 kB each |
+| benchmark | 1 | about 610 kB |
+| models files | 11 | about 5.3 MB in all, about 486 kB each |
 
-The cases carry 2128 prediction cells, 311 of them abstentions, each with its reason.
+The cases carry 2736 prediction cells, 347 of them abstentions, each with its reason.
 <!-- /facts -->

@@ -2,9 +2,9 @@
 
 # Protocol sensitivity
 
-Benchmark baked with engine `blastfrag` 0.04.000 and application 0.10.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.05.001 and application 0.11.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
-Median gap between the random draws and the site hold-out, over the learned arms: 0.984 (median of 100 random 80/20 draws minus the pooled leave-one-site-out score over every blast).
+Median gap between the random draws and the site hold-out, over the learned arms: 0.860 (median of 100 random 80/20 draws minus the pooled leave-one-site-out score over every blast).
 
 | arm | random median | deduplicated minus random | random minus held out by site |
 |---|---|---|---|
@@ -14,6 +14,9 @@ Median gap between the random draws and the site hold-out, over the learned arms
 | random forest | 0.749 | +0.003 | 0.981 |
 | gradient boosting | 0.704 | -0.002 | 0.738 |
 | stacking ensemble | 0.703 | -0.004 | 0.738 |
+| pooled rock factor with a site-centred residual | 0.648 | +0.026 | 0.447 |
+| Gaussian process | 0.626 | +0.064 | 0.652 |
+| quantile boosting | 0.728 | +0.001 | 0.679 |
 | Kuznetsov mean size, site rock factor | 0.303 | +0.008 | -0.009 |
 | Kuznetsov mean size, transferred rock factor | 0.312 | +0.018 | 0.014 |
 | Kuznetsov mean size, capped at the in-situ block (declared) | 0.399 | -0.039 | 0.047 |

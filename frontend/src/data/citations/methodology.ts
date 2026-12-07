@@ -52,6 +52,14 @@ export const METHODOLOGY_CITATIONS: Citation[] = [
       'on in-sample ones.',
     doi: '10.1016/S0893-6080(05)80023-1',
   },
+  {
+    id: 'koenker1978',
+    label: 'Koenker and Bassett 1978',
+    citation:
+      'Koenker, R. and Bassett, G. (1978). Regression quantiles. Econometrica 46:33-50. The pinball (quantile) loss that ' +
+      'quantile gradient boosting minimises.',
+    doi: '10.2307/1913643',
+  },
 ];
 
 /** Topic key to the ids its reference list shows, in that order (the keys are `refsKey` of pages/methodology/index.ts). */
@@ -62,4 +70,8 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-router': ['hudaverdi2010', 'kulatilake2012'],
   'm-network': ['kulatilake2012', 'cybenko1989', 'marquardt1963'],
   'm-ensembles': ['sui2025', 'amoako2022', 'smola2004', 'breiman2001', 'chen2016', 'wolpert1992'],
+  'm-gp': ['gao2018', 'gneiting2007', 'sui2025'],
+  'm-quantile': ['koenker1978', 'friedman2001', 'gneiting2007'],
+  'm-pooled': ['hudaverdi2010', 'kuznetsov1973', 'gelman2006', 'gneiting2007'],
+  'm-residual': ['friedman2001', 'hudaverdi2010', 'gelman2006'],
 };
