@@ -2,7 +2,7 @@
  "app_version": "0.10.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 38366,
+  "bytes": 50748,
   "format": "json",
   "path": "real-granite-ne/case.json"
  },
@@ -10,16 +10,16 @@
  "category": "extrapolation-control",
  "controls": {
   "extrapolation_control": {
-   "n_predictions": 40,
+   "n_predictions": 60,
    "n_unstamped": 0,
    "passed": true,
    "unstamped": []
   }
  },
- "digest": "5869a79dc6585d9b190d87727d3e1abb79faf3a6be3e9d09cf3f080488cc946e",
+ "digest": "4dc8ad74afd1690938be800ebb692ca78e9dc2dda5296e86ba963ebe2487091b",
  "engine": {
   "package": "blastfrag",
-  "version": "0.04.000"
+  "version": "0.05.000"
  },
  "expected_band": {
   "en": "fine, 0.146 to 0.200 m measured, every prediction stamped extrapolated",
@@ -57,7 +57,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 38366,
+  "trace_bytes": 50748,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

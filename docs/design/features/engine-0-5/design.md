@@ -14,8 +14,8 @@
   (fit on every site). The product's schema id stays `fragmenta.benchmark/v3`; every new field is optional in the schema, so contract 2.1.0 is a minor
   bump that `scripts/check_contract_versions.py --base v0.10.001` accepts.
 - **Texts.** `pipeline/verdict_texts.py` renders the sentences of the two verdicts in English and Spanish from the structured fields the engine returns, and
-  the English equals the engine's own text (E5-011). Abstention reasons go through the reason catalogue (`pipeline/reasons.py`), which gained the unfitted and
-  too-few-sites texts of the two proposed arms; an engine text the catalogue does not know stops the bake (E5-012).
+  the English equals the engine's own text (EF-011). Abstention reasons go through the reason catalogue (`pipeline/reasons.py`), which gained the unfitted and
+  too-few-sites texts of the two proposed arms; an engine text the catalogue does not know stops the bake (EF-012).
 - **Units gate.** `pipeline/core/units_gate.py` (GUIDE R-B3, CAOS_MANAGE `conventions/units-gate.md`): every predicted size and interval bound is finite,
   positive and inside the observed range of x50 widened by one range on the log scale (0.02 to 0.96 m observed, 0.000417 to 46.08 m admitted). It runs
   before a case, the benchmark or a models file is written, and over every shipped artifact in the release gate (`stages/validate.py`). The gate is loose

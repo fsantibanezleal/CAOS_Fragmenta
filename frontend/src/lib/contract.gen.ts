@@ -266,7 +266,7 @@ export interface components {
         };
         /**
          * CaseArtifact
-         * @description Contract 2 (artifact), catalog row case-artifact 2.0.0: the per-case artifact the web replays, written by data-pipeline/pipeline/stages/export.py build_case_artifact to data/derived/<case>/case.json. digest is the SHA-256 of the canonical serialisation of the rest of the payload (sorted keys, compact separators); no value is NaN or Infinity (a non-finite float is exported as null). Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, representative_blast_id names a blast, every prediction arm answers every blast. Every reason (an arm's abstention, a score note, the geometry and degenerate-design notes of a blast, the geometry report's reason) is a bilingual text, written as such by the pipeline from 2.0.0 (BL-039).
+         * @description Contract 2 (artifact), catalog row case-artifact 2.1.0: the per-case artifact the web replays, written by data-pipeline/pipeline/stages/export.py build_case_artifact to data/derived/<case>/case.json. digest is the SHA-256 of the canonical serialisation of the rest of the payload (sorted keys, compact separators); no value is NaN or Infinity (a non-finite float is exported as null). Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, representative_blast_id names a blast, every prediction arm answers every blast. Every reason (an arm's abstention, a score note, the geometry and degenerate-design notes of a blast, the geometry report's reason) is a bilingual text, written as such by the pipeline from 2.0.0 (BL-039).
          */
         CaseArtifact: {
             /** @constant */
@@ -342,7 +342,7 @@ export interface components {
         };
         /**
          * ModelsFile
-         * @description Contract 2 (artifact), catalog row models-file 1.0.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
+         * @description Contract 2 (artifact), catalog row models-file 1.1.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
          */
         ModelsFile: {
             /** @constant */
@@ -359,7 +359,7 @@ export interface components {
                 version: string;
             };
             app_version: components["schemas"]["version"];
-            /** @description The seven fitted arms the live lane runs, keyed by the product's arm name (the portable arm field is the engine's own name and can differ). */
+            /** @description The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual), keyed by the product's arm name (the portable arm field is the engine's own name and can differ). */
             arms: {
                 "published-neural-net": {
                     /** @constant */
@@ -601,6 +601,147 @@ export interface components {
                         form: string;
                     };
                 };
+                /** @description The partially pooled rock factor (engine 0.5.0), for a site with no data. The reader returns a rock factor, not a size: the consumer multiplies it by its own Kuznetsov size at a factor of one. */
+                "pooled-rock-factor"?: {
+                    /** @constant */
+                    schema: "blastfrag.portable/v1";
+                    arm: string;
+                    /** @description A version in the product format X.XX.XXX. */
+                    engine_version: string;
+                    features: [
+                        "S_over_B",
+                        "H_over_B",
+                        "B_over_D",
+                        "T_over_B",
+                        "Pf_kg_m3",
+                        "XB_m",
+                        "E_GPa"
+                    ];
+                    plausible_x50_m: [
+                        number,
+                        number
+                    ];
+                    provenance: components["schemas"]["armProvenance"];
+                    /** @constant */
+                    kind: "pooled-rock-factor";
+                    model: string;
+                    weights: number[];
+                    tau: number[];
+                    sigma: number[];
+                    beta_mean: [
+                        number,
+                        number
+                    ][];
+                    beta_cov: [
+                        [
+                            number,
+                            number
+                        ][],
+                        [
+                            number,
+                            number
+                        ][]
+                    ][];
+                    bisection_steps: number;
+                    output: string;
+                    scope: string;
+                };
+                /** @description The site-centred residual learner (engine 0.5.0): factor = exp(anchor + correction); the reader needs the mean design of the site's planned blasts (site_mean, the six inputs in the order of inputs). */
+                "site-centred-residual"?: {
+                    /** @constant */
+                    schema: "blastfrag.portable/v1";
+                    arm: string;
+                    /** @description A version in the product format X.XX.XXX. */
+                    engine_version: string;
+                    features: [
+                        "S_over_B",
+                        "H_over_B",
+                        "B_over_D",
+                        "T_over_B",
+                        "Pf_kg_m3",
+                        "XB_m",
+                        "E_GPa"
+                    ];
+                    plausible_x50_m: [
+                        number,
+                        number
+                    ];
+                    provenance: components["schemas"]["armProvenance"];
+                    /** @constant */
+                    kind: "site-centred-residual";
+                    /** @description The pooled posterior of the anchor, or a reference to the pooled-rock-factor arm of the same file (the same fit on the same rows). */
+                    anchor: components["schemas"]["pooledPosterior"] | {
+                        ref: string;
+                    };
+                    inputs: string[];
+                    signs: (-1 | 0 | 1)[];
+                    centring: string;
+                    baseline: number;
+                    trees: components["schemas"]["flatTree"][];
+                    output: string;
+                };
+                /** @description The Gaussian process of the published interval method (engine 0.5.0): exp of the posterior mean of ln x50. */
+                "gaussian-process"?: {
+                    /** @constant */
+                    schema: "blastfrag.portable/v1";
+                    arm: string;
+                    /** @description A version in the product format X.XX.XXX. */
+                    engine_version: string;
+                    features: [
+                        "S_over_B",
+                        "H_over_B",
+                        "B_over_D",
+                        "T_over_B",
+                        "Pf_kg_m3",
+                        "XB_m",
+                        "E_GPa"
+                    ];
+                    plausible_x50_m: [
+                        number,
+                        number
+                    ];
+                    provenance: components["schemas"]["armProvenance"];
+                    /** @constant */
+                    kind: "gaussian-process";
+                    standardise: components["schemas"]["standardise"];
+                    kernel: components["schemas"]["gpKernel"];
+                    noise: number;
+                    x_train: number[][];
+                    alpha: number[];
+                    y_mean: number;
+                    y_std: number;
+                    output: string;
+                };
+                /** @description Quantile gradient boosting of the published interval method (engine 0.5.0): exp of the median level is the point; the outer levels, sorted, are the 90 percent interval. */
+                "quantile-boosting"?: {
+                    /** @constant */
+                    schema: "blastfrag.portable/v1";
+                    arm: string;
+                    /** @description A version in the product format X.XX.XXX. */
+                    engine_version: string;
+                    features: [
+                        "S_over_B",
+                        "H_over_B",
+                        "B_over_D",
+                        "T_over_B",
+                        "Pf_kg_m3",
+                        "XB_m",
+                        "E_GPa"
+                    ];
+                    plausible_x50_m: [
+                        number,
+                        number
+                    ];
+                    provenance: components["schemas"]["armProvenance"];
+                    /** @constant */
+                    kind: "quantile-boosting";
+                    standardise: components["schemas"]["standardise"];
+                    levels: number[];
+                    models: {
+                        [key: string]: components["schemas"]["quantileModel"];
+                    };
+                    output: string;
+                };
             };
             fixtures: {
                 note: string;
@@ -612,12 +753,30 @@ export interface components {
                 expected: {
                     [key: string]: (number | null)[];
                 };
+                /** @description For the residual arm: the mean of the six non-modulus inputs over the shipped blasts of each site, the planned design its reader takes as site_mean. */
+                site_means?: {
+                    [key: string]: number[];
+                };
+                /** @description For the arms that return a size interval (the Gaussian process, quantile boosting): the original fitted arm's 90 percent interval in metres at every shipped blast, null where it abstained. */
+                expected_interval_90_m?: {
+                    [key: string]: ([
+                        number,
+                        number
+                    ] | null)[];
+                };
+                /** @description For the pooled rock factor and the residual: the 5th and 95th percentiles of the rock factor of a blast at a site with no data, at every shipped blast; multiplied by the Kuznetsov size at a factor of one they are the interval in metres. */
+                expected_factor_interval_90?: {
+                    [key: string]: ([
+                        number,
+                        number
+                    ] | null)[];
+                };
             };
             digest: components["schemas"]["sha256"];
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.0.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
+         * @description Contract 2 (artifact), catalog row benchmark 2.1.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
          */
         Benchmark: {
             /** @constant */
@@ -691,6 +850,11 @@ export interface components {
                         share_of_draws_below: number;
                         median_draw: number;
                     };
+                };
+                /** @description The verdict of each of the two proposed methods on its own criterion, whatever it says (engine 0.5.0). */
+                proposed_methods?: {
+                    "pooled-rock-factor"?: components["schemas"]["pooledVerdict"];
+                    "site-centred-residual"?: components["schemas"]["residualVerdict"];
                 };
             };
             /** @description arm -> what it is, what it was fitted on and what it shares with another arm. */
@@ -837,6 +1001,14 @@ export interface components {
                     neural_net?: number | null;
                 };
             }[];
+            /** @description What the two proposed methods add beside the arms (engine 0.5.0); absent when the extensions were not run, in which case their verdicts say not evaluated. */
+            extensions?: {
+                pooled_rock_factor?: components["schemas"]["pooledExtension"];
+                site_centred_residual?: components["schemas"]["residualExtension"];
+                twin_excluded?: components["schemas"]["twinExcluded"];
+            };
+            /** @description The engine document this one was built from. */
+            engine_schema?: string;
         };
         /**
          * Readiness
@@ -984,6 +1156,11 @@ export interface components {
             /** @description Coefficient of variation across the network's simulations: the uncertainty it reports. */
             cv: number | null;
             n_simulations: number | null;
+            /** @description The central 90 percent predictive interval of the size in metres, [low, high], for an arm that returns one (the partially pooled rock factor, the site-centred residual, the Gaussian process, quantile boosting); null for every other arm and for a refusal. Optional in the contract (an earlier artifact has none), always written by the bake of engine 0.5.0 onward. */
+            interval_90_m?: [
+                number,
+                number
+            ] | null;
         } & unknown;
         /** @description A metric block. Both variance statistics are present and each is named: pearson_r2 and r2_identity differ by a factor of two and a half for the classical arm on the published hold-out. */
         scoreBlock: {
@@ -1072,6 +1249,52 @@ export interface components {
             in_sample_corpus: boolean;
             uses_site_constant: boolean;
             router_in_sample: boolean;
+            /** @description The number of hyperparameter settings searched by nested leave-one-site-out (the residual arm). */
+            hyperparameter_grid_points?: number;
+            /** @description The monotone sign passed to the learner for each centred input (the residual arm). */
+            monotone_signs?: {
+                [key: string]: -1 | 0 | 1;
+            };
+        };
+        /** @description The grid posterior of the partially pooled rock factor, as the arrays a reader needs for a site with no data: one cell per (tau, sigma) with its weight, the posterior mean and covariance of the line (a, b) in ln E. The predictive distribution of ln x50 minus the Kuznetsov term of a blast at modulus E is the weighted mixture of Gaussians N(x'm_c, x'S_c x + tau_c^2 + sigma_c^2), x = (1, ln E); the factor is exp of its median, found by bisection. */
+        pooledPosterior: {
+            model: string;
+            weights: number[];
+            tau: number[];
+            sigma: number[];
+            beta_mean: [
+                number,
+                number
+            ][];
+            beta_cov: [
+                [
+                    number,
+                    number
+                ][],
+                [
+                    number,
+                    number
+                ][]
+            ][];
+            bisection_steps: number;
+            output: string;
+            scope: string;
+        };
+        /** @description The kernel the Gaussian process selected, scale times the base kernel: rbf, matern-3-2, matern-5-2 (length_scale, nu), rational-quadratic (length_scale, alpha) or dot-product (sigma_0). */
+        gpKernel: {
+            /** @enum {unknown} */
+            name: "rbf" | "matern-3-2" | "matern-5-2" | "rational-quadratic" | "dot-product";
+            scale: number;
+            length_scale?: number;
+            nu?: number;
+            alpha?: number;
+            sigma_0?: number;
+        };
+        /** @description One quantile level of the boosting: the log-size is init plus learning_rate times the sum of the trees' leaf values. */
+        quantileModel: {
+            init: number;
+            learning_rate: number;
+            trees: components["schemas"]["flatTree"][];
         };
         /** @description The named figures of one score, as the engine writes them. */
         engineScore: {
@@ -1111,6 +1334,10 @@ export interface components {
                 draws_r2_identity: (number | null)[];
                 arms: string[];
             };
+            distribution_repeats?: {
+                [key: string]: components["schemas"]["drawSummary"];
+            };
+            selection_counts?: components["schemas"]["selectionCounts"];
         };
         /** @description A site-held-out protocol's arm: pooled over the folds; the top-level score fields are the all-blasts support. */
         groupedArm: {
@@ -1145,6 +1372,16 @@ export interface components {
                 n_sites: number;
                 arms: string[];
             };
+            intervals_90_m?: {
+                [key: string]: [
+                    number,
+                    number
+                ];
+            };
+            fit_summaries?: {
+                [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"];
+            };
+            selection_counts?: components["schemas"]["selectionCounts"];
         };
         protocol: {
             n_folds: number;
@@ -1184,6 +1421,10 @@ export interface components {
             router_in_sample: boolean;
             caps?: string;
             declared_not_published?: boolean;
+            hyperparameter_grid_points?: number;
+            monotone_signs?: {
+                [key: string]: -1 | 0 | 1;
+            };
         };
         importance: {
             method: string;
@@ -1208,6 +1449,13 @@ export interface components {
             rock_factor_recovered: number | null;
             rock_factor_transfer: number;
             measurement: string | null;
+            /** @description The site's rock factor under the partially pooled fit on every site: the posterior median and the 90 percent interval; basis says whether the site has its own posterior or sits on the population line. */
+            rock_factor_pooled?: {
+                median: number;
+                low_90: number;
+                high_90: number;
+                basis: string;
+            };
         };
         supportScore: {
             score: components["schemas"]["engineScore"];
@@ -1216,6 +1464,7 @@ export interface components {
                 number
             ] | null;
             n_sites: number;
+            distribution?: components["schemas"]["distributionScore"];
         };
         siteError: {
             n_blasts: number;
@@ -1233,6 +1482,308 @@ export interface components {
             as_published: components["schemas"]["engineScore"];
             recomputed: components["schemas"]["engineScore"];
             gain_in_r2_identity: number;
+        };
+        /** @description The probabilistic score of an arm that returns an interval (engine 0.5.0): the share of held-out blasts inside the 90 percent interval, the mean log width, the continuous ranked probability score on ln x50 (null for an arm that carries an interval and no distribution) and the errors on the log scale. */
+        distributionScore: {
+            coverage_90: number | null;
+            crps_ln: number | null;
+            level: number;
+            mae_log: number | null;
+            mean_log_width_90: number | null;
+            n_abstained: number;
+            n_scored: number;
+            n_with_distribution: number;
+            n_with_interval: number;
+            r2_identity: number | null;
+            r2_ln: number | null;
+        };
+        /** @description What the partially pooled fit kept: the grid cells, the sites, the posterior means of the two spreads. */
+        pooledFit: {
+            n_grid_cells_kept: number;
+            n_sites: number;
+            posterior_mean_sigma: number;
+            posterior_mean_tau: number;
+            thin_sites: string[];
+        };
+        /** @description The residual learner's nested search: the error of each setting, the error of the anchor alone, the one chosen. */
+        residualFit: {
+            inner_mse: number[];
+            inner_mse_without_correction: number;
+            selected: {
+                l2_regularization: number;
+                learning_rate: number;
+                max_depth: number;
+                max_iter: number;
+            };
+            selection: string;
+        };
+        /** @description The Gaussian process's kernel choice inside the training sites: the mean log predictive density of each kernel and the one chosen. */
+        kernelFit: {
+            kernel_scores: {
+                [key: string]: number;
+            };
+            selected_kernel: string;
+            selection: string;
+        };
+        /** @description How many folds or draws chose each setting or kernel. */
+        selectionCounts: {
+            [key: string]: number;
+        };
+        /** @description Each held-out site with k of its blasts revealed (k of 0, 1, 2, 3, 5): the pooled arm against the same equation with the factor back-solved from the revealed blasts alone, pooled over sites and per site; a site with fewer than k plus one resolvable blasts is skipped for that k and listed in skipped_sites. */
+        kShot: {
+            by_k: {
+                comparator: {
+                    coverage_90: number | null;
+                    crps_ln: number | null;
+                    mae_log: number | null;
+                    mean_log_width_90: number | null;
+                    n_scored: number | null;
+                    r2_identity: number | null;
+                    r2_identity_p05: number | null;
+                    r2_identity_p95: number | null;
+                };
+                k: number;
+                n_draws: number;
+                pooled: {
+                    coverage_90: number | null;
+                    crps_ln: number | null;
+                    mae_log: number | null;
+                    mean_log_width_90: number | null;
+                    n_scored: number | null;
+                    r2_identity: number | null;
+                    r2_identity_p05: number | null;
+                    r2_identity_p95: number | null;
+                };
+                skipped_sites: string[];
+            }[];
+            ks: number[];
+            median_site_mae_log: {
+                [key: string]: {
+                    comparator: number | null;
+                    n_sites: number;
+                    pooled: number | null;
+                };
+            };
+            n_draws: number;
+            per_site: {
+                [key: string]: {
+                    [key: string]: {
+                        comparator_mae_log: number | null;
+                        n_draws: number;
+                        n_scored: number;
+                        pooled_coverage_90: number | null;
+                        pooled_mae_log: number | null;
+                        skipped: boolean;
+                    };
+                };
+            };
+            /** @description The prior scale of the within-site scatter the curve was run with. */
+            s_sigma: number;
+            /** @description The prior scale of the between-site spread the curve was run with. */
+            s_tau: number;
+            seed: number;
+        };
+        pooledExtension: {
+            k_shot: components["schemas"]["kShot"];
+            prior_sensitivity: {
+                coverage_90: number | null;
+                crps_ln: number | null;
+                k3_median_site_mae_log: number | null;
+                mae_log: number | null;
+                posterior_mean_sigma: number | null;
+                posterior_mean_tau: number | null;
+                r2_identity_geometry: number | null;
+                s_tau: number;
+            }[];
+            posterior_predictive_check: {
+                inside: boolean;
+                interval_90: [
+                    number,
+                    number
+                ];
+                n: number;
+                observed_mean_d: number;
+                pit: number;
+                predictive_median: number;
+                site: string;
+            }[];
+            full_corpus_fit: components["schemas"]["pooledFit"];
+        };
+        residualExtension: {
+            comparison: {
+                all: {
+                    best_family_arm: string;
+                    best_family_score: number | null;
+                    difference: number | null;
+                    family_scores: {
+                        [key: string]: number;
+                    };
+                    interval_95: [
+                        number,
+                        number
+                    ] | null;
+                    n_blasts_compared: number;
+                    score: number | null;
+                } | null;
+                geometry: {
+                    best_family_arm: string;
+                    best_family_score: number | null;
+                    difference: number | null;
+                    family_scores: {
+                        [key: string]: number;
+                    };
+                    interval_95: [
+                        number,
+                        number
+                    ] | null;
+                    n_blasts_compared: number;
+                    score: number | null;
+                } | null;
+            };
+            full_corpus_fit: components["schemas"]["residualFit"];
+            partial_dependence: {
+                [key: string]: {
+                    g: (number | null)[];
+                    grid: number[];
+                    /** @enum {integer} */
+                    sign: -1 | 0 | 1;
+                };
+            };
+            search: {
+                inner_mse: number;
+                params: {
+                    l2_regularization: number;
+                    learning_rate: number;
+                    max_depth: number;
+                    max_iter: number;
+                };
+            }[];
+        };
+        /** @description The held-out score of the Kuznetsov-family arms with the twin of each held-out site removed from training (Reocin and Reocin-UG are the two parts of one mine). */
+        twinExcluded: {
+            arms: {
+                [key: string]: {
+                    per_site: {
+                        [key: string]: components["schemas"]["siteError"];
+                    };
+                    plain_supports: {
+                        all: components["schemas"]["supportScore"];
+                        geometry: components["schemas"]["supportScore"];
+                    } | null;
+                    supports: {
+                        all: components["schemas"]["supportScore"];
+                        geometry: components["schemas"]["supportScore"];
+                    };
+                    fit_summaries?: {
+                        [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"];
+                    };
+                    intervals_90_m?: {
+                        [key: string]: [
+                            number,
+                            number
+                        ];
+                    };
+                    selection_counts?: components["schemas"]["selectionCounts"];
+                    common?: Record<string, never>;
+                };
+            };
+            n_folds: number;
+            twins: {
+                [key: string]: string;
+            };
+        };
+        /** @description The pooled rock factor against its declared, hash-pinned criterion (criterion_digest is the SHA-256 of the declaration): supported, partial or refuted, with the value, floor and result of every clause. */
+        pooledVerdict: {
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            refuted_by_any_clause: boolean;
+            clauses: {
+                coverage_90: {
+                    floor: number;
+                    passes: boolean;
+                    value: number;
+                };
+                k0_score: {
+                    floor: number;
+                    passes: boolean;
+                    value: number;
+                };
+                k3_gain: {
+                    floor: number;
+                    passes: boolean;
+                    value: number;
+                    k3_median_site_mae_log: number;
+                    transfer_k0_median_site_mae_log: number;
+                };
+            };
+            statement: components["schemas"]["text"];
+            /** @enum {unknown} */
+            verdict: "supported" | "partial" | "refuted";
+            verdict_label: components["schemas"]["text"];
+        } | {
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            reason: components["schemas"]["text"];
+            /** @constant */
+            verdict: "not evaluated";
+            verdict_label: components["schemas"]["text"];
+        };
+        /** @description The residual learner against its declared, hash-pinned criterion, on both row sets. */
+        residualVerdict: {
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            finding: components["schemas"]["text"] | null;
+            statement: components["schemas"]["text"];
+            supports: {
+                all: {
+                    best_family_arm: string;
+                    best_family_score: number;
+                    difference: number;
+                    /** @constant */
+                    evaluated: true;
+                    interval_95: [
+                        number,
+                        number
+                    ];
+                    interval_includes_zero: boolean;
+                    margin_met: boolean;
+                    reading: components["schemas"]["text"];
+                    refuted: boolean;
+                    score: number;
+                } | {
+                    /** @constant */
+                    evaluated: false;
+                };
+                geometry: {
+                    best_family_arm: string;
+                    best_family_score: number;
+                    difference: number;
+                    /** @constant */
+                    evaluated: true;
+                    interval_95: [
+                        number,
+                        number
+                    ];
+                    interval_includes_zero: boolean;
+                    margin_met: boolean;
+                    reading: components["schemas"]["text"];
+                    refuted: boolean;
+                    score: number;
+                } | {
+                    /** @constant */
+                    evaluated: false;
+                };
+            };
+            /** @enum {unknown} */
+            verdict: "not refuted" | "refuted" | "depends on the row set" | "not evaluated";
+            verdict_label: components["schemas"]["text"];
+        } | {
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            reason: components["schemas"]["text"];
+            /** @constant */
+            verdict: "not evaluated";
+            verdict_label: components["schemas"]["text"];
         };
         entry: {
             /** @description The catalog row id. */

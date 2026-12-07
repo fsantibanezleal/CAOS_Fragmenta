@@ -2,7 +2,7 @@
 
 # Per site
 
-Benchmark baked with engine `blastfrag` 0.04.000 and application 0.10.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.05.000 and application 0.10.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 Root mean square error, metres, of each arm on each campaign it did not see. A dash is an abstention.
 
@@ -20,6 +20,9 @@ Root mean square error, metres, of each arm on each campaign it did not see. A d
 | random forest | 0.097 | 0.284 | 0.110 | 0.256 | 0.346 | 0.263 | 0.059 | 0.285 | 0.087 | 0.078 |
 | gradient boosting | 0.088 | 0.225 | 0.114 | 0.300 | 0.100 | 0.365 | 0.089 | 0.314 | 0.080 | 0.106 |
 | stacking ensemble | 0.088 | 0.224 | 0.114 | 0.301 | 0.092 | 0.367 | 0.090 | 0.314 | 0.081 | 0.107 |
+| pooled rock factor with a site-centred residual | 0.060 | 0.312 | 0.108 | - | 0.185 | 0.038 | 0.066 | 0.215 | 0.196 | 0.193 |
+| Gaussian process | 0.130 | 0.253 | 0.171 | 0.172 | 0.151 | 0.028 | 0.082 | 0.310 | 0.353 | 0.037 |
+| quantile boosting | 0.035 | 0.292 | 0.127 | 0.200 | 0.282 | 0.057 | 0.084 | 0.280 | 0.205 | 0.068 |
 | mean measured x50 | 0.171 | 0.413 | 0.396 | 0.080 | 0.166 | 0.311 | 0.191 | 0.616 | 0.593 | 0.224 |
 
 ## The campaigns

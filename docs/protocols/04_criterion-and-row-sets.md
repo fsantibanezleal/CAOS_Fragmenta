@@ -50,7 +50,7 @@ score, and the criterion, is reported on both row sets:
 The current outcome on both:
 
 <!-- facts:verdict -->
-Over every blast (97), the best learned arm held out by site is gradient boosting at -0.034 (-2.23 to 0.42), and the criterion is not met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
+Over every blast (97), the best learned arm held out by site is quantile boosting at 0.049 (-1.45 to 0.49), and the criterion is met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
 <!-- /facts -->
 
 The six blasts that separate the two row sets are the Miami campaign, the finest fragments in the

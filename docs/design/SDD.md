@@ -232,7 +232,7 @@ network after the install. Training is not a stage of its own: the learned arms 
   size, measured on the committed files:
 
 <!-- facts:payload -->
-The committed artifacts come to about 4.2 MB: 2.7 MB of portable models, 370 kB of benchmark, 1.1 MB of cases and the manifests.
+The committed artifacts come to about 7.4 MB: 5.3 MB of portable models, 610 kB of benchmark, 1.4 MB of cases and the manifests.
 <!-- /facts -->
 
 - **Live, closed forms**: `frontend/src/engine/live.ts` recomputes the classical mean size, the regressions, the

@@ -24,11 +24,24 @@ The split that the source used is not stated on the pages held for this work; th
 ## 3. Measured on the shipped benchmark
 
 <!-- facts:interval-arms -->
+| arm | held out by site: score, every blast | covered by the 90 percent interval | mean log width | CRPS on ln x50 | score, blasts with geometry | covered | random 80/20: median coverage |
+|---|---|---|---|---|---|---|---|
+| Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.912 | 2.15 | 0.311 | 0.177 | 0.912 | 0.943 |
+| pooled rock factor with a site-centred residual | 0.200 | 0.923 | 2.15 | 0.316 | 0.200 | 0.923 | 0.944 |
+| Gaussian process | -0.026 | 0.825 | 1.56 | 0.354 | -0.075 | 0.868 | 0.895 |
+| quantile boosting | 0.049 | 0.711 | 1.31 | n/a | 0.028 | 0.758 | 0.842 |
 <!-- /facts -->
 
 ### Every protocol
 
 <!-- facts:arm-gaussian-process -->
+Evidence for **Gaussian process** in the committed benchmark (variance explained about the identity line):
+
+- random 80/20, 100 draws: median 0.626, 5th to 95th percentile 0.19 to 0.84;
+- deduplicated, 100 draws: median 0.691;
+- held out by site, every blast: -0.026 (site-resampled 95 percent interval -0.87 to 0.17);
+- held out by site, the 91 blasts with geometry: -0.075 (-1.01 to 0.14);
+- error by held-out campaign: lowest at Murgul (0.028 m RMSE), highest at Reocin-UG (0.353 m).
 <!-- /facts -->
 
 ## 4. Where it breaks

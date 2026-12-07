@@ -19,11 +19,24 @@ Three quantiles are not a distribution function, so this arm carries an interval
 ## 2. Measured on the shipped benchmark
 
 <!-- facts:interval-arms -->
+| arm | held out by site: score, every blast | covered by the 90 percent interval | mean log width | CRPS on ln x50 | score, blasts with geometry | covered | random 80/20: median coverage |
+|---|---|---|---|---|---|---|---|
+| Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.912 | 2.15 | 0.311 | 0.177 | 0.912 | 0.943 |
+| pooled rock factor with a site-centred residual | 0.200 | 0.923 | 2.15 | 0.316 | 0.200 | 0.923 | 0.944 |
+| Gaussian process | -0.026 | 0.825 | 1.56 | 0.354 | -0.075 | 0.868 | 0.895 |
+| quantile boosting | 0.049 | 0.711 | 1.31 | n/a | 0.028 | 0.758 | 0.842 |
 <!-- /facts -->
 
 ### Every protocol
 
 <!-- facts:arm-quantile-boosting -->
+Evidence for **quantile boosting** in the committed benchmark (variance explained about the identity line):
+
+- random 80/20, 100 draws: median 0.728, 5th to 95th percentile 0.51 to 0.87;
+- deduplicated, 100 draws: median 0.729;
+- held out by site, every blast: 0.049 (site-resampled 95 percent interval -1.45 to 0.49);
+- held out by site, the 91 blasts with geometry: 0.028 (-1.43 to 0.51);
+- error by held-out campaign: lowest at Akdaglar (0.035 m RMSE), highest at Dongri-Buzurg (0.292 m).
 <!-- /facts -->
 
 ## 3. Where it breaks

@@ -50,6 +50,16 @@ whether the correction beat doing nothing inside the training sites.
 ## 4. Measured on the shipped benchmark
 
 <!-- facts:residual-fit -->
+On the whole corpus the nested search chose max_depth=3, l2_regularization=100.0, learning_rate=0.1, max_iter=30; its error is 0.2914 against 0.2964 for the anchor alone. The correction along each input, the others at their site mean:
+
+| input | sign the equation gives | smallest correction | largest correction |
+|---|---|---|---|
+| B_over_D | +1 | 0.004 | 0.004 |
+| H_over_B | +1 | -0.020 | 0.004 |
+| Pf_kg_m3 | -1 | 0.004 | 0.004 |
+| S_over_B | +1 | 0.004 | 0.016 |
+| T_over_B | +0 | 0.004 | 0.028 |
+| XB_m | +0 | -0.080 | 0.024 |
 <!-- /facts -->
 
 ### The verdict on its declared criterion
@@ -57,16 +67,32 @@ whether the correction beat doing nothing inside the training sites.
 The criterion, declared as data before the first scored run: the method is refuted if, held out by site, its score is not at least 0.05 above the best arm of the Kuznetsov family on the same blasts, or the site-resampled 95 percent interval of the difference includes zero.
 
 <!-- facts:verdict-residual -->
+> The site-centred residual learner is refuted by its declared criterion. On the all row set it scores 0.200 against 0.352 for kuznetsov-capped, a difference of -0.152 (95 percent interval -0.675 to 0.134): the within-site response is not learnable from ten sites: the interval of the difference includes zero. On the geometry row set it scores 0.200 against 0.352 for kuznetsov-capped, a difference of -0.152 (95 percent interval -0.675 to 0.134): the within-site response is not learnable from ten sites: the interval of the difference includes zero. Finding: the within-site response is not learnable from ten sites.
+
+| row set | score | best arm of the Kuznetsov family | its score | difference | site-resampled 95 percent interval | reading |
+|---|---|---|---|---|---|---|
+| all | 0.200 | Kuznetsov mean size, capped at the in-situ block (declared) | 0.352 | -0.152 | -0.675 to 0.134 | the within-site response is not learnable from ten sites: the interval of the difference includes zero |
+| geometry | 0.200 | Kuznetsov mean size, capped at the in-situ block (declared) | 0.352 | -0.152 | -0.675 to 0.134 | the within-site response is not learnable from ten sites: the interval of the difference includes zero |
+
+The criterion has the SHA-256 digest `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e6dc4373a69807fb7b9fca1`.
 <!-- /facts -->
 
 ### The setting chosen in each outer fold
 
 <!-- facts:residual-selection -->
+max_depth=2, l2_regularization=100.0, learning_rate=0.1, max_iter=30: 5 folds; max_depth=3, l2_regularization=100.0, learning_rate=0.1, max_iter=30: 4 folds; max_depth=3, l2_regularization=1.0, learning_rate=0.1, max_iter=90: 1 folds
 <!-- /facts -->
 
 ### Every protocol
 
 <!-- facts:arm-site-centred-residual -->
+Evidence for **pooled rock factor with a site-centred residual** in the committed benchmark (variance explained about the identity line):
+
+- random 80/20, 100 draws: median 0.648, 5th to 95th percentile 0.26 to 0.85;
+- deduplicated, 100 draws: median 0.673;
+- held out by site, every blast: 0.200 (site-resampled 95 percent interval -1.14 to 0.58, 6 blasts abstained);
+- held out by site, the 91 blasts with geometry: 0.200 (-1.19 to 0.57);
+- error by held-out campaign: lowest at Murgul (0.038 m RMSE), highest at Dongri-Buzurg (0.312 m).
 <!-- /facts -->
 
 ## 5. Where it breaks

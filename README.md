@@ -41,11 +41,11 @@ with intervals from resampling campaigns. The learned tier is judged by a fixed,
 positive variance explained under leave one site out, and at least 0.10 above the null.
 
 <!-- facts:verdict -->
-Over every blast (97), the best learned arm held out by site is gradient boosting at -0.034 (-2.23 to 0.42), and the criterion is not met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
+Over every blast (97), the best learned arm held out by site is quantile boosting at 0.049 (-1.45 to 0.49), and the criterion is met. Over the 91 blasts with resolvable geometry it is stacking ensemble at 0.034 (-1.81 to 0.54), 0.266 above the null, and the criterion is met. The null's held-out predictions correlate with the measurements at -0.79.
 <!-- /facts -->
 
 <!-- facts:protocol-gap -->
-Median over the learned arms of the random 80/20 median minus the site-held-out score: 0.984; per arm from 0.738 (stacking ensemble) to 4.940 (support vector, polynomial).
+Median over the learned arms of the random 80/20 median minus the site-held-out score: 0.860; per arm from 0.447 (pooled rock factor with a site-centred residual) to 4.940 (support vector, polynomial).
 <!-- /facts -->
 
 <!-- facts:published-splits -->
@@ -64,8 +64,44 @@ What that supports, and what it does not:
   held-out site; its interval still spans zero.
 - **The published regression's held-out score is in sample**: its source fitted it on these same 97
   blasts. Refitted without each site, the same functional form collapses.
-- **Whether the learned tier meets the criterion depends on six blasts** (the Miami campaign, which has
-  no recoverable geometry), and the product reports it that way.
+- **The learned tier meets the criterion as written, and the margin is not evidence of skill.** The best
+  learned arm, quantile boosting, is above zero and 0.10 above the null on every blast, and its
+  site-resampled interval spans zero. The null's own held-out predictions are anti-correlated with the
+  measurements (-0.79), so a margin over it measures how badly the null fails, not how well an arm
+  predicts. The Miami campaign (six blasts, no recoverable geometry) still decides which row set is read.
+- **Two methods of this product were tested against declared criteria and both are refuted.** The partially
+  pooled rock factor keeps its intervals calibrated and lowers the error with a few measured blasts, and it
+  scores below the floor at a mine it has not seen:
+
+<!-- facts:verdict-pooled -->
+> The partially pooled rock factor is refuted by its declared criterion. At zero revealed blasts it scores 0.177 against a floor of 0.278, and its 90 percent intervals cover 0.912 of the held-out blasts (floor 0.80). At three revealed blasts the median site's absolute log error is 0.230 against 0.308 for the transfer arm with none, a gain of 0.078 (needed 0.05).
+
+| clause | value | floor | passes |
+|---|---|---|---|
+| score at zero revealed blasts | 0.177 | 0.278 | no |
+| coverage of the 90 percent intervals | 0.912 | 0.80 | yes |
+| gain of three revealed blasts, median site absolute log error | 0.078 | 0.05 | yes |
+
+The criterion, declared as data before the first scored run, has the SHA-256 digest `7985d3a9ff3a8ab737a8b40147613d0869db408641efef9f5c3465dd3e0d9310`.
+<!-- /facts -->
+
+  The site-centred residual learner, which sees only what varies inside a mine, does not beat the best
+  Kuznetsov arm:
+
+<!-- facts:verdict-residual -->
+> The site-centred residual learner is refuted by its declared criterion. On the all row set it scores 0.200 against 0.352 for kuznetsov-capped, a difference of -0.152 (95 percent interval -0.675 to 0.134): the within-site response is not learnable from ten sites: the interval of the difference includes zero. On the geometry row set it scores 0.200 against 0.352 for kuznetsov-capped, a difference of -0.152 (95 percent interval -0.675 to 0.134): the within-site response is not learnable from ten sites: the interval of the difference includes zero. Finding: the within-site response is not learnable from ten sites.
+
+| row set | score | best arm of the Kuznetsov family | its score | difference | site-resampled 95 percent interval | reading |
+|---|---|---|---|---|---|---|
+| all | 0.200 | Kuznetsov mean size, capped at the in-situ block (declared) | 0.352 | -0.152 | -0.675 to 0.134 | the within-site response is not learnable from ten sites: the interval of the difference includes zero |
+| geometry | 0.200 | Kuznetsov mean size, capped at the in-situ block (declared) | 0.352 | -0.152 | -0.675 to 0.134 | the within-site response is not learnable from ten sites: the interval of the difference includes zero |
+
+The criterion has the SHA-256 digest `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e6dc4373a69807fb7b9fca1`.
+<!-- /facts -->
+
+  How many measured blasts at a new mine are worth having is answered by the k-shot curve in
+  [the proposed methods](docs/results/07_proposed-methods.md), beside the two published interval methods
+  (Gaussian process, quantile boosting) scored under the same coverage.
 - **Each arm is also scored on the rows every size-predicting arm answers**, so two arms can be
   compared on the same blasts. That score is reported beside the arm's own and never decides the
   verdict, because those rows are selected by the arms' own refusals

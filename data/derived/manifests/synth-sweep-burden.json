@@ -2,17 +2,17 @@
  "app_version": "0.10.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 72103,
+  "bytes": 90627,
   "format": "json",
   "path": "synth-sweep-burden/case.json"
  },
  "case_id": "synth-sweep-burden",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "8fb6c2db9b67109386b19321a4d24ecab36e454c5d2e7e3ad49fac1d239d6d95",
+ "digest": "b64971509953f97a482a0790cc0b8337109d9a1f0fa9a3a108a52408652269f6",
  "engine": {
   "package": "blastfrag",
-  "version": "0.04.000"
+  "version": "0.05.000"
  },
  "expected_band": {
   "en": "monotonic: coarser as the burden widens",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 72103,
+  "trace_bytes": 90627,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

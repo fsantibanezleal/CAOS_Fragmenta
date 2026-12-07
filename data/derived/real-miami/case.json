@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "7c2472ddb62d2e6f39bbb40b05d03c0617302045184fd461964d4f8d6c382e28",
+ "digest": "f82b2519e4e7fe35910540de15dcb078a176982f7595c7cb1c45ecd09a33a443",
  "distributions": {},
  "geometry_report": {
   "Miami": {
@@ -175,15 +175,19 @@
  },
  "live_models": {
   "arms": [
+   "gaussian-process",
    "kuznetsov-transfer",
+   "pooled-rock-factor",
    "published-neural-net",
+   "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "7cc8fbb1079a4e75381ac5f982ee1d692a788b4bc1cc3e01898d26ff30fc57c2",
+  "digest": "d0ce831464c7209b451c9bacb656b1d816cd22c47a27dd005d123f08a528642a",
   "path": "models/Miami.json",
   "scope": "Miami"
  },
@@ -195,6 +199,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -207,6 +212,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -219,6 +225,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -231,6 +238,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -243,6 +251,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -255,6 +264,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -263,12 +273,93 @@
     "x50_m": null
    }
   },
+  "gaussian-process": {
+   "Mi1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.095924,
+     0.403723
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.196792
+   },
+   "Mi2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.134696,
+     0.470369
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.251708
+   },
+   "Mi3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.149373,
+     0.577556
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.29372
+   },
+   "Mi4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.133319,
+     0.467224
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.249579
+   },
+   "Mi5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.149419,
+     0.584921
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.295632
+   },
+   "Mi6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.096543,
+     0.425741
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.202738
+   }
+  },
   "group-discriminant": {
    "Mi1": {
     "abstained": true,
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -281,6 +372,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -293,6 +385,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -305,6 +398,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -317,6 +411,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -329,6 +424,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -343,6 +439,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -355,6 +452,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -367,6 +465,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -379,6 +478,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -391,6 +491,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -403,6 +504,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -417,6 +519,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -429,6 +532,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -441,6 +545,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -453,6 +558,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -465,6 +571,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -477,6 +584,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -491,6 +599,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -503,6 +612,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -515,6 +625,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -527,6 +638,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -539,6 +651,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -551,6 +664,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -565,6 +679,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -577,6 +692,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -589,6 +705,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -601,6 +718,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -613,6 +731,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -625,6 +744,87 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   }
+  },
+  "pooled-rock-factor": {
+   "Mi1": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi2": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi3": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi4": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi5": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi6": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -639,6 +839,7 @@
     "cv": 0.6287689137939552,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.423725
@@ -648,6 +849,7 @@
     "cv": 0.6589471777800753,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.330839
@@ -657,6 +859,7 @@
     "cv": 0.6998468295408158,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.415633
@@ -666,6 +869,7 @@
     "cv": 0.6443991684374509,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.336417
@@ -675,6 +879,7 @@
     "cv": 0.6924485203034582,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.42453
@@ -684,6 +889,7 @@
     "cv": 0.6639989215653554,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.407305
@@ -695,6 +901,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.105733
@@ -704,6 +911,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.092204
@@ -713,6 +921,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.092717
@@ -722,6 +931,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.092238
@@ -731,6 +941,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.092898
@@ -740,9 +951,90 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.041768
+   }
+  },
+  "quantile-boosting": {
+   "Mi1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.14,
+     0.469658
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.280831
+   },
+   "Mi2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.14,
+     0.500502
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.272602
+   },
+   "Mi3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.14,
+     0.480686
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.277106
+   },
+   "Mi4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.14,
+     0.500502
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.272602
+   },
+   "Mi5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.14,
+     0.480686
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.28089
+   },
+   "Mi6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": 2,
+    "interval_90_m": [
+     0.14,
+     0.469658
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.280831
    }
   },
   "random-forest": {
@@ -751,6 +1043,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.356711
@@ -760,6 +1053,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.314935
@@ -769,6 +1063,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.31468
@@ -778,6 +1073,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.315066
@@ -787,6 +1083,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.336974
@@ -796,6 +1093,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.356711
@@ -807,6 +1105,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.180092
@@ -816,6 +1115,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.178491
@@ -825,6 +1125,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.155419
@@ -834,6 +1135,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.179883
@@ -843,6 +1145,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.154779
@@ -852,9 +1155,90 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.134161
+   }
+  },
+  "site-centred-residual": {
+   "Mi1": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi2": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi3": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi4": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi5": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi6": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
    }
   },
   "stacking": {
@@ -863,6 +1247,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.390814
@@ -872,6 +1257,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.38852
@@ -881,6 +1267,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.358427
@@ -890,6 +1277,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.388517
@@ -899,6 +1287,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.357989
@@ -908,6 +1297,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.390814
@@ -919,6 +1309,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.227401
@@ -928,6 +1319,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.252539
@@ -937,6 +1329,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.308943
@@ -946,6 +1339,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.250208
@@ -955,6 +1349,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.311787
@@ -964,6 +1359,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.235411
@@ -975,6 +1371,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -987,6 +1384,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -999,6 +1397,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -1011,6 +1410,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -1023,6 +1423,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -1035,6 +1436,7 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
@@ -1049,6 +1451,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.390121
@@ -1058,6 +1461,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.387068
@@ -1067,6 +1471,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.357561
@@ -1076,6 +1481,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.387068
@@ -1085,6 +1491,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.357561
@@ -1094,6 +1501,7 @@
     "cv": null,
     "extrapolated": false,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.390121
@@ -1105,7 +1513,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.04.000"
+   "version": "0.05.000"
   },
   "held_out_site": "Miami",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Miami",
@@ -1126,6 +1534,49 @@
    "rmse_m": null,
    "scoreable": true,
    "worst_rows": []
+  },
+  "gaussian-process": {
+   "bias_m": 0.1683614352229523,
+   "mae_m": 0.1683614352229523,
+   "mape_pct": 304.01946374318527,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 6,
+   "pearson_r2": 0.23672742662965043,
+   "r2_identity": -37.57435637483422,
+   "r2_identity_interval": [
+    -1596.0974265105208,
+    -18.557974757616925
+   ],
+   "r2_identity_point": -37.57435637483422,
+   "rmse_m": 0.17196997767257585,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mi3",
+     "error_m": 0.20372026358422632,
+     "error_pct": 226.35584842691813,
+     "measured_m": 0.09,
+     "predicted_m": 0.2937202635842263,
+     "site": "Miami"
+    },
+    {
+     "blast_id": "Mi5",
+     "error_m": 0.19563186954857129,
+     "error_pct": 195.6318695485713,
+     "measured_m": 0.1,
+     "predicted_m": 0.2956318695485713,
+     "site": "Miami"
+    },
+    {
+     "blast_id": "Mi6",
+     "error_m": 0.18273754518051946,
+     "error_pct": 913.6877259025972,
+     "measured_m": 0.02,
+     "predicted_m": 0.20273754518051945,
+     "site": "Miami"
+    }
+   ]
   },
   "group-discriminant": {
    "bias_m": null,
@@ -1235,6 +1686,19 @@
     }
    ]
   },
+  "pooled-rock-factor": {
+   "bias_m": null,
+   "mae_m": null,
+   "mape_pct": null,
+   "n_abstained": 6,
+   "n_extrapolated": 0,
+   "n_scored": 0,
+   "pearson_r2": null,
+   "r2_identity": null,
+   "rmse_m": null,
+   "scoreable": true,
+   "worst_rows": []
+  },
   "published-neural-net": {
    "bias_m": 0.30974131195909244,
    "mae_m": 0.30974131195909244,
@@ -1317,6 +1781,49 @@
      "error_pct": -7.102270535300575,
      "measured_m": 0.1,
      "predicted_m": 0.09289772946469943,
+     "site": "Miami"
+    }
+   ]
+  },
+  "quantile-boosting": {
+   "bias_m": 0.1974770126960459,
+   "mae_m": 0.1974770126960459,
+   "mape_pct": 386.2359597428984,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 6,
+   "pearson_r2": 0.03722146308223894,
+   "r2_identity": -50.93512468145067,
+   "r2_identity_interval": [
+    -2381.3670140857207,
+    -33.093431097503945
+   ],
+   "r2_identity_point": -50.93512468145067,
+   "rmse_m": 0.19954179743213077,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mi6",
+     "error_m": 0.2608311508860293,
+     "error_pct": 1304.1557544301465,
+     "measured_m": 0.02,
+     "predicted_m": 0.28083115088602933,
+     "site": "Miami"
+    },
+    {
+     "blast_id": "Mi4",
+     "error_m": 0.19260181989743008,
+     "error_pct": 240.7522748717876,
+     "measured_m": 0.08,
+     "predicted_m": 0.2726018198974301,
+     "site": "Miami"
+    },
+    {
+     "blast_id": "Mi3",
+     "error_m": 0.18710579396633356,
+     "error_pct": 207.89532662925953,
+     "measured_m": 0.09,
+     "predicted_m": 0.27710579396633356,
      "site": "Miami"
     }
    ]
@@ -1406,6 +1913,19 @@
      "site": "Miami"
     }
    ]
+  },
+  "site-centred-residual": {
+   "bias_m": null,
+   "mae_m": null,
+   "mape_pct": null,
+   "n_abstained": 6,
+   "n_extrapolated": 0,
+   "n_scored": 0,
+   "pearson_r2": null,
+   "r2_identity": null,
+   "rmse_m": null,
+   "scoreable": true,
+   "worst_rows": []
   },
   "stacking": {
    "bias_m": 0.29917989612114343,
@@ -1561,6 +2081,16 @@
    "spacing-wide": null,
    "stemming-long": null
   },
+  "gaussian-process": {
+   "base": 0.2483614352229523,
+   "blocky": 0.24723657842217608,
+   "burden-tight": 0.23723986784985704,
+   "burden-wide": 0.2559639791069723,
+   "powder-down": 0.26722053409130503,
+   "powder-up": 0.22968584028091718,
+   "spacing-wide": 0.2237147827973509,
+   "stemming-long": 0.24807237282685685
+  },
   "group-discriminant": {
    "base": null,
    "blocky": null,
@@ -1611,6 +2141,16 @@
    "spacing-wide": null,
    "stemming-long": null
   },
+  "pooled-rock-factor": {
+   "base": null,
+   "blocky": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null,
+   "stemming-long": null
+  },
   "published-neural-net": {
    "base": 0.38974131195909245,
    "blocky": 0.39261578090064186,
@@ -1631,6 +2171,16 @@
    "spacing-wide": 0.09530590468637924,
    "stemming-long": 0.08303928167357366
   },
+  "quantile-boosting": {
+   "base": 0.2774770126960459,
+   "blocky": 0.2774770126960459,
+   "burden-tight": 0.2774770126960459,
+   "burden-wide": 0.2774770126960459,
+   "powder-down": 0.27658852427637565,
+   "powder-up": 0.2733178858479193,
+   "spacing-wide": 0.3034743029637298,
+   "stemming-long": 0.2889589154162323
+  },
   "random-forest": {
    "base": 0.3325127401837929,
    "blocky": 0.3325127401837929,
@@ -1650,6 +2200,16 @@
    "powder-up": 0.158602136524436,
    "spacing-wide": 0.16668718024312165,
    "stemming-long": 0.15249513624582267
+  },
+  "site-centred-residual": {
+   "base": null,
+   "blocky": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null,
+   "stemming-long": null
   },
   "stacking": {
    "base": 0.37917989612114344,

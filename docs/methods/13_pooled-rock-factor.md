@@ -84,6 +84,7 @@ blasts alone, with no pooling and no line, and at $`k=0`$ it is the transfer arm
 ## 4. Measured on the shipped benchmark
 
 <!-- facts:pooled-fit -->
+Fitted on all 9 sites with resolvable geometry: 437 grid cells kept, posterior mean of the spread between sites 0.477 and of the scatter inside a site 0.307.
 <!-- /facts -->
 
 ### The verdict on its declared criterion
@@ -93,16 +94,35 @@ transfer arm's, or the coverage of its 90 percent intervals is below 0.80, or th
 transfer arm with none. Failing only the third is reported as partial.
 
 <!-- facts:verdict-pooled -->
+> The partially pooled rock factor is refuted by its declared criterion. At zero revealed blasts it scores 0.177 against a floor of 0.278, and its 90 percent intervals cover 0.912 of the held-out blasts (floor 0.80). At three revealed blasts the median site's absolute log error is 0.230 against 0.308 for the transfer arm with none, a gain of 0.078 (needed 0.05).
+
+| clause | value | floor | passes |
+|---|---|---|---|
+| score at zero revealed blasts | 0.177 | 0.278 | no |
+| coverage of the 90 percent intervals | 0.912 | 0.80 | yes |
+| gain of three revealed blasts, median site absolute log error | 0.078 | 0.05 | yes |
+
+The criterion, declared as data before the first scored run, has the SHA-256 digest `7985d3a9ff3a8ab737a8b40147613d0869db408641efef9f5c3465dd3e0d9310`.
 <!-- /facts -->
 
 ### The k-shot curve
 
 <!-- facts:k-shot -->
+Held out by site over the blasts with resolvable geometry. At k of 1 and more, the scores are medians over 100 seeded draws of which blasts of the held-out site are revealed; the comparator is the same equation with the rock factor back-solved from the revealed blasts alone (at k of 0, the transfer arm). A site with fewer than k plus one resolvable blasts is skipped for that k.
+
+| revealed blasts k | pooled score | back-solved score | pooled median site absolute log error | back-solved | pooled coverage | blasts scored | sites skipped |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.177 | 0.298 | 0.324 | 0.308 | 0.912 | 91 | none |
+| 1 | 0.471 | 0.385 | 0.276 | 0.277 | 0.902 | 82 | none |
+| 2 | 0.531 | 0.502 | 0.232 | 0.241 | 0.904 | 73 | none |
+| 3 | 0.575 | 0.567 | 0.230 | 0.235 | 0.906 | 64 | none |
+| 5 | 0.594 | 0.595 | 0.218 | 0.219 | 0.913 | 46 | none |
 <!-- /facts -->
 
 The 5th percentile of the pooled score over the draws, against the comparator's, at each k:
 
 <!-- facts:k-shot-tail -->
+k = 1: -0.243 against -1.160; k = 2: 0.058 against -0.177; k = 3: 0.303 against 0.181; k = 5: 0.358 against 0.280
 <!-- /facts -->
 
 Pooling mostly removes the bad draws: with one blast revealed, a factor back-solved from that blast alone sometimes lands far from the site's rock.
@@ -110,6 +130,12 @@ Pooling mostly removes the bad draws: with one blast revealed, a factor back-sol
 ### The prior sweep
 
 <!-- facts:prior-sweep -->
+| prior scale of the between-site spread | coverage | score at zero revealed blasts | median site error at k = 3 | posterior mean spread between sites | posterior mean scatter inside a site |
+|---|---|---|---|---|---|
+| 0.25 | 0.879 | 0.175 | 0.237 | 0.380 | 0.307 |
+| 0.5 | 0.901 | 0.176 | 0.239 | 0.443 | 0.307 |
+| 1.0 | 0.912 | 0.177 | 0.239 | 0.477 | 0.307 |
+| 2.0 | 0.934 | 0.177 | 0.239 | 0.491 | 0.307 |
 <!-- /facts -->
 
 ### The predictive check
@@ -117,16 +143,41 @@ Pooling mostly removes the bad draws: with one blast revealed, a factor back-sol
 Each site's observed mean rock signal against the predictive mixture fitted without it:
 
 <!-- facts:ppc -->
+| site | blasts | observed mean of the rock signal | predictive median without the site | 90 percent interval | probability integral value | inside |
+|---|---|---|---|---|---|---|
+| Akdaglar | 22 | 1.995 | 1.889 | 0.895 to 2.879 | 0.579 | yes |
+| Dongri-Buzurg | 9 | 2.428 | 1.454 | 0.590 to 2.310 | 0.965 | no |
+| Enusa | 12 | 2.145 | 2.055 | 0.977 to 3.141 | 0.562 | yes |
+| Mrica | 11 | 1.359 | 2.084 | 1.319 to 2.849 | 0.057 | yes |
+| Murgul | 7 | 2.080 | 2.050 | 1.014 to 3.091 | 0.521 | yes |
+| Ozmert | 7 | 1.746 | 1.925 | 0.909 to 2.936 | 0.372 | yes |
+| Reocin | 10 | 2.259 | 1.991 | 1.003 to 2.984 | 0.691 | yes |
+| Reocin-UG | 6 | 2.339 | 1.975 | 0.998 to 2.956 | 0.751 | yes |
+| Soma | 7 | 1.369 | 2.029 | 1.120 to 2.933 | 0.103 | yes |
 <!-- /facts -->
 
 ### Every protocol
 
 <!-- facts:arm-pooled-rock-factor -->
+Evidence for **Kuznetsov mean size, partially pooled rock factor** in the committed benchmark (variance explained about the identity line):
+
+- random 80/20, 100 draws: median 0.622, 5th to 95th percentile 0.26 to 0.83;
+- deduplicated, 100 draws: median 0.652;
+- held out by site, every blast: 0.177 (site-resampled 95 percent interval -1.18 to 0.56, 6 blasts abstained);
+- held out by site, the 91 blasts with geometry: 0.177 (-1.23 to 0.55);
+- error by held-out campaign: lowest at Murgul (0.037 m RMSE), highest at Dongri-Buzurg (0.314 m).
 <!-- /facts -->
 
 ### With the twin of the held-out site removed
 
 <!-- facts:twin -->
+The two parts of one mine are Reocin with Reocin-UG. Held out by site, each is scored again with the other part removed from training:
+
+| arm | every blast, plain | every blast, twin removed | with geometry, plain | with geometry, twin removed |
+|---|---|---|---|---|
+| Kuznetsov mean size, transferred rock factor | 0.298 | 0.284 | 0.298 | 0.284 |
+| Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.100 | 0.177 | 0.100 |
+| pooled rock factor with a site-centred residual | 0.200 | 0.129 | 0.200 | 0.129 |
 <!-- /facts -->
 
 ## 5. Where it breaks

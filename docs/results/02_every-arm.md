@@ -2,7 +2,7 @@
 
 # Every arm, every protocol
 
-Benchmark baked with engine `blastfrag` 0.04.000 and application 0.10.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.05.000 and application 0.10.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 Variance explained about the identity line. Random protocols: the median of the draws and their 5th to 95th percentiles. Held out by site: the pooled score over the ten folds with its site-resampled 95 percent interval, on every blast and on the blasts with resolvable geometry.
 
@@ -22,6 +22,10 @@ Variance explained about the identity line. Random protocols: the median of the 
 | random forest | training rows | 0.749 (0.55 to 0.90) | 0.753 | -0.231 | -2.78 to 0.38 | -0.233 | -2.88 to 0.40 | 0.208 |
 | gradient boosting | training rows | 0.704 (0.48 to 0.85) | 0.702 | -0.034 | -2.23 to 0.42 | 0.034 | -1.78 to 0.53 | 0.191 |
 | stacking ensemble | training rows | 0.703 (0.47 to 0.85) | 0.699 | -0.035 | -2.25 to 0.42 | 0.034 | -1.81 to 0.54 | 0.191 |
+| Kuznetsov mean size, partially pooled rock factor | training rows | 0.622 (0.26 to 0.83) | 0.652 | 0.177 (6 abst.) | -1.18 to 0.56 | 0.177 | -1.23 to 0.55 | 0.167 |
+| pooled rock factor with a site-centred residual | training rows | 0.648 (0.26 to 0.85) | 0.673 | 0.200 (6 abst.) | -1.14 to 0.58 | 0.200 | -1.19 to 0.57 | 0.165 |
+| Gaussian process | training rows | 0.626 (0.19 to 0.84) | 0.691 | -0.026 | -0.87 to 0.17 | -0.075 | -1.01 to 0.14 | 0.190 |
+| quantile boosting | training rows | 0.728 (0.51 to 0.87) | 0.729 | 0.049 | -1.45 to 0.49 | 0.028 | -1.43 to 0.51 | 0.183 |
 
 ## On the rows every arm answers
 
@@ -42,3 +46,7 @@ Each score above drops its own arm's abstentions, so arms in one table are score
 | random forest | 0.741 | -0.167 | -2.92 to 0.46 |
 | gradient boosting | 0.693 | 0.212 | -0.65 to 0.48 |
 | stacking ensemble | 0.691 | 0.215 | -0.66 to 0.49 |
+| Kuznetsov mean size, partially pooled rock factor | 0.616 | 0.158 | -1.35 to 0.52 |
+| pooled rock factor with a site-centred residual | 0.636 | 0.177 | -1.29 to 0.54 |
+| Gaussian process | 0.581 | -0.019 | -0.95 to 0.18 |
+| quantile boosting | 0.698 | -0.006 | -1.82 to 0.48 |

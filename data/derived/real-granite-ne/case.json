@@ -163,26 +163,30 @@
  },
  "controls": {
   "extrapolation_control": {
-   "n_predictions": 40,
+   "n_predictions": 60,
    "n_unstamped": 0,
    "passed": true,
    "unstamped": []
   }
  },
- "digest": "5869a79dc6585d9b190d87727d3e1abb79faf3a6be3e9d09cf3f080488cc946e",
+ "digest": "4dc8ad74afd1690938be800ebb692ca78e9dc2dda5296e86ba963ebe2487091b",
  "distributions": {},
  "geometry_report": {},
  "live_models": {
   "arms": [
+   "gaussian-process",
    "kuznetsov-transfer",
+   "pooled-rock-factor",
    "published-neural-net",
+   "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "3bcc13b6ffe49dd6fd68d1a69ac7daf9e44277bbf4b28fcaeb02c564da5e8265",
+  "digest": "2e52f4fa4f39114af894b01675a9be888f9fc6c6ab1e659698c51aea9fbe01ba",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -194,6 +198,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -206,6 +211,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -218,6 +224,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -230,6 +237,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -242,6 +250,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -250,12 +259,80 @@
     "x50_m": null
    }
   },
+  "gaussian-process": {
+   "NE1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.082971,
+     0.257431
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.146149
+   },
+   "NE2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.08378,
+     0.287629
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.155233
+   },
+   "NE3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.093586,
+     0.431049
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.200848
+   },
+   "NE4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.09889,
+     0.370318
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.191366
+   },
+   "NE5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.090417,
+     0.353302
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.17873
+   }
+  },
   "group-discriminant": {
    "NE1": {
     "abstained": true,
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -268,6 +345,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -280,6 +358,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -292,6 +371,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -304,6 +384,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "this arm assigns a rock-stiffness group rather than a fragment size",
@@ -318,6 +399,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -330,6 +412,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -342,6 +425,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -354,6 +438,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -366,6 +451,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -380,6 +466,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -392,6 +479,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -404,6 +492,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -416,6 +505,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -428,6 +518,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -442,6 +533,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -454,6 +546,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -466,6 +559,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -478,6 +572,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -490,6 +585,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -504,6 +600,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.160245
@@ -513,6 +610,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.158557
@@ -522,6 +620,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.166349
@@ -531,6 +630,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.17217
@@ -540,9 +640,77 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.163242
+   }
+  },
+  "pooled-rock-factor": {
+   "NE1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.080242,
+     0.872645
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.265619
+   },
+   "NE2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.079397,
+     0.863457
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.262822
+   },
+   "NE3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.083298,
+     0.905888
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.275737
+   },
+   "NE4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.086213,
+     0.937589
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.285387
+   },
+   "NE5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.081742,
+     0.888966
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.270587
    }
   },
   "published-neural-net": {
@@ -551,6 +719,7 @@
     "cv": 1.0349654854725348,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.338342
@@ -560,6 +729,7 @@
     "cv": 0.8708709606496317,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.336537
@@ -569,6 +739,7 @@
     "cv": 0.8337923349468509,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.389835
@@ -578,6 +749,7 @@
     "cv": 0.7574107454945036,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.372989
@@ -587,6 +759,7 @@
     "cv": 0.7414951494072286,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": 8,
     "reason": null,
     "x50_m": 0.373326
@@ -598,6 +771,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.5761
@@ -607,6 +781,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.592223
@@ -616,6 +791,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.630841
@@ -625,6 +801,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.618173
@@ -634,9 +811,77 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.612224
+   }
+  },
+  "quantile-boosting": {
+   "NE1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.131218,
+     0.500949
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.276638
+   },
+   "NE2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.131218,
+     0.500949
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.303824
+   },
+   "NE3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.131218,
+     0.500949
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.297345
+   },
+   "NE4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.131218,
+     0.500949
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.299167
+   },
+   "NE5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": 2,
+    "interval_90_m": [
+     0.131218,
+     0.500949
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.299167
    }
   },
   "random-forest": {
@@ -645,6 +890,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.312092
@@ -654,6 +900,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.312136
@@ -663,6 +910,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.300031
@@ -672,6 +920,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.300031
@@ -681,6 +930,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.299504
@@ -692,6 +942,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.589598
@@ -701,6 +952,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.607508
@@ -710,6 +962,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.648409
@@ -719,6 +972,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.633526
@@ -728,9 +982,77 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.628568
+   }
+  },
+  "site-centred-residual": {
+   "NE1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.080605,
+     0.8766
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.266823
+   },
+   "NE2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.079757,
+     0.86737
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.264013
+   },
+   "NE3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.084679,
+     0.920904
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.280308
+   },
+   "NE4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.086604,
+     0.941839
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.28668
+   },
+   "NE5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": [
+     0.082113,
+     0.892995
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.271813
    }
   },
   "stacking": {
@@ -739,6 +1061,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.39937
@@ -748,6 +1071,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.368464
@@ -757,6 +1081,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.36695
@@ -766,6 +1091,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.368723
@@ -775,6 +1101,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.368734
@@ -786,6 +1113,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.055262
@@ -795,6 +1123,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.04161
@@ -804,6 +1133,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.122953
@@ -813,6 +1143,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.126164
@@ -822,6 +1153,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.081541
@@ -833,6 +1165,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -845,6 +1178,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -857,6 +1191,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -869,6 +1204,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -881,6 +1217,7 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": {
      "en": "no rock factor is available for Granite-NE",
@@ -895,6 +1232,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.39751
@@ -904,6 +1242,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.367259
@@ -913,6 +1252,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.365524
@@ -922,6 +1262,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.367259
@@ -931,6 +1272,7 @@
     "cv": null,
     "extrapolated": true,
     "group": 2,
+    "interval_90_m": null,
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.367259
@@ -942,7 +1284,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.04.000"
+   "version": "0.05.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
@@ -963,6 +1305,49 @@
    "rmse_m": null,
    "scoreable": true,
    "worst_rows": []
+  },
+  "gaussian-process": {
+   "bias_m": -0.0021548251692768915,
+   "mae_m": 0.004285563369536854,
+   "mape_pct": 2.3513864437480705,
+   "n_abstained": 0,
+   "n_extrapolated": 5,
+   "n_scored": 5,
+   "pearson_r2": 0.9408638968459813,
+   "r2_identity": 0.9266306351486808,
+   "r2_identity_interval": [
+    0.41220714856897983,
+    0.9859746358568717
+   ],
+   "r2_identity_point": 0.9266306351486808,
+   "rmse_m": 0.005508318982144886,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "NE4",
+     "error_m": -0.008334454631481664,
+     "error_pct": -4.173487547061424,
+     "measured_m": 0.1997,
+     "predicted_m": 0.19136554536851832,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE2",
+     "error_m": -0.0077665167155527015,
+     "error_pct": -4.764734181320676,
+     "measured_m": 0.163,
+     "predicted_m": 0.1552334832844473,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE3",
+     "error_m": 0.0046484510212791985,
+     "error_pct": 2.3692410913757382,
+     "measured_m": 0.1962,
+     "predicted_m": 0.2008484510212792,
+     "site": "Granite-NE"
+    }
+   ]
   },
   "group-discriminant": {
    "bias_m": null,
@@ -1102,6 +1487,49 @@
     }
    ]
   },
+  "pooled-rock-factor": {
+   "bias_m": 0.09541041553980131,
+   "mae_m": 0.09541041553980131,
+   "mape_pct": 55.72444640249487,
+   "n_abstained": 0,
+   "n_extrapolated": 5,
+   "n_scored": 5,
+   "pearson_r2": 0.7451262998756443,
+   "r2_identity": -21.487968160787347,
+   "r2_identity_interval": [
+    -122.23338765650901,
+    -15.391849573594932
+   ],
+   "r2_identity_point": -21.487968160787347,
+   "rmse_m": 0.09643547213465437,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "NE1",
+     "error_m": 0.12001890234175117,
+     "error_pct": 82.43056479515876,
+     "measured_m": 0.1456,
+     "predicted_m": 0.2656189023417512,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE2",
+     "error_m": 0.09982217538301894,
+     "error_pct": 61.24059839449014,
+     "measured_m": 0.163,
+     "predicted_m": 0.26282217538301894,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE5",
+     "error_m": 0.0919868084704932,
+     "error_pct": 51.50437204394916,
+     "measured_m": 0.1786,
+     "predicted_m": 0.2705868084704932,
+     "site": "Granite-NE"
+    }
+   ]
+  },
   "published-neural-net": {
    "bias_m": 0.1855859600797215,
    "mae_m": 0.1855859600797215,
@@ -1188,6 +1616,49 @@
     }
    ]
   },
+  "quantile-boosting": {
+   "bias_m": 0.11860812804448655,
+   "mae_m": 0.11860812804448655,
+   "mape_pct": 69.05208289377882,
+   "n_abstained": 0,
+   "n_extrapolated": 5,
+   "n_scored": 5,
+   "pearson_r2": 0.3823206930919226,
+   "r2_identity": -33.657690213576004,
+   "r2_identity_interval": [
+    -194.29246500224852,
+    -19.300811812228762
+   ],
+   "r2_identity_point": -33.657690213576004,
+   "rmse_m": 0.11971856703948396,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "NE2",
+     "error_m": 0.14082424106387306,
+     "error_pct": 86.39523991648653,
+     "measured_m": 0.163,
+     "predicted_m": 0.30382424106387307,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE1",
+     "error_m": 0.13103764725845618,
+     "error_pct": 89.99838410608254,
+     "measured_m": 0.1456,
+     "predicted_m": 0.2766376472584562,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE5",
+     "error_m": 0.1205669488500685,
+     "error_pct": 67.50669028559267,
+     "measured_m": 0.1786,
+     "predicted_m": 0.2991669488500685,
+     "site": "Granite-NE"
+    }
+   ]
+  },
   "random-forest": {
    "bias_m": 0.12813877192982465,
    "mae_m": 0.12813877192982465,
@@ -1270,6 +1741,49 @@
      "error_pct": 272.7044352089711,
      "measured_m": 0.163,
      "predicted_m": 0.607508229390623,
+     "site": "Granite-NE"
+    }
+   ]
+  },
+  "site-centred-residual": {
+   "bias_m": 0.09730745849486888,
+   "mae_m": 0.09730745849486888,
+   "mape_pct": 56.76872206591513,
+   "n_abstained": 0,
+   "n_extrapolated": 5,
+   "n_scored": 5,
+   "pearson_r2": 0.8051749089435921,
+   "r2_identity": -22.323676882511624,
+   "r2_identity_interval": [
+    -131.77936935064972,
+    -15.821488342901695
+   ],
+   "r2_identity_point": -22.323676882511624,
+   "rmse_m": 0.09821101746028496,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "NE1",
+     "error_m": 0.12122268402663677,
+     "error_pct": 83.25733793038239,
+     "measured_m": 0.1456,
+     "predicted_m": 0.2668226840266368,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE2",
+     "error_m": 0.10101328233481563,
+     "error_pct": 61.97133885571511,
+     "measured_m": 0.163,
+     "predicted_m": 0.26401328233481564,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE5",
+     "error_m": 0.09321310464646845,
+     "error_pct": 52.190988043935306,
+     "measured_m": 0.1786,
+     "predicted_m": 0.27181310464646846,
      "site": "Granite-NE"
     }
    ]
@@ -1428,6 +1942,16 @@
    "spacing-wide": null,
    "stemming-long": null
   },
+  "gaussian-process": {
+   "base": 0.1744651748307231,
+   "blocky": 0.20035207373345956,
+   "burden-tight": 0.1990206889659354,
+   "burden-wide": 0.16966025142996807,
+   "powder-down": 0.21972602923052137,
+   "powder-up": 0.14401493238960575,
+   "spacing-wide": 0.2355524477693518,
+   "stemming-long": 0.19207058624934548
+  },
   "group-discriminant": {
    "base": null,
    "blocky": null,
@@ -1478,6 +2002,16 @@
    "spacing-wide": 0.1691759933676969,
    "stemming-long": 0.1641125754168597
   },
+  "pooled-rock-factor": {
+   "base": 0.27203041553980134,
+   "blocky": 0.27203041553980134,
+   "burden-tight": 0.25079965098050566,
+   "burden-wide": 0.29172012105024664,
+   "powder-down": 0.3263963785070171,
+   "powder-up": 0.2303845450323409,
+   "spacing-wide": 0.28042345724132367,
+   "stemming-long": 0.27203041553980134
+  },
   "published-neural-net": {
    "base": 0.3622059600797215,
    "blocky": 0.28299849586376336,
@@ -1498,6 +2032,16 @@
    "spacing-wide": 0.6694558157729732,
    "stemming-long": 0.5924092974666733
   },
+  "quantile-boosting": {
+   "base": 0.29522812804448656,
+   "blocky": 0.29946586049777263,
+   "burden-tight": 0.29540671331663587,
+   "burden-wide": 0.2909902538809814,
+   "powder-down": 0.3017751945654811,
+   "powder-up": 0.28320797175982815,
+   "spacing-wide": 0.2973448541999665,
+   "stemming-long": 0.331039138213968
+  },
   "random-forest": {
    "base": 0.3047587719298247,
    "blocky": 0.3047587719298247,
@@ -1517,6 +2061,16 @@
    "powder-up": 0.6064724554094321,
    "spacing-wide": 0.6903010554729282,
    "stemming-long": 0.6087916907121557
+  },
+  "site-centred-residual": {
+   "base": 0.2739274584948689,
+   "blocky": 0.2739274584948689,
+   "burden-tight": 0.2525486381666696,
+   "burden-wide": 0.2937544729788414,
+   "powder-down": 0.32867255026956654,
+   "powder-up": 0.23199116456142113,
+   "spacing-wide": 0.2823790302714193,
+   "stemming-long": 0.2739274584948689
   },
   "stacking": {
    "base": 0.374447909485923,
