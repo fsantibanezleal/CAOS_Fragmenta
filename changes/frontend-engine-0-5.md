@@ -1,0 +1,6 @@
+- Methodology: six topics, with the Gaussian process, quantile gradient boosting, the partially pooled rock factor and the site-centred residual learner each by name, with equations, algorithms, references and views run by the browser engine on the committed models.
+- Experiments: the k-shot curve of the pooled rock factor in "A site it has not seen" (score band per k and the model's own error curve, with the sites absent at a k named), a new "Intervals" topic (coverage, width, prior sweep, posterior predictive check) and the pooled site factors with their intervals in "By site".
+- Benchmark: the verdicts of the two proposed methods against their declared criteria, a 90 percent coverage column on the four arms, and live re-scoring of the four new kinds in the browser at a relative 1e-12 for points and intervals.
+- Workbench: the four arms answer on a changed design with their 90 percent band; the factor arms map the factor and its interval through the Kuznetsov size, and the residual learner and the two geometry methods say why they abstain.
+- Introduction and story read the measured result of the four methods from the artifacts; the verdict sentence follows `depends_on_support` instead of a fixed claim.
+- Tests: the consumer parity test names the engine 0.5.0 maps, and every new view is tested on a committed value and on a planted wrong one.
