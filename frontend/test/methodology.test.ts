@@ -115,19 +115,27 @@ const figures = (html: string) =>
 const honest = (html: string) => count(html, /data-callout="honest"/g);
 const strong = (html: string) => count(html, /data-callout="strong"/g);
 
-const EXPECTED: [string, 'classical' | 'learned'][] = [
-  ['mean-size', 'classical'],
-  ['rock-factor', 'classical'],
-  ['distributions', 'classical'],
-  ['router', 'classical'],
-  ['network', 'learned'],
-  ['ensembles', 'learned'],
+// [topic, kind, its method sections]: the learned topic holds the network, the kernels and ensembles, the Gaussian process and the
+// quantile boosting; the pooling topic the pooled rock factor and the site-centred residual (one `method` section each).
+const EXPECTED: [string, 'classical' | 'learned', number][] = [
+  ['mean-size', 'classical', 1],
+  ['rock-factor', 'classical', 1],
+  ['distributions', 'classical', 1],
+  ['router', 'classical', 1],
+  ['learned', 'learned', 4],
+  ['pooling', 'learned', 2],
 ];
+
+/** The html of each `method` section of a topic, split at the section tags. */
+function methodSections(html: string): string[] {
+  const starts = [...html.matchAll(/<section\b[^>]*data-area="method"[^>]*>/g)].map((m) => m.index as number);
+  return starts.map((at, i) => html.slice(at, starts[i + 1] ?? html.length));
+}
 
 test('the page has the six method topics of the mapping, two of them learned, at most six peers', () => {
   assert.deepEqual(
     TOPICS.map((t) => [t.id, t.kind]),
-    EXPECTED,
+    EXPECTED.map(([id, kind]) => [id, kind]),
   );
   assert.ok(TOPICS.length >= 6 && TOPICS.length <= 6, 'six peers, no more (ADR-0071 rule 5)');
   assert.ok(TOPICS.filter((t) => t.kind === 'learned').length >= 2);
@@ -136,30 +144,35 @@ test('the page has the six method topics of the mapping, two of them learned, at
 });
 
 for (const lang of ['en', 'es'] as const) {
-  test(`every topic is one method section of its kind at the ADR-0017 floors, in ${lang}`, () => {
-    for (const [id, kind] of EXPECTED) {
+  test(`every method section of every topic is of its kind at the ADR-0017 floors, in ${lang}`, () => {
+    for (const [id, kind, n] of EXPECTED) {
       const { html, errors } = topicHtml(id, lang);
       const sections = [...html.matchAll(/<section\b[^>]*data-area="method"[^>]*>/g)];
-      assert.equal(sections.length, 1, `${id}: exactly one method section`);
-      assert.match(sections[0][0], new RegExp(`data-method-kind="${kind}"`), `${id}: kind`);
-      assert.equal(count(html, /data-doc-section/g), 1, `${id}: one DocSection`);
-      assert.ok(dense(html).length >= 4, `${id} (${lang}): ${dense(html).length} dense paragraphs, the floor is 4`);
-      assert.ok(captionedEquations(html) >= 2, `${id} (${lang}): ${captionedEquations(html)} captioned equations, the floor is 2`);
-      assert.equal(equations(html), captionedEquations(html), `${id}: every equation has a caption`);
-      assert.ok(figures(html) >= 1, `${id} (${lang}): a captioned figure`);
-      assert.equal(honest(html), 1, `${id} (${lang}): exactly one honest callout`);
-      assert.equal(strong(html), 0, `${id}: no strong callout`);
-      assert.match(sections[0][0], /data-refs="[1-9]\d*"/, `${id}: at least one reference declared`);
+      assert.equal(sections.length, n, `${id}: ${n} method sections`);
+      assert.equal(count(html, /data-doc-section/g), n, `${id}: ${n} DocSections`);
+      for (const [i, one] of methodSections(html).entries()) {
+        const where = `${id}[${i}] (${lang})`;
+        assert.match(sections[i][0], new RegExp(`data-method-kind="${kind}"`), `${where}: kind`);
+        assert.ok(dense(one).length >= 4, `${where}: ${dense(one).length} dense paragraphs, the floor is 4`);
+        assert.ok(captionedEquations(one) >= 2, `${where}: ${captionedEquations(one)} captioned equations, the floor is 2`);
+        assert.equal(equations(one), captionedEquations(one), `${where}: every equation has a caption`);
+        assert.ok(figures(one) >= 1, `${where}: a captioned figure`);
+        assert.equal(honest(one), 1, `${where}: exactly one honest callout`);
+        assert.equal(strong(one), 0, `${where}: no strong callout`);
+        assert.match(sections[i][0], /data-refs="[1-9]\d*"/, `${where}: at least one reference declared`);
+      }
       assert.deepEqual(errors, [], `${id} (${lang}): the shell reported ${errors.join(' | ')}`);
     }
   });
 
   test(`a topic still renders every area when no document has loaded, in ${lang}`, () => {
-    for (const [id] of EXPECTED) {
+    for (const [id, , n] of EXPECTED) {
       const { html, errors } = topicHtml(id, lang, EMPTY);
-      assert.equal(count(html, /data-area="method"/g), 1, id);
-      assert.ok(dense(html).length >= 4, `${id}: dense paragraphs without data`);
-      assert.equal(honest(html), 1, id);
+      assert.equal(count(html, /data-area="method"/g), n, id);
+      for (const one of methodSections(html)) {
+        assert.ok(dense(one).length >= 4, `${id}: dense paragraphs without data`);
+        assert.equal(honest(one), 1, id);
+      }
       assert.deepEqual(errors, [], `${id}: ${errors.join(' | ')}`);
     }
   });
@@ -184,8 +197,8 @@ test('the Spanish paragraphs are Spanish: none equals an English one, few Englis
 test('the numbers read from the committed documents are on the page, formatted for the language', () => {
   const trees = String(corpus.arms['random-forest'].kind === 'forest' ? corpus.arms['random-forest'].trees.length : -1);
   const boosting = String(corpus.arms.xgboost.kind === 'xgboost' ? corpus.arms.xgboost.trees.length : -1);
-  const ens = topicHtml('ensembles', 'en').html;
-  const ensEs = topicHtml('ensembles', 'es').html;
+  const ens = topicHtml('learned', 'en').html;
+  const ensEs = topicHtml('learned', 'es').html;
   assert.ok(textOf(ens).includes(`${trees} trees`), 'the forest size is the exported one');
   assert.ok(textOf(ens).includes(`${boosting} trees`), 'the boosting size is the exported one');
   assert.ok(textOf(ensEs).includes(`${trees} árboles`), 'the forest size, in Spanish');
@@ -193,7 +206,7 @@ test('the numbers read from the committed documents are on the page, formatted f
   assert.equal(net.kind, 'network');
   if (net.kind === 'network') {
     const hidden = net.groups['1'].n_hidden;
-    assert.ok(textOf(topicHtml('network', 'en').html).includes(`${9 * hidden + 1} free parameters`), 'free parameters from the exported width');
+    assert.ok(textOf(topicHtml('learned', 'en').html).includes(`${9 * hidden + 1} free parameters`), 'free parameters from the exported width');
   }
   const transfer = corpus.arms['kuznetsov-transfer'];
   assert.equal(transfer.kind, 'kuznetsov-transfer');
@@ -207,31 +220,38 @@ test('the numbers read from the committed documents are on the page, formatted f
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {
   const defined = new Set(CITATIONS.map((c) => c.id));
   for (const t of TOPICS) {
-    const ids = SECTION_REFS[t.refsKey];
-    assert.ok(ids && ids.length >= 1, `${t.id}: references`);
-    assert.ok(t.refsKey.startsWith('m-'), `${t.id}: the key keeps the page's prefix`);
-    for (const id of ids) assert.ok(defined.has(id), `${t.id}: ${id} is not defined`);
-    assert.equal(new Set(ids).size, ids.length, `${t.id}: a duplicate reference`);
+    assert.ok(t.refsKeys.length >= 1, `${t.id}: references`);
+    for (const key of t.refsKeys) {
+      const ids = SECTION_REFS[key];
+      assert.ok(ids && ids.length >= 1, `${t.id}/${key}: references`);
+      assert.ok(key.startsWith('m-'), `${t.id}: the key keeps the page's prefix`);
+      for (const id of ids) assert.ok(defined.has(id), `${t.id}/${key}: ${id} is not defined`);
+      assert.equal(new Set(ids).size, ids.length, `${t.id}/${key}: a duplicate reference`);
+    }
   }
   assert.equal(SECTION_REFS['m-protocols'], undefined, 'the protocols moved to Experiments');
 });
 
 test('every inline Cite in a topic file is among that topic\'s references', () => {
   const dir = join(FRONTEND, 'src', 'pages', 'methodology');
-  const FILES: Record<string, string> = {
-    'mean-size': 'MeanSize.tsx',
-    'rock-factor': 'RockFactor.tsx',
-    distributions: 'Distributions.tsx',
-    router: 'Router.tsx',
-    network: 'Network.tsx',
-    ensembles: 'Ensembles.tsx',
+  // One file per method section, each listing its own references (the order of `refsKeys`).
+  const FILES: Record<string, string[]> = {
+    'mean-size': ['MeanSize.tsx'],
+    'rock-factor': ['RockFactor.tsx'],
+    distributions: ['Distributions.tsx'],
+    router: ['Router.tsx'],
+    learned: ['Network.tsx', 'Ensembles.tsx', 'GaussianProcess.tsx', 'QuantileBoosting.tsx'],
+    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx'],
   };
-  assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 6, 'one file per topic');
+  assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {
-    const source = readFileSync(join(dir, FILES[t.id]), 'utf8');
-    const cited = new Set([...source.matchAll(/<Cite id="([^"]+)"/g)].map((m) => m[1]));
-    assert.ok(cited.size >= 1, `${t.id}: cites inline`);
-    for (const id of cited) assert.ok(SECTION_REFS[t.refsKey].includes(id), `${t.id} cites ${id} without listing it`);
+    assert.equal(FILES[t.id].length, t.refsKeys.length, `${t.id}: one reference list per section file`);
+    FILES[t.id].forEach((file, i) => {
+      const source = readFileSync(join(dir, file), 'utf8');
+      const cited = new Set([...source.matchAll(/<Cite id="([^"]+)"/g)].map((m) => m[1]));
+      assert.ok(cited.size >= 1 || file === 'GaussianProcess.tsx', `${t.id}/${file}: cites inline`);
+      for (const id of cited) assert.ok(SECTION_REFS[t.refsKeys[i]].includes(id), `${t.id}/${file} cites ${id} without listing it`);
+    });
   }
 });
 

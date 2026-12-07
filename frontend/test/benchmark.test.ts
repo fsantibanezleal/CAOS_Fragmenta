@@ -272,8 +272,8 @@ test('the verdicts of the two methods are on the verdict topic, in the artifactâ
     const text = textOf(topicHtml('verdict', lang).html);
     for (const id of ['pooled-rock-factor', 'site-centred-residual'] as const) {
       const verdict = pm[id];
-      assert.ok(verdict && verdict.verdict !== 'not evaluated');
-      if (verdict && verdict.verdict !== 'not evaluated') assert.ok(text.includes(verdict.statement[lang].slice(0, 60)), `${id} (${lang}): the artifact's statement`);
+      assert.ok(verdict && 'statement' in verdict);
+      if (verdict && 'statement' in verdict) assert.ok(text.includes(verdict.statement[lang].slice(0, 60)), `${id} (${lang}): the artifact's statement`);
     }
     const pooled = pm['pooled-rock-factor'];
     if (pooled && pooled.verdict !== 'not evaluated') {
