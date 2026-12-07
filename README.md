@@ -228,6 +228,20 @@ a measured one.
 architecture, frameworks (each with installation, usage and applying pages, and runnable examples),
 cases and guides.
 
+## Manuscripts
+
+Both are written in LaTeX in [manuscripts/](manuscripts/), their tables and figures generated from the committed
+artifacts by the scripts beside them, and published on Zenodo under CC BY 4.0:
+
+- Technical report, *Closed-form and learned predictors of mean fragment size in bench blasts, compared under random
+  and whole-site validation on 97 published blasts*: concept DOI
+  [10.5281/zenodo.24945934](https://doi.org/10.5281/zenodo.24945934) (always the latest version; v0.11.000 is
+  [10.5281/zenodo.24945935](https://doi.org/10.5281/zenodo.24945935)).
+- *Partial pooling of the rock factor and a site-centred residual learner for blast fragmentation at an unseen mine:
+  nominal interval coverage over blasts, uneven across sites, a k-shot curve and two refuted transfer hypotheses*:
+  concept DOI [10.5281/zenodo.24945943](https://doi.org/10.5281/zenodo.24945943) (v0.01 is
+  [10.5281/zenodo.24945944](https://doi.org/10.5281/zenodo.24945944)).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE). The engine, blastfrag, is MIT as well.

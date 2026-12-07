@@ -82,16 +82,18 @@
   "manuscripts": [
     {
       "kind": "technical-report",
-      "concept_doi": "",
+      "concept_doi": "10.5281/zenodo.24945934",
       "title": "Closed-form and learned predictors of mean fragment size in bench blasts, compared under random and whole-site validation on 97 published blasts",
-      "version": "0.10.001",
-      "covers": []
+      "version": "0.11.000",
+      "covers": [
+        "NC-1"
+      ]
     },
     {
       "kind": "manuscript",
-      "concept_doi": "",
+      "concept_doi": "10.5281/zenodo.24945943",
       "title": "Partial pooling of the rock factor and a site-centred residual learner for blast fragmentation at an unseen mine: nominal interval coverage over blasts, uneven across sites, a k-shot curve and two refuted transfer hypotheses",
-      "version": "0.01.000",
+      "version": "0.01",
       "covers": [
         "BS-1",
         "BS-2",
