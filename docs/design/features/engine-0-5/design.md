@@ -1,6 +1,6 @@
 # Design: the product on blastfrag 0.5.0
 
-- **Pins.** `requirements-precompute.txt` and `notebooks/requirements.txt` move to `blastfrag==0.5.0`; the technology table of the SDD
+- **Pins.** `requirements-precompute.txt` and `notebooks/requirements.txt` move to `blastfrag==0.5.1`; the technology table of the SDD
   follows (`scripts/check_tech_matrix.py`). The bake is unchanged in shape: `data-pipeline/run.py` pins BLAS to one thread, bakes the cases, the
   models files and the benchmark.
 - **Arms.** `stages/train.py` builds the four added arms under their engine names (`pooled-rock-factor`, `site-centred-residual`, `gaussian-process`,

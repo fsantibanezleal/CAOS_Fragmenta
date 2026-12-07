@@ -84,7 +84,7 @@ def edit(repo: Path, rel: str, old: str, new: str, *, count: int = 1) -> None:
 
 
 def _pin(repo: Path) -> None:
-    edit(repo, "requirements-precompute.txt", "blastfrag==0.5.0", "blastfrag==0.4.0")
+    edit(repo, "requirements-precompute.txt", "blastfrag==0.5.1", "blastfrag==0.4.0")
 
 
 def _benchmark(repo: Path) -> None:

@@ -6,7 +6,7 @@ its SDD; this is what the product bakes, ships and checks of them. EARS.
 
 | ID | Requirement | Gate |
 |---|---|---|
-| EF-001 | THE precompute and notebook requirements SHALL pin `blastfrag==0.5.0`, and EVERY artifact SHALL carry the engine's version and the engine's benchmark schema. | `tests/test_engine_0_5.py::test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements` `tests/test_engine_0_5.py::test_every_artifact_carries_the_new_engine_stamp` |
+| EF-001 | THE precompute and notebook requirements SHALL pin `blastfrag==0.5.1`, and EVERY artifact SHALL carry the engine's version and the engine's benchmark schema. | `tests/test_engine_0_5.py::test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements` `tests/test_engine_0_5.py::test_every_artifact_carries_the_new_engine_stamp` |
 | EF-002 | THE benchmark SHALL carry the pooled rock factor, the site-centred residual, the Gaussian process and quantile boosting in EVERY protocol, with their provenance. | `tests/test_engine_0_5.py::test_the_four_arms_are_in_every_protocol_of_the_benchmark` |
 | EF-003 | WHERE an arm returns a 90 percent interval, THE benchmark SHALL carry the interval of EVERY blast it answers, and its coverage and distribution scores on both row sets. | `tests/test_engine_0_5.py::test_the_arms_that_return_an_interval_carry_it_and_its_distribution_scores` |
 | EF-004 | EVERY case artifact SHALL carry the prediction of the four arms, and WHERE an arm answers a blast its interval SHALL be a pair of sizes that holds the point. | `tests/test_engine_0_5.py::test_every_case_predicts_with_the_four_arms_and_the_interval_arms_carry_theirs` |

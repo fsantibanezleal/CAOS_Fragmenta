@@ -650,20 +650,6 @@ def test_every_case_points_at_the_model_file_of_its_own_training_scope(artifacts
         assert live["digest"] == model_files[live["scope"]]["digest"]
 
 
-def _float32_median(document: dict, x: list) -> float:
-    """The portable median model on inputs rounded to float32, as scikit-learn's trees compare them."""
-    import math
-
-    import numpy as np
-    from blastfrag import export as portable  # the engine's own walker of the trees
-
-    mean, sd = document["standardise"]["mean"], document["standardise"]["sd"]
-    z = [float(np.float32((v - m) / (s if s > 0 else 1.0))) for v, m, s in zip(x, mean, sd)]
-    median = document["models"]["0.5"]
-    steps = sum(portable._walk_gbr(tree, z) for tree in median["trees"])
-    return math.exp(median["init"] + median["learning_rate"] * steps)
-
-
 def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_files):
     """The fixtures are the ORIGINAL fitted models' predictions; the reference reader must match them.
 
@@ -683,16 +669,9 @@ def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_
                     continue
                 exact = {"forest", "xgboost", "stacking", "power-law"}
                 tolerance = 0.0 if document["kind"] in exact else 1e-12
-                if abs(got - value) <= tolerance * abs(value):
-                    continue
-                # Engine 0.5.0 finding: the portable reader of quantile boosting compares float64 inputs,
-                # while scikit-learn's trees compare float32 ones, so a blast within float32 rounding of a
-                # split goes the other way (4 of 3,828 fixtures of the four new arms). Held to the float32
-                # reading here; the reader should round (see the integration report).
-                assert document["kind"] == "quantile-boosting", (scope, name, row["blast_id"], got, value)
-                assert _float32_median(document, row["features"]) == pytest.approx(value, rel=1e-12), (
-                    scope, name, row["blast_id"], got, value,
-                )
+                # Engine 0.5.1 rounds the quantile boosting input to 32 bits as scikit-learn does; before it,
+                # 4 of 3,828 fixtures of the four 0.5.0 arms went the other way at a split.
+                assert abs(got - value) <= tolerance * abs(value), (scope, name, row["blast_id"], got, value)
 
 
 def test_the_case_predictions_are_what_the_shipped_models_return(artifacts, model_files):

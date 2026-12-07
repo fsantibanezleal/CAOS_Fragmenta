@@ -4,7 +4,7 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 
 ## [0.11.000] - 2026-12-07
 
-The engine `blastfrag` 0.5.0, with this product's own methods for a mine it has not seen: a partially pooled rock factor and a site-centred residual learner, each judged by the criterion it declared before the bake, and both refuted on it; two published interval methods (a Gaussian process and quantile gradient boosting) beside them. The app on the shared shell 0.26.4 and the product template 0.15.017, with a guided story. The notebooks to the content bar. The technical report and a manuscript on the pooled rock factor, published on Zenodo. No number of an arm of 0.10.001 moved: `scripts/compare_committed_numbers.py v0.10.001` lists only added paths, version stamps and the verdict fields the two interval methods change.
+The engine `blastfrag` 0.5 (0.5.1), with this product's own methods for a mine it has not seen: a partially pooled rock factor and a site-centred residual learner, each judged by the criterion it declared before the bake, and both refuted on it; two published interval methods (a Gaussian process and quantile gradient boosting) beside them. The app on the shared shell 0.26.4 and the product template 0.15.017, with a guided story. The notebooks to the content bar. The technical report and a manuscript on the pooled rock factor, published on Zenodo. No number of an arm of 0.10.001 moved: `scripts/compare_committed_numbers.py v0.10.001` lists only added paths, version stamps and the verdict fields the two interval methods change.
 
 ### Base
 
@@ -18,7 +18,7 @@ The engine `blastfrag` 0.5.0, with this product's own methods for a mine it has 
 
 ### Engine and bake
 
-- Moved the engine from blastfrag 0.4.0 to 0.5.0, pinned exactly in `requirements-precompute.txt` and `notebooks/requirements.txt`.
+- Moved the engine from blastfrag 0.4.0 to 0.5.1, pinned exactly in `requirements-precompute.txt`, `notebooks/requirements.txt` and every notebook. 0.5.1 fixes the portable reader of quantile boosting, which compared 64-bit inputs where scikit-learn compares 32-bit ones (4 of 3,828 fixtures of the four new arms went the other way at a split, the largest by 2.2 percent); the fixture test now holds every arm, quantile boosting included, to its fixtures exactly.
 - Added four arms to the bake, the case artifacts, the models files and the benchmark: `pooled-rock-factor` and `site-centred-residual` (this product's proposed methods, each judged by its own declared criterion, both refuted) and `gaussian-process` and `quantile-boosting` (two published interval methods).
 - Added to the benchmark the 90 percent intervals and the distribution scores of the interval arms, the k-shot curve, the prior sweep, the posterior predictive check, the twin-excluded protocol, each site's pooled rock factor and the verdicts of both proposed methods, in English and Spanish. Contracts: benchmark 2.1.0, case artifact 2.1.0 and models file 1.1.0, all additive (every new field is optional and the schema constants are unchanged).
 - Added the units gate (`data-pipeline/pipeline/core/units_gate.py`): the bake stops, writing nothing, on a size or a bound of an interval outside the observable range, and the artifact check repeats it over the shipped files.

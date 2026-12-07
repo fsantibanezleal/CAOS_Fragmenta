@@ -1,6 +1,6 @@
 # The partially pooled rock factor
 
-Arm `pooled-rock-factor`, a method of this product (its engine is `blastfrag` 0.5.0). It keeps the Kuznetsov mean-size equation and changes what is
+Arm `pooled-rock-factor`, a method of this product (its engine is `blastfrag` 0.5.1). It keeps the Kuznetsov mean-size equation and changes what is
 done with its one free constant, the rock factor $`A`$. The transfer arm of [the rock factor](03_rock-factor.md) draws one line through the site factors;
 this arm treats the sites as a sample from a population, shrinks each site toward a line in the Young modulus by as much as the data justify, and returns
 a predictive distribution, not a number. It also answers a question no other arm can: how many measured blasts at a new mine are worth having.
