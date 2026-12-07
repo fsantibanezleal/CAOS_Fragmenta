@@ -15,19 +15,19 @@
     "sha256": "c18341ba00355a59a9e4ec234baed8b9a2dc814fd9fdf093c5b1d57fc37f6829"
   },
   "case-artifact": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/case-artifact.schema.json",
-    "sha256": "9518b42625f7403e30a808ea7b92fe933efe0a3ff19d0b86bd49e96ad38a9de9"
+    "sha256": "4b0bb793ec7bee4653d7805fa5c7b3342df386c20cf17bbcd20f4a273cff2c1a"
   },
   "models-file": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "schema": "docs/contracts/schemas/models-file.schema.json",
-    "sha256": "ff5ddeebfd29a6dfd40c91493954d7a87a5f3dab01f5c45b39def60077205765"
+    "sha256": "a4d148ae58093c180cb0f7cea018c9e99a86fdba19bd6ec12819eca72b4bdef9"
   },
   "benchmark": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "schema": "docs/contracts/schemas/benchmark.schema.json",
-    "sha256": "113accd2049b4882d820bc4a3f4c20036f43ee585be2e095313641114a9304e7"
+    "sha256": "43c5fe6ceb31a0caa56c73ad15fe34e3c22159f86929172bbef686dcd59871d1"
   },
   "readiness": {
     "version": "1.0.0",
