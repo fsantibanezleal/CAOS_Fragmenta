@@ -298,19 +298,19 @@ const SITE_MEAN_REASON = {
 };
 
 /** The plausible-range guard of a size, shared by the arms that return one. */
-function plausibleSize(model: PortableModel, value: number, interval: [number, number] | null, lang: Lang): LearnedResult {
+function plausibleSize(model: PortableModel, value: number, interval: [number, number] | undefined, lang: Lang): LearnedResult {
   const [low, high] = model.plausible_x50_m;
   if (!Number.isFinite(value) || value < low || value > high) {
     return {
       value: null,
-      interval: null,
+      ...(interval === undefined ? {} : { interval: null }),
       reason:
         lang === 'es'
           ? `el modelo devolvió ${spoken(value.toPrecision(4), lang)} m, fuera del rango plausible de tamaños de fragmento, de ${spoken(String(low), lang)} a ${spoken(String(high), lang)} m`
           : `the model returned ${value.toPrecision(4)} m, outside the plausible fragment range ${low} to ${high} m`,
     };
   }
-  return { value, interval, reason: null };
+  return interval === undefined ? { value, reason: null } : { value, interval, reason: null };
 }
 
 /**
@@ -433,17 +433,7 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
     default:
       return { value: null, reason: lang === 'es' ? 'tipo de modelo desconocido' : 'unknown model kind' };
   }
-  const [low, high] = model.plausible_x50_m;
-  if (!Number.isFinite(value) || value < low || value > high) {
-    return {
-      value: null,
-      reason:
-        lang === 'es'
-          ? `el modelo devolvió ${spoken(value.toPrecision(4), lang)} m, fuera del rango plausible de tamaños de fragmento, de ${spoken(String(low), lang)} a ${spoken(String(high), lang)} m`
-          : `the model returned ${value.toPrecision(4)} m, outside the plausible fragment range ${low} to ${high} m`,
-    };
-  }
-  return { value, reason: null };
+  return plausibleSize(model, value, undefined, lang);
 }
 
 /** Every fitted arm of a models file, resolved and ready, keyed by arm name. */
