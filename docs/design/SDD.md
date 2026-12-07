@@ -228,6 +228,9 @@ network after the install. Training is not a stage of its own: the learned arms 
   minutes on a loaded workstation against about two seconds on one thread. The full bake took 745 s at 0.06.000
   and 347 to 678 s in the three bakes of 0.07.000 on the development workstation, the same day and with the same
   pipeline (2026-10-05): the time follows the machine's load.
+  The full bake on blastfrag 0.5.0 took 2,790 s (46.5 minutes) on one BLAS thread on 2026-12-06, 16 cases, 11 models
+  files and the benchmark, most of it the benchmark's new extensions (the k-shot curve, the prior sweep, the nested
+  search of the residual); the engine's own benchmark document took 2,838.5 s of wall time and 1,630.9 s of CPU.
 - **Replayed**: the committed artifacts, copied into the site and fetched with the version in the address. Their
   size, measured on the committed files:
 
