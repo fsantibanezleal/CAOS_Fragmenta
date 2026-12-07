@@ -5,7 +5,7 @@ We propose two site-level methods.
 The first places the rock factor of each site in a hierarchy that shrinks it toward a line in Young's modulus, with exact conditionals, a quadrature over the two spreads and an update from $k$ measured blasts.
 The second adds a monotone boosted correction of the design response, learned on inputs centred within each site.
 Both are compared with the Kuznetsov family and published learned predictors on whole-site folds, under criteria stated before the run.
-Pooled over the blasts with geometry the 90 percent intervals cover \NPoolCov{}, at a width of a factor of \NPoolWidthFactor{}; by site the coverage runs from \NSiteCovMin{} to one.
+Pooled over the blasts with geometry the 90 percent intervals cover \NPoolCov{}, at a width factor of \NPoolWidthFactor{}; by site the coverage runs from \NSiteCovMin{} to one.
 After one blast the first method scores \NKShotPoolOne{} against \NKShotCompOne{} for a factor back-solved from that blast.
 With no blast it scores \NPoolScore{} against \NTransferScore{} for a transferred line, which refutes the method on its criterion.
 The residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, with a site-resampled interval of the difference from \NResDiffLo{} to \NResDiffHi{}, and is refuted.
