@@ -101,6 +101,11 @@ def main() -> None:
     m("nDupGroups", str(len(b["duplicate_groups"])))
     m("nCases", str(idx["n_cases"]))
     m("nModelFiles", str(len(idx["models"])))
+    m("payloadMB", num(sum(p_.stat().st_size for p_ in A.DERIVED.rglob("*.json")) / 1e6, 1))
+    fx_ = [A.load("models/" + f_.name)["fixtures"] for f_ in sorted((A.DERIVED / "models").glob("*.json"))]
+    m("nFixtureValues", f"{sum(len(v_) for x_ in fx_ for v_ in x_['expected'].values()):,}".replace(",", "{,}"))
+    m("nShippedBlasts", str(len(fx_[0]["inputs"])))
+    m("nDerivedJson", str(sum(1 for _ in A.DERIVED.rglob("*.json"))))
     m("nDraws", str(b["n_repeats"]))
     m("nBoot", str(b["n_boot"]))
     m("benchSeed", str(b["seed"]))
@@ -151,6 +156,7 @@ def main() -> None:
         m(f"lsg{s}Lo", num(ig[0] if ig else None, 2))
         m(f"lsg{s}Hi", num(ig[1] if ig else None, 2))
         m(f"rmse{s}", num(g.get("rmse_m")))
+        m(f"cmn{s}", num(g["common"]["score"]["r2_identity"]))
         m(f"abst{s}", str(ga["score"]["n_abstained"]))
         r = R[arm]["repeats"]
         m(f"rnd{s}", num(r.get("median")) if r.get("n") else "n/a")
@@ -190,6 +196,13 @@ def main() -> None:
     m("nLearned", str(v["n_learned_arms"]))
     # arms with an interval above zero, in-sample excluded
     m("nAboveZero", str(len(v["arms_with_interval_above_zero"])))
+    m("nLearnedArms", str(v["n_learned_arms"]))
+    dd_ = v["dedup_minus_random_median"]
+    dd_other = {k_: x_ for k_, x_ in dd_.items() if k_ != "published-neural-net"}
+    dd_max = max(dd_other, key=lambda k_: abs(dd_other[k_]))
+    m("ddpShiftMax", num(abs(dd_other[dd_max]), 3))
+    m("ddpShiftMaxArm", NAMES[dd_max])
+    m("ddpNetDiff", num(dd_["published-neural-net"]))
 
     # common-support rows
     common = L["null"]["common"]
@@ -641,6 +654,7 @@ def main() -> None:
         m(f"kshotSitePool{KN[k]}", num(ks["median_site_mae_log"][str(k)]["pooled"]))
         m(f"kshotSiteComp{KN[k]}", num(ks["median_site_mae_log"][str(k)]["comparator"]))
     m("kshotDraws", str(ks["n_draws"]))
+    m("kshotSeed", str(ks["seed"]))
     m("poolPriorTau", num(ks["s_tau"], 2))
     m("poolPriorSigma", num(ks["s_sigma"], 2))
     m("engineVersionShort", ".".join(str(int(x)) for x in b["engine_version"].split(".")))
@@ -658,7 +672,6 @@ def main() -> None:
     m("constantMargin", num(v["margin_over_null"]))
     m("nLearnedPositive", str(v["n_learned_arms_positive"]))
     m("nPositiveVariance", str(len(v["arms_with_positive_variance_explained_across_sites"])))
-    m("engineSchema", b["engine_schema"])
     m("docSchema", b["schema"])
     m("benchDigest", b["digest"][:16])
 

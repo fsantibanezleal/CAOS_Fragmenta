@@ -46,7 +46,8 @@ Across environments the claim is a tolerance, because two builds of the same pin
 \begin{equation}\label{eq:tolerance-xenv}
 \frac{|a-b|}{\max(|a|,|b|)}\le 10^{-6}\quad\text{for every number in every artifact}.
 \end{equation}
-Baking all sixteen cases on Windows and on Linux (Python 3.13) gave a worst relative difference of $2.7\times10^{-8}$, on \texttt{real-reocin-ug}, typical cases differing in 30 to 110 fields at around $10^{-9}$, and the case in which every arm abstains was byte-identical, which is the control on the explanation: a case with no arithmetic does not drift.
+The last cross-environment run recorded in the repository's architecture notes, at application release 0.06.000 and before the engine 0.5.0 bake, baked all sixteen cases on Windows and on Linux (Python 3.13) and gave a worst relative difference of $2.7\times10^{-8}$, on \texttt{real-reocin-ug}, typical cases differing in 30 to 110 fields at around $10^{-9}$, and the case in which every arm abstains was byte-identical, which is the control on the explanation: a case with no arithmetic does not drift.
+That run has not been repeated on the engine 0.5.0 artifacts, so the statement holds for the release it was measured on and is not claimed for this one.
 The models files differ in about 1,400 to 1,600 fields each, the worst relative difference being $7.0\times10^{-7}$ on a network weight of magnitude $2.8\times10^{-4}$ that moved by $2.0\times10^{-10}$, where a relative difference inflates near zero.
 The cross-environment tool skips the two digests that are computed over numbers and compares the numbers they cover, and keeps the exact comparison for the digest of the corpus, which hashes an input.
 
@@ -103,7 +104,7 @@ Each guarantee is stated in a form that a test can check, and the three are kept
 
 \subsection{Web application and deployment}\label{sec:arch-web}
 The application is a static site published from the main branch on a hosting service for static pages.
-The payload is about 4 MB of JSON (cases, benchmark and eleven models files) and a bundle, and the browser loads one case and one models file at a time, so no server state, authentication or request-time computation is needed.
+The committed JSON artifacts (cases, manifests, benchmark and \nModelFiles{} models files, \nDerivedJson{} files in all) total \payloadMB{} MB, and the browser loads one case and one models file at a time, so no server state, authentication or request-time computation is needed.
 The deployment workflow verifies the committed artifacts by recomputing every digest, runs the parity and model tests, builds the site, runs a browser check of every route, tab, theme and language on the artifact about to be published, and publishes only if all of that passed:
 \begin{equation}\label{eq:publish}
 \text{publish}\iff\text{artifacts verified}\ \wedge\ \text{tests}\ \wedge\ \text{build}\ \wedge\ \text{browser check}(\text{site}).

@@ -372,7 +372,7 @@ def main() -> None:
     N["BenchSha"] = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
     N["CorpusDigest"] = doc["corpus_digest"][:12]
     N["DocSchema"] = doc["schema"]
-    N["EngineSchema"] = doc["engine_schema"]
+    N["EngineSchema"], N["EngineSchemaRevision"] = doc["engine_schema"].split("/v")
     N["AppVersion"] = doc["app_version"]
 
     # ---- the numbers the prose quotes beside the tables (every one is read from the document, none typed)

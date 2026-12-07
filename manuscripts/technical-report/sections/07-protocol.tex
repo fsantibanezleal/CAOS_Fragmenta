@@ -98,12 +98,62 @@ The sentence has not changed since, and an engine test pins its hash (\texttt{a1
 The margin over the null is inflated under whole-site hold-out: holding out a coarse site lowers the training mean, so the null predicts low exactly where the measurement is high, and holding out a fine site raises it, so the null predicts high where the measurement is low.
 Its pooled out-of-fold predictions are therefore negatively correlated with the measurements, at \nullCorrAll{} over all blasts, and the positivity half carries the weight.
 
+\subsection{Interval metrics and the criteria of the proposed methods}\label{sec:protocol-intervals-criteria}
+Four arms return an interval, and two of them a predictive distribution, so the protocol scores what they promise as well as the point they give.
+Let $[\ell_i,u_i]$ be the 90 percent interval of blast $i$ in metres, $n_I$ the number of scored blasts for which the arm returns an interval and $n$ the number of scored blasts.
+The coverage, the mean log width and the mean absolute error of the logarithm of the size are
+\begin{align}
+\mathrm{cov}_{90}&=\frac{1}{n_I}\sum_{i}\mathbf 1\{\ell_i\le x_{50,i}\le u_i\},\label{eq:coverage}\\
+\bar w_{90}&=\frac{1}{n_I}\sum_{i}\ln\frac{u_i}{\ell_i},\label{eq:width}\\
+\mathrm{MAE}_{\ln}&=\frac{1}{n}\sum_{i}\bigl|\ln x_{50,i}-\ln\hat x_{50,i}\bigr|.\label{eq:maelog}
+\end{align}
+A calibrated 90 percent interval gives a coverage near 0.90 over many blasts, and a mean log width of $w$ means that the upper limit is $e^{w}$ times the lower one; the two are read together because an interval wide enough covers anything.
+For an arm that returns a predictive law $F$ of $\ln x_{50}$ the engine also computes the continuous ranked probability score, a strictly proper score~\cite{gneiting2007},
+\begin{equation}\label{eq:crps}
+\mathrm{CRPS}(F,y)=\mathbb E_F|X-y|-\tfrac12\,\mathbb E_F|X-X'|,
+\end{equation}
+with $X$ and $X'$ independent draws from $F$, a double sum in closed form for a mixture of Gaussians; the quantile arm gives three quantiles and no law, so it has none.
+Blasts on which an arm abstains are excluded from the scores of that arm and counted.
+
+The experiment of the value of measured blasts asks what a mine gains by measuring a few of its blasts.
+For a site $s$ with $n_s$ blasts of resolvable geometry sorted by identifier, a zero-based position $\iota(s)$ in the alphabetical list of such sites, a count $k\ge1$ of revealed blasts and a draw $d=0,\dots,D-1$, the revealed set is a uniform sample without replacement,
+\begin{equation}\label{eq:kshot-sample}
+\mathcal K_{s,k,d}=\operatorname{sample}\bigl(\mathcal I_s,\,k;\ \varsigma_{s,k,d}\bigr),\qquad \varsigma_{s,k,d}=\varsigma_0+1\,000\,003\,\iota(s)+10\,007\,k+d,
+\end{equation}
+with $D=\kshotDraws$ draws and base seed $\varsigma_0=\kshotSeed$, so that two sites, two values of $k$ or two draws never share a generator.
+The unrevealed blasts $\mathcal M_{s,k,d}=\mathcal I_s\setminus\mathcal K_{s,k,d}$ are scored, the revealed ones join the training rows of the arm as extra rows of the held-out site, and a site with $k>n_s-1$ has nothing to score at that $k$ and is skipped.
+Two summaries follow.
+The pooled score is that of Equation~\ref{eq:r2id} over the unrevealed blasts of every site within one draw, reported as the median over the draws with its 5th and 95th percentiles; the site error is the mean absolute error of $\ln x_{50}$ of a site over the draws, and its median over the sites,
+\begin{equation}\label{eq:site-error}
+e_{s,k}=\frac{1}{D}\sum_{d}\frac{1}{|\mathcal M_{s,k,d}|}\sum_{i\in\mathcal M_{s,k,d}}\bigl|\ln x_{50,i}-\ln\hat x_{50,i}\bigr|,\qquad M_k=\operatorname{median}_{s:\ n_s\ge k+1}e_{s,k}.
+\end{equation}
+The median over sites is used because a mine and not a blast is the decision unit.
+The comparator at $k\ge1$ is the Kuznetsov equation with the rock factor back-solved from the revealed blasts alone, and at $k=0$ the transferred rock factor.
+
+The criterion of each proposed method is stored in the engine as data, written before the method was first scored, together with the digest
+\begin{equation}\label{eq:criterion-digest}
+h(c)=\operatorname{SHA\text{-}256}\bigl(\operatorname{canon}(c)\bigr),
+\end{equation}
+where $\operatorname{canon}(c)$ is the serialisation of the record with sorted keys and ASCII only, so that a changed threshold changes the digest and fails a test; the benchmark stores the digest of the criterion that judged each outcome.
+With $\epsilon=10^{-12}$ the tolerance of the record, the pooled rock factor is judged on the blasts with geometry by three clauses; a failure of the first or the second refutes it, and a pass of both with a failure of the third is reported as partial,
+\begin{align}
+&R^2_{\mathrm{id}}(\text{pooled})\ \ge\ R^2_{\mathrm{id}}(\text{transfer})-0.02-\epsilon,\label{eq:clause-score}\\
+&\mathrm{cov}_{90}(\text{pooled})\ \ge\ 0.80-\epsilon,\label{eq:clause-coverage}\\
+&M_0^{\text{transfer}}-M_3^{\text{pooled}}\ \ge\ 0.05-\epsilon,\label{eq:clause-gain}
+\end{align}
+and the residual learner is refuted on a row set when its score does not exceed the best Kuznetsov-family arm by $0.05$ and the site-resampled interval of the difference includes zero,
+\begin{equation}\label{eq:clause-residual}
+\Delta<0.05-\epsilon\quad\text{and}\quad \ell\le0\le u,\qquad \Delta=R^2_{\mathrm{id}}(\text{residual})-\max_{a\in\mathcal F}R^2_{\mathrm{id}}(a),
+\end{equation}
+where $\mathcal F$ is the set of the three Kuznetsov arms and $[\ell,u]$ the interval of the difference on the same blasts.
+The outcomes are applied by the benchmark whatever the numbers are, a method that fails is not retuned after the run, and the clause, the measured value and the threshold are the result of Section~\ref{sec:results-proposed}.
+
 \subsection{Two row sets}\label{sec:protocol-rowsets}
 The closed-form arms need an absolute geometry and the Miami site publishes none, so they abstain on its six blasts.
 Comparing a closed-form score over 91 blasts with a learned score over 97 compares different denominators.
 Every pooled score and the criterion are therefore reported on both row sets: the set \texttt{all} holds the \nBlasts{} corpus blasts and the set \texttt{geometry} holds the \nGeom{} blasts whose pattern geometry is resolvable, which are the rows that every arm can answer.
 The six blasts that separate the sets are the Miami site, the finest fragments in the corpus (mean 0.080 m against a corpus mean of about 0.30 m), where the tree models make some of their largest errors.
-When the outcome of the criterion differs between the row sets, the report states that it depends on the row set and does not choose one.
+When the outcome of the criterion differs between the row sets, the report states that it depends on the row set and does not choose one; in the benchmark of this report it does not.
 The two sets are nested, since every one of the geometry blasts is also in the set all, so a difference between the two columns is attributable to the six Miami blasts alone.
 The tables of results carry both columns side by side so that the choice of a denominator never falls to the reader.
 

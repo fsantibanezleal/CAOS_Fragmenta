@@ -109,7 +109,7 @@ and its 95 percent interval is Equation~\ref{eq:percentile-interval} applied to 
 With nine or ten sites the interval is wide and the percentile bootstrap is only approximate, which is the reason that the criteria of Section~\ref{sec:design-criteria} use thresholds and not tests.
 The random protocols report the median and the 5th and 95th percentiles over \NNRandomDraws{} draws, and the curve of $k$ the same over \NKDraws{} draws per $k$.
 No hypothesis test is run and no correction for multiple comparisons is applied; the four hypotheses are judged against the thresholds of Section~\ref{sec:design-criteria} and the other comparisons are descriptive.
-Two bakes of the benchmark of this release gave byte-identical documents, as the product's design document records, because nothing in the fit of either proposed method is random and the random choices of the protocols are seeded.
+Two bakes of the benchmark of the engine version studied gave byte-identical documents, as the product's design document records, because nothing in the fit of either proposed method is random and the random choices of the protocols are seeded.
 
 \subsection{The $k$-shot sampling scheme}\label{sec:design-kshot}
 The $k$-shot experiment asks what a mine gains by measuring a few blasts, and it is built so that the answer does not depend on which blasts were measured.
@@ -152,7 +152,7 @@ h(c)=\operatorname{SHA\text{-}256}\bigl(\operatorname{canon}(c)\bigr),
 \end{equation}
 where $\operatorname{canon}(c)$ is the JSON serialisation of the record $c$ with sorted keys, the separators ``,'' and ``:'' and ASCII only.
 A changed threshold changes $h(c)$ and fails a test, so that the change is visible and has to be argued.
-The benchmark document stores the digest of the criterion that it applied beside each verdict, so a reader can check that the criterion in the repository at a later date is the one that judged the numbers.
+The benchmark document stores the digest of the criterion that it applied beside each result, so a reader can check that the criterion in the repository at a later date is the one that judged the numbers.
 Let $\epsilon=10^{-12}$ be the tolerance declared in the record; it is needed because $0.30-0.25<0.05$ is true in floating point.
 The three clauses of the pooled rock factor, evaluated on the geometry row set with the pooled arm at zero revealed blasts for the first two, are
 \begin{align}
@@ -168,7 +168,7 @@ The residual learner is refuted on a row set $r\in\{\text{all},\text{geometry}\}
 \end{equation}
 where $\mathcal F$ is the Kuznetsov family of three arms, the maximum is over the arms scored on the same blasts, and $[\ell_r,u_r]$ is the interval of Equation~\ref{eq:difference-interval} for the residual against the best arm.
 Equation~\ref{eq:clause-residual} says that a score gain under the margin counts as a refutation only when the interval of the difference cannot tell it from zero; a difference that is under the margin but whose interval lies wholly above zero is a small real gain and is reported as such, and one whose interval lies wholly below zero is a real loss.
-The verdict is refuted when both row sets satisfy Equation~\ref{eq:clause-residual}, not refuted when neither does, and dependent on the row set otherwise.
+The method is refuted when both row sets satisfy Equation~\ref{eq:clause-residual}, not refuted when neither does, and dependent on the row set otherwise.
 Table~\ref{tab:criteria} lists each clause with its measured value in this corpus.
 The criteria are applied by the benchmark and written to its document whatever the numbers are; a method that fails its criterion is not dropped and not retuned after the run, and the failure is the result reported in Section~\ref{sec:results}.
 

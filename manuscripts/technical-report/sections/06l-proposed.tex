@@ -3,7 +3,7 @@ The first method that this product proposes keeps the Kuznetsov equation of Sect
 The transferred rock factor of that section is one line through the recovered factors of the training sites, and the site rock factor reads a constant of the held-out site itself.
 The proposal treats the sites as a sample from a population of sites, shrinks the factor of each site toward a line in the logarithm of the Young modulus by as much as the data justify, and returns a predictive distribution at a new site and not a number.
 It also answers a question that a point predictor cannot: how much a measured blast at the new mine is worth.
-The method is the subject of a dedicated manuscript that accompanies this report, with its theory and its ablations; this subsection states the method, its parameters and its measured verdict, so that the report is complete without it.
+The method is the subject of a dedicated manuscript that accompanies this report, with its theory and its ablations; this subsection states the method, its parameters and its measured outcome, so that the report is complete without it.
 
 \paragraph{The hierarchy.}
 Let $d_{ij}=\ln x_{50,ij}-\kappa_{ij}$ be the site signal of blast $i$ at site $j$, where $\kappa_{ij}$ is the logarithm of the Kuznetsov mean size at a unit rock factor, so that $d_{ij}$ equals $\ln A_j$ when the equation is exact and the measurement is free of error.
@@ -58,7 +58,7 @@ The method needs at least three sites with a resolvable geometry and refuses to 
 \end{algorithmic}
 \end{algorithm}
 
-\paragraph{Complexity, parameters and measured verdict.}
+\paragraph{Complexity, parameters and measured outcome.}
 With $J\le10$ sites and a few hundred retained nodes the cost is small: every node needs only $2\times2$ algebra and a sum over sites, so a fit is linear in the number of nodes times the number of sites.
 The module is \texttt{blastfrag.pooling} of the engine $\mathtt{blastfrag}$ \engineVersionShort{} and its criterion for refutation was written into the engine as data before the first scored run, with the SHA-256 digest \texttt{\poolDigest} of its serialisation, so that a threshold cannot move after a result.
 The criterion has three clauses, judged on the \nGeom{} blasts with geometry: the score with no revealed blast at least that of the transferred rock factor of the same run minus $0.02$, a coverage of the 90 percent interval of at least $\poolCovFloor$, and a median site error with three revealed blasts lower than the transferred line's with none by at least $\poolGainFloor$.
@@ -77,7 +77,7 @@ The log size of a blast is the sum of a site anchor, the design term of the Kuzn
 \ln x_{50,ij}=\hat\theta_j+\kappa_{ij}+g(\mathbf z_{ij}),\qquad \mathbf z_{ij}=\mathbf u_{ij}-\bar{\mathbf u}_j,
 \end{equation}
 where $\hat\theta_j$ is the posterior median of $\ln A_j$ under the pooled rock factor for a training site and its zero-shot predictive median for a held-out site, $\mathbf u=(S/B,\,H/B,\,B/D,\,T/B,\,P_f,\,X_B)$ are the six inputs other than the modulus, and $\bar{\mathbf u}_j$ is the mean of those inputs over the blasts of the site.
-The mean design of a held-out site is its planned design and is known before the blasts, so the centring uses no outcome; for every site the mean of $\mathbf z$ is zero, so $g$ cannot use differences between sites in the design means, and $E$ is not an input.
+The mean design of a held-out site is the mean of its blasts as planned and is known before they are fired, so the centring uses no outcome (a single blast of an unseen site is centred on itself and receives the correction $g(\mathbf 0)$); for every site the mean of $\mathbf z$ is zero, so $g$ cannot use differences between sites in the design means, and $E$ is not an input.
 The correction $g$ is a histogram gradient-boosted regressor fitted to the residuals $r_{ij}=d_{ij}-\hat\theta_j$ of the training blasts from their site anchors, and the prediction of a blast is $\exp(\hat\theta_j+\kappa_{ij}+g(\mathbf z_{ij}))$ with the interval of the pooled predictive distribution moved so that its median equals this point.
 
 \paragraph{Monotone signs derived from the equation.}
@@ -87,10 +87,10 @@ x_{50}\ \propto\ P_f^{-19/30}\,(B/D)^{1/2}\,(S/B)^{1/6}\,(H/B)^{1/6},
 \end{equation}
 so $\ln x_{50}$ rises with $B/D$, $S/B$ and $H/B$, falls with $P_f$, and has no term in $T/B$ or in $X_B$.
 The correction is constrained to these signs, $\mathbf s=(+1,+1,+1,0,-1,0)$ in the order of $\mathbf u$ with $0$ leaving an input free, so that the total response never reverses the equation's own direction and the model has far fewer degrees of freedom than an unconstrained one of the same depth.
-The exponent of the strength term is the one printed in the source of the equation; only its sign matters for the constraint.
+The signs hold at a fixed hole diameter, which is constant inside a site, and the engine checks the derivation by a finite difference in its tests.
 
 \paragraph{Selection of the settings without the held-out site.}
-Twelve settings of the boosting are searched: depth $2$ or $3$, an $\ell_2$ penalty of $1$, $10$ or $100$ and two pairs of learning rate and iteration count, with a minimum leaf of $8$ and no early stopping.
+Twelve settings of the boosting are searched: depth $2$ or $3$, an $\ell_2$ penalty of $1$, $10$ or $100$ and $30$ or $90$ iterations at a learning rate of $0.1$, with a minimum leaf of $8$, no early stopping and a fixed seed.
 The search is a nested leave-one-site-out inside the training sites only: for each training site $h$ the pooled model and the correction are refitted on the others, and a setting $\vartheta$ is scored by
 \begin{equation}\label{eq:res-inner}
 \mathrm{MSE}_{\mathrm{in}}(\vartheta)=\frac1N\sum_{h}\sum_{i\in h}\Bigl(d_{ih}-\hat\theta_h-g^{\vartheta}_{-h}(\mathbf z_{ih})\Bigr)^{2},
@@ -98,7 +98,7 @@ The search is a nested leave-one-site-out inside the training sites only: for ea
 the setting of smallest inner error being kept.
 The error of the correction-free anchor, $g\equiv0$, is computed on the same folds, so that a reader sees whether the correction beat doing nothing inside the training sites: on the full corpus the best of the \resNSettings{} settings reaches \resInnerBest{} against \resInnerNone{} for the anchor alone.
 
-\paragraph{Cost and measured verdict.}
-One fit needs one inner pooled fit per training site and, in each inner fold, a boosted fit for each family of settings, so the nested search dominates the cost of the arm; the module is \texttt{blastfrag.residual} of the engine \engineVersionShort{}, and its criterion, with digest \texttt{\resDigest}, was declared before the first scored run.
+\paragraph{Cost and measured outcome.}
+One fit needs one inner pooled fit per training site and, in each inner fold, a boosted fit for each family of settings, so the nested search dominates the cost of the arm; the module is \texttt{blastfrag.residual} of the engine \engineVersionShort{}, and its criterion, with digest \texttt{\resDigest}, was fixed in advance of the first scored run.
 The criterion is not met when the score of the learner is not $0.05$ above the best arm of the Kuznetsov family scored on the same blasts and the site-resampled 95 percent interval of the difference includes zero, on both row sets.
 The learner scores \resScoreGeom{} against \resBest{} for \resBestArm{}, a difference of \resDiff{} with an interval from \resDiffLo{} to \resDiffHi{}, on both row sets, so it is refuted: the within-site response is not learnable from ten sites with these inputs (Table~\ref{tab:criteria}).

@@ -4,13 +4,13 @@ Scores are variance explained about the identity line (Equation~\ref{eq:r2id}); 
 
 \subsection{Outcome of the acceptance criterion}\label{sec:results-outcome}
 Table~\ref{tab:outcome} states the outcome of the criterion of Equation~\ref{eq:criterion} on both row sets.
-Over all \nBlasts{} blasts the best learned arm under whole-site hold-out is \bestAllArm{}, at \bestAllScore{} with an interval of \bestAllLo{} to \bestAllHi{}, and the criterion is not met: the score is not positive.
+Over all \nBlasts{} blasts the best learned arm under whole-site hold-out is the \bestAllArm{}, at \bestAllScore{} with an interval of \bestAllLo{} to \bestAllHi{}, and the criterion is met: the score is positive and \marginAll{} above the null.
 Over the \nGeom{} blasts with resolvable geometry the best learned arm is the \bestGeomArm{}, at \bestGeomScore{} with an interval of \bestGeomLo{} to \bestGeomHi{}, which is \marginGeom{} above the null, and the criterion is met.
-The outcome therefore depends on the row set, and both are reported.
-The two outcomes differ because of six blasts: the Miami site, whose fragments are the finest in the corpus, is in the first set and not in the second, and the tree models make some of their largest errors there.
-The null is at \lsoNull{} on every blast and \lsgNull{} on the geometry set, and its held-out predictions correlate with the measurements at \nullCorrAll{} and \nullCorrGeom{}, so the margin over the null (\marginAll{} and \marginGeom{}) is larger than the skill it seems to measure; this is why the criterion has a positivity half.
+The outcome does not depend on the row set, and both are reported because the best arm differs between them.
+Of the \nLearnedArms{} learned arms only \nLearnedPositive{} has a positive score on every blast, and the score of the best one is small.
+The null is at \lsoNull{} on every blast and \lsgNull{} on the geometry set, and its held-out predictions correlate with the measurements at \nullCorrAll{} and \nullCorrGeom{}, so the margin over the null is larger than the skill it seems to measure; this is why the criterion has a positivity half.
 Among the arms that do not rest on a coefficient fitted by its source on this corpus, \nAboveZero{} have a site-resampled interval above zero, and the interval of the best learned arm spans zero on both sets.
-The point estimate of the closed-form arms is about 0.30 and the point estimate of the best learned arm is near zero, and their intervals overlap almost entirely, so a statement that the closed form transfers and the learned arms do not is a reading of point estimates; it is not reported as a finding, and a difference between two arms is a finding only when it exceeds what their intervals allow.
+The point estimates of the Kuznetsov arms are \lsoKuzSite{}, \lsoKuzTransfer{} and \lsoKuzCapped{} and that of the best learned arm is \bestAllScore{}, and their intervals overlap almost entirely, so a statement that the closed form transfers and the learned arms do not is a reading of point estimates; it is not reported as a finding, and a difference between two arms is a finding only when it exceeds what their intervals allow.
 
 \begin{table}[tbp]\centering
 \caption{Outcome of the acceptance criterion on both row sets: the best learned arm under whole-site hold-out with its interval, the null, the correlation of the null with the measurements, the margin over the null and whether the criterion is met.}\label{tab:outcome}
@@ -24,11 +24,11 @@ The point estimate of the closed-form arms is about 0.30 and the point estimate 
 
 \subsection{Every arm under every protocol}\label{sec:results-arms}
 Table~\ref{tab:every-arm} gives the score of every arm under the three protocols and Figure~\ref{fig:intervals} draws them with their intervals.
-Under random 80/20 splits the learned arms look strong: the forest has a median of \rndRandForest{}, the boosting model \rndBoost{}, the stack \rndStack{} and the published regression \rndPubReg{}, while the Kuznetsov arms stay near 0.30 to 0.40 (\rndKuzSite{} for the site factor, \rndKuzTransfer{} for the transferred factor and \rndKuzCapped{} for the capped arm).
-Under whole-site hold-out the learned arms fall to \lsoRandForest{} (forest), \lsoBoost{} (boosting), \lsoStack{} (stack), \lsoSvrRbf{} (radial kernel), \lsoPubNet{} (published network), \lsoSvrPoly{} (polynomial kernel) and \lsoRefReg{} (refitted regression), while the Kuznetsov arms stay at \lsoKuzSite{}, \lsoKuzTransfer{} and \lsoKuzCapped{}.
+Under random 80/20 splits the learned arms look strong: the Gaussian process has a median of \rndGaussProc{}, the quantile boosting model \rndQuantBoost{}, the forest a median of \rndRandForest{}, the boosting model \rndBoost{}, the stack \rndStack{} and the published regression \rndPubReg{}, while  the Kuznetsov arms stay at \rndKuzSite{} to \rndKuzCapped{} (\rndKuzSite{} for the site factor, \rndKuzTransfer{} for the transferred factor and \rndKuzCapped{} for the capped arm).
+Under whole-site hold-out the learned arms fall to \lsoGaussProc{} (Gaussian process), \lsoQuantBoost{} (quantile boosting), \lsoRandForest{} (forest), \lsoBoost{} (boosting), \lsoStack{} (stack), \lsoSvrRbf{} (radial kernel), \lsoPubNet{} (published network), \lsoSvrPoly{} (polynomial kernel) and \lsoRefReg{} (refitted regression), while the Kuznetsov arms stay at \lsoKuzSite{}, \lsoKuzTransfer{} and \lsoKuzCapped{}.
 The only arm that scores high under every protocol is the published regression, at \lsoPubReg{} with an interval of \lsoPubRegLo{} to \lsoPubRegHi{}, and its score is its in-sample fit, since the source fitted it on the whole corpus (Section~\ref{sec:protocol-provenance}).
-The deduplicated protocol changes the medians by less than 0.04 for every arm except the published network, which loses \ddpPubNet{} against \rndPubNet{} (a difference of $-0.180$), so duplicate input vectors are not what inflates the random scores, with the network the one partial exception.
-Table~\ref{tab:common} repeats the comparison on the \commonRows{} rows, in \commonSites{} sites, that every size-predicting arm answers, so that no arm is scored on a denominator the others do not share; on those rows the boosting model and the stack score 0.212 and 0.215 under whole-site hold-out, the closed-form arms stay near 0.3 and no interval lies above zero except that of the published regression.
+The deduplicated protocol changes the medians by at most \ddpShiftMax{} for every arm except the published network (\ddpShiftMaxArm{} is the largest of the others), and the network loses \ddpPubNet{} against \rndPubNet{} (a difference of \ddpNetDiff{}), so duplicate input vectors are not what inflates the random scores, with the network the one partial exception.
+Table~\ref{tab:common} repeats the comparison on the \commonRows{} rows, in \commonSites{} sites, that every size-predicting arm answers, so that no arm is scored on a denominator the others do not share; on those rows the boosting model and the stack score \cmnBoost{} and \cmnStack{} under whole-site hold-out, the Kuznetsov arms score \cmnKuzSite{}, \cmnKuzTransfer{} and \cmnKuzCapped{}, and no interval lies above zero except that of the published regression.
 
 \begin{table}[tbp]\centering
 \caption{Variance explained of every arm: median of 100 random 80/20 draws with its 5th to 95th percentile, median of 100 deduplicated draws, and the pooled whole-site score with its site-resampled interval on every blast and on the blasts with geometry.}\label{tab:every-arm}
@@ -60,6 +60,64 @@ The reading is that a random split of this corpus measures recognition of a site
 \begin{figure}[t]\centering
 \includegraphics[width=0.95\textwidth]{fig-parity.pdf}
 \caption{Held-out predictions against measured mean size on logarithmic axes for the selected arms, one point per blast predicted by a model fitted without its site; points on the diagonal are exact predictions.}\label{fig:parity}
+\end{figure}
+
+\subsection{Arms that return an interval}\label{sec:results-intervals}
+Four arms return a 90 percent interval with each prediction: the Gaussian process and the quantile boosting model of Section~\ref{sec:methods}, and the two proposed methods, the partially pooled rock factor and the site-centred residual learner.
+Table~\ref{tab:interval-arms} gives the coverage of the interval, its mean log width and the continuous ranked probability score of the predictive law, where the arm has one, on the three protocols, and Figure~\ref{fig:interval-arms} plots coverage against width held out by site and the coverage under each protocol.
+A calibrated interval covers 0.90 of the held-out blasts; a narrow interval that misses the target is a different failure from a wide one that holds it, so the two are read together.
+Held out by site on the \nGeom{} blasts with geometry, the partially pooled rock factor covers \poolCov{} at a mean log width of \poolWidth{} (a factor of \poolWidthFactor{} between its limits), the site-centred residual learner covers \resCov{} at the same width, the Gaussian process covers \gpCov{} at \gpWidth{} and the quantile boosting model covers \qbCov{} at \qbWidth{}.
+The quantile model is the narrowest and misses the nominal level by the most; the two arms built on the pooled rock factor are the widest and meet it.
+The residual learner has exactly the width of the pooled arm because the engine moves the pooled predictive distribution to the new point and keeps its limits relative to the median, so its interval carries no information of its own about the correction.
+Where a predictive distribution exists the continuous ranked probability score separates the arms little: \gpCrps{} for the Gaussian process, \poolCrps{} for the pooled rock factor and \resCrps{} for the residual learner.
+Under random 80/20 splits every interval covers more than it does held out by site (\gpRandCov{}, \qbRandCov{}, \poolRandCov{} and \resRandCov{} in the order above), which is the same loss of transfer that the point scores show, now visible in the calibration.
+The coverages are fractions of \nGeom{} blasts in ten sites and the blasts of a site share their rock, so a coverage is not a probability that a user at a new mine should read as one; the distance between a coverage of \qbCov{} and one of \poolCov{} is a few blasts.
+
+\begin{table}[tbp]\centering
+\caption{The four arms that return a 90 percent interval on the three protocols: coverage held out by site on the blasts with geometry, mean log width of the interval, continuous ranked probability score of the predictive law (a dash where the arm returns two limits and no distribution), and the coverage under random 80/20 splits and under deduplicated splits.}\label{tab:interval-arms}
+\fittable{\input{generated/interval_arms.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\textwidth]{fig-interval-arms.pdf}
+\caption{Left, coverage of the 90 percent interval against its mean log width for the four arms held out by site on the blasts with geometry, with the nominal level dotted; right, the coverage of each arm under whole-site hold-out, random 80/20 splits and deduplicated splits.}\label{fig:interval-arms}
+\end{figure}
+
+\subsection{The proposed methods against their declared criteria}\label{sec:results-proposed}
+Each proposed method carries a criterion written into the engine before it was scored, stored with the digest of its serialisation (\poolDigest{} for the pooled rock factor and \resDigest{} for the residual learner), and the outcome is the engine's.
+Table~\ref{tab:criteria} lists every clause with its requirement and the measured value.
+Both methods are refuted on their declared criteria.
+
+The pooled rock factor passes two of its three clauses and fails one.
+Its interval covers \poolCovValue{} of the held-out blasts against a floor of \poolCovFloor{}, and with three blasts of the new site revealed the median site error in $\ln x_{50}$ falls from \poolTransferMae{} for the transferred rock factor with none revealed to \poolKThreeMae{}, a gain of \poolGain{} against the \poolGainFloor{} required.
+The clause it fails is the point score with no blast revealed: \poolKZeroValue{} against a floor of \poolKZeroFloor{}, which is the \poolTransferScore{} of the transferred rock factor minus 0.02.
+At a mine never seen the pooled arm therefore does not beat the transferred line, and the engine's outcome is refuted; what it adds is a calibrated interval and a measured gain from each blast revealed.
+The posterior predictive check places \ppcInside{} of \ppcN{} sites inside the 90 percent band of their own replicated means, and across the prior sweep of the engine the coverage stays between \sweepCovLo{} and \sweepCovHi{}, so the coverage clause is not an accident of one prior.
+
+Table~\ref{tab:kshot} and Figure~\ref{fig:kshot} give the curve of the value of measured blasts.
+With no blast revealed the pooled arm scores \kshotPoolZero{} on \kshotNZero{} blasts, and with one, two, three and five blasts revealed it scores \kshotPoolOne{}, \kshotPoolTwo{}, \kshotPoolThree{} and \kshotPoolFive{}, on the blasts of the sites that still have unrevealed ones (\kshotNOne{}, \kshotNTwo{}, \kshotNThree{} and \kshotNFive{}); the rows are not the same set of blasts, so the curve is read as a trend and not as one population.
+The comparator, the rock factor back-solved from the revealed blasts alone, reaches \kshotCompOne{}, \kshotCompTwo{}, \kshotCompThree{} and \kshotCompFive{}: the two are close from three blasts on, and the intervals from \kshotDraws{} draws of the revealed blasts overlap throughout.
+The median site error is \kshotSitePoolZero{} with none revealed and \kshotSitePoolFive{} with five, against \kshotSiteCompFive{} for the back-solved factor; the pooled arm scores above the back-solved factor with one and two blasts revealed and equals it from three, and the site errors of the two differ by at most a few thousandths from one blast on.
+
+The two Reocin sites share a Young modulus of 45 GPa and no source held for this work states whether they are one mine, so the engine reruns the protocol with the other site removed from training whichever one is held out: the pooled score is \twinPoolOut{} against \twinPoolPlain{} in the plain run, and the transferred rock factor moves from \twinTransferPlain{} to \twinTransferOut{}.
+
+The residual learner fails its criterion on both row sets, the two row sets returning the same difference: its score is \lsgResid{} against \resBest{} for the \resBestArm{}, a difference of \resDiff{} with a site-resampled 95 percent interval from \resDiffLo{} to \resDiffHi{}, so the interval includes zero and the learner is not above the best Kuznetsov arm by the margin required.
+The nested search chose among \resNSettings{} settings with an inner error of \resInnerBest{} against \resInnerNone{} for the anchor alone.
+The reading the engine records is that the response inside a site is not learnable from ten sites with these inputs; the learner's own score is positive and its interval does not exclude zero.
+
+\begin{table}[tbp]\centering
+\caption{The declared criteria of the two proposed methods: each clause with its requirement, the value measured under whole-site hold-out and the outcome; the residual learner is judged on both row sets, which return the same difference.}\label{tab:criteria}
+\fittable{\input{generated/criteria.tex}}
+\end{table}
+
+\begin{table}[tbp]\centering
+\caption{Value of revealed blasts for the pooled rock factor at a new site: the number of blasts revealed, the blasts scored, the score of the pooled arm and of the rock factor back-solved from the same blasts (median of the draws with the 5th to 95th percentile), the coverage of the pooled interval and the median site error in $\ln x_{50}$ of both.}\label{tab:kshot}
+\fittable{\input{generated/kshot.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\textwidth]{fig-kshot.pdf}
+\caption{Left, the variance explained of the pooled rock factor and of the rock factor back-solved from the revealed blasts against the number of blasts revealed, with the 5th to 95th percentile band of the pooled arm; right, the median site error in the logarithm of the size of both.}\label{fig:kshot}
 \end{figure}
 
 \subsection{Errors by held-out site}\label{sec:results-per-site}

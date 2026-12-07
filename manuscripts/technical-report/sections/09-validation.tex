@@ -27,7 +27,7 @@ Together the four controls cover both directions of error: arms that answer wher
 
 \subsection{Parity of the closed forms and the portable models}\label{sec:validation-parity}
 The closed forms exist twice, in Python for the bake and in TypeScript for the browser, and the parity test of Equation~\ref{eq:parity} compares them at every baked blast, the regression, the router and both curves over the size grid, the reconstruction and the refusals.
-The portable learned models are compared with the fixtures of the original models at all 116 shipped blasts, with more than 8000 fixtures checked, and abstentions must agree as well, including the refusal of a design whose output leaves the plausible range.
+The portable learned models are compared with the fixtures of the original models at all \nShippedBlasts{} shipped blasts, with \nFixtureValues{} fixture values checked across the \nModelFiles{} models files, and abstentions must agree as well, including the refusal of a design whose output leaves the plausible range.
 A second test checks that every learned prediction that a case artifact replays is what the models file of that case returns, so that the replayed and the live numbers cannot come from two different fits.
 Parity is asked of numbers and of refusals alike, because a live lane that answered where the bake abstained, or the reverse, would show the reader two different products under one label.
 Section~\ref{sec:arch-lanes} describes the lanes, and this section states only what is compared.

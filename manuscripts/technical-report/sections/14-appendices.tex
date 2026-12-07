@@ -29,6 +29,10 @@ Polynomial support-vector regression & degree 5, $C=1$, library defaults otherwi
 Random forest & 76 trees, seed 27 & published \\
 Boosting & learning rate 0.5, seed 42, 100 trees & published, library default \\
 Stacking & forest and boosting above, linear meta-learner on in-sample predictions & published, chosen \\
+Gaussian process & kernel among radial basis, Mat\'ern 3/2, Mat\'ern 5/2, rational quadratic, dot product by three site-grouped folds; amplitude bound $[10^{-3},10^{3}]$, noise start 0.1, bound $[10^{-5},10]$; standard deviation floor $10^{-9}$ & chosen \\
+Quantile boosting & levels 0.05, 0.5, 0.95; 150 trees, depth 2, learning rate 0.05, leaf 5, seed 0 & chosen \\
+Pooled rock factor & $81\times81$ log grid over $[0.005,3]$, half-normal scales \poolPriorTau{} and \poolPriorSigma{}, $s_\beta=10$, node mass dropped $10^{-8}$, at least three sites & chosen \\
+Residual learner & signs $(+1,+1,+1,0,-1,0)$; depth 2 or 3, $\ell_2$ 1, 10 or 100, 30 or 90 iterations, rate 0.1, leaf 8, seed 0; \resNSettings{} settings by nested site hold-out & chosen \\
 Protocols & 100 random draws, seeds 0 to 99; 2000 site resamples, seed 0; criterion margin 0.10 & chosen \\
 \bottomrule
 \end{tabular}
