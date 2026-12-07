@@ -89,7 +89,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
                     </table>
                   </div>
                   <p className="fr-fine">
-                    {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code>{pooled.criterion_digest}</code>
+                    {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code className="fr-digest">{pooled.criterion_digest}</code>
                   </p>
                 </>
               )}
@@ -147,7 +147,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
               </div>
               {residual.supports.all.evaluated ? <p>{residual.supports.all.reading[lang]}</p> : null}
               <p className="fr-fine">
-                {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code>{residual.criterion_digest}</code>
+                {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code className="fr-digest">{residual.criterion_digest}</code>
               </p>
             </>
           ) : (

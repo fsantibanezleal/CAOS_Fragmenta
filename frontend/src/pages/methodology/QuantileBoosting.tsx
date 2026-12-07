@@ -4,16 +4,17 @@
  * One `method` section of the learned topic.
  */
 
-import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
+import { Part, type PartProps } from './Part';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { siteIntervalScore } from '../../lib/intervals';
 import { ModelSliceChart } from '../../viz/figures/engine';
 import { exportedArm, type TopicData } from './shared';
 
-export default function QuantileBoosting({ b, corpus }: TopicData) {
+export default function QuantileBoosting({ b, corpus, embedded, last }: TopicData & PartProps) {
   const es = useShellLang() === 'es';
   const model = exportedArm(corpus, 'quantile-boosting', 'quantile-boosting');
   const F = b ? facts(b) : null;
@@ -22,9 +23,8 @@ export default function QuantileBoosting({ b, corpus }: TopicData) {
   const v = b?.verdict.supports.all;
   const trees = model ? model.models['0.5']?.trees.length : undefined;
   return (
-    <DocSection
-      area="method"
-      kind="learned"
+    <Part
+      embedded={embedded}
       title={{ en: 'Quantile gradient boosting', es: 'Potenciación por gradiente cuantílica' }}
       refs={SECTION_REFS['m-quantile']}
     >
@@ -62,11 +62,11 @@ export default function QuantileBoosting({ b, corpus }: TopicData) {
       >
         <ModelSliceChart corpus={corpus} arm="quantile-boosting" feature="Pf_kg_m3" />
       </Figure>
-      <Callout variant="honest" title={es ? 'Un intervalo más angosto que su nivel' : 'An interval narrower than its level'}>
+      <Callout variant={embedded && !last ? 'note' : 'honest'} title={es ? 'Un intervalo más angosto que su nivel' : 'An interval narrower than its level'}>
         {es
           ? `La cobertura de su intervalo del 90 por ciento es ${f(geometry?.coverage_90)} con el sitio retenido (${f(all?.coverage_90)} sobre todos los tiros), por debajo del nivel nominal: los niveles de una potenciación ajustada sobre nueve sitios describen la dispersión que vio, y un sitio nuevo se dispersa más. Es un resultado de este corpus y no una propiedad de los intervalos cuantílicos.`
           : `The coverage of its 90 percent interval is ${f(geometry?.coverage_90)} with the site held out (${f(all?.coverage_90)} over every blast), below the nominal level: the levels of a boosting fitted on nine sites describe the scatter it saw, and a new site scatters more. It is a result on this corpus and not a property of quantile intervals.`}
       </Callout>
-    </DocSection>
+    </Part>
   );
 }

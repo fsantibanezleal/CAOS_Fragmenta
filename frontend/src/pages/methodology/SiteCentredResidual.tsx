@@ -4,9 +4,10 @@
  * Kuznetsov predictor and the partial dependence are read from the committed benchmark. One `method` section of the pooling topic.
  */
 
-import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
+import { Part, type PartProps } from './Part';
 import { ARM_BY_ID } from '../../lib/artifacts';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
@@ -14,7 +15,7 @@ import { siteIntervalScore } from '../../lib/intervals';
 import { PartialDependenceChart } from '../../viz/figures/engine';
 import { exportedArm, type TopicData } from './shared';
 
-export default function SiteCentredResidual({ b, corpus }: TopicData) {
+export default function SiteCentredResidual({ b, corpus, embedded, last }: TopicData & PartProps) {
   const lang = useShellLang();
   const es = lang === 'es';
   const F = b ? facts(b) : null;
@@ -32,9 +33,8 @@ export default function SiteCentredResidual({ b, corpus }: TopicData) {
   const anchorOnly = ext?.full_corpus_fit.inner_mse_without_correction;
   const bestInner = ext ? Math.min(...ext.search.map((row) => row.inner_mse)) : null;
   return (
-    <DocSection
-      area="method"
-      kind="learned"
+    <Part
+      embedded={embedded}
       title={{ en: 'The site-centred residual learner', es: 'El aprendiz de residuo centrado por sitio' }}
       refs={SECTION_REFS['m-residual']}
     >
@@ -72,11 +72,11 @@ export default function SiteCentredResidual({ b, corpus }: TopicData) {
       >
         <PartialDependenceChart b={b} />
       </Figure>
-      <Callout variant="honest" title={es ? 'Refutado: la respuesta dentro del sitio no se aprende con diez sitios' : 'Refuted: the within-site response is not learnable from ten sites'}>
+      <Callout variant={embedded && !last ? 'note' : 'honest'} title={es ? 'Refutado: la respuesta dentro del sitio no se aprende con diez sitios' : 'Refuted: the within-site response is not learnable from ten sites'}>
         {es
           ? `Frente a su criterio declarado el aprendiz queda refutado en ambos conjuntos de filas: no supera, por el margen declarado, a la mejor predictora de Kuznetsov y el intervalo de la diferencia incluye el cero. El hallazgo es ese, y no se reajusta el método para cambiarlo: con estas entradas y diez sitios, el diseño dentro del sitio no deja una respuesta que un aprendiz encuentre y que el ancla no haya ya dicho.`
           : `Against its declared criterion the learner is refuted on both row sets: it is not above the best Kuznetsov arm by the declared margin and the interval of the difference includes zero. That is the finding, and the method is not retuned to change it: with these inputs and ten sites, the design inside the site leaves no response that a learner finds and the anchor has not already said.`}
       </Callout>
-    </DocSection>
+    </Part>
   );
 }

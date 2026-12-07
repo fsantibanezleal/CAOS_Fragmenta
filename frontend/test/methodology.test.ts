@@ -122,8 +122,8 @@ const EXPECTED: [string, 'classical' | 'learned', number][] = [
   ['rock-factor', 'classical', 1],
   ['distributions', 'classical', 1],
   ['router', 'classical', 1],
-  ['learned', 'learned', 4],
-  ['pooling', 'learned', 2],
+  ['learned', 'learned', 1],
+  ['pooling', 'learned', 1],
 ];
 
 /** The html of each `method` section of a topic, split at the section tags. */
@@ -282,6 +282,24 @@ test('content standards: no em-dash, arrow or emoji, no internal reference, no r
     for (const [id] of EXPECTED) {
       const text = textOf(topicHtml(id, lang).html);
       assert.doesNotMatch(text, /[\u2014→←]/u, `${id}: em-dash or arrow in the rendered text`);
+    }
+  }
+});
+
+test('a topic with several methods is one method section with one headed part each, and the four methods are named', () => {
+  const NAMES: Record<string, Record<'en' | 'es', string[]>> = {
+    learned: {
+      en: ['The published neural network', 'Gaussian process regression', 'Quantile gradient boosting'],
+      es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
+    },
+    pooling: { en: ['partially pooled rock factor', 'site-centred residual'], es: ['factor de roca parcialmente agrupado', 'residuo centrado'] },
+  };
+  for (const lang of ['en', 'es'] as const) {
+    for (const [id, parts] of [['learned', 4], ['pooling', 2]] as const) {
+      const { html } = topicHtml(id, lang);
+      assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
+      assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);
+      for (const name of NAMES[id][lang]) assert.ok(html.toLowerCase().includes(name.toLowerCase()), `${id} (${lang}): names ${name}`);
     }
   }
 });

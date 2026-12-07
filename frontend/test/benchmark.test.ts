@@ -334,3 +334,9 @@ test('content standards: no em-dash, arrow or emoji, no internal reference, no r
     }
   }
 });
+
+test('a criterion digest wraps anywhere so a phone-width page does not scroll sideways (gate G5 at 390 px)', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
+  assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 2);
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
+});

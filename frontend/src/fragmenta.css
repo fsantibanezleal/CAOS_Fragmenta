@@ -996,3 +996,9 @@
   }
 }
 
+
+/* A SHA-256 digest is one 64-character word: it wraps anywhere, so a phone-width page does not scroll sideways. */
+.fr-digest {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}

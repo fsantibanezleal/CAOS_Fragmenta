@@ -5,16 +5,17 @@
  * the browser. One `method` section of the pooling topic.
  */
 
-import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
+import { Part, type PartProps } from './Part';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { siteIntervalScore } from '../../lib/intervals';
 import { PooledLineChart } from '../../viz/figures/engine';
 import { type TopicData } from './shared';
 
-export default function PooledRockFactor({ b, corpus }: TopicData) {
+export default function PooledRockFactor({ b, corpus, embedded, last }: TopicData & PartProps) {
   const es = useShellLang() === 'es';
   const F = b ? facts(b) : null;
   const ext = b?.extensions?.pooled_rock_factor;
@@ -29,9 +30,8 @@ export default function PooledRockFactor({ b, corpus }: TopicData) {
   const t3 = ext?.k_shot.median_site_mae_log['3'];
   const t0 = ext?.k_shot.median_site_mae_log['0'];
   return (
-    <DocSection
-      area="method"
-      kind="learned"
+    <Part
+      embedded={embedded}
       title={{ en: 'The partially pooled rock factor', es: 'El factor de roca parcialmente agrupado' }}
       refs={SECTION_REFS['m-pooled']}
     >
@@ -81,11 +81,11 @@ export default function PooledRockFactor({ b, corpus }: TopicData) {
       >
         <PooledLineChart corpus={corpus} b={b} />
       </Figure>
-      <Callout variant="honest" title={es ? 'Refutado en su cláusula de puntaje, calibrado en sus intervalos' : 'Refuted on its score clause, calibrated in its intervals'}>
+      <Callout variant={embedded && !last ? 'note' : 'honest'} title={es ? 'Refutado en su cláusula de puntaje, calibrado en sus intervalos' : 'Refuted on its score clause, calibrated in its intervals'}>
         {es
           ? `El método no alcanza el puntaje con ningún tiro revelado que su criterio exigía (${f(clauses?.k0_score.value)} contra ${f(clauses?.k0_score.floor)}), y eso es lo que se informa; la recta del arreglo de transferencia pasa por factores recuperados de las predicciones publicadas, y este modelo infiere el factor de cada sitio desde los tamaños medidos, que siguen ln E menos de cerca. Lo que sí entrega es un intervalo calibrado en un sitio no visto y una ganancia medida desde tres tiros del sitio nuevo; la mejor predictora de todo el conjunto, ${F ? 'la de Kuznetsov limitada al bloque in situ' : notAvailable()}, sigue por delante en el puntaje (${f(F?.site('kuznetsov-capped', 'geometry'))}).`
           : `The method does not reach the score with no blast revealed that its criterion required (${f(clauses?.k0_score.value)} against ${f(clauses?.k0_score.floor)}), and that is what is reported; the transfer arm’s line runs through factors recovered from the published predictions, and this model infers the factor of each site from the measured sizes, which follow ln E less closely. What it does deliver is a calibrated interval at an unseen site and a gain measured from three blasts of the new site; the best predictor of the whole set, ${F ? 'the Kuznetsov mean size capped at the in-situ block' : notAvailable()}, stays ahead on the score (${f(F?.site('kuznetsov-capped', 'geometry'))}).`}
       </Callout>
-    </DocSection>
+    </Part>
   );
 }

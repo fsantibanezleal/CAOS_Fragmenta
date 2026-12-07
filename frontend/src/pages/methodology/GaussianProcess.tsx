@@ -4,16 +4,17 @@
  * and the exported model. One `method` section of the learned topic.
  */
 
-import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
+import { Callout, Cite, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
 
 import { SECTION_REFS } from '../../data/citations';
+import { Part, type PartProps } from './Part';
 import { f, facts } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { siteIntervalScore } from '../../lib/intervals';
 import { ModelSliceChart } from '../../viz/figures/engine';
 import { exportedArm, type TopicData } from './shared';
 
-export default function GaussianProcess({ b, corpus }: TopicData) {
+export default function GaussianProcess({ b, corpus, embedded, last }: TopicData & PartProps) {
   const es = useShellLang() === 'es';
   const model = exportedArm(corpus, 'gaussian-process', 'gaussian-process');
   const F = b ? facts(b) : null;
@@ -24,9 +25,8 @@ export default function GaussianProcess({ b, corpus }: TopicData) {
   const width = geometry?.mean_log_width_90;
   const ratio = width === null || width === undefined ? notAvailable() : f(Math.exp(width), 1);
   return (
-    <DocSection
-      area="method"
-      kind="learned"
+    <Part
+      embedded={embedded}
       title={{ en: 'Gaussian process regression', es: 'Regresión por procesos gaussianos' }}
       refs={SECTION_REFS['m-gp']}
     >
@@ -64,11 +64,11 @@ export default function GaussianProcess({ b, corpus }: TopicData) {
       >
         <ModelSliceChart corpus={corpus} arm="gaussian-process" feature="Pf_kg_m3" />
       </Figure>
-      <Callout variant="honest" title={es ? 'La cobertura se compra con ancho' : 'The coverage is bought with width'}>
+      <Callout variant={embedded && !last ? 'note' : 'honest'} title={es ? 'La cobertura se compra con ancho' : 'The coverage is bought with width'}>
         {es
           ? `Una cobertura de ${f(geometry?.coverage_90)} cerca del nivel nominal parece buena, pero el ancho medio de su intervalo es de ${f(width, 2)} en logaritmo natural, un cociente de ${ratio} entre el límite superior y el inferior: el intervalo es tan ancho que casi cualquier tamaño plausible cae dentro, y su puntaje, ${f(F?.site('gaussian-process', 'geometry'))}, no supera al de predecir la media. Es la medida honesta de lo que dice un sitio no visto con diez sitios de entrenamiento.`
           : `A coverage of ${f(geometry?.coverage_90)} near the nominal level looks good, but the mean width of its interval is ${f(width, 2)} in natural-logarithm units, a ratio of ${ratio} between the upper and the lower limit: the interval is wide enough that almost any plausible size falls inside, and its score, ${f(F?.site('gaussian-process', 'geometry'))}, does not beat predicting the mean. It is the honest measure of what an unseen site says with ten training sites.`}
       </Callout>
-    </DocSection>
+    </Part>
   );
 }
