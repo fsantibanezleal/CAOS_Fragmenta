@@ -13,6 +13,14 @@ diagnostics. Every number a page shows about the corpus as a whole comes from he
 Schema v3 (0.06.000) adds what the engine's 0.4.0 measures: the capped classical arm (a declared choice),
 every arm's score on the rows every size-predicting arm answered (`common`, reported beside the declared
 supports and never deciding the verdict), and the network's hidden-width sweep.
+
+Contract 2.1.0 (the engine 0.5.0 integration) adds what the engine's 0.5.0 measures: the four added arms
+(the pooled rock factor, the site-centred residual, the Gaussian process and quantile boosting) in every
+protocol, the 90 percent intervals and the distribution scores of the arms that return one, the k-shot
+calibration curve, the prior sweep and the posterior predictive check of the pooled rock factor, the residual
+learner's search, partial dependence and comparison with the Kuznetsov family, the twin-excluded sensitivity,
+and the verdict of each of the two proposed methods on its own declared criterion
+(``verdict.proposed_methods``, every sentence in both languages). Every v3 field keeps its place and meaning.
 """
 
 from __future__ import annotations
@@ -21,13 +29,14 @@ from pathlib import Path
 
 import blastfrag as bf
 
-from .. import __version__, reasons
+from .. import __version__, reasons, verdict_texts
 from ..core import units_gate
 from ..core.jsonio import write_json
 from .export import digest, validate_document
 
 __all__ = ["BENCHMARK_SCHEMA", "SITE_MEASUREMENT", "build", "write"]
 
+#: The schema id stays v3: contract 2.1.0 only adds fields (a minor bump).
 BENCHMARK_SCHEMA = "fragmenta.benchmark/v3"
 
 #: How each campaign measured its fragment sizes, ONLY where the source says so. Hudaverdi,
@@ -59,11 +68,125 @@ def _bilingual_per_site(per_site: dict) -> dict:
     return out
 
 
-def build(*, seed: int = 0, n_seeds: int = 30, n_repeats: int = 100, n_boot: int = 2000) -> dict:
+def _protocols(document: dict) -> dict[str, dict]:
+    """The engine document's protocols, in the shape the pages read (every v3 field in its place).
+
+    The engine keeps ``score`` and ``detail`` apart; the artifact flattens them. An arm that returns an
+    interval (engine 0.5.0) also carries its 90 percent intervals by blast, its distribution scores in
+    ``supports`` and, where the arm searched its settings, what it chose per fold.
+    """
+    out: dict[str, dict] = {}
+    for name, protocol in document["protocols"].items():
+        block: dict = {"n_folds": protocol["n_folds"], "repeated": protocol["repeated"], "arms": {}}
+        for arm, row in protocol["arms"].items():
+            detail = row["detail"]
+            if protocol["repeated"]:
+                cell = {
+                    "tier": row["tier"],
+                    # The figure to quote for a repeated protocol is the median draw.
+                    "r2_identity": _headline(row),
+                    "seed0": row["score"],
+                    "repeats": detail["repeats"],
+                    "rmse_repeats": detail["rmse_repeats"],
+                    "draws": detail["draws_r2_identity"],
+                    # The same draws on the rows every size-predicting arm answered (engine 0.4.0).
+                    "common": detail["common"],
+                }
+                for key in ("distribution_repeats", "selection_counts"):
+                    if key in detail:
+                        cell[key] = detail[key]
+            else:
+                cell = {
+                    "tier": row["tier"],
+                    **row["score"],
+                    "supports": detail["supports"],
+                    "per_site": _bilingual_per_site(detail["per_site"]),
+                    "predictions": detail["predictions"],
+                    "common": detail["common"],
+                }
+                for key in ("intervals_90_m", "fit_summaries", "selection_counts"):
+                    if key in detail:
+                        cell[key] = detail[key]
+            block["arms"][arm] = cell
+        out[name] = block
+    return out
+
+
+def _headline(row: dict) -> float | None:
+    """The figure to quote for a repeated protocol: the median draw, else the first draw's score."""
+    repeats = row["detail"].get("repeats")
+    if repeats and repeats.get("n"):
+        return float(repeats["median"])
+    return row["score"]["r2_identity"]
+
+
+def _extensions(document: dict) -> dict:
+    """What the proposed methods add beside the arms, with every abstention reason in both languages."""
+    out = dict(document.get("extensions") or {})
+    twin = out.get("twin_excluded")
+    if twin:
+        twin = dict(twin)
+        twin["arms"] = {
+            name: {**arm, "per_site": _bilingual_per_site(arm["per_site"])}
+            for name, arm in twin["arms"].items()
+        }
+        out["twin_excluded"] = twin
+    return out
+
+
+def _verdict(document: dict) -> dict:
+    """The engine's verdict with the proposed methods' sentences in both languages (see ``verdict_texts``)."""
+    verdict = dict(document["verdict"])
+    if "proposed_methods" in verdict:
+        verdict["proposed_methods"] = {
+            name: verdict_texts.bilingual_verdict(name, row)
+            for name, row in verdict["proposed_methods"].items()
+        }
+    return verdict
+
+
+def _pooled_site_factors(corpus) -> dict[str, dict]:
+    """Each site's rock factor under the partially pooled fit on every site (median and 90 percent interval).
+
+    A site the fit holds (the sites with resolvable geometry) has its own posterior; any other site is
+    placed on the population line at its Young modulus, and the entry says which.
+    """
+    import math
+
+    arm = bf.default_arms()["pooled-rock-factor"]().fit(corpus)
+    out: dict[str, dict] = {}
+    for site in sorted({b.site for b in corpus}):
+        first = next(b for b in corpus if b.site == site)
+        known = site in arm._index  # the engine keeps the fitted sites here and has no public accessor
+        mixture = (
+            arm.posterior.known_site_theta(arm._index[site])
+            if known
+            else arm.posterior.new_site_theta(math.log(first.E_GPa))
+        )
+        low, median, high = (math.exp(q) for q in mixture.quantiles([0.05, 0.5, 0.95]))
+        out[site] = {
+            "median": median,
+            "low_90": low,
+            "high_90": high,
+            "basis": "site posterior" if known else "population line at the site's modulus",
+        }
+    return out
+
+
+def build(
+    *,
+    seed: int = 0,
+    n_seeds: int = 30,
+    n_repeats: int = 100,
+    n_boot: int = 2000,
+    extensions: bool = True,
+) -> dict:
     """Run every cross-case experiment the product reports.
 
     ``n_seeds`` is the width of the network reproduction sweep: thirty, the width the engine's own
     test pins, so the figure a page quotes and the figure the package asserts are the same run.
+    ``extensions`` runs what the two proposed methods add (the k-shot curve, the prior sweep, the residual
+    search, the twin-excluded sensitivity); without it their verdicts say "not evaluated", never nothing.
     """
     from blastfrag.diagnostics import (
         PUBLISHED_IMPORTANCE,
@@ -74,37 +197,15 @@ def build(*, seed: int = 0, n_seeds: int = 30, n_repeats: int = 100, n_boot: int
 
     corpus = bf.load_training_corpus()
     arms = bf.default_arms()
-    sweep = bf.run_benchmark(corpus, arms, seed=seed, n_repeats=n_repeats, n_boot=n_boot)
-
-    protocols: dict[str, dict] = {}
-    for protocol in sweep.protocols:
-        block: dict = {"n_folds": protocol.n_folds, "repeated": protocol.repeated, "arms": {}}
-        for row in protocol.arms:
-            if protocol.repeated:
-                block["arms"][row.arm] = {
-                    "tier": row.tier,
-                    # The figure to quote for a repeated protocol is the median draw.
-                    "r2_identity": row.headline_r2(),
-                    "seed0": _score_block(row.score),
-                    "repeats": row.detail["repeats"],
-                    "rmse_repeats": row.detail["rmse_repeats"],
-                    "draws": row.detail["draws_r2_identity"],
-                    # The same draws on the rows every size-predicting arm answered (engine 0.4.0).
-                    "common": row.detail["common"],
-                }
-            else:
-                block["arms"][row.arm] = {
-                    "tier": row.tier,
-                    **_score_block(row.score),
-                    "supports": row.detail["supports"],
-                    "per_site": _bilingual_per_site(row.detail["per_site"]),
-                    "predictions": row.detail["predictions"],
-                    "common": row.detail["common"],
-                }
-        protocols[protocol.protocol] = block
+    sweep = bf.run_benchmark(
+        corpus, arms, seed=seed, n_repeats=n_repeats, n_boot=n_boot, extensions=extensions
+    )
+    document = sweep.to_document()
+    protocols = _protocols(document)
 
     transfer = bf.KuznetsovTransfer().fit(corpus)
     sites = sorted({b.site for b in corpus})
+    pooled_factors = _pooled_site_factors(corpus)
     site_meta = {}
     for site in sites:
         rows = [b for b in corpus if b.site == site]
@@ -118,6 +219,7 @@ def build(*, seed: int = 0, n_seeds: int = 30, n_repeats: int = 100, n_boot: int
             "hole_diameter_mm": geometry.hole_diameter_mm if geometry else None,
             "rock_factor_recovered": bf.SITE_ROCK_FACTOR.get(site),
             "rock_factor_transfer": transfer.rock_factor_for(rows[0].E_GPa),
+            "rock_factor_pooled": pooled_factors[site],
             "measurement": SITE_MEASUREMENT.get(site),
         }
 
@@ -148,14 +250,16 @@ def build(*, seed: int = 0, n_seeds: int = 30, n_repeats: int = 100, n_boot: int
         "schema": BENCHMARK_SCHEMA,
         "app_version": __version__,
         "engine_version": bf.__version__,
+        "engine_schema": document["schema"],
         "corpus_digest": sweep.dataset_digest,
         "seed": seed,
         "n_repeats": n_repeats,
         "n_boot": n_boot,
         "kill_criterion": bf.KILL_CRITERION,
-        "verdict": _serialisable(sweep.verdict),
+        "verdict": _serialisable(_verdict(document)),
         "provenance": sweep.provenance,
         "protocols": protocols,
+        "extensions": _extensions(document),
         "published_reproduction": _published_reproduction(),
         "network_seed_sweep": _network_seed_sweep(corpus, n_seeds=n_seeds),
         # The published widths, reproduced under the source's protocol and held out by site (engine 0.4.0).

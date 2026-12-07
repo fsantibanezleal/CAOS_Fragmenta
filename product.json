@@ -58,7 +58,18 @@
     "blastfrag.check_source_integrity",
     "blastfrag.datasets.compute_dataset_digest",
     "blastfrag.has_absolute_geometry",
-    "pipeline.model.blasts.apply_variant"
+    "pipeline.model.blasts.apply_variant",
+    "blastfrag.PooledRockFactor",
+    "blastfrag.residual.SiteCentredResidual",
+    "blastfrag.learned.GaussianProcess",
+    "blastfrag.learned.QuantileBoosting",
+    "blastfrag.pooling.k_shot_curve",
+    "blastfrag.pooling.prior_sensitivity",
+    "blastfrag.pooling.posterior_predictive_check",
+    "blastfrag.splits.leave_one_site_out_twin_excluded",
+    "blastfrag.criteria.evaluate_pooled",
+    "blastfrag.criteria.evaluate_residual",
+    "blastfrag.run_benchmark"
   ],
   "showcase": {
     "story_routes": [
@@ -68,5 +79,24 @@
       "/story/decide"
     ]
   },
-  "manuscripts": []
+  "manuscripts": [
+    {
+      "kind": "technical-report",
+      "concept_doi": "",
+      "title": "Closed-form and learned predictors of mean fragment size in bench blasts, compared under random and whole-site validation on 97 published blasts",
+      "version": "0.10.001",
+      "covers": []
+    },
+    {
+      "kind": "manuscript",
+      "concept_doi": "",
+      "title": "Partial pooling of the rock factor and a site-centred residual learner for blast fragmentation at an unseen mine: calibrated intervals, a k-shot curve and two refuted transfer hypotheses",
+      "version": "0.01.000",
+      "covers": [
+        "BS-1",
+        "BS-2",
+        "NC-1"
+      ]
+    }
+  ]
 }
