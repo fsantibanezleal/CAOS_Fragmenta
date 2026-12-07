@@ -57,6 +57,7 @@ GATES: dict[str, tuple[str, ...]] = {
     "E5-014": (UNITS + "test_every_committed_case_artifact_is_in_the_observable",),
     "E5-015": (UNITS + "test_the_bake_refuses_to_write_a_document_with_a_violation",),
     "E5-016": (UNITS + "test_an_interval_bound_in_millimetres_is_found",),
+    "E5-017": (ENGINE + "test_the_k_shot_curve_lists_the_sites_it_skipped_because_they_have_too_few_blasts",),
 }
 
 ARTIFACT = (
@@ -90,6 +91,11 @@ def _benchmark(repo: Path) -> None:
         pooled = b["site_meta"]["Murgul"]["rock_factor_pooled"]  # E5-009
         pooled["median"] = pooled["low_90"] / 2.0
         b["engine_version"] = "0.04.000"  # E5-001, the stamp
+        shot = b["extensions"]["pooled_rock_factor"][
+            "k_shot"
+        ]  # E5-017, a skipped site that is no longer listed
+        row = next(r for r in shot["by_k"] if r["skipped_sites"])
+        row["skipped_sites"].pop()
 
     mutate(repo, BENCHMARK, plant)
 
@@ -182,6 +188,10 @@ def test_e5_014_a_millimetre_prediction_in_a_shipped_case_is_found(planted: Run)
     planted.must_fail(GATES["E5-014"][0], "real-soma")
 
 
+def test_e5_017_a_skipped_site_the_k_shot_curve_no_longer_lists_is_found(planted: Run) -> None:
+    planted.must_fail(GATES["E5-017"][0], "skipped_sites")
+
+
 def _source_plant(repo: Path, rid: str, rel: str, old: str, new: str, *says: str) -> None:
     edit(repo, rel, old, new)
     outcomes, out = run_gates(repo, *GATES[rid])
@@ -233,7 +243,7 @@ def test_e5_016_an_interval_check_that_stopped_looking_is_found(repo: Path) -> N
     Run(outcomes, out).must_fail(GATES["E5-016"][0], "problems")
 
 
-def test_e5_017_a_moved_number_of_the_previous_release_is_found_by_the_comparison(tmp_path: Path) -> None:
+def test_e5_018_a_moved_number_of_the_previous_release_is_found_by_the_comparison(tmp_path: Path) -> None:
     """The comparison of two committed trees exits 1 when a number of an arm of the previous release moved."""
     root = Path(__file__).resolve().parents[2]
     repo = tmp_path / "repo"

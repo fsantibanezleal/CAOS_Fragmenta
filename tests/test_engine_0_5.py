@@ -47,6 +47,7 @@ def cases() -> dict[str, dict]:
 # The pin
 # ---------------------------------------------------------------------------------------------
 
+
 def test_the_engine_is_pinned_to_0_5_0_in_the_precompute_and_notebook_requirements():
     for name in ("requirements-precompute.txt", "notebooks/requirements.txt"):
         assert re.search(r"^blastfrag==0\.5\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
@@ -67,6 +68,7 @@ def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
 # ---------------------------------------------------------------------------------------------
 # The four arms
 # ---------------------------------------------------------------------------------------------
+
 
 def test_the_four_arms_are_in_every_protocol_of_the_benchmark(benchmark):
     for protocol in PROTOCOLS:
@@ -123,6 +125,7 @@ def test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languag
 # The two proposed methods
 # ---------------------------------------------------------------------------------------------
 
+
 def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest(benchmark):
     proposed = benchmark["verdict"]["proposed_methods"]
     assert set(proposed) == {"pooled-rock-factor", "site-centred-residual"}
@@ -150,6 +153,22 @@ def test_the_extensions_carry_the_curve_the_sweep_the_check_and_the_twin_run(ben
     assert set(extensions["twin_excluded"]["arms"]) == set(bf.benchmark.TWIN_ARMS)
 
 
+def test_the_k_shot_curve_lists_the_sites_it_skipped_because_they_have_too_few_blasts(benchmark):
+    """A site with fewer than k plus one resolvable blasts is skipped for that k; the artifact names it."""
+    resolvable: dict[str, int] = {}
+    for blast in bf.load_training_corpus():
+        if bf.has_absolute_geometry(blast):
+            resolvable[blast.site] = resolvable.get(blast.site, 0) + 1
+    shot = benchmark["extensions"]["pooled_rock_factor"]["k_shot"]
+    for row in shot["by_k"]:
+        k = row["k"]
+        expected = sorted(site for site, n in resolvable.items() if n < k + 1)
+        assert sorted(row["skipped_sites"]) == expected, (k, row["skipped_sites"], expected)
+        for site, by_k in shot["per_site"].items():
+            if site in resolvable:
+                assert by_k[str(k)]["skipped"] == (site in expected), (k, site)
+
+
 def test_every_site_has_its_pooled_rock_factor_with_an_interval_around_the_median(benchmark):
     for site, meta in benchmark["site_meta"].items():
         pooled = meta["rock_factor_pooled"]
@@ -160,9 +179,15 @@ def test_every_site_has_its_pooled_rock_factor_with_an_interval_around_the_media
 # The texts (no artifact needed)
 # ---------------------------------------------------------------------------------------------
 
+
 def _pooled(**over) -> dict:
-    kw = {"k0_score": 0.40, "transfer_score": 0.30, "coverage_90": 0.91, "k3_median_site_mae": 0.10,
-          "transfer_k0_median_site_mae": 0.30}
+    kw = {
+        "k0_score": 0.40,
+        "transfer_score": 0.30,
+        "coverage_90": 0.91,
+        "k3_median_site_mae": 0.10,
+        "transfer_k0_median_site_mae": 0.30,
+    }
     kw.update(over)
     return criteria.evaluate_pooled(**kw)
 
@@ -179,8 +204,13 @@ def test_the_pooled_statement_in_english_is_the_engines_text_and_the_spanish_car
 
 
 def _residual(difference: float, low: float, high: float) -> dict:
-    row = {"score": 0.5, "best_family_score": 0.5 - difference, "best_family_arm": "kuznetsov-transfer",
-           "difference": difference, "interval_95": [low, high]}
+    row = {
+        "score": 0.5,
+        "best_family_score": 0.5 - difference,
+        "best_family_arm": "kuznetsov-transfer",
+        "difference": difference,
+        "interval_95": [low, high],
+    }
     return criteria.evaluate_residual({"all": row, "geometry": row})
 
 
