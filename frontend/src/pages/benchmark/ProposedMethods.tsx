@@ -1,8 +1,10 @@
 /**
- * The verdicts of the two methods this product proposes, each against the criterion it declared as data before its first scored
- * run (area `results`): the pooled rock factor, clause by clause with its measured value and its floor, and the site-centred
- * residual learner on both row sets. The statements, the readings and the verdict labels are the artifact's own, in its two
- * languages; every figure is read from `verdict.proposed_methods`. Where the artifact carries none, the section says so.
+ * The verdicts of the methods this product proposes, each against the criterion it declared as data (area `results`): the pooled
+ * rock factor, clause by clause with its measured value and its floor, the site-centred residual learner on both row sets, and
+ * the shrunk Kuznetsov anchor in its two forms against the comparator each names, with the site-resampled interval of the
+ * difference and the result of the run that removes the twin of each held-out site. The statements, the readings and the verdict
+ * labels are the artifact's own, in its two languages; every figure is read from `verdict.proposed_methods` and `extensions`.
+ * Where the artifact carries none, the section says so.
  */
 
 import { Callout, Cite, DocSection, useShellLang } from '@fasl-work/caos-app-shell';
@@ -12,7 +14,94 @@ import type { BenchmarkArtifact } from '../../lib/contract.types';
 import { f, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { isGrouped } from '../../lib/contract.types';
+import { Calibration } from './Calibration';
 import { label, tr } from './shared';
+
+/** The two forms of the shrunk Kuznetsov anchor, in the order the page lists them (engine 0.6.0). */
+const ANCHORS = ['shrunk-anchor', 'shrunk-anchor-transfer'] as const;
+
+/** An arm's score held out by site on the blasts with geometry: from the twin-excluded run when the arm is in it, else from the plain run. */
+function twinScore(b: BenchmarkArtifact, arm: string): { plain: number | null; twin: number | null } {
+  const plainBlock = b.protocols['leave-one-site-out'].arms[arm];
+  const plain = isGrouped(plainBlock) ? plainBlock.supports.geometry.score.r2_identity : null;
+  const run = b.extensions?.twin_excluded?.arms[arm]?.supports.geometry.score.r2_identity;
+  // an arm the run does not re-fit (the capped equation fits nothing) keeps its plain score
+  return { plain, twin: run === undefined ? plain : run };
+}
+
+/** One shrunk-anchor verdict: its statement, the figures against its comparator, the interval and the twin-excluded result. */
+function AnchorVerdict({ b, arm }: { b: BenchmarkArtifact; arm: (typeof ANCHORS)[number] }) {
+  const lang = useShellLang();
+  const es = lang === 'es';
+  const t = tr(es);
+  const v = b.verdict.proposed_methods?.[arm];
+  if (!v) {
+    return <p>{notAvailable()}: {t(`the benchmark carries no verdict for ${label(arm, 'en')}`, `el benchmark no trae un veredicto para ${label(arm, 'es')}`)}.</p>;
+  }
+  if (!('statement' in v)) {
+    return (
+      <>
+        <h4>{label(arm, lang)}</h4>
+        <p>{v.reason[lang]}</p>
+      </>
+    );
+  }
+  const own = twinScore(b, arm);
+  const comparator = twinScore(b, v.comparator);
+  const fit = b.extensions?.shrunk_anchor?.full_corpus_fit[arm];
+  return (
+    <div data-method={arm}>
+      <h4>{label(arm, lang)}</h4>
+      <p>
+        <b>{v.verdict_label[lang]}.</b> {v.statement[lang]}
+      </p>
+      <div className="fr-scroll-x">
+        <table className="fr-table">
+          <thead>
+            <tr>
+              <th>{t('comparator', 'comparador')}</th>
+              <th>{t('its score', 'su puntaje')}</th>
+              <th>{t('comparator score', 'puntaje del comparador')}</th>
+              <th>{t('difference', 'diferencia')}</th>
+              <th>{t('site-resampled 90 percent interval of the difference', 'intervalo 90 por ciento de la diferencia por remuestreo de sitios')}</th>
+              <th>{t('margin met', 'margen cumplido')}</th>
+              <th>{t('interval above zero', 'intervalo sobre cero')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{label(v.comparator, lang)}</td>
+              <td>{f(v.score)}</td>
+              <td>{f(v.comparator_score)}</td>
+              <td>{f(v.difference)}</td>
+              <td>{iv(v.interval_90, 2, es)}</td>
+              <td className={v.clauses.score_margin.passes ? 'fr-ok' : 'fr-bad'}>{v.clauses.score_margin.passes ? t('yes', 'sí') : 'no'}</td>
+              <td className={v.clauses.interval_above_zero.passes ? 'fr-ok' : 'fr-bad'}>{v.clauses.interval_above_zero.passes ? t('yes', 'sí') : 'no'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        {own.twin !== null && comparator.twin !== null
+          ? t(
+              `With the twin of each held-out site removed from training (Reocin and Reocin-UG are two views of one deposit), it scores ${f(own.twin)} against ${f(comparator.twin)} for ${label(v.comparator, 'en')}, where with the twin kept it scored ${f(own.plain)} against ${f(comparator.plain)}.`,
+              `Con el gemelo de cada sitio retenido fuera del entrenamiento (Reocin y Reocin-UG son dos vistas de un mismo yacimiento), puntúa ${f(own.twin)} frente a ${f(comparator.twin)} de ${label(v.comparator, 'es')}, donde con el gemelo puntuaba ${f(own.plain)} frente a ${f(comparator.plain)}.`,
+            )
+          : t('The run with the twin removed is not in this artifact.', 'La corrida sin el gemelo no está en este artefacto.')}
+        {fit
+          ? ' ' +
+            t(
+              `Fitted on the whole corpus the shrinkage toward the grand mean is ${f(fit.w, 1)}.`,
+              `Ajustado sobre todo el corpus, la contracción hacia la media global es ${f(fit.w, 1)}.`,
+            )
+          : null}
+      </p>
+      <p className="fr-fine">
+        {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code className="fr-digest">{v.criterion_digest}</code>
+      </p>
+    </div>
+  );
+}
 
 export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
   const lang = useShellLang();
@@ -27,19 +116,23 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
   const miamiReason = isGrouped(miamiBlock) ? miamiBlock.per_site.Miami?.abstain_reason?.[lang] : undefined;
   return (
     <DocSection
-      title={{ en: 'The two methods of this product, against their declared criteria', es: 'Los dos métodos de este producto, frente a sus criterios declarados' }}
+      title={{ en: 'The methods of this product, against their declared criteria', es: 'Los métodos de este producto, frente a sus criterios declarados' }}
       area="results"
       refs={SECTION_REFS['b-methods']}
     >
       <p>
         {t(
-          'Each method declared its criterion as data, and a test pins the hash of that declaration, before its first scored run; a threshold edited afterward changes the hash and fails the suite. Both verdicts below are computed from the measured numbers and written whatever they are: a refuted method is reported as refuted and is not retuned. They are measured with the site held out, over the blasts whose geometry can be resolved, because both methods need an absolute geometry.',
-          'Cada método declaró su criterio como datos, y una prueba fija el resumen criptográfico de esa declaración, antes de su primera corrida puntuada; un umbral editado después cambia el resumen y hace fallar el conjunto de pruebas. Los dos veredictos de abajo se calculan con los números medidos y se escriben sean cuales sean: un método refutado se informa como refutado y no se reajusta. Se miden con el sitio excluido, sobre los tiros cuya geometría se puede resolver, porque ambos métodos necesitan una geometría absoluta.',
+          'Each method declared its criterion as data, and a test pins the hash of that declaration; the first two were declared before their first scored run, and the third, the shrunk Kuznetsov anchor, after the exploration that found it, so its guard is the protocol: its one tuned quantity is chosen inside the training sites of each fold. A threshold edited afterward changes the hash and fails the suite. The verdicts below are computed from the measured numbers and written whatever they are: a refuted method is reported as refuted and is not retuned. They are measured with the site held out, over the blasts whose geometry can be resolved, because every method here needs an absolute geometry.',
+          'Cada método declaró su criterio como datos, y una prueba fija el resumen criptográfico de esa declaración; los dos primeros se declararon antes de su primera corrida puntuada, y el tercero, el ancla de Kuznetsov contraída, después de la exploración que lo encontró, así que su resguardo es el protocolo: su única cantidad ajustada se elige dentro de los sitios de entrenamiento de cada pliegue. Un umbral editado después cambia el resumen y hace fallar el conjunto de pruebas. Los veredictos de abajo se calculan con los números medidos y se escriben sean cuales sean: un método refutado se informa como refutado y no se reajusta. Se miden con el sitio excluido, sobre los tiros cuya geometría se puede resolver, porque todos los métodos de aquí necesitan una geometría absoluta.',
         )}{' '}
         <Cite id="gelman2006" />
       </p>
       {pm ? (
         <>
+          {ANCHORS.map((arm) => (
+            <AnchorVerdict key={arm} b={b} arm={arm} />
+          ))}
+          <Calibration b={b} />
           {pooled ? (
             <>
               <h4>{label('pooled-rock-factor', lang)}</h4>
@@ -156,13 +249,13 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
         </>
       ) : (
         <p>
-          {notAvailable()}: {t('this benchmark carries no verdict for the two methods of this product (an artifact written before engine 0.5.0)', 'este benchmark no trae un veredicto para los dos métodos de este producto (un artefacto escrito antes del motor 0.5.0)')}.
+          {notAvailable()}: {t('this benchmark carries no verdict for the methods of this product (an artifact written before engine 0.5.0)', 'este benchmark no trae un veredicto para los métodos de este producto (un artefacto escrito antes del motor 0.5.0)')}.
         </p>
       )}
-      <Callout variant="note" title={t('Where the two methods abstain', 'Dónde se abstienen los dos métodos')}>
+      <Callout variant="note" title={t('Where the methods abstain', 'Dónde se abstienen los métodos')}>
         {miamiReason
           ? t(`Miami: ${miamiReason}`, `Miami: ${miamiReason}`)
-          : t('Both methods answer only where the absolute geometry of the pattern can be resolved; the benchmark gives no reason for an abstention it did not record.', 'Ambos métodos responden solo donde se puede resolver la geometría absoluta del patrón; el benchmark no da razón para una abstención que no registró.')}
+          : t('Every method here answers only where the absolute geometry of the pattern can be resolved; the benchmark gives no reason for an abstention it did not record.', 'Todos los métodos de aquí responden solo donde se puede resolver la geometría absoluta del patrón; el benchmark no da razón para una abstención que no registró.')}
       </Callout>
     </DocSection>
   );

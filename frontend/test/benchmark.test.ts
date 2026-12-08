@@ -340,3 +340,39 @@ test('a criterion digest wraps anywhere so a phone-width page does not scroll si
   assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 2);
   assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
+
+for (const lang of ['en', 'es'] as const) {
+  test(`the calibration of a new mine is on the verdicts topic with its verdict and its k-shot comparison, read from the benchmark, in ${lang}`, () => {
+    const verdict = benchmark.verdict.proposed_methods?.['shrunk-anchor-calibration'];
+    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the calibration verdict');
+    const html = topicHtml('verdict', lang).html;
+    const block = html.slice(html.indexOf('data-method="shrunk-anchor-calibration"'));
+    assert.ok(block.length < html.length, `${lang}: the calibration block is on the page`);
+    const text = textOf(block);
+    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(lang === 'es' ? 'Calibración de una mina nueva con sus primeros tiros' : 'Calibrating a new mine with its first blasts'));
+    const table = block.slice(block.indexOf('data-table="calibration-k-shot"'), block.indexOf('</table>', block.indexOf('data-table="calibration-k-shot"')));
+    const rows = [...table.matchAll(/<tr><td>(\d+)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
+    assert.deepEqual(rows.map((r) => Number(r[1])), [0, 1, 2, 3, 5]);
+  });
+}
+
+test('adversarial: the calibration table is the benchmark’s k-shot curve and a planted value moves it', () => {
+  const curve = benchmark.extensions?.shrunk_anchor?.k_shot?.['shrunk-anchor-transfer'];
+  assert.ok(curve, 'the benchmark carries the k-shot curve of the transfer form');
+  const planted = structuredClone(benchmark);
+  planted.extensions!.shrunk_anchor!.k_shot!['shrunk-anchor-transfer'].median_site_mae_log['3'].anchor = 0.123456;
+  const cell = (b: BenchmarkArtifact, lang: Lang) => {
+    const html = render(() => createElement(TOPICS.find((t) => t.id === 'verdict')!.Body, { b, corpus }), lang).html;
+    const table = html.slice(html.indexOf('data-table="calibration-k-shot"'));
+    return [...table.matchAll(/<tr><td>(\d+)<\/td><td>([^<]*)<\/td>/g)].find((m) => m[1] === '3')?.[2];
+  };
+  for (const lang of ['en', 'es'] as const) {
+    const real = cell(benchmark, lang);
+    const moved = cell(planted, lang);
+    assert.ok(real && moved, `${lang}: the k = 3 row`);
+    assert.notEqual(real, moved, `${lang}: a planted value moves the cell`);
+    assert.ok(moved.replace(',', '.').startsWith('0.123'), `${lang}: the cell shows the planted value (${moved})`);
+  }
+  assert.equal(curve.median_site_mae_log['3'].anchor === null, false);
+});

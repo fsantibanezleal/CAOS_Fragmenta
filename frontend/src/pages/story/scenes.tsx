@@ -417,7 +417,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
   const labelW = plot.x0 - 10;
   const short = (id: string) => armLabel(id, lang).split(/[,:(]/)[0].trim();
   return frame(
-    t(lang, `Variance explained by each learned model and by the two methods this product proposes, in their own colour: a random split of blasts, and the whole site held out. The null model is the dashed line.`, `Varianza explicada por cada modelo aprendido y por los dos métodos que propone este producto, en su propio color: una partición al azar de tiros, y el sitio completo retenido. El modelo nulo es la línea discontinua.`),
+    t(lang, `Variance explained by each learned model and by the methods this product proposes, in their own colour: a random split of blasts, and the whole site held out. The null model is the dashed line.`, `Varianza explicada por cada modelo aprendido y por los métodos que propone este producto, en su propio color: una partición al azar de tiros, y el sitio completo retenido. El modelo nulo es la línea discontinua.`),
     <>
       <Ticks ticks={ticks} axis="x" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 1, lang)} />
       <line className="fr-story-zero" x1={xOf(0)} x2={xOf(0)} y1={plot.y0} y2={plot.y1} aria-hidden="true" />

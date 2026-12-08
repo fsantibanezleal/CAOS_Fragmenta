@@ -56,7 +56,7 @@ export interface ArmRow {
 }
 
 /** The two methods this product proposes; the pooled rock factor is not a learned arm, so the last step adds it to the learned ones. */
-export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual'] as const;
+export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual', 'shrunk-anchor', 'shrunk-anchor-transfer'] as const;
 export const isProposed = (id: string): boolean => (PROPOSED_ARMS as readonly string[]).includes(id);
 
 export interface StoryData {

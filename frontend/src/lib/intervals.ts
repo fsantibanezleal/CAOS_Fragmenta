@@ -9,8 +9,8 @@ import { isGrouped, isRepeated } from './contract.types';
 
 /** The arms that return a 90 percent interval, in the order the pages list them. */
 export const INTERVAL_ARMS = ['gaussian-process', 'quantile-boosting', 'pooled-rock-factor', 'site-centred-residual'] as const;
-/** The two methods this product proposes: the pooled rock factor and the site-centred residual learner. */
-export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual'] as const;
+/** The methods this product proposes: the pooled rock factor, the site-centred residual learner and the two shrunk Kuznetsov anchors (the anchors return no interval). */
+export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual', 'shrunk-anchor', 'shrunk-anchor-transfer'] as const;
 /** The two published interval methods. */
 export const PUBLISHED_INTERVAL_ARMS = ['gaussian-process', 'quantile-boosting'] as const;
 /** The arms that need an absolute geometry (the others read the seven ratios): the Kuznetsov size at a factor of one. */

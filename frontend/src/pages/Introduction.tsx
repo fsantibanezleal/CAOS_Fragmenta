@@ -62,6 +62,10 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
   const pooledPm = pooledRaw && 'clauses' in pooledRaw ? pooledRaw : null;
   const residualPm = residualRaw && 'supports' in residualRaw ? residualRaw : null;
   const residualGeo = residualPm && 'score' in residualPm.supports.geometry ? residualPm.supports.geometry : null;
+  const anchorRaw = pm?.['shrunk-anchor'];
+  const anchorTransferRaw = pm?.['shrunk-anchor-transfer'];
+  const anchorPm = anchorRaw && 'clauses' in anchorRaw ? anchorRaw : null;
+  const anchorTransferPm = anchorTransferRaw && 'clauses' in anchorTransferRaw ? anchorTransferRaw : null;
   const cover = (arm: string) => (benchmark ? siteIntervalScore(benchmark, arm, 'geometry')?.coverage_90 ?? null : null);
   // The highest whole-site score on the blasts with geometry among the arms their source did not fit on this corpus.
   const best =
@@ -147,8 +151,8 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
               {pooledPm && residualPm ? (
                 <li>
                   {es
-                    ? `Los dos métodos que propone este producto se midieron contra criterios declarados antes de su primera corrida. El factor parcialmente agrupado queda ${pooledPm.verdict_label.es}: sin tiros revelados puntúa ${f(pooledPm.clauses.k0_score.value)} frente a un piso de ${f(pooledPm.clauses.k0_score.floor)}, y su cobertura es ${f(pooledPm.clauses.coverage_90.value)}. El aprendiz de residuos queda ${residualPm.verdict_label.es}${residualGeo ? `: puntúa ${f(residualGeo.score)} frente a ${f(residualGeo.best_family_score)} de ${label(residualGeo.best_family_arm)}` : ''}.`
-                    : `The two methods this product proposes were measured against criteria declared before their first run. The partially pooled factor is ${pooledPm.verdict_label.en}: with no blast revealed it scores ${f(pooledPm.clauses.k0_score.value)} against a floor of ${f(pooledPm.clauses.k0_score.floor)}, and its coverage is ${f(pooledPm.clauses.coverage_90.value)}. The residual learner is ${residualPm.verdict_label.en}${residualGeo ? `: it scores ${f(residualGeo.score)} against ${f(residualGeo.best_family_score)} for ${label(residualGeo.best_family_arm)}` : ''}.`}
+                    ? `Los tres métodos que propone este producto, el tercero en dos formas, se midieron contra criterios declarados. ${anchorPm && anchorTransferPm ? `El ancla de Kuznetsov contraída con el factor de roca publicado del sitio queda ${anchorPm.verdict_label.es}: puntúa ${f(anchorPm.score)} frente a ${f(anchorPm.comparator_score)} de ${label(anchorPm.comparator)}, una diferencia de ${f(anchorPm.difference)} con intervalo de 90 por ciento de ${f(anchorPm.interval_90[0])} a ${f(anchorPm.interval_90[1])}; con el factor predicho desde el módulo queda ${anchorTransferPm.verdict_label.es}: ${f(anchorTransferPm.score)} frente a ${f(anchorTransferPm.comparator_score)} de ${label(anchorTransferPm.comparator)}. ` : ''}Los dos métodos declarados antes de su primera corrida: el factor parcialmente agrupado queda ${pooledPm.verdict_label.es}: sin tiros revelados puntúa ${f(pooledPm.clauses.k0_score.value)} frente a un piso de ${f(pooledPm.clauses.k0_score.floor)}, y su cobertura es ${f(pooledPm.clauses.coverage_90.value)}. El aprendiz de residuos queda ${residualPm.verdict_label.es}${residualGeo ? `: puntúa ${f(residualGeo.score)} frente a ${f(residualGeo.best_family_score)} de ${label(residualGeo.best_family_arm)}` : ''}.`
+                    : `The three methods this product proposes, the third in two forms, were measured against declared criteria. ${anchorPm && anchorTransferPm ? `The shrunk Kuznetsov anchor with the site’s published rock factor is ${anchorPm.verdict_label.en}: it scores ${f(anchorPm.score)} against ${f(anchorPm.comparator_score)} for ${label(anchorPm.comparator)}, a difference of ${f(anchorPm.difference)} with a 90 percent interval of ${f(anchorPm.interval_90[0])} to ${f(anchorPm.interval_90[1])}; with the rock factor predicted from the modulus it is ${anchorTransferPm.verdict_label.en}: ${f(anchorTransferPm.score)} against ${f(anchorTransferPm.comparator_score)} for ${label(anchorTransferPm.comparator)}. ` : ''}The two methods declared before their first run: the partially pooled factor is ${pooledPm.verdict_label.en}: with no blast revealed it scores ${f(pooledPm.clauses.k0_score.value)} against a floor of ${f(pooledPm.clauses.k0_score.floor)}, and its coverage is ${f(pooledPm.clauses.coverage_90.value)}. The residual learner is ${residualPm.verdict_label.en}${residualGeo ? `: it scores ${f(residualGeo.score)} against ${f(residualGeo.best_family_score)} for ${label(residualGeo.best_family_arm)}` : ''}.`}
                 </li>
               ) : null}
             </ul>
@@ -327,7 +331,7 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
 }
 
 /**
- * The two methods this product proposes, right after the problem they answer: what each does, its model, the verdict the
+ * The three methods this product proposes (the third in two forms), right after the problem they answer: what each does, its model, the verdict the
  * artifact writes on its declared criterion, and links to its method topic, its verdict on Benchmark and its manuscript. The
  * statements are the artifact's own, in both languages; nothing here is typed.
  */
@@ -335,7 +339,7 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
   const es = useShellLang() === 'es';
   const lang = es ? 'es' : 'en';
   const pm = benchmark?.verdict.proposed_methods;
-  const statement = (id: 'pooled-rock-factor' | 'site-centred-residual'): string => {
+  const statement = (id: 'pooled-rock-factor' | 'site-centred-residual' | 'shrunk-anchor' | 'shrunk-anchor-transfer' | 'shrunk-anchor-calibration'): string => {
     const v = pm?.[id];
     return v && 'statement' in v ? v.statement[lang] : notAvailable();
   };
@@ -357,14 +361,40 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
     </p>
   );
   return (
-    <DocSection title={{ en: 'The two methods this product proposes', es: 'Los dos métodos que propone este producto' }} refs={SECTION_REFS['intro-methods']}>
+    <DocSection title={{ en: 'The three methods this product proposes', es: 'Los tres métodos que propone este producto' }} refs={SECTION_REFS['intro-methods']}>
       <p>
         {es
-          ? 'Los demás predictores de este sitio son métodos publicados por otros, reproducidos. Este producto propone además dos métodos propios para la pregunta que el benchmark deja abierta, una mina que ningún modelo ha visto. Los dos están implementados en el motor blastfrag, corren en los tres protocolos junto a los demás predictores, entregan un intervalo del 90 por ciento y se juzgan con un criterio que cada uno declaró como datos antes de su primera corrida puntuada; una prueba fija el resumen criptográfico de cada declaración, así que un umbral editado después hace fallar el conjunto de pruebas.'
-          : 'The other predictors on this site are methods published by others, reproduced. This product also proposes two methods of its own for the question the benchmark leaves open, a mine no model has seen. Both are implemented in the engine blastfrag, run in all three protocols beside the other arms, return a 90 percent interval, and are judged by a criterion each declared as data before its first scored run; a test pins the hash of each declaration, so a threshold edited afterward fails the suite.'}{' '}
+          ? 'Los demás predictores de este sitio son métodos publicados por otros, reproducidos. Este producto propone además tres métodos propios, el tercero en dos formas, para la pregunta que el benchmark deja abierta, una mina que ningún modelo ha visto. Todos están implementados en el motor blastfrag, corren en los tres protocolos junto a los demás predictores y se juzgan con un criterio que cada uno declaró como datos; los dos primeros entregan además un intervalo del 90 por ciento y declararon su criterio antes de su primera corrida puntuada, y el ancla contraída, el tercero, el suyo después de la exploración que la encontró, por lo que su resguardo es el protocolo anidado. Una prueba fija el resumen criptográfico de cada declaración, así que un umbral editado después hace fallar el conjunto de pruebas.'
+          : 'The other predictors on this site are methods published by others, reproduced. This product also proposes three methods of its own, the third in two forms, for the question the benchmark leaves open, a mine no model has seen. All are implemented in the engine blastfrag, run in all three protocols beside the other arms and are judged by a criterion each declared as data; the first two also return a 90 percent interval and declared theirs before their first scored run, and the shrunk anchor, the third, declared its after the exploration that found it, so its guard is the nested protocol. A test pins the hash of each declaration, so a threshold edited afterward fails the suite.'}{' '}
         <Cite id="gelman2006" />
       </p>
       <div className="fr-scope-grid fr-proposed" data-block="proposed-methods">
+        <div data-method="shrunk-anchor">
+          <h3>{es ? 'El ancla de Kuznetsov contraída' : 'The shrunk Kuznetsov anchor'}</h3>
+          <p>
+            {es
+              ? 'Conserva de la ecuación de Kuznetsov lo que acierta, el nivel de cada mina, y reemplaza lo que no acierta, el sentido dentro de una mina. El factor de roca entra solo en el nivel del sitio, la media sobre sus tiros del logaritmo del factor más el término de diseño; dentro del sitio el tamaño responde al tamaño de bloque in situ y a la razón altura de banco a bordo mediante pendientes ajustadas dentro de los sitios, y la predicción se contrae hacia la media global con un peso elegido dentro de los sitios de entrenamiento de cada pliegue. Tiene dos formas: con el factor de roca publicado del sitio, que le da algo del sitio objetivo que los predictores ajustados nunca reciben, y con el factor predicho desde el módulo de Young, que no lee del sitio nada más allá de sus datos de entrada.'
+              : 'It keeps what the Kuznetsov equation gets right, the level of each mine, and replaces what it gets wrong, the direction inside a mine. The rock factor enters only the level of the site, the mean over its blasts of the logarithm of the factor plus the design term; inside the site the size responds to the in-situ block size and the bench-to-burden ratio through slopes fitted within sites, and the prediction is shrunk toward the grand mean by a weight chosen inside the training sites of each fold. It has two forms: with the site’s published rock factor, which gives it something of the target site that the fitted arms never get, and with the rock factor predicted from Young’s modulus, which reads nothing of the target site beyond its inputs.'}{' '}
+            <Cite id="kuznetsov1973" />
+          </p>
+          <Equation
+            tex={String.raw`\ln\hat x_{50,i}=(1-w)\Big(\overline{\ln A_j+\ln k}_{\,j}+\boldsymbol\gamma^{\top}(\mathbf z_i-\bar{\mathbf z}_j)\Big)+w\,\bar m,\qquad \mathbf z=(\ln X_B,\ \ln H/B)`}
+            caption={es ? 'La barra sobre el nivel es la media sobre los tiros del sitio j; γ son pendientes dentro del sitio, z̄_j la media de las entradas del diseño planificado de su propio sitio, que se conoce antes de la voladura, m̄ la media global de las medias de los sitios y w el peso de la contracción. El tamaño se limita al bloque in situ.' : 'The bar over the level is the mean over the blasts of site j; γ are within-site slopes, z̄_j the mean of the inputs of the planned design of its own site, which is known before the blast, m̄ the grand mean of the site means and w the weight of the shrinkage. The size is capped at the in-situ block.'}
+          />
+          <p className="fr-proposed-verdict">{statement('shrunk-anchor')}</p>
+          <div data-method="shrunk-anchor-transfer">
+            <p className="fr-proposed-verdict">{statement('shrunk-anchor-transfer')}</p>
+          </div>
+          <div data-method="shrunk-anchor-calibration">
+            <h4>{es ? 'Calibración de una mina nueva con sus primeros tiros' : 'Calibrating a new mine with its first blasts'}</h4>
+            <p>
+              {es
+                ? 'Una mina que ya disparó y midió unos pocos tiros sabe más que sus entradas. La calibración mueve el nivel del ancla con esos tiros, en proporción a cuánto dicen k tiros frente a cuánto puede alejarse el nivel de un sitio nuevo de la predicción, sin que los tiros revelados entren al ajuste.'
+                : 'A mine that has already fired and measured a few blasts knows more than its inputs. The calibration moves the anchor’s level with those blasts, in proportion to how much k blasts say against how far the level of a new site can sit from the prediction, without the revealed blasts entering the fit.'}
+            </p>
+            <p className="fr-proposed-verdict">{statement('shrunk-anchor-calibration')}</p>
+          </div>
+        </div>
         <div data-method="pooled-rock-factor">
           <h3>{es ? 'El factor de roca parcialmente agrupado' : 'The partially pooled rock factor'}</h3>
           <p>
