@@ -1,5 +1,5 @@
 {
- "app_version": "0.11.000",
+ "app_version": "0.11.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 81691,
@@ -9,7 +9,7 @@
  "case_id": "real-soma",
  "category": "real-campaign",
  "controls": {},
- "digest": "fc6bb019b0972a314aa0f3409c93a1ad2b9a223692237900a0aeabb47f9d1e6e",
+ "digest": "3d7c869546b79111273771d3935b92d5a6fd71bf7736065d48f1d55fae0bea3a",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.001"

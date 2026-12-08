@@ -51,7 +51,13 @@ export interface ArmRow {
   /** The same statistic with every blast of the site held out. */
   site: number | null;
   interval: [number, number] | null;
+  /** One of the two methods this product proposes (drawn in its own colour), not a reproduced arm. */
+  proposed: boolean;
 }
+
+/** The two methods this product proposes; the pooled rock factor is not a learned arm, so the last step adds it to the learned ones. */
+export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual'] as const;
+export const isProposed = (id: string): boolean => (PROPOSED_ARMS as readonly string[]).includes(id);
 
 export interface StoryData {
   caseId: string;
@@ -64,6 +70,8 @@ export interface StoryData {
   repMeasuredM: number | null;
   score: { r2: number | null; rmseM: number | null; nScored: number } | null;
   arms: ArmRow[];
+  /** The verdict label each proposed method carries on its declared criterion, from the artifact, in both languages. */
+  proposedVerdicts: Record<string, Text>;
   verdict: { bestLearned: string; bestSite: number; bestInterval: [number, number] | null; nullSite: number; margin: number; generalises: boolean; nullCorrelation: number | null; cappedSite: number | null; cappedArm: string };
 }
 
@@ -94,13 +102,20 @@ export function buildStory(a: CaseArtifact, b: BenchmarkArtifact): StoryData | n
   const score = a.scores[STORY_ARM];
   const rep = a.representative_blast_id;
   const f = facts(b);
-  const arms: ArmRow[] = f.learned.map((id) => ({
+  const ids = [...f.learned, ...PROPOSED_ARMS.filter((id) => !f.learned.includes(id) && f.grouped(id))];
+  const arms: ArmRow[] = ids.map((id) => ({
     id,
     random: f.random(id)?.r2_identity ?? null,
     site: f.site(id),
     interval: f.interval(id),
+    proposed: isProposed(id),
   }));
   const v = b.verdict;
+  const proposedVerdicts: Record<string, Text> = {};
+  for (const id of PROPOSED_ARMS) {
+    const verdict = v.proposed_methods?.[id];
+    if (verdict && 'verdict_label' in verdict) proposedVerdicts[id] = verdict.verdict_label;
+  }
   return {
     caseId: a.case.id,
     title: a.case.title,
@@ -112,6 +127,7 @@ export function buildStory(a: CaseArtifact, b: BenchmarkArtifact): StoryData | n
     repMeasuredM: blasts.find((blast) => blast.id === (rep ?? blasts[0].id))?.measuredM ?? null,
     score: score ? { r2: score.r2_identity ?? null, rmseM: score.rmse_m ?? null, nScored: score.n_scored ?? 0 } : null,
     arms,
+    proposedVerdicts,
     verdict: {
       bestLearned: v.best_learned_arm,
       bestSite: v.best_learned_r2_identity,
@@ -160,7 +176,7 @@ export function nearestIndex(values: readonly number[], target: number): number 
   return best;
 }
 
-/** The learned models in the order of their drawing: by the score held out by site, highest first. */
+/** The learned models and the two proposed methods in the order of their drawing: by the score held out by site, highest first. */
 export function orderedArms(data: StoryData): ArmRow[] {
   return [...data.arms].sort((x, y) => (y.site ?? -Infinity) - (x.site ?? -Infinity) || x.id.localeCompare(y.id));
 }

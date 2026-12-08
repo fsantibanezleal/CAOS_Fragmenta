@@ -2,7 +2,7 @@
 
 # Published reproductions
 
-Benchmark baked with engine `blastfrag` 0.05.001 and application 0.11.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.05.001 and application 0.11.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 ## The 2012 hold-out, three published models and a null
 

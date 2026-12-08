@@ -1,5 +1,5 @@
 {
- "app_version": "0.11.000",
+ "app_version": "0.11.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 83047,
@@ -9,7 +9,7 @@
  "case_id": "real-murgul",
  "category": "real-campaign",
  "controls": {},
- "digest": "f0786b31267c103b0d92904aa8d4c8136039d93d5b77225e9f42e6e9af327b14",
+ "digest": "2c7d3c396d8285bb4f9477dbb441dae1e971aa503f2a47e06d7501a582b1b885",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.001"

@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "f0786b31267c103b0d92904aa8d4c8136039d93d5b77225e9f42e6e9af327b14",
+ "digest": "2c7d3c396d8285bb4f9477dbb441dae1e971aa503f2a47e06d7501a582b1b885",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1763,7 +1763,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "93f007880f546bb04dd347ae7257924f2edc602cb5a7aa47433bdccb5e4272c5",
+  "digest": "ed4d67c7319918ec02765a6fdfa8c7400d33ad04ebaa94ebe0c349ea9aca6277",
   "path": "models/Murgul.json",
   "scope": "Murgul"
  },
@@ -3184,7 +3184,7 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.000",
+  "app_version": "0.11.001",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
