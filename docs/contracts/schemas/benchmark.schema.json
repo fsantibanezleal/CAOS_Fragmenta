@@ -1439,6 +1439,9 @@
               },
               {
                 "$ref": "#/$defs/kernelFit"
+              },
+              {
+                "$ref": "#/$defs/anchorFit"
               }
             ]
           }
@@ -2870,6 +2873,9 @@
                     },
                     {
                       "$ref": "#/$defs/kernelFit"
+                    },
+                    {
+                      "$ref": "#/$defs/anchorFit"
                     }
                   ]
                 }
