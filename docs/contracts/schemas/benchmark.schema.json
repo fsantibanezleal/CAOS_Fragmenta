@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark.schema.json",
   "title": "Benchmark",
-  "description": "Contract 2 (artifact), catalog row benchmark 2.1.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
+  "description": "Contract 2 (artifact), catalog row benchmark 2.2.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -343,9 +343,18 @@
             },
             "site-centred-residual": {
               "$ref": "#/$defs/residualVerdict"
+            },
+            "shrunk-anchor": {
+              "$ref": "#/$defs/anchorVerdict"
+            },
+            "shrunk-anchor-transfer": {
+              "$ref": "#/$defs/anchorVerdict"
+            },
+            "shrunk-anchor-calibration": {
+              "$ref": "#/$defs/calibrationVerdict"
             }
           },
-          "description": "The verdict of each of the two proposed methods on its own criterion, whatever it says (engine 0.5.0)."
+          "description": "The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0)."
         }
       }
     },
@@ -1014,9 +1023,12 @@
         },
         "twin_excluded": {
           "$ref": "#/$defs/twinExcluded"
+        },
+        "shrunk_anchor": {
+          "$ref": "#/$defs/anchorExtension"
         }
       },
-      "description": "What the two proposed methods add beside the arms (engine 0.5.0); absent when the extensions were not run, in which case their verdicts say not evaluated."
+      "description": "What the proposed methods add beside the arms (engine 0.5.0, and from 0.6.0 the shrunk anchors); absent when the extensions were not run, in which case their verdicts say not evaluated."
     },
     "engine_schema": {
       "type": "string",
@@ -3279,6 +3291,664 @@
         }
       ],
       "description": "The residual learner against its declared, hash-pinned criterion, on both row sets."
+    },
+    "anchorVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "clauses",
+            "comparator",
+            "comparator_score",
+            "criterion_digest",
+            "criterion_id",
+            "difference",
+            "interval_90",
+            "n_blasts_compared",
+            "score",
+            "statement",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "comparator": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "clauses": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "interval_above_zero",
+                "score_margin"
+              ],
+              "properties": {
+                "score_margin": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "interval_above_zero": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "low",
+                    "passes"
+                  ],
+                  "properties": {
+                    "low": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "comparator_score": {
+              "type": "number"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "difference": {
+              "type": "number"
+            },
+            "interval_90": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "n_blasts_compared": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "score": {
+              "type": "number"
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "enum": [
+                "supported",
+                "partial",
+                "refuted"
+              ]
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "criterion_digest",
+            "criterion_id",
+            "reason",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "const": "not evaluated"
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ],
+      "description": "The verdict of a shrunk Kuznetsov anchor on its declared criterion (engine 0.6.0): its score against its comparator's on the blasts both answered, the difference with its site-resampled 90 percent interval, each clause with its value, and the statement in both languages."
+    },
+    "anchorExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison",
+        "full_corpus_fit",
+        "k_shot"
+      ],
+      "properties": {
+        "comparison": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "arm",
+                  "boot_seed",
+                  "comparator",
+                  "comparator_score",
+                  "difference",
+                  "interval_90",
+                  "n_blasts_compared",
+                  "n_boot",
+                  "row_set",
+                  "score"
+                ],
+                "properties": {
+                  "arm": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "boot_seed": {
+                    "type": "integer"
+                  },
+                  "comparator": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "comparator_score": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "difference": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "interval_90": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "n_blasts_compared": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "n_boot": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "row_set": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "score": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Each anchor arm against its declared comparator on the blasts with resolvable geometry that both answered, with the site-resampled difference and its 90 percent interval."
+        },
+        "full_corpus_fit": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/anchorFit"
+          },
+          "description": "What each anchor arm fitted on the whole corpus: the shrinkage weight, the within-site slopes, the grand mean and the inner leave-one-site-out scores."
+        },
+        "k_shot": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/anchorKShot"
+          }
+        }
+      },
+      "description": "What the shrunk Kuznetsov anchors add beside the arms (engine 0.6.0)."
+    },
+    "anchorFit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grand_mean_ln_m",
+        "gamma",
+        "inner_scores",
+        "n_sites",
+        "selection",
+        "w"
+      ],
+      "properties": {
+        "w": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gamma": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "grand_mean_ln_m": {
+          "type": "number"
+        },
+        "inner_scores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "n_sites": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "selection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rock_factor_line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intercept",
+            "slope"
+          ],
+          "properties": {
+            "intercept": {
+              "type": "number"
+            },
+            "slope": {
+              "type": "number"
+            }
+          }
+        },
+        "selection_metric": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the shrinkage weight was chosen by (engine 0.6.0 after a538430): the mean absolute log error of the inner held-out predictions."
+        },
+        "calibration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sig2",
+            "tau2"
+          ],
+          "properties": {
+            "tau2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sig2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "description": "The variance components of the calibration by revealed blasts (engine 0.6.0 after 2f53abd): tau2 between the sites' mean inner held-out errors, sig2 of a blast around its site's mean error."
+        }
+      }
+    },
+    "calibrationVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "clauses",
+            "criterion_digest",
+            "criterion_id",
+            "gains_over_comparator",
+            "k3_anchor_median_site_mae_log",
+            "k3_comparator_median_site_mae_log",
+            "k3_pooled_median_site_mae_log",
+            "statement",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "verdict": {
+              "enum": [
+                "supported",
+                "partial",
+                "refuted"
+              ]
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            },
+            "k3_anchor_median_site_mae_log": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "k3_comparator_median_site_mae_log": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "k3_pooled_median_site_mae_log": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "gains_over_comparator": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "clauses": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "below_pooled_at_k3",
+                "every_k",
+                "k3_gain"
+              ],
+              "properties": {
+                "k3_gain": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    },
+                    "value": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "every_k": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "passes"
+                  ],
+                  "properties": {
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "below_pooled_at_k3": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "passes"
+                  ],
+                  "properties": {
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "criterion_digest",
+            "criterion_id",
+            "reason",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "const": "not evaluated"
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ],
+      "description": "The verdict of the calibration of the shrunk anchor by a new mine's first blasts on its declared criterion (engine 0.6.0 after 2f53abd): the median site's error at three revealed blasts for the anchor, the back-solved rock factor and the pooled rock factor, the gain over the back-solved factor at each revealed count, each clause with its value, and the statement in both languages."
+    },
+    "anchorKShot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm",
+        "ks",
+        "median_site_mae_log",
+        "n_draws",
+        "per_site",
+        "seed"
+      ],
+      "properties": {
+        "arm": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "ks": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "n_draws": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "median_site_mae_log": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "anchor",
+              "comparator",
+              "n_sites",
+              "skipped_sites"
+            ],
+            "properties": {
+              "anchor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "comparator": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "n_sites": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped_sites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "per_site": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "n_draws",
+                    "skipped"
+                  ],
+                  "properties": {
+                    "skipped": {
+                      "const": true
+                    },
+                    "n_draws": {
+                      "const": 0
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "anchor_mae_log",
+                    "comparator_mae_log",
+                    "n_draws",
+                    "skipped"
+                  ],
+                  "properties": {
+                    "skipped": {
+                      "const": false
+                    },
+                    "n_draws": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "anchor_mae_log": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "comparator_mae_log": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "description": "How many revealed blasts calibrate a new mine for one shrunk anchor (engine 0.6.0 after 2f53abd): the median over held-out sites of the site's mean absolute log error on the blasts not revealed, for the calibrated anchor and for the Kuznetsov equation with the rock factor back-solved from the revealed blasts, on the same seeded draws as the pooled rock factor's curve."
     }
   }
 }

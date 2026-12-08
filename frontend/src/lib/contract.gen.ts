@@ -342,7 +342,7 @@ export interface components {
         };
         /**
          * ModelsFile
-         * @description Contract 2 (artifact), catalog row models-file 1.1.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
+         * @description Contract 2 (artifact), catalog row models-file 1.2.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
          */
         ModelsFile: {
             /** @constant */
@@ -359,7 +359,7 @@ export interface components {
                 version: string;
             };
             app_version: components["schemas"]["version"];
-            /** @description The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual), keyed by the product's arm name (the portable arm field is the engine's own name and can differ). */
+            /** @description The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual) and, from engine 0.6.0, the two shrunk Kuznetsov anchors (shrunk-anchor, shrunk-anchor-transfer), keyed by the product's arm name (the portable arm field is the engine's own name and can differ). */
             arms: {
                 "published-neural-net": {
                     /** @constant */
@@ -742,6 +742,8 @@ export interface components {
                     };
                     output: string;
                 };
+                "shrunk-anchor"?: components["schemas"]["shrunkAnchor"];
+                "shrunk-anchor-transfer"?: components["schemas"]["shrunkAnchor"];
             };
             fixtures: {
                 note: string;
@@ -771,12 +773,16 @@ export interface components {
                         number
                     ] | null)[];
                 };
+                /** @description For the shrunk anchors: per site, [mean ln k1 (k1 is the Kuznetsov size in metres at a rock factor of one), mean ln XB_m, mean ln H_over_B] over the shipped blasts of the site that have absolute geometry; the site_mean their reader takes. A site with none has no entry and the arms abstain there. */
+                anchor_site_means?: {
+                    [key: string]: number[];
+                };
             };
             digest: components["schemas"]["sha256"];
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.1.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
+         * @description Contract 2 (artifact), catalog row benchmark 2.2.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
          */
         Benchmark: {
             /** @constant */
@@ -851,10 +857,13 @@ export interface components {
                         median_draw: number;
                     };
                 };
-                /** @description The verdict of each of the two proposed methods on its own criterion, whatever it says (engine 0.5.0). */
+                /** @description The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0). */
                 proposed_methods?: {
                     "pooled-rock-factor"?: components["schemas"]["pooledVerdict"];
                     "site-centred-residual"?: components["schemas"]["residualVerdict"];
+                    "shrunk-anchor"?: components["schemas"]["anchorVerdict"];
+                    "shrunk-anchor-transfer"?: components["schemas"]["anchorVerdict"];
+                    "shrunk-anchor-calibration"?: components["schemas"]["calibrationVerdict"];
                 };
             };
             /** @description arm -> what it is, what it was fitted on and what it shares with another arm. */
@@ -1001,11 +1010,12 @@ export interface components {
                     neural_net?: number | null;
                 };
             }[];
-            /** @description What the two proposed methods add beside the arms (engine 0.5.0); absent when the extensions were not run, in which case their verdicts say not evaluated. */
+            /** @description What the proposed methods add beside the arms (engine 0.5.0, and from 0.6.0 the shrunk anchors); absent when the extensions were not run, in which case their verdicts say not evaluated. */
             extensions?: {
                 pooled_rock_factor?: components["schemas"]["pooledExtension"];
                 site_centred_residual?: components["schemas"]["residualExtension"];
                 twin_excluded?: components["schemas"]["twinExcluded"];
+                shrunk_anchor?: components["schemas"]["anchorExtension"];
             };
             /** @description The engine document this one was built from. */
             engine_schema?: string;
@@ -1296,6 +1306,58 @@ export interface components {
             learning_rate: number;
             trees: components["schemas"]["flatTree"][];
         };
+        /** @description The shrunk Kuznetsov anchor (engine 0.6.0), published or transfer form: size = min(exp((1 - w) (ln A + site_mean[0] + gamma . (ln inputs - site_mean[1:])) + w grand_mean_ln_m), XB_m), in metres. The reader needs site_mean, the three site means of ln k1, ln XB_m and ln H_over_B over the site's planned blasts that have absolute geometry; the published form also needs the site's name, for its rock factor. */
+        shrunkAnchor: {
+            /** @constant */
+            schema: "blastfrag.portable/v1";
+            arm: string;
+            /** @description A version in the product format X.XX.XXX. */
+            engine_version: string;
+            features: [
+                "S_over_B",
+                "H_over_B",
+                "B_over_D",
+                "T_over_B",
+                "Pf_kg_m3",
+                "XB_m",
+                "E_GPa"
+            ];
+            plausible_x50_m: [
+                number,
+                number
+            ];
+            provenance: components["schemas"]["armProvenance"];
+            /** @constant */
+            kind: "shrunk-anchor";
+            /** @description False: the rock factor of the site is read from rock_factors; true: it comes from the line rock_factor on ln E. */
+            transfer: boolean;
+            /** @description The shrinkage toward the grand mean, chosen by an inner leave-one-site-out. */
+            w: number;
+            /** @description The within-site slopes on ln XB_m and ln H_over_B. */
+            gamma: [
+                number,
+                number
+            ];
+            /** @description The mean over training sites of each site's mean ln x50 (metres). */
+            grand_mean_ln_m: number;
+            inputs: [
+                string,
+                string
+            ];
+            /** @description What the reader takes as site_mean, in words. */
+            site_mean: string;
+            /** @description Published form: the rock factor of each site that has one. */
+            rock_factors?: {
+                [key: string]: number;
+            };
+            /** @description Transfer form: ln A = intercept + slope * ln E. */
+            rock_factor?: {
+                intercept: number;
+                slope: number;
+                form: string;
+            };
+            output: string;
+        } & unknown;
         /** @description The named figures of one score, as the engine writes them. */
         engineScore: {
             n_scored: number;
@@ -1784,6 +1846,164 @@ export interface components {
             /** @constant */
             verdict: "not evaluated";
             verdict_label: components["schemas"]["text"];
+        };
+        /** @description The verdict of a shrunk Kuznetsov anchor on its declared criterion (engine 0.6.0): its score against its comparator's on the blasts both answered, the difference with its site-resampled 90 percent interval, each clause with its value, and the statement in both languages. */
+        anchorVerdict: {
+            arm: string;
+            comparator: string;
+            clauses: {
+                score_margin: {
+                    floor: number;
+                    passes: boolean;
+                    value: number;
+                };
+                interval_above_zero: {
+                    low: number;
+                    passes: boolean;
+                };
+            };
+            comparator_score: number;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            difference: number;
+            interval_90: [
+                number,
+                number
+            ];
+            n_blasts_compared: number | null;
+            score: number;
+            statement: components["schemas"]["text"];
+            /** @enum {unknown} */
+            verdict: "supported" | "partial" | "refuted";
+            verdict_label: components["schemas"]["text"];
+        } | {
+            arm: string;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            reason: components["schemas"]["text"];
+            /** @constant */
+            verdict: "not evaluated";
+            verdict_label: components["schemas"]["text"];
+        };
+        /** @description What the shrunk Kuznetsov anchors add beside the arms (engine 0.6.0). */
+        anchorExtension: {
+            /** @description Each anchor arm against its declared comparator on the blasts with resolvable geometry that both answered, with the site-resampled difference and its 90 percent interval. */
+            comparison: {
+                [key: string]: {
+                    arm: string;
+                    boot_seed: number;
+                    comparator: string;
+                    comparator_score: number | null;
+                    difference: number | null;
+                    interval_90: [
+                        number,
+                        number
+                    ] | null;
+                    n_blasts_compared: number;
+                    n_boot: number;
+                    row_set: string;
+                    score: number | null;
+                } | null;
+            };
+            /** @description What each anchor arm fitted on the whole corpus: the shrinkage weight, the within-site slopes, the grand mean and the inner leave-one-site-out scores. */
+            full_corpus_fit: {
+                [key: string]: components["schemas"]["anchorFit"];
+            };
+            k_shot: {
+                [key: string]: components["schemas"]["anchorKShot"];
+            };
+        };
+        anchorFit: {
+            w: number;
+            gamma: [
+                number,
+                number
+            ];
+            grand_mean_ln_m: number;
+            inner_scores: {
+                [key: string]: number | null;
+            };
+            n_sites: number;
+            selection: string;
+            rock_factor_line?: {
+                intercept: number;
+                slope: number;
+            };
+            /** @description What the shrinkage weight was chosen by (engine 0.6.0 after a538430): the mean absolute log error of the inner held-out predictions. */
+            selection_metric?: string;
+            /** @description The variance components of the calibration by revealed blasts (engine 0.6.0 after 2f53abd): tau2 between the sites' mean inner held-out errors, sig2 of a blast around its site's mean error. */
+            calibration?: {
+                tau2: number;
+                sig2: number;
+            };
+        };
+        /** @description The verdict of the calibration of the shrunk anchor by a new mine's first blasts on its declared criterion (engine 0.6.0 after 2f53abd): the median site's error at three revealed blasts for the anchor, the back-solved rock factor and the pooled rock factor, the gain over the back-solved factor at each revealed count, each clause with its value, and the statement in both languages. */
+        calibrationVerdict: {
+            arm: string;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            /** @enum {unknown} */
+            verdict: "supported" | "partial" | "refuted";
+            verdict_label: components["schemas"]["text"];
+            statement: components["schemas"]["text"];
+            k3_anchor_median_site_mae_log: number | null;
+            k3_comparator_median_site_mae_log: number | null;
+            k3_pooled_median_site_mae_log: number | null;
+            gains_over_comparator: {
+                [key: string]: number;
+            };
+            clauses: {
+                k3_gain: {
+                    floor: number;
+                    passes: boolean;
+                    value: number | null;
+                };
+                every_k: {
+                    passes: boolean;
+                };
+                below_pooled_at_k3: {
+                    passes: boolean;
+                };
+            };
+        } | {
+            arm: string;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            reason: components["schemas"]["text"];
+            /** @constant */
+            verdict: "not evaluated";
+            verdict_label: components["schemas"]["text"];
+        };
+        /** @description How many revealed blasts calibrate a new mine for one shrunk anchor (engine 0.6.0 after 2f53abd): the median over held-out sites of the site's mean absolute log error on the blasts not revealed, for the calibrated anchor and for the Kuznetsov equation with the rock factor back-solved from the revealed blasts, on the same seeded draws as the pooled rock factor's curve. */
+        anchorKShot: {
+            arm: string;
+            ks: number[];
+            n_draws: number;
+            seed: number;
+            median_site_mae_log: {
+                [key: string]: {
+                    anchor: number | null;
+                    comparator: number | null;
+                    n_sites: number;
+                    skipped_sites: string[];
+                };
+            };
+            per_site: {
+                [key: string]: {
+                    [key: string]: {
+                        /** @constant */
+                        skipped: true;
+                        /** @constant */
+                        n_draws: 0;
+                    } | {
+                        /** @constant */
+                        skipped: false;
+                        n_draws: number;
+                        anchor_mae_log: number | null;
+                        comparator_mae_log: number | null;
+                    };
+                };
+            };
         };
         entry: {
             /** @description The catalog row id. */

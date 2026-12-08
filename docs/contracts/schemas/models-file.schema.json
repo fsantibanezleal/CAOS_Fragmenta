@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "models-file.schema.json",
   "title": "ModelsFile",
-  "description": "Contract 2 (artifact), catalog row models-file 1.1.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.",
+  "description": "Contract 2 (artifact), catalog row models-file 1.2.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -61,7 +61,7 @@
     },
     "arms": {
       "type": "object",
-      "description": "The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual), keyed by the product's arm name (the portable arm field is the engine's own name and can differ).",
+      "description": "The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual) and, from engine 0.6.0, the two shrunk Kuznetsov anchors (shrunk-anchor, shrunk-anchor-transfer), keyed by the product's arm name (the portable arm field is the engine's own name and can differ).",
       "additionalProperties": false,
       "required": [
         "published-neural-net",
@@ -1471,6 +1471,12 @@
               "minLength": 1
             }
           }
+        },
+        "shrunk-anchor": {
+          "$ref": "#/$defs/shrunkAnchor"
+        },
+        "shrunk-anchor-transfer": {
+          "$ref": "#/$defs/shrunkAnchor"
         }
       }
     },
@@ -1604,6 +1610,22 @@
             "minItems": 1
           },
           "description": "For the pooled rock factor and the residual: the 5th and 95th percentiles of the rock factor of a blast at a site with no data, at every shipped blast; multiplied by the Kuznetsov size at a factor of one they are the interval in metres."
+        },
+        "anchor_site_means": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "description": "For the shrunk anchors: per site, [mean ln k1 (k1 is the Kuznetsov size in metres at a rock factor of one), mean ln XB_m, mean ln H_over_B] over the shipped blasts of the site that have absolute geometry; the site_mean their reader takes. A site with none has no entry and the arms abstain there."
         }
       }
     },
@@ -1908,6 +1930,179 @@
           "minItems": 1
         }
       }
+    },
+    "shrunkAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The shrunk Kuznetsov anchor (engine 0.6.0), published or transfer form: size = min(exp((1 - w) (ln A + site_mean[0] + gamma . (ln inputs - site_mean[1:])) + w grand_mean_ln_m), XB_m), in metres. The reader needs site_mean, the three site means of ln k1, ln XB_m and ln H_over_B over the site's planned blasts that have absolute geometry; the published form also needs the site's name, for its rock factor.",
+      "required": [
+        "schema",
+        "arm",
+        "kind",
+        "engine_version",
+        "features",
+        "plausible_x50_m",
+        "provenance",
+        "transfer",
+        "w",
+        "gamma",
+        "grand_mean_ln_m",
+        "inputs",
+        "site_mean",
+        "output"
+      ],
+      "properties": {
+        "schema": {
+          "const": "blastfrag.portable/v1"
+        },
+        "arm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d{2}\\.\\d{3}$",
+          "description": "A version in the product format X.XX.XXX."
+        },
+        "features": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "S_over_B"
+            },
+            {
+              "const": "H_over_B"
+            },
+            {
+              "const": "B_over_D"
+            },
+            {
+              "const": "T_over_B"
+            },
+            {
+              "const": "Pf_kg_m3"
+            },
+            {
+              "const": "XB_m"
+            },
+            {
+              "const": "E_GPa"
+            }
+          ],
+          "items": false,
+          "minItems": 7
+        },
+        "plausible_x50_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "provenance": {
+          "$ref": "#/$defs/armProvenance"
+        },
+        "kind": {
+          "const": "shrunk-anchor"
+        },
+        "transfer": {
+          "type": "boolean",
+          "description": "False: the rock factor of the site is read from rock_factors; true: it comes from the line rock_factor on ln E."
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The shrinkage toward the grand mean, chosen by an inner leave-one-site-out."
+        },
+        "gamma": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The within-site slopes on ln XB_m and ln H_over_B."
+        },
+        "grand_mean_ln_m": {
+          "type": "number",
+          "description": "The mean over training sites of each site's mean ln x50 (metres)."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "site_mean": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the reader takes as site_mean, in words."
+        },
+        "rock_factors": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "Published form: the rock factor of each site that has one."
+        },
+        "rock_factor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intercept",
+            "slope",
+            "form"
+          ],
+          "properties": {
+            "intercept": {
+              "type": "number"
+            },
+            "slope": {
+              "type": "number"
+            },
+            "form": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Transfer form: ln A = intercept + slope * ln E."
+        },
+        "output": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "transfer": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rock_factor"
+            ]
+          },
+          "else": {
+            "required": [
+              "rock_factors"
+            ]
+          }
+        }
+      ]
     }
   }
 }
