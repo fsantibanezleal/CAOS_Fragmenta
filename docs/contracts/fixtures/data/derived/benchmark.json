@@ -1,5 +1,5 @@
 {
- "app_version": "0.11.000",
+ "app_version": "0.11.001",
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
  "corpus_rows": [
   {
@@ -160,7 +160,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "dec53d75942715075725603de90a60c766ca36c63fbe8177c7470f386fe143ad",
+ "digest": "1789e521765e215f24a9c3d095e29d132b8bb3ed92e301e1b415dc4f430a2c29",
  "duplicate_groups": [
   [
    "En1",

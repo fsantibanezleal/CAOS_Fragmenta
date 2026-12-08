@@ -1,5 +1,5 @@
 {
- "app_version": "0.11.000",
+ "app_version": "0.11.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 93492,
@@ -9,7 +9,7 @@
  "case_id": "synth-sweep-powder",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "a809142bfbbcd14409a751ae96f27e2b76072f33d0860fa1ff989eaa2b870c35",
+ "digest": "4ec4f81b6caa40712025149a80259963eb9248b70d8aa687d907daad15b4f6f2",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.001"

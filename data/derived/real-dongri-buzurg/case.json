@@ -274,7 +274,7 @@
   }
  },
  "controls": {},
- "digest": "c91d18f814287590c614f45223d80da13621e527a258568c397af3ea0457028f",
+ "digest": "3ab63c331edcd5d122dbd906807bc73f29dd2fcd642acbce0b579df5096fc91b",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1819,7 +1819,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "fad8bfa3288cb426f0e91c2ecf297ec674e270a142a4c94647da80c73b8b3daa",
+  "digest": "d8bdb8842c3cb7656621faea3481fb78af080ad73a4501d6b0c046da7f0178b1",
   "path": "models/Dongri-Buzurg.json",
   "scope": "Dongri-Buzurg"
  },
@@ -3618,7 +3618,7 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.000",
+  "app_version": "0.11.001",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",

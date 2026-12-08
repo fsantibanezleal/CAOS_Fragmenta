@@ -302,7 +302,7 @@
   }
  },
  "controls": {},
- "digest": "261aea52cfd58bde027961656941fa56a8269be97c47ec04e95359f9d8842e08",
+ "digest": "e84cabc360482c19f725d4e8f2889be0e91bdf7a2149f407a96373eb5530fc80",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1821,7 +1821,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "73ba4b7e07d6856b66643ded90c0d8912c0684596e90a40890fe46925aded380",
+  "digest": "cac0de1f021a0db01fd78c71c380250ddec727c8cb19cac9247aa4a5048e316c",
   "path": "models/Reocin.json",
   "scope": "Reocin"
  },
@@ -3815,7 +3815,7 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.000",
+  "app_version": "0.11.001",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",

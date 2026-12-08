@@ -32,5 +32,5 @@ export const TOPICS: Topic[] = [
   { id: 'distributions', kind: 'classical', label: { en: 'Distribution shapes', es: 'Formas de distribución' }, refsKeys: ['m-distributions'], Body: Distributions },
   { id: 'router', kind: 'classical', label: { en: 'Router and regressions', es: 'Enrutador y regresiones' }, refsKeys: ['m-router'], Body: Router },
   { id: 'learned', kind: 'learned', label: { en: 'Learned predictors', es: 'Predictores aprendidos' }, refsKeys: ['m-network', 'm-ensembles', 'm-gp', 'm-quantile'], Body: Learned },
-  { id: 'pooling', kind: 'learned', label: { en: 'Pooled rock factor and site-centred residual', es: 'Factor de roca agrupado y residuo centrado por sitio' }, refsKeys: ['m-pooled', 'm-residual'], Body: Pooling },
+  { id: 'pooling', kind: 'learned', label: { en: 'Proposed here: pooled rock factor and site-centred residual', es: 'Propuestos aquí: factor de roca agrupado y residuo centrado por sitio' }, refsKeys: ['m-pooled', 'm-residual'], Body: Pooling },
 ];

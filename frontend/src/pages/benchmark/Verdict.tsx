@@ -1,6 +1,8 @@
 /**
- * Topic 1, the verdict: the criterion, its outcome on both row sets and the limits that qualify it. The verdict callout
- * is the page's one honest or strong callout (area `caveat`); the two row sets and their table are area `results`.
+ * Topic 1, the verdicts: the criterion, its outcome on both row sets and the limits that qualify it, with the verdicts of the
+ * two methods this product proposes right after the limits, so the first topic of the page shows them. The verdict callout
+ * is the page's one honest or strong callout (area `caveat`); the proposed methods, the two row sets and their table are
+ * area `results`.
  */
 
 import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/caos-app-shell';
@@ -53,6 +55,7 @@ export default function Verdict({ b }: TopicData) {
           <li>{t('The learned arms are reproductions with published parameters; a new hyperparameter search on this corpus would fall outside what this benchmark measures.', 'Los predictores aprendidos son reproducciones con parámetros publicados; un ajuste nuevo de hiperparámetros sobre este corpus quedaría fuera de lo que este benchmark mide.')}</li>
         </ul>
       </DocSection>
+      <ProposedMethods b={b} />
       <DocSection
         title={{ en: 'The criterion, on both row sets', es: 'El criterio, sobre los dos conjuntos de filas' }}
         area="results"
@@ -119,7 +122,6 @@ export default function Verdict({ b }: TopicData) {
           )}
         </p>
       </DocSection>
-      <ProposedMethods b={b} />
     </>
   );
 }

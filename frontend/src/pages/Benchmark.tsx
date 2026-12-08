@@ -12,6 +12,7 @@ import { DocPage, SubTabs, useShellLang } from '@fasl-work/caos-app-shell';
 import type { SubTabDef } from '@fasl-work/caos-app-shell';
 
 import { facts, useBenchmark, useModels } from '../lib/facts';
+import { topicFromUrl } from '../lib/topic';
 import { TOPICS, type TopicData } from './benchmark/index';
 
 /** The page once the benchmark has loaded; the models file may still be on its way (the live check says so). */
@@ -31,7 +32,7 @@ export function BenchmarkPage({ b, corpus }: TopicData) {
           : `The same ${facts(b).nBlasts} blasts, the same arms and three ways of splitting them: a hundred random draws, a hundred deduplicated draws and ten whole-campaign hold-outs with a site-resampled interval. Every number comes from the committed artifact or is recomputed in your browser from the committed models. The verdict leads, on the two row sets it depends on.`
       }
     >
-      <SubTabs tabs={tabs} ariaLabel={es ? 'secciones del benchmark' : 'benchmark sections'} orientation="vertical" />
+      <SubTabs tabs={tabs} initial={topicFromUrl(TOPICS.map((t) => t.id))} ariaLabel={es ? 'secciones del benchmark' : 'benchmark sections'} orientation="vertical" />
     </DocPage>
   );
 }

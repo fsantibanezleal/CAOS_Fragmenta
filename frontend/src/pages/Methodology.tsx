@@ -9,6 +9,7 @@ import type { SubTabDef } from '@fasl-work/caos-app-shell';
 import { Link } from 'react-router';
 
 import { useBenchmark, useModels } from '../lib/facts';
+import { topicFromUrl } from '../lib/topic';
 import { TOPICS } from './methodology/index';
 
 export default function Methodology() {
@@ -36,7 +37,7 @@ export default function Methodology() {
         </>
       }
     >
-      <SubTabs tabs={tabs} ariaLabel={es ? 'familias de métodos' : 'method families'} orientation="vertical" />
+      <SubTabs tabs={tabs} initial={topicFromUrl(TOPICS.map((t) => t.id))} ariaLabel={es ? 'familias de métodos' : 'method families'} orientation="vertical" />
     </DocPage>
   );
 }

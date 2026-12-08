@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "c8531cd2c61434c43d3f33262f84ec52d67f28bcc78e4fdeecd6961804b7562e",
+ "digest": "73ce36819f2500fb9235e1a6498b2a55fd971ce1c7ee50b8f5b275ca1d2b2afb",
  "distributions": {},
  "geometry_report": {
   "Miami": {
@@ -187,7 +187,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "1e519882ed8daab732a14b98d0108f7c498fbfa563ea9168d947940436855777",
+  "digest": "24c32cac86f9eae9f4f259651d639079e0dda83a90e6e5b48922bb948ac43f07",
   "path": "models/Miami.json",
   "scope": "Miami"
  },
@@ -1509,7 +1509,7 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.000",
+  "app_version": "0.11.001",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
