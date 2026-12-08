@@ -252,7 +252,7 @@
    "passed": true
   }
  },
- "digest": "317194e81653597ed7904fef8140ef482fc6a2a044097a57a1c28d6ebc7b4fa7",
+ "digest": "56b257f80b4724c4a1752275125a3fa3aa1d638b1df96bdebf4e2ecc6a7dba27",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1741,12 +1741,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "764151e65a32890bae0e5cca4a95d01881a6097d395ce9d6ffb3fa6c5cb94159",
+  "digest": "448498be33de84387972f581976bb26dce81761d1265b2a22244b1ddf57755a8",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -2914,6 +2916,194 @@
     "x50_m": 0.095526
    }
   },
+  "shrunk-anchor": {
+   "OR01": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR02": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR03": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR04": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR05": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR06": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR07": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "OR08": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "OR01": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR02": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR03": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR04": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR05": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR06": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR07": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR08": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   }
+  },
   "site-centred-residual": {
    "OR01": {
     "abstained": false,
@@ -3350,11 +3540,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
@@ -3935,6 +4125,62 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": null,
+   "mae_m": null,
+   "mape_pct": null,
+   "n_abstained": 8,
+   "n_extrapolated": 0,
+   "n_scored": 0,
+   "pearson_r2": null,
+   "r2_identity": null,
+   "rmse_m": null,
+   "scoreable": true,
+   "worst_rows": []
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": 0.2405562260757353,
+   "mae_m": 0.2405562260757353,
+   "mape_pct": 248.46002130168037,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 8,
+   "pearson_r2": null,
+   "r2_identity": -21884.527907716438,
+   "r2_identity_interval": [
+    -74793.69362991814,
+    -14373.141084338595
+   ],
+   "r2_identity_point": -21884.527907716438,
+   "rmse_m": 0.24056172204711598,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "OR08",
+     "error_m": 0.24286940395859657,
+     "error_pct": 256.8853642108645,
+     "measured_m": 0.09454388524806617,
+     "predicted_m": 0.33741328920666275,
+     "site": "Synthetic"
+    },
+    {
+     "blast_id": "OR07",
+     "error_m": 0.2422936069241291,
+     "error_pct": 254.72499603651463,
+     "measured_m": 0.09511968228253363,
+     "predicted_m": 0.33741328920666275,
+     "site": "Synthetic"
+    },
+    {
+     "blast_id": "OR06",
+     "error_m": 0.24168190003084733,
+     "error_pct": 252.4583651314059,
+     "measured_m": 0.09573138917581543,
+     "predicted_m": 0.33741328920666275,
+     "site": "Synthetic"
+    }
+   ]
+  },
   "site-centred-residual": {
    "bias_m": 0.22036656006101046,
    "mae_m": 0.22036656006101046,
@@ -4255,6 +4501,22 @@
    "powder-down": 0.10007231534496092,
    "powder-up": 0.09505961791274711,
    "spacing-wide": 0.5913204439367198
+  },
+  "shrunk-anchor": {
+   "base": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.33741328920666275,
+   "burden-tight": 0.3161766209917927,
+   "burden-wide": 0.3568135346361492,
+   "powder-down": 0.39035925162956114,
+   "powder-up": 0.2954138720161198,
+   "spacing-wide": 0.34571616199518024
   },
   "site-centred-residual": {
    "base": 0.3172236231919379,

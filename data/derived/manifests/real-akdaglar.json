@@ -1,18 +1,18 @@
 {
- "app_version": "0.11.001",
+ "app_version": "0.12.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 149231,
+  "bytes": 161004,
   "format": "json",
   "path": "real-akdaglar/case.json"
  },
  "case_id": "real-akdaglar",
  "category": "real-campaign",
  "controls": {},
- "digest": "957fefdaeab2dbdeb26bba06ee0cb04d9a2a091c6d22c58f1c127e32e699daef",
+ "digest": "6afaa5735333aaee207594f3716e2b60831446c20f93c0802ee57abac7934b1a",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.001"
+  "version": "0.06.000"
  },
  "expected_band": {
   "en": "fine, 0.14 to 0.22 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 149231,
+  "trace_bytes": 161004,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

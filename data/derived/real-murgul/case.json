@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "2c7d3c396d8285bb4f9477dbb441dae1e971aa503f2a47e06d7501a582b1b885",
+ "digest": "ed163015842a51a4bb792be0672a1fcf6ea8c27f860301a9c9d6963b63866bca",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1758,12 +1758,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "ed4d67c7319918ec02765a6fdfa8c7400d33ad04ebaa94ebe0c349ea9aca6277",
+  "digest": "e65d05f30a3dad7bd9510f7a88af8a45d33c85950868da57ebb9993c1a549c69",
   "path": "models/Murgul.json",
   "scope": "Murgul"
  },
@@ -2801,6 +2803,150 @@
     "x50_m": 2.004082
    }
   },
+  "shrunk-anchor": {
+   "Mg1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341328
+   },
+   "Mg2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.339171
+   },
+   "Mg3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.338288
+   },
+   "Mg4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.327837
+   },
+   "Mg5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.343356
+   },
+   "Mg6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.345098
+   },
+   "Mg7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.347574
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "Mg1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.389687
+   },
+   "Mg2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.387224
+   },
+   "Mg3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.386216
+   },
+   "Mg4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.374285
+   },
+   "Mg5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.392002
+   },
+   "Mg6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.393991
+   },
+   "Mg7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.396819
+   }
+  },
   "site-centred-residual": {
    "Mg1": {
     "abstained": false,
@@ -3184,11 +3330,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": "Murgul",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Murgul",
@@ -3764,6 +3910,92 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": 0.028950193850069857,
+   "mae_m": 0.055799369107741206,
+   "mape_pct": 20.507022427603157,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.23277369692747066,
+   "r2_identity": -0.14797703882609858,
+   "r2_identity_interval": [
+    -2.62023783288695,
+    0.19957500671531794
+   ],
+   "r2_identity_point": -0.14797703882609858,
+   "rmse_m": 0.06414027484745763,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mg1",
+     "error_m": 0.11132819238878891,
+     "error_pct": 48.40356190816909,
+     "measured_m": 0.23,
+     "predicted_m": 0.3413281923887889,
+     "site": "Murgul"
+    },
+    {
+     "blast_id": "Mg2",
+     "error_m": 0.08917076360429943,
+     "error_pct": 35.668305441719774,
+     "measured_m": 0.25,
+     "predicted_m": 0.33917076360429943,
+     "site": "Murgul"
+    },
+    {
+     "blast_id": "Mg3",
+     "error_m": 0.06828754182344421,
+     "error_pct": 25.291682156831186,
+     "measured_m": 0.27,
+     "predicted_m": 0.3382875418234442,
+     "site": "Murgul"
+    }
+   ]
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": 0.07717482975021706,
+   "mae_m": 0.07717482975021706,
+   "mape_pct": 29.45598553141421,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.23277369692746996,
+   "r2_identity": -1.5654990776875533,
+   "r2_identity_interval": [
+    -7.468848625320667,
+    -0.5765466314554879
+   ],
+   "r2_identity_point": -1.5654990776875533,
+   "rmse_m": 0.09588488400393276,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mg1",
+     "error_m": 0.1596873424871504,
+     "error_pct": 69.42927934223931,
+     "measured_m": 0.23,
+     "predicted_m": 0.3896873424871504,
+     "site": "Murgul"
+    },
+    {
+     "blast_id": "Mg2",
+     "error_m": 0.1372242506348506,
+     "error_pct": 54.88970025394024,
+     "measured_m": 0.25,
+     "predicted_m": 0.3872242506348506,
+     "site": "Murgul"
+    },
+    {
+     "blast_id": "Mg3",
+     "error_m": 0.11621589458257292,
+     "error_pct": 43.04292391947145,
+     "measured_m": 0.27,
+     "predicted_m": 0.38621589458257294,
+     "site": "Murgul"
+    }
+   ]
+  },
   "site-centred-residual": {
    "bias_m": -0.019077172311218315,
    "mae_m": 0.032369833330064476,
@@ -4110,6 +4342,26 @@
    "powder-up": 1.358738389817775,
    "spacing-wide": 0.46348426737137816,
    "stemming-long": 1.3506184292342107
+  },
+  "shrunk-anchor": {
+   "base": 0.34037876527864125,
+   "blocky": 0.34037876527864125,
+   "burden-tight": 0.318955451091445,
+   "burden-wide": 0.3599495166290619,
+   "powder-down": 0.3937900620250399,
+   "powder-up": 0.2980102213503563,
+   "spacing-wide": 0.34875461080229,
+   "stemming-long": 0.34037876527864125
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.3886034011787885,
+   "blocky": 0.3886034011787885,
+   "burden-tight": 0.36414484616037807,
+   "burden-wide": 0.4109469234962632,
+   "powder-down": 0.44958197473941863,
+   "powder-up": 0.3402321102727704,
+   "spacing-wide": 0.39816593089645025,
+   "stemming-long": 0.3886034011787885
   },
   "site-centred-residual": {
    "base": 0.2923513991173531,

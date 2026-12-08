@@ -1,19 +1,19 @@
 {
- "app_version": "0.11.001",
+ "app_version": "0.12.000",
  "benchmark": {
-  "bytes": 133235,
-  "digest": "1789e521765e215f24a9c3d095e29d132b8bb3ed92e301e1b415dc4f430a2c29",
+  "bytes": 187303,
+  "digest": "de098767069dd89e0c498d6ac08b5fa7da7151a7ade894d133ea25fa8674a43b",
   "path": "benchmark.json",
   "verdict": "The learned tier generalises across sites: quantile-boosting explains 0.049 of the variance and exceeds a constant predictor by 0.266. Apart from arms whose source fitted them on this corpus, no arm has a site-resampled 95 percent interval above zero: with ten sites, none of them is distinguishable from predicting the corpus mean. The null's held-out predictions correlate with the measurements at -0.79: holding out a coarse site lowers the training mean, so any margin over the null under this protocol is larger than the skill it measures."
  },
  "cases": [
   {
    "artifact_path": "fx01-fixture/case.json",
-   "bytes": 64686,
+   "bytes": 68795,
    "case_id": "fx01-fixture",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "9116c40c0775aa0b4cf8d347e4956fdaa9a91c5f868eb0e2c80b3940508863f4",
+   "digest": "cccc25107d84345c4796cc5051c69a5139a9e28025a214e7d694fbac55733564",
    "lane": "live",
    "manifest_path": "manifests/fx01-fixture.json",
    "real_or_synthetic": "real",
@@ -25,7 +25,7 @@
   }
  ],
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
- "engine_version": "0.05.001",
+ "engine_version": "0.06.000",
  "models": [
   {
    "arms": [
@@ -36,13 +36,15 @@
     "quantile-boosting",
     "random-forest",
     "refitted-regression",
+    "shrunk-anchor",
+    "shrunk-anchor-transfer",
     "site-centred-residual",
     "stacking",
     "svr-rbf",
     "xgboost"
    ],
-   "bytes": 218498,
-   "digest": "e6ba1d7e8433cd9fd52f210b157ad6b20667eb8da29c24d3ab68dba0dd60975e",
+   "bytes": 221074,
+   "digest": "c87e2008e63a99ca83d395fbe11dba9715a8dab0340520306c174de235eb2a2a",
    "path": "models/Fixture.json",
    "scope": "Fixture"
   }

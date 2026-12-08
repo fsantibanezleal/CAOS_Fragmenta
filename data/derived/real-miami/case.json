@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "73ce36819f2500fb9235e1a6498b2a55fd971ce1c7ee50b8f5b275ca1d2b2afb",
+ "digest": "91d7d60df3953d5f874d5c5713135c3bdf17359c184fe103c6e20407ba02d8d5",
  "distributions": {},
  "geometry_report": {
   "Miami": {
@@ -182,12 +182,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "24c32cac86f9eae9f4f259651d639079e0dda83a90e6e5b48922bb948ac43f07",
+  "digest": "0bf33cf99d31a7f91934538a4964fbb31bb3064ccc8b6d8b061d006d61897e7a",
   "path": "models/Miami.json",
   "scope": "Miami"
  },
@@ -1161,6 +1163,166 @@
     "x50_m": 0.134161
    }
   },
+  "shrunk-anchor": {
+   "Mi1": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi2": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi3": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi4": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi5": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi6": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "Mi1": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi2": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi3": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi4": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi5": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   },
+   "Mi6": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "Miami publishes no hole diameter, so rock volume and charge mass cannot be resolved; this equation needs both",
+     "es": "Miami no publica el di\u00e1metro de perforaci\u00f3n, as\u00ed que no se pueden resolver el volumen de roca ni la masa de carga; esta ecuaci\u00f3n necesita ambos"
+    },
+    "x50_m": null
+   }
+  },
   "site-centred-residual": {
    "Mi1": {
     "abstained": true,
@@ -1509,11 +1671,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": "Miami",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Miami",
@@ -1914,6 +2076,32 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": null,
+   "mae_m": null,
+   "mape_pct": null,
+   "n_abstained": 6,
+   "n_extrapolated": 0,
+   "n_scored": 0,
+   "pearson_r2": null,
+   "r2_identity": null,
+   "rmse_m": null,
+   "scoreable": true,
+   "worst_rows": []
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": null,
+   "mae_m": null,
+   "mape_pct": null,
+   "n_abstained": 6,
+   "n_extrapolated": 0,
+   "n_scored": 0,
+   "pearson_r2": null,
+   "r2_identity": null,
+   "rmse_m": null,
+   "scoreable": true,
+   "worst_rows": []
+  },
   "site-centred-residual": {
    "bias_m": null,
    "mae_m": null,
@@ -2200,6 +2388,26 @@
    "powder-up": 0.158602136524436,
    "spacing-wide": 0.16668718024312165,
    "stemming-long": 0.15249513624582267
+  },
+  "shrunk-anchor": {
+   "base": null,
+   "blocky": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null,
+   "stemming-long": null
+  },
+  "shrunk-anchor-transfer": {
+   "base": null,
+   "blocky": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null,
+   "stemming-long": null
   },
   "site-centred-residual": {
    "base": null,

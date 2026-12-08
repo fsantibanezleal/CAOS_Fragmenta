@@ -469,6 +469,12 @@ test('every field in every shipped artifact is named in the generated TypeScript
     'benchmark.diagnostics.resampling_importance',
     'benchmark.diagnostics.resampling_importance.*.mean_increase_in_mse',
     'benchmark.diagnostics.resampling_importance.*.share',
+    // Engine 0.6.0: the maps of the shrunk anchors keyed by an arm, a weight, a k or a site.
+    'benchmark.extensions.shrunk_anchor.comparison', 'benchmark.extensions.shrunk_anchor.full_corpus_fit',
+    'benchmark.extensions.shrunk_anchor.full_corpus_fit.*.inner_scores', 'benchmark.extensions.shrunk_anchor.k_shot',
+    'benchmark.extensions.shrunk_anchor.k_shot.*.median_site_mae_log', 'benchmark.extensions.shrunk_anchor.k_shot.*.per_site',
+    'benchmark.extensions.shrunk_anchor.k_shot.*.per_site.*',
+    'benchmark.extensions.twin_excluded.arms.*.fit_summaries.*.inner_scores', 'benchmark.verdict.proposed_methods.*.gains_over_comparator',
     // Engine 0.5.0: the maps keyed by a k, a site, an arm, a blast or a feature.
     'benchmark.extensions.pooled_rock_factor.k_shot.median_site_mae_log',
     'benchmark.extensions.pooled_rock_factor.k_shot.per_site', 'benchmark.extensions.pooled_rock_factor.k_shot.per_site.*',

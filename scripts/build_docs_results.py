@@ -50,6 +50,8 @@ NAMES = {
     "site-centred-residual": "pooled rock factor with a site-centred residual",
     "gaussian-process": "Gaussian process",
     "quantile-boosting": "quantile boosting",
+    "shrunk-anchor": "shrunk Kuznetsov anchor, site rock factor",
+    "shrunk-anchor-transfer": "shrunk Kuznetsov anchor, transferred rock factor",
 }
 INTERVAL_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting")
 ORDER = list(NAMES)

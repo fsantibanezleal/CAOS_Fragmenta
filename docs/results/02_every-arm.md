@@ -2,7 +2,7 @@
 
 # Every arm, every protocol
 
-Benchmark baked with engine `blastfrag` 0.05.001 and application 0.11.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.06.000 and application 0.12.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 Variance explained about the identity line. Random protocols: the median of the draws and their 5th to 95th percentiles. Held out by site: the pooled score over the ten folds with its site-resampled 95 percent interval, on every blast and on the blasts with resolvable geometry.
 
@@ -26,6 +26,8 @@ Variance explained about the identity line. Random protocols: the median of the 
 | pooled rock factor with a site-centred residual | training rows | 0.648 (0.26 to 0.85) | 0.673 | 0.200 (6 abst.) | -1.14 to 0.58 | 0.200 | -1.19 to 0.57 | 0.165 |
 | Gaussian process | training rows | 0.626 (0.19 to 0.84) | 0.691 | -0.026 | -0.87 to 0.17 | -0.075 | -1.01 to 0.14 | 0.190 |
 | quantile boosting | training rows | 0.728 (0.51 to 0.87) | 0.729 | 0.049 | -1.45 to 0.49 | 0.028 | -1.43 to 0.51 | 0.183 |
+| shrunk Kuznetsov anchor, site rock factor | own-site factor | 0.544 (-0.15 to 0.80) | 0.530 | 0.481 (6 abst.) | -0.63 to 0.78 | 0.481 | -0.63 to 0.78 | 0.133 |
+| shrunk Kuznetsov anchor, transferred rock factor | training rows | 0.459 (-0.18 to 0.73) | 0.462 | 0.361 (6 abst.) | -0.63 to 0.68 | 0.361 | -0.62 to 0.66 | 0.147 |
 
 ## On the rows every arm answers
 
@@ -50,3 +52,5 @@ Each score above drops its own arm's abstentions, so arms in one table are score
 | pooled rock factor with a site-centred residual | 0.636 | 0.177 | -1.29 to 0.54 |
 | Gaussian process | 0.581 | -0.019 | -0.95 to 0.18 |
 | quantile boosting | 0.698 | -0.006 | -1.82 to 0.48 |
+| shrunk Kuznetsov anchor, site rock factor | 0.543 | 0.490 | -0.62 to 0.77 |
+| shrunk Kuznetsov anchor, transferred rock factor | 0.448 | 0.364 | -0.64 to 0.67 |

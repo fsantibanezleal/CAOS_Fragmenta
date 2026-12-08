@@ -138,10 +138,10 @@ Measured on the committed files by `scripts/build_docs_results.py`, so the table
 <!-- facts:bake-output -->
 | | Count | Size |
 |---|---|---|
-| case artifacts | 16 | about 1.4 MB in all |
+| case artifacts | 16 | about 1.5 MB in all |
 | manifests | 16 plus the index | small |
-| benchmark | 1 | about 610 kB |
-| models files | 11 | about 5.3 MB in all, about 486 kB each |
+| benchmark | 1 | about 731 kB |
+| models files | 11 | about 5.4 MB in all, about 494 kB each |
 
-The cases carry 2736 prediction cells, 347 of them abstentions, each with its reason.
+The cases carry 3040 prediction cells, 420 of them abstentions, each with its reason.
 <!-- /facts -->

@@ -129,11 +129,12 @@ def test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languag
 
 def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest(benchmark):
     proposed = benchmark["verdict"]["proposed_methods"]
-    assert set(proposed) == {"pooled-rock-factor", "site-centred-residual", *ANCHOR_ARMS}
+    assert set(proposed) == {"pooled-rock-factor", "site-centred-residual", *ANCHOR_ARMS, "shrunk-anchor-calibration"}
     assert proposed["pooled-rock-factor"]["criterion_digest"] == criteria.digest(criteria.POOLED_KILL)
     assert proposed["site-centred-residual"]["criterion_digest"] == criteria.digest(criteria.RESIDUAL_KILL)
     for arm in ANCHOR_ARMS:
         assert proposed[arm]["criterion_digest"] == criteria.digest(criteria.ANCHOR_KILL), arm
+    assert proposed["shrunk-anchor-calibration"]["criterion_digest"] == criteria.digest(criteria.CALIBRATION_KILL)
 
 
 def test_every_sentence_of_a_proposed_verdict_is_in_both_languages(benchmark):

@@ -2,6 +2,27 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.12.000] - 2026-12-08
+
+The engine `blastfrag` 0.6.0 and the third method this product proposes, the shrunk Kuznetsov anchor, in two forms: the equation keeps the level of each mine from its rock factor, and what happens inside a mine is a two-slope response fitted inside mines and shrunk toward the grand mean by a weight chosen inside the training mines of each fold. Judged by its declared criterion (written after the exploration that found it, which its text says), the form that reads the site's published rock factor is supported (0.481 against 0.352 for the capped Kuznetsov equation, difference 0.129, 90 percent interval 0.030 to 0.332) and the form that predicts the factor from Young's modulus is partial (0.361 against 0.298, difference 0.063, interval -0.094 to 0.466); with the twin of the held-out Reocin site removed from training both keep a gain (0.452 against 0.352; 0.306 against 0.284). Calibrating a new mine with its first blasts, an empirical-Bayes shift of the transfer form's site level by the log errors of the revealed blasts, is judged by its own declared criterion on the k-shot protocol of the pooled rock factor and is supported: with three blasts revealed the median held-out site's error is 0.192 against 0.235 for the rock factor back-solved from those blasts and 0.230 for the pooled rock factor. Every number is read from the baked benchmark.
+
+### Engine and data
+
+- Pinned `blastfrag==0.6.0` in `requirements-precompute.txt` and `notebooks/requirements.txt`; the bake adds `shrunk-anchor` and `shrunk-anchor-transfer` to every protocol, every case and every models file (kind `shrunk-anchor`, a size in metres, with the fixture `anchor_site_means`), and writes their verdicts and comparison under `verdict.proposed_methods` and `extensions.shrunk_anchor`, in English and Spanish.
+- The reason catalogue knows the two engine texts the anchors can add; both arms abstain at Miami, which publishes no hole diameter.
+- Contracts: models-file 1.2.0 and benchmark 2.2.0 (minor), types regenerated.
+
+### App
+
+- The browser reproduces the fitted anchors at every fixture of every models file to a relative 1e-12 (`frontend/src/engine/learned.ts`); on the design page a changed design recomputes the site means from the site's planned designs with the changed blast in place, or centres the design on itself when there are none.
+- Benchmark: the verdict of each form against its comparator, with the interval of the difference and the result of the run without the twin; Introduction and Story: the method count and texts follow; Methodology: the shrunk anchor is a part of the proposed-methods topic.
+
+- "Calibrating a new mine with its first blasts" ("Calibración de una mina nueva con sus primeros tiros"): its verdict, the k-shot table and figure (revealed blasts 0 to 5: the calibrated anchor, the back-solved rock factor, the pooled rock factor) on the Benchmark verdicts topic and in the shrunk-anchor methodology topic, and a block on the Introduction; the contracts carry its verdict and the k-shot curves of the anchors.
+
+### Docs
+
+- SDD: BS-3 in the three tables and its section; the feature `engine-0-6` with its adversarial checks; method page 17; a step in the notebook `07-learning-at-a-new-mine/04` in both languages; every notebook re-executed on 0.6.0.
+
 ## [0.11.001] - 2026-12-07
 
 The two methods this product proposes, the partially pooled rock factor and the site-centred residual learner, are now in view wherever a reader starts, not only in the last topic of each page. No method, data source or measured number changed: the bake differs from 0.11.000 only in its version stamps.

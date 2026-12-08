@@ -358,7 +358,7 @@
   }
  },
  "controls": {},
- "digest": "bb4a8f84fa21e2562bd9f3d66cce9477cc490612bd0f1135d304b6f1d2e9170d",
+ "digest": "73eaac1e93a1c48a67177e380e947cc31fb9f9e1e3517629015b34c60702bc82",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1847,12 +1847,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "764151e65a32890bae0e5cca4a95d01881a6097d395ce9d6ffb3fa6c5cb94159",
+  "digest": "448498be33de84387972f581976bb26dce81761d1265b2a22244b1ddf57755a8",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -3588,6 +3590,286 @@
     "x50_m": 0.116537
    }
   },
+  "shrunk-anchor": {
+   "SB01": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB02": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB03": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB04": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB05": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB06": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB07": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB08": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB09": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB10": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB11": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   },
+   "SB12": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    },
+    "x50_m": null
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "SB01": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB02": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB03": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB04": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB05": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB06": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB07": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB08": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB09": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB11": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB12": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   }
+  },
   "site-centred-residual": {
    "SB01": {
     "abstained": false,
@@ -4236,11 +4518,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
@@ -4363,6 +4645,29 @@
    "scoreable": false
   },
   "refitted-regression": {
+   "abstain_reasons": [],
+   "n_abstained": 0,
+   "reason": {
+    "en": "this case carries no measured fragment sizes, so it shows a response rather than a score",
+    "es": "este caso no trae tama\u00f1os de fragmento medidos, as\u00ed que muestra una respuesta y no un puntaje"
+   },
+   "scoreable": false
+  },
+  "shrunk-anchor": {
+   "abstain_reasons": [
+    {
+     "en": "no rock factor is available for Synthetic",
+     "es": "no hay factor de roca disponible para Synthetic"
+    }
+   ],
+   "n_abstained": 12,
+   "reason": {
+    "en": "this case carries no measured fragment sizes, so it shows a response rather than a score",
+    "es": "este caso no trae tama\u00f1os de fragmento medidos, as\u00ed que muestra una respuesta y no un puntaje"
+   },
+   "scoreable": false
+  },
+  "shrunk-anchor-transfer": {
    "abstain_reasons": [],
    "n_abstained": 0,
    "reason": {
@@ -4547,6 +4852,26 @@
    "powder-up": 0.09649324725670966,
    "spacing-wide": 0.882428894584015,
    "stemming-long": 0.34434126993248887
+  },
+  "shrunk-anchor": {
+   "base": null,
+   "blocky": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null,
+   "stemming-long": null
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.34162676804682085,
+   "blocky": 0.34162676804682085,
+   "burden-tight": 0.3201249050248074,
+   "burden-wide": 0.36126927578850965,
+   "powder-down": 0.39523389794437686,
+   "powder-up": 0.2991028793511769,
+   "spacing-wide": 0.3500333237071341,
+   "stemming-long": 0.34162676804682085
   },
   "site-centred-residual": {
    "base": 0.32310484976944337,

@@ -2,7 +2,7 @@
 
 # The proposed methods and the interval arms
 
-Benchmark baked with engine `blastfrag` 0.05.001 and application 0.11.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.06.000 and application 0.12.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md).
 
@@ -94,4 +94,6 @@ The two parts of one mine are Reocin with Reocin-UG. Held out by site, each is s
 |---|---|---|---|---|
 | Kuznetsov mean size, transferred rock factor | 0.298 | 0.284 | 0.298 | 0.284 |
 | Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.100 | 0.177 | 0.100 |
+| shrunk Kuznetsov anchor, site rock factor | 0.481 | 0.452 | 0.481 | 0.452 |
+| shrunk Kuznetsov anchor, transferred rock factor | 0.361 | 0.306 | 0.361 | 0.306 |
 | pooled rock factor with a site-centred residual | 0.200 | 0.129 | 0.200 | 0.129 |

@@ -1441,7 +1441,7 @@ export interface components {
                 ];
             };
             fit_summaries?: {
-                [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"];
+                [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"] | components["schemas"]["anchorFit"];
             };
             selection_counts?: components["schemas"]["selectionCounts"];
         };
@@ -1737,7 +1737,7 @@ export interface components {
                         geometry: components["schemas"]["supportScore"];
                     };
                     fit_summaries?: {
-                        [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"];
+                        [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"] | components["schemas"]["anchorFit"];
                     };
                     intervals_90_m?: {
                         [key: string]: [
