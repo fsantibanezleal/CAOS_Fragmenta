@@ -216,7 +216,7 @@ const SUMMARY: Record<StepId, Text> = {
   measure: bi('Each dot is one blast of the campaign, its mean fragment size read from the sieved muckpile.', 'Cada punto es un tiro de la campaña, con su tamaño medio de fragmento leído del material tamizado.'),
   predict: bi('The Kuznetsov equation predicts each blast from its own design; the line marks a perfect prediction.', 'La ecuación de Kuznetsov predice cada tiro desde su propio diseño; la recta marca una predicción perfecta.'),
   distribute: bi('One blast, three published curve shapes on the same sieve axis: they agree in the middle and part in the tails.', 'Un tiro, tres formas de curva publicadas sobre el mismo eje de tamices: coinciden al centro y difieren en las colas.'),
-  decide: bi('The same models scored twice: on a random split of blasts, and with the whole site held out. The two methods this product proposes are drawn in their own colour.', 'Los mismos modelos puntuados dos veces: con una partición al azar de tiros, y con el sitio completo retenido. Los dos métodos que propone este producto van en su propio color.'),
+  decide: bi('The same models scored twice: on a random split of blasts, and with the whole site held out.', 'Los mismos modelos puntuados dos veces: con una partición al azar de tiros, y con el sitio completo retenido.'),
 };
 export const summary = (step: StepId, lang: Lang): string => SUMMARY[step][lang];
 
