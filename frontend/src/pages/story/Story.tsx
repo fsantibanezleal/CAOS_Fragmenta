@@ -164,6 +164,8 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
     );
   }
   const row = orderedArms(data)[cursor];
+  // The method the reader picked (scene or list), which the callouts show; the scrub cursor may sit on another row.
+  const picked = data.arms.find((a) => a.id === selected && a.proposed) ?? (row.proposed ? row : null);
   const v = data.verdict;
   return (
     <>
@@ -171,10 +173,11 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
         <strong>{armLabel(row.id, lang).split(/[,:(]/)[0].trim()}</strong>: {t(lang, 'random split', 'partición al azar')} <strong>{score(row.random, lang)}</strong>, {t(lang, 'whole site held out', 'sitio completo retenido')}{' '}
         <strong>{score(row.site, lang)}</strong>.
       </p>
-      {row.proposed ? (
-        <p data-story-proposed={row.id}>
-          {t(lang, 'This is one of the two methods this product proposes. Against the criterion it declared before its first run it is', 'Este es uno de los dos métodos que propone este producto. Frente al criterio que declaró antes de su primera corrida queda')}{' '}
-          <strong>{data.proposedVerdicts[row.id]?.[lang] ?? t(lang, 'not evaluated', 'no evaluado')}</strong>.{' '}
+      {picked ? (
+        <p data-story-proposed={picked.id}>
+          <strong>{armLabel(picked.id, lang)}</strong>{' '}
+          {t(lang, `is one of the two methods this product proposes (random split ${score(picked.random, lang)}, site held out ${score(picked.site, lang)}). Against the criterion it declared before its first run it is`, `es uno de los dos métodos que propone este producto (partición al azar ${score(picked.random, lang)}, sitio retenido ${score(picked.site, lang)}). Frente al criterio que declaró antes de su primera corrida queda`)}{' '}
+          <strong>{data.proposedVerdicts[picked.id]?.[lang] ?? t(lang, 'not evaluated', 'no evaluado')}</strong>.{' '}
           <Link to={topicPath('/methodology', 'pooling')}>{t(lang, 'The method', 'El método')}</Link>
           {' · '}
           <Link to={topicPath('/benchmark', 'verdict')}>{t(lang, 'its verdict', 'su veredicto')}</Link>

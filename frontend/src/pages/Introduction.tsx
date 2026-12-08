@@ -374,8 +374,8 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
             <Cite id="kuznetsov1973" />
           </p>
           <Equation
-            tex={String.raw`\ln x_{50,ij}=k_{ij}+\theta_j+\varepsilon_{ij},\qquad \theta_j=a+b\ln E_j+\eta_j,\quad \eta_j\sim\mathcal N(0,\tau^2),\ \varepsilon_{ij}\sim\mathcal N(0,\sigma^2)`}
-            caption={es ? 'k_ij es el logaritmo del tamaño de Kuznetsov con A = 1 para el diseño del tiro i en el sitio j, θ_j = ln A_j el factor del sitio, E_j su módulo, τ la dispersión entre sitios que el módulo no explica y σ la dispersión dentro del sitio.' : 'k_ij is the logarithm of the Kuznetsov size at A = 1 for the design of blast i at site j, θ_j = ln A_j the factor of the site, E_j its modulus, τ the between-site spread the modulus does not explain and σ the within-site scatter.'}
+            tex={String.raw`\ln x_{50,ij}=k_{ij}+\theta_j+\varepsilon_{ij},\qquad \theta_j=a+b\ln E_j+\eta_j`}
+            caption={es ? 'k_ij es el logaritmo del tamaño de Kuznetsov con A = 1 para el diseño del tiro i en el sitio j, θ_j = ln A_j el factor del sitio y E_j su módulo; η_j ~ N(0, τ²) es la dispersión entre sitios que el módulo no explica y ε_ij ~ N(0, σ²) la dispersión dentro del sitio.' : 'k_ij is the logarithm of the Kuznetsov size at A = 1 for the design of blast i at site j, θ_j = ln A_j the factor of the site and E_j its modulus; η_j ~ N(0, τ²) is the between-site spread the modulus does not explain and ε_ij ~ N(0, σ²) the within-site scatter.'}
           />
           <p className="fr-proposed-verdict">{statement('pooled-rock-factor')}</p>
         </div>
