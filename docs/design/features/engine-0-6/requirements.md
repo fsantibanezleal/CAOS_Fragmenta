@@ -1,8 +1,8 @@
 # Requirements: the product on blastfrag 0.6.0
 
 Specified 2026-12-08 from a written brief; the requirements were fixed before the code and the gates were written with it (ADR-0075). The engine's own feature, the shrunk
-Kuznetsov anchor in two forms, is designed in its SDD; this is what the product bakes, ships and checks of it. The pin and the engine stamp are requirement
-EF-001 of [`engine-0-5`](../engine-0-5/requirements.md), which moved to 0.6.0 with this release. EARS.
+Kuznetsov anchor in two forms, is designed in its SDD; this is what the product bakes, ships and checks of it. The pin and the engine stamp are the first requirement
+of [`engine-0-5`](../engine-0-5/requirements.md), which moved to 0.6.0 with this release. EARS.
 
 | ID | Requirement | Gate |
 |---|---|---|
@@ -15,4 +15,4 @@ EF-001 of [`engine-0-5`](../engine-0-5/requirements.md), which moved to 0.6.0 wi
 | SA-007 | THE fixtures of the anchor arms SHALL be made from inputs alone: a measured size SHALL NOT reach the arm. | `tests/test_engine_0_5.py::test_the_anchor_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_the_arm` |
 | SA-008 | WHEN a design is changed on the design page, THE anchors SHALL centre on the site's planned designs with the changed blast in place, and WHERE there are none on the design itself. | `frontend/test/surface.test.ts::adversarial: a changed design moves the site mean with the changed blast in place, and a planted site mean moves the answer` `frontend/test/surface.test.ts::with no site designs the anchors centre the design on itself, in the engine reader’s terms` |
 | SA-009 | THE benchmark SHALL carry the calibration verdict of the shrunk anchor (a new mine's first blasts) with the pinned digest of its declared criterion, whose three-blast values SHALL be the ones of the anchors' k-shot curve and the pooled curve beside it, and THE English statement SHALL be the engine's own text word for word with every number in the Spanish. | `tests/test_engine_0_5.py::test_the_calibration_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers` `tests/test_engine_0_5.py::test_the_calibration_verdict_is_in_the_benchmark_with_its_numbers_and_the_k_shot_curve_beside_it` |
-| SA-010 | THE benchmark page and the methodology topic of the anchor SHALL show the calibration verdict and the k-shot comparison (revealed blasts 0 to 5: the calibrated anchor, the back-solved rock factor, the pooled rock factor), read from the benchmark, in both languages. | `frontend/test/benchmark.test.ts::adversarial: the calibration table is the benchmark's k-shot curve and a planted value moves it` |
+| SA-010 | THE benchmark page and the methodology topic of the anchor SHALL show the calibration verdict and the k-shot comparison (revealed blasts 0 to 5: the calibrated anchor, the back-solved rock factor, the pooled rock factor), read from the benchmark, in both languages. | `frontend/test/benchmark.test.ts::adversarial: the calibration table is the benchmark’s k-shot curve and a planted value moves it` |

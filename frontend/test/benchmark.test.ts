@@ -315,32 +315,6 @@ test('the references: every key the page lists is defined, every id exists in CI
   }
 });
 
-test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
-  const dir = join(FRONTEND, 'src', 'pages');
-  const files = [
-    join(dir, 'Benchmark.tsx'),
-    ...readdirSync(join(dir, 'benchmark')).map((f) => join(dir, 'benchmark', f)),
-    join(FRONTEND, 'src', 'viz', 'figures', 'benchmark.tsx'),
-  ];
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8');
-    assert.doesNotMatch(text, /[\u2014\u2192\u2190\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u, `${file}: em-dash, arrow or emoji`);
-    assert.doesNotMatch(text, /\.toFixed\(/, `${file}: raw toFixed`);
-    assert.doesNotMatch(text, /\bBL-\d+|CAOS_MANAGE|[A-Z]:[\\/]/, `${file}: an internal reference`);
-  }
-  for (const lang of ['en', 'es'] as const) {
-    for (const [id] of EXPECTED) {
-      assert.doesNotMatch(textOf(topicHtml(id, lang).html), /[\u2014\u2192\u2190]/u, `${id}: em-dash or arrow in the rendered text`);
-    }
-  }
-});
-
-test('a criterion digest wraps anywhere so a phone-width page does not scroll sideways (gate G5 at 390 px)', () => {
-  const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
-  assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 2);
-  assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
-});
-
 for (const lang of ['en', 'es'] as const) {
   test(`the calibration of a new mine is on the verdicts topic with its verdict and its k-shot comparison, read from the benchmark, in ${lang}`, () => {
     const verdict = benchmark.verdict.proposed_methods?.['shrunk-anchor-calibration'];
@@ -375,4 +349,30 @@ test('adversarial: the calibration table is the benchmark’s k-shot curve and a
     assert.ok(moved.replace(',', '.').startsWith('0.123'), `${lang}: the cell shows the planted value (${moved})`);
   }
   assert.equal(curve.median_site_mae_log['3'].anchor === null, false);
+});
+
+test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
+  const dir = join(FRONTEND, 'src', 'pages');
+  const files = [
+    join(dir, 'Benchmark.tsx'),
+    ...readdirSync(join(dir, 'benchmark')).map((f) => join(dir, 'benchmark', f)),
+    join(FRONTEND, 'src', 'viz', 'figures', 'benchmark.tsx'),
+  ];
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /[\u2014\u2192\u2190\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u, `${file}: em-dash, arrow or emoji`);
+    assert.doesNotMatch(text, /\.toFixed\(/, `${file}: raw toFixed`);
+    assert.doesNotMatch(text, /\bBL-\d+|CAOS_MANAGE|[A-Z]:[\\/]/, `${file}: an internal reference`);
+  }
+  for (const lang of ['en', 'es'] as const) {
+    for (const [id] of EXPECTED) {
+      assert.doesNotMatch(textOf(topicHtml(id, lang).html), /[\u2014\u2192\u2190]/u, `${id}: em-dash or arrow in the rendered text`);
+    }
+  }
+});
+
+test('a criterion digest wraps anywhere so a phone-width page does not scroll sideways (gate G5 at 390 px)', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
+  assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 2);
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
