@@ -37,7 +37,11 @@ test('the walker reproduces every fitted model at every fixture', () => {
     for (const [name, expected] of Object.entries(file.fixtures.expected)) {
       const model = arms[name];
       file.fixtures.inputs.forEach((input, i) => {
-        const { value } = predictModel(model, input.features, 'en', { siteMean: file.fixtures.site_means?.[input.site] });
+        const { value } = predictModel(model, input.features, 'en', {
+          siteMean: file.fixtures.site_means?.[input.site],
+          anchorSiteMean: file.fixtures.anchor_site_means?.[input.site],
+          site: input.site,
+        });
         const want = expected[i];
         if (want === null) {
           assert.equal(value, null, `${file.scope}/${name}/${input.blast_id}: expected a refusal`);
@@ -202,4 +206,61 @@ test('the interval arms keep the point inside the band, and a refusal carries no
   }
   const refused = predictModel(arms['gaussian-process'], [3, 15, 80, 0.1, 0.05, 10, 0.5]);
   if (refused.value === null) assert.equal(refused.interval, null);
+});
+
+test('the shrunk anchors reproduce the fitted arm in metres at every fixture of every models file, to a relative 1e-12', () => {
+  let answered = 0;
+  let refused = 0;
+  for (const file of files) {
+    const arms = fittedArms(file);
+    for (const name of ['shrunk-anchor', 'shrunk-anchor-transfer']) {
+      const model = arms[name];
+      assert.ok(model, `${file.scope}: no ${name}`);
+      assert.ok(file.fixtures.anchor_site_means, `${file.scope}: no anchor site means`);
+      const expected = file.fixtures.expected[name];
+      file.fixtures.inputs.forEach((input, i) => {
+        const got = predictModel(model, input.features, 'en', {
+          anchorSiteMean: file.fixtures.anchor_site_means?.[input.site],
+          site: input.site,
+        }).value;
+        const want = expected[i];
+        if (want === null) {
+          assert.equal(got, null, `${file.scope}/${name}/${input.blast_id}: expected a refusal`);
+          refused += 1;
+          return;
+        }
+        assert.ok(got !== null && Math.abs(got - want) <= 1e-12 * Math.abs(want), `${file.scope}/${name}/${input.blast_id}: ${got} against ${want}`);
+        answered += 1;
+      });
+    }
+  }
+  assert.ok(answered > 2000 && refused > 0, `answered ${answered}, refused ${refused}`);
+});
+
+test('the shrunk anchors decline without the site means, and the published form without a site factor, in both languages', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const first = corpus.fixtures.inputs.find((input) => corpus.fixtures.anchor_site_means?.[input.site]) as (typeof corpus.fixtures.inputs)[number];
+  const siteMean = corpus.fixtures.anchor_site_means?.[first.site];
+  for (const lang of ['en', 'es'] as const) {
+    for (const name of ['shrunk-anchor', 'shrunk-anchor-transfer']) {
+      const refused = predictModel(arms[name], first.features, lang, { site: first.site });
+      assert.equal(refused.value, null, name);
+      assert.match(refused.reason ?? '', lang === 'en' ? /needs site_mean/ : /necesita site_mean/);
+    }
+    const noSite = predictModel(arms['shrunk-anchor'], first.features, lang, { anchorSiteMean: siteMean, site: 'Nowhere' });
+    assert.equal(noSite.value, null);
+    assert.match(noSite.reason ?? '', lang === 'en' ? /no rock factor is available for Nowhere/ : /no hay factor de roca disponible para Nowhere/);
+  }
+  // the transfer form needs no site: the rock factor comes from the modulus
+  assert.ok(predictModel(arms['shrunk-anchor-transfer'], first.features, 'en', { anchorSiteMean: siteMean }).value !== null);
+});
+
+test('a measured size never reaches an anchor prediction: the fixtures come from the inputs alone', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  // the reader takes the seven inputs and the site means; there is no argument a measured size could travel in,
+  // and the fixture inputs hold no size at all
+  for (const input of corpus.fixtures.inputs) assert.deepEqual(Object.keys(input).sort(), ['blast_id', 'features', 'site']);
+  assert.equal(predictModel(arms['shrunk-anchor'], corpus.fixtures.inputs[0].features).value, null);
 });

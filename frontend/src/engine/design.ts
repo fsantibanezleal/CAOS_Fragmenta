@@ -63,7 +63,16 @@ export const DESIGN_ARMS = [
   'quantile-boosting',
   'pooled-rock-factor',
   'site-centred-residual',
+  'shrunk-anchor',
+  'shrunk-anchor-transfer',
 ] as const;
+
+/**
+ * The two shrunk Kuznetsov anchors (engine 0.6.0). They return a size in metres, not a factor, so they are not in
+ * `FACTOR_ARMS`; they centre on the site's planned designs, as the residual does, and the published form reads the
+ * site's published rock factor.
+ */
+const ANCHOR_ARMS: readonly string[] = ['shrunk-anchor', 'shrunk-anchor-transfer'];
 
 /** The arms that return a factor, not a size: the answer is the Kuznetsov size at that factor, and so is its interval. */
 const FACTOR_ARMS: readonly string[] = ['kuznetsov-transfer', 'pooled-rock-factor', 'site-centred-residual'];
@@ -85,6 +94,10 @@ export interface DesignContext {
   lang: Lang;
   /** The planned blasts of the case's site: the residual learner centres on their mean design. Absent or empty: it says so. */
   siteDesigns?: LiveBlast[] | null;
+  /** Where the case's own blast sits in `siteDesigns`: a changed design replaces it when the shrunk anchors centre on the site. Absent: none is replaced. */
+  siteDesignIndex?: number | null;
+  /** The case's site, whose published rock factor the published form of the shrunk anchor reads. */
+  site?: string | null;
   /** Why the case's site has no absolute geometry, in the interface language, or null where it has one: the two methods that need it abstain. */
   noGeometryReason?: string | null;
 }
@@ -137,6 +150,24 @@ function siteMeanOf(model: unknown, designs: LiveBlast[] | null | undefined): nu
   return names.map((name) => designs.reduce((sum, d) => sum + (d as unknown as Record<string, number>)[name], 0) / designs.length);
 }
 
+/**
+ * The site means the shrunk anchors' reader takes: ln of the Kuznetsov size at a rock factor of one, ln XB_m and
+ * ln H/B, over the site's planned designs with the changed blast in place of the case's own. With no site designs the
+ * design is centred on itself (a within-site term of zero). A planned design that is not a blast is left out, as the
+ * bake leaves it out.
+ */
+export function anchorSiteMeanOf(design: LiveBlast, holeMm: number, ctx: Pick<DesignContext, 'siteDesigns' | 'siteDesignIndex' | 'lang'>): number[] {
+  const planned = ctx.siteDesigns?.length ? ctx.siteDesigns.map((d, i) => (i === ctx.siteDesignIndex ? design : d)) : [design];
+  const usable = planned.filter((d) => designRefusal(d, ctx.lang) === null);
+  const rows = usable.length ? usable : [design];
+  const mean = (value: (d: LiveBlast) => number) => rows.reduce((sum, d) => sum + value(d), 0) / rows.length;
+  return [
+    mean((d) => Math.log(kuznetsovX50M(patternFromRatios(d, holeMm), 1))),
+    mean((d) => Math.log(d.XB_m)),
+    mean((d) => Math.log(d.H_over_B)),
+  ];
+}
+
 /** A cache of the fitted arms per models file, so a grid of designs does not rebuild them per cell. */
 const armsCache = new WeakMap<ModelsFile, ReturnType<typeof fittedArms>>();
 function armsOf(models: ModelsFile) {
@@ -172,6 +203,10 @@ export function answerOnDesign(arm: string, design: LiveBlast, holeMm: number, c
       const model = arms[arm];
       if (!model) return undefined;
       const x = FEATURES.map((k) => design[k]);
+      if (ANCHOR_ARMS.includes(arm)) {
+        if (ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason };
+        return predictModel(model, x, ctx.lang, { anchorSiteMean: anchorSiteMeanOf(design, holeMm, ctx), site: ctx.site });
+      }
       if (FACTOR_ARMS.includes(arm)) {
         if (arm !== 'kuznetsov-transfer' && ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason, interval: null };
         const siteMean = arm === 'site-centred-residual' ? siteMeanOf(model, ctx.siteDesigns) : undefined;

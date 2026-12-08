@@ -101,6 +101,8 @@ export function designContext(sel: Selection, lang: Lang): DesignContext {
     models: sel.models,
     lang,
     siteDesigns: sel.artifact.blasts.map((b) => designOf(b)),
+    siteDesignIndex: sel.artifact.blasts.findIndex((b) => b.blast_id === sel.blast.blast_id),
+    site: sel.blast.site,
     noGeometryReason: sel.blast.has_geometry ? null : sel.artifact.predictions['pooled-rock-factor']?.[sel.blast.blast_id]?.reason?.[lang] ?? sel.blast.geometry_reason?.[lang] ?? null,
   };
 }

@@ -49,6 +49,13 @@ export interface LearnedResult {
 export interface PredictOptions {
   /** The mean of the six non-modulus inputs over the planned blasts of the site, in the order of the arm's `inputs`. */
   siteMean?: number[] | null;
+  /**
+   * For the shrunk anchors (engine 0.6.0): the three site means of ln k1 (k1 is the Kuznetsov size in metres at a rock
+   * factor of one), ln XB_m and ln H_over_B over the planned blasts of the site that have absolute geometry.
+   */
+  anchorSiteMean?: number[] | null;
+  /** For the published form of the shrunk anchor: the site whose published rock factor anchors the prediction. */
+  site?: string | null;
 }
 
 const f32 = Math.fround;
@@ -297,6 +304,14 @@ const SITE_MEAN_REASON = {
   es: 'el residuo centrado por sitio necesita el diseño medio de los tiros planificados del sitio, y no se dio ninguno',
 };
 
+const ANCHOR_SITE_MEAN_REASON = {
+  en: 'the shrunk anchor needs site_mean, the site means of ln k1, ln XB and ln H/B of its blasts, and none was given',
+  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna',
+};
+
+const noRockFactor = (site: string | null | undefined, lang: Lang) =>
+  lang === 'es' ? `no hay factor de roca disponible para ${site ?? 'el sitio'}` : `no rock factor is available for ${site ?? 'the site'}`;
+
 /** The plausible-range guard of a size, shared by the arms that return one. */
 function plausibleSize(model: PortableModel, value: number, interval: [number, number] | undefined, lang: Lang): LearnedResult {
   const [low, high] = model.plausible_x50_m;
@@ -338,6 +353,28 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
       // the pooled interval moved so that its median is this arm's point (the engine's `_factor_parts`)
       const shift = at.anchor + correction - at.q[1];
       return { value: Math.exp(at.anchor + correction), interval: [Math.exp(at.q[0] + shift), Math.exp(at.q[2] + shift)], reason: null };
+    }
+    case 'shrunk-anchor': {
+      // The engine's reader for the shrunk Kuznetsov anchor: a size in metres from the inputs and the site means.
+      const siteMean = options.anchorSiteMean;
+      if (!siteMean || siteMean.length !== 3 || siteMean.some((v) => !Number.isFinite(v))) {
+        return { value: null, reason: ANCHOR_SITE_MEAN_REASON[lang] };
+      }
+      const byName = Object.fromEntries(FEATURE_ORDER.map((name, i) => [name, x[i]]));
+      let lnA: number;
+      if (model.transfer) {
+        if (!model.rock_factor) throw new Error('a transfer shrunk anchor carries its rock-factor line');
+        lnA = model.rock_factor.intercept + model.rock_factor.slope * Math.log(byName.E_GPa);
+      } else {
+        const factor = options.site ? model.rock_factors?.[options.site] : undefined;
+        if (factor === undefined) return { value: null, reason: noRockFactor(options.site, lang) };
+        lnA = Math.log(factor);
+      }
+      const level = lnA + siteMean[0];
+      let within = 0;
+      for (let i = 0; i < model.gamma.length; i += 1) within += model.gamma[i] * (Math.log(byName[model.inputs[i]]) - siteMean[i + 1]);
+      const size = Math.min(Math.exp((1 - model.w) * (level + within) + model.w * model.grand_mean_ln_m), byName.XB_m);
+      return plausibleSize(model, size, undefined, lang);
     }
     case 'gaussian-process': {
       const z = standardised(model.standardise, x);
