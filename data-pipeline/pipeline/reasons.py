@@ -303,6 +303,24 @@ ENTRIES: tuple[Entry, ...] = (
         "the pooled rock factor needs at least 3 training sites with resolvable geometry, got 2",
     ),
     Entry(
+        "anchor-unfitted",
+        re.compile(r"the shrunk anchor has not been fitted"),
+        lambda m: "el ancla de Kuznetsov contraída no se ha ajustado",
+        "the shrunk anchor has not been fitted",
+    ),
+    Entry(
+        "anchor-too-few-sites",
+        re.compile(
+            r"the shrunk anchor needs at least (?P<need>\d+) training sites with resolvable geometry and a "
+            r"rock factor, got (?P<got>\d+)"
+        ),
+        lambda m: (
+            f"el ancla de Kuznetsov contraída necesita al menos {m['need']} sitios de entrenamiento con "
+            f"geometría resoluble y factor de roca y recibió {m['got']}"
+        ),
+        "the shrunk anchor needs at least 3 training sites with resolvable geometry and a rock factor, got 2",
+    ),
+    Entry(
         "fit-failure",
         re.compile(r"could not fit on the (?P<protocol>\S+) training rows: (?P<inner>.+)"),
         _fit_failure,

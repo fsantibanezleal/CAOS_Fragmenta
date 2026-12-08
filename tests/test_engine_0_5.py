@@ -25,6 +25,7 @@ from pipeline import reasons, verdict_texts  # noqa: E402
 
 DERIVED = ROOT / "data" / "derived"
 NEW_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting")
+ANCHOR_ARMS = ("shrunk-anchor", "shrunk-anchor-transfer")
 INTERVAL_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting")
 PROTOCOLS = ("random-8020", "dedup-random", "leave-one-site-out")
 
@@ -48,13 +49,13 @@ def cases() -> dict[str, dict]:
 # ---------------------------------------------------------------------------------------------
 
 
-def test_the_engine_is_pinned_to_0_5_1_in_the_precompute_and_notebook_requirements():
+def test_the_engine_is_pinned_to_0_6_0_in_the_precompute_and_notebook_requirements():
     for name in ("requirements-precompute.txt", "notebooks/requirements.txt"):
-        assert re.search(r"^blastfrag==0\.5\.1\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
+        assert re.search(r"^blastfrag==0\.6\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "05", "001"))  # the stamp of engine 0.5.1, never a literal
+    assert bf.__version__ == ".".join(("0", "06", "000"))  # the stamp of engine 0.6.0, never a literal
 
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
@@ -128,9 +129,11 @@ def test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languag
 
 def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest(benchmark):
     proposed = benchmark["verdict"]["proposed_methods"]
-    assert set(proposed) == {"pooled-rock-factor", "site-centred-residual"}
+    assert set(proposed) == {"pooled-rock-factor", "site-centred-residual", *ANCHOR_ARMS}
     assert proposed["pooled-rock-factor"]["criterion_digest"] == criteria.digest(criteria.POOLED_KILL)
     assert proposed["site-centred-residual"]["criterion_digest"] == criteria.digest(criteria.RESIDUAL_KILL)
+    for arm in ANCHOR_ARMS:
+        assert proposed[arm]["criterion_digest"] == criteria.digest(criteria.ANCHOR_KILL), arm
 
 
 def test_every_sentence_of_a_proposed_verdict_is_in_both_languages(benchmark):
@@ -246,3 +249,169 @@ def test_an_engine_reason_or_reading_the_catalogue_does_not_know_stops_the_bake(
     evaluated["supports"]["all"]["reading"] = "a new reading"
     with pytest.raises(reasons.UnknownReason):
         verdict_texts.render_residual(evaluated)
+
+
+# ---------------------------------------------------------------------------------------------
+# The shrunk anchor (engine 0.6.0): two arms, one criterion
+# ---------------------------------------------------------------------------------------------
+
+
+def test_the_two_anchor_arms_are_in_every_protocol_every_case_and_every_models_file(benchmark, cases):
+    for protocol in PROTOCOLS:
+        for arm in ANCHOR_ARMS:
+            assert arm in benchmark["protocols"][protocol]["arms"], (protocol, arm)
+    for name, case in cases.items():
+        for arm in ANCHOR_ARMS:
+            assert arm in case["predictions"], (name, arm)
+    for path in sorted((DERIVED / "models").glob("*.json")):
+        payload = _load(path)
+        for arm in ANCHOR_ARMS:
+            assert arm in payload["arms"], (path.stem, arm)
+            assert arm in payload["fixtures"]["expected"], (path.stem, arm)
+        assert payload["fixtures"]["anchor_site_means"], path.stem
+
+
+def test_the_anchor_arms_abstain_at_miami_with_the_hole_diameter_reason_in_both_languages(cases):
+    for arm in ANCHOR_ARMS:
+        for blast, cell in cases["real-miami"]["predictions"][arm].items():
+            assert cell["x50_m"] is None and cell["abstained"] is True, (arm, blast)
+            assert set(cell["reason"]) == {"en", "es"} and "diámetro" in cell["reason"]["es"], (arm, blast)
+
+
+def _anchor_row(difference: float, low: float, high: float, arm: str = "shrunk-anchor") -> dict:
+    return {
+        "arm": arm,
+        "comparator": criteria.ANCHOR_KILL["data"]["comparators"][arm],
+        "score": 0.5,
+        "comparator_score": 0.5 - difference,
+        "difference": difference,
+        "interval_90": [low, high],
+    }
+
+
+def test_the_anchor_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers():
+    for arm in ANCHOR_ARMS:
+        for args in ((0.117, 0.019, 0.336), (0.06, -0.073, 0.407), (-0.1, -0.3, -0.02)):
+            verdict = criteria.evaluate_anchor(_anchor_row(*args, arm=arm))
+            engine_text = bf.benchmark._anchor_statement(verdict)
+            pair = verdict_texts.render_anchor(verdict)
+            assert pair["en"] == engine_text, (arm, args)
+            numbers = re.findall(r"\d+\.\d+", engine_text)
+            assert numbers and all(n.replace(".", ",") in pair["es"] for n in numbers), (arm, args)
+            both = verdict_texts.bilingual_verdict(arm, verdict)
+            assert set(both["statement"]) == {"en", "es"}
+
+
+def test_an_anchor_arm_the_catalogue_does_not_know_stops_the_bake():
+    verdict = criteria.evaluate_anchor(_anchor_row(0.1, 0.02, 0.3))
+    verdict["arm"] = "shrunk-anchor-new"
+    with pytest.raises(reasons.UnknownReason):
+        verdict_texts.render_anchor(verdict)
+
+
+def test_the_anchor_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_the_arm():
+    """The fixtures come from each site's blasts predicted together with the measured size withheld, so no
+    measurement can reach an expected value."""
+    from pipeline.stages import models
+
+    seen: list[object] = []
+
+    class Recorder:
+        def predict(self, blasts):
+            seen.extend(b.x50_m for b in blasts)
+            return [bf.Prediction(method="recorder", blast_id=b.blast_id, x50_m=1.0) for b in blasts]
+
+    blasts = list(bf.load_training_corpus())
+    assert any(b.x50_m is not None for b in blasts)
+    expected = models._anchor_expected(Recorder(), blasts)
+    assert len(seen) == len(blasts) and all(size is None for size in seen), "a measured size reached the arm"
+    assert expected == [1.0] * len(blasts)
+
+
+def test_the_anchor_site_means_are_the_site_means_of_ln_k1_ln_xb_and_ln_h_over_b():
+    import math
+
+    from pipeline.stages import models
+
+    blasts = [b for b in bf.load_training_corpus() if b.site == "Murgul"]
+    means = models._anchor_site_means(blasts)
+    assert set(means) == {"Murgul"} and len(means["Murgul"]) == 3
+    k1 = [math.log(bf.kuznetsov_x50_m(bf.reconstruct_pattern(b), 1.0)) for b in blasts]
+    assert abs(means["Murgul"][0] - sum(k1) / len(k1)) < 1e-12
+    assert abs(means["Murgul"][1] - sum(math.log(b.XB_m) for b in blasts) / len(blasts)) < 1e-12
+    assert abs(means["Murgul"][2] - sum(math.log(b.H_over_B) for b in blasts) / len(blasts)) < 1e-12
+    miami = [b for b in bf.load_training_corpus() if b.site == "Miami"]
+    assert models._anchor_site_means(miami) == {}, "a site with no hole diameter has no site mean"
+
+
+# ---------------------------------------------------------------------------------------------
+# The calibration of a new mine by its first blasts (engine 0.6.0 after 2f53abd)
+# ---------------------------------------------------------------------------------------------
+
+CALIBRATION = "shrunk-anchor-calibration"
+
+
+def _curve(anchor: dict[int, float], comparator: dict[int, float]) -> dict:
+    return {
+        "arm": "shrunk-anchor-transfer",
+        "median_site_mae_log": {
+            str(k): {"anchor": anchor[k], "comparator": comparator[k], "n_sites": 10, "skipped_sites": []}
+            for k in anchor
+        },
+    }
+
+
+_CAL_ANCHOR = {0: 0.279, 1: 0.224, 2: 0.200, 3: 0.192, 5: 0.177}
+_CAL_COMPARATOR = {0: 0.308, 1: 0.277, 2: 0.241, 3: 0.235, 5: 0.219}
+
+
+def test_the_calibration_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers():
+    cases = (
+        (_CAL_ANCHOR, _CAL_COMPARATOR, 0.230),
+        (_CAL_ANCHOR, _CAL_COMPARATOR, 0.190),
+        (_CAL_ANCHOR, _CAL_COMPARATOR, None),
+        ({**_CAL_ANCHOR, 3: None}, _CAL_COMPARATOR, 0.230),
+        ({**_CAL_ANCHOR, 3: 0.22}, _CAL_COMPARATOR, 0.230),
+    )
+    for anchor, comparator, pooled in cases:
+        verdict = criteria.evaluate_calibration(_curve(anchor, comparator), pooled)
+        engine_text = bf.benchmark._calibration_statement(verdict)
+        pair = verdict_texts.render_calibration(verdict)
+        assert pair["en"] == engine_text, (anchor[3], pooled)
+        numbers = re.findall(r"\d+\.\d+", engine_text)
+        assert numbers and all(n.replace(".", ",") in pair["es"] for n in numbers), (anchor[3], pooled)
+        assert re.search(r"[áéíóúñ]", pair["es"])
+        both = verdict_texts.bilingual_verdict(CALIBRATION, verdict)
+        assert set(both["statement"]) == {"en", "es"} and both["verdict_label"]["es"]
+
+
+def test_the_calibration_verdict_is_in_the_benchmark_with_its_numbers_and_the_k_shot_curve_beside_it(benchmark):
+    verdict = benchmark["verdict"]["proposed_methods"][CALIBRATION]
+    assert verdict["criterion_id"] == criteria.CALIBRATION_KILL["id"]
+    assert verdict["criterion_digest"] == criteria.digest(criteria.CALIBRATION_KILL)
+    assert verdict["verdict"] in ("supported", "partial", "refuted")
+    assert set(verdict["statement"]) == {"en", "es"}
+    shot = benchmark["extensions"]["shrunk_anchor"]["k_shot"]
+    assert set(shot) == set(ANCHOR_ARMS)
+    curve = shot[criteria.CALIBRATION_KILL["data"]["arm"]]["median_site_mae_log"]
+    assert verdict["k3_anchor_median_site_mae_log"] == curve["3"]["anchor"]
+    assert verdict["k3_comparator_median_site_mae_log"] == curve["3"]["comparator"]
+    pooled = benchmark["extensions"]["pooled_rock_factor"]["k_shot"]["median_site_mae_log"]
+    assert verdict["k3_pooled_median_site_mae_log"] == pooled["3"]["pooled"]
+    # The comparator is the pooled curve's own comparator: the same seeded draws.
+    for k in ("1", "2", "3", "5"):
+        assert curve[k]["comparator"] == pytest.approx(pooled[k]["comparator"], abs=1e-12), k
+
+
+def test_a_calibration_the_engine_could_not_evaluate_is_named_and_an_unknown_reason_stops_the_bake():
+    skipped = {
+        "criterion_id": CALIBRATION,
+        "criterion_digest": "x",
+        "arm": "shrunk-anchor-transfer",
+        "verdict": "not evaluated",
+        "reason": "the extensions were not run",
+    }
+    out = verdict_texts.bilingual_verdict(CALIBRATION, skipped)
+    assert out["reason"]["es"] and out["verdict_label"]["es"] == "no evaluado"
+    with pytest.raises(reasons.UnknownReason):
+        verdict_texts.bilingual_verdict(CALIBRATION, {**skipped, "reason": "a new reason"})

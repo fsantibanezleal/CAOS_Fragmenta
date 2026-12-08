@@ -1,0 +1,16 @@
+# Validation: the product on blastfrag 0.6.0
+
+Each requirement of [`requirements.md`](requirements.md) has one row: what is planted in a throwaway copy of the committed tree (or of the pipeline's source) and the gate that must fail on it.
+
+| requirement | adversarial check | gate |
+|---|---|---|
+| SA-001 | The shrunk anchor removed from the models file of Murgul and the transfer arm from the deduplicated protocol: the gate fails naming the arm. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_001_a_models_file_or_protocol_without_an_anchor_arm_is_found` |
+| SA-002 | The criterion digest of the transfer anchor replaced by zeros: the gate fails naming the digest. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_002_an_anchor_verdict_with_another_criterion_digest_is_found` |
+| SA-003 | (source plant) one word of the English anchor template changed in `verdict_texts.py`: the gate fails showing both texts. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_003_an_english_anchor_sentence_that_drifted_from_the_engines_text_is_found` |
+| SA-004 | (source plant) the membership test of the anchor names disabled: the gate fails because no error was raised. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_004_an_unknown_anchor_arm_that_no_longer_stops_the_bake_is_found` |
+| SA-005 | The Spanish reason of the anchor emptied in the Miami case: the gate fails naming the arm. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_005_an_anchor_abstention_that_lost_its_spanish_reason_is_found` |
+| SA-006 | A fixture value of the published anchor in the Murgul models file moved by one part in a million: the gate fails naming the scope and the arm. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_006_a_fixture_that_drifted_from_the_reader_is_found` |
+| SA-007 | (source plant) the withholding of the measured size removed in `models.py`: the gate fails because a measured size reached the arm. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_007_a_measured_size_that_reaches_the_anchor_is_found` |
+| SA-008 | A site design planted with a bench-to-burden ratio 1.5 times larger and the case's blast left unreplaced: the answers of both anchors move, so the gate sees the site mean. | `frontend/test/surface.test.ts::adversarial: a changed design moves the site mean with the changed blast in place, and a planted site mean moves the answer` |
+| SA-009 | The three-blast anchor value of the calibration verdict in the benchmark moved by 0.001 (artifact plant), and one number of the English calibration template changed in `verdict_texts.py` (source plant): the gates fail naming the field and showing both texts. | `tests/adversarial/test_adv_engine_0_6.py::test_sa_009_a_calibration_verdict_that_drifted_from_its_curve_is_found` `tests/adversarial/test_adv_engine_0_6.py::test_sa_009_an_english_calibration_sentence_that_drifted_from_the_engines_text_is_found` |
+| SA-010 | A value of the k-shot curve planted in a throwaway benchmark: the calibration table of the page moves with it, so the gate sees that the cells are read from the artifact. | `frontend/test/benchmark.test.ts::adversarial: the calibration table is the benchmark's k-shot curve and a planted value moves it` |
