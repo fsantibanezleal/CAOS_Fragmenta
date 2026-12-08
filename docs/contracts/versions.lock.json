@@ -27,7 +27,7 @@
   "benchmark": {
     "version": "2.2.0",
     "schema": "docs/contracts/schemas/benchmark.schema.json",
-    "sha256": "414ec95b8ed3137483e0f8b540633ceabc7b795aa94b0869e77fe2966fdee37d"
+    "sha256": "a5003e0865625abc71daea9f021ae69a0597bcf48164942490ae69eea0de8393"
   },
   "readiness": {
     "version": "1.0.0",
