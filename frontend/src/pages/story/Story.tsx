@@ -12,6 +12,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArtifactUnavailable, loadBenchmark, loadCase } from '../../lib/artifacts';
 import type { BenchmarkArtifact, CaseArtifact, Lang, Text } from '../../lib/contract.types';
 import { num, signed } from '../../lib/format';
+import { topicPath } from '../../lib/topic';
 import { DEFAULT_CASE } from '../../workbench/model';
 import {
   armLabel,
@@ -101,7 +102,7 @@ function itemText(step: StepId, data: StoryData, id: string, lang: Lang): string
   }
   if (step === 'decide') {
     const row = data.arms.find((a) => a.id === id);
-    return `${armLabel(id, lang).split(/[,:(]/)[0].trim()} · ${score(row?.random ?? null, lang)} / ${score(row?.site ?? null, lang)}`;
+    return `${armLabel(id, lang).split(/[,:(]/)[0].trim()}${row?.proposed ? t(lang, ' (proposed here)', ' (propuesto aquí)') : ''} · ${score(row?.random ?? null, lang)} / ${score(row?.site ?? null, lang)}`;
   }
   const blast = data.blasts.find((b) => b.id === id);
   if (step === 'predict') return `${id} · ${sizeCm(blast?.measuredM ?? null, lang, 1)} → ${blast?.predictedM === null ? t(lang, 'abstains', 'se abstiene') : sizeCm(blast?.predictedM ?? null, lang, 1)} cm`;
@@ -170,6 +171,15 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
         <strong>{armLabel(row.id, lang).split(/[,:(]/)[0].trim()}</strong>: {t(lang, 'random split', 'partición al azar')} <strong>{score(row.random, lang)}</strong>, {t(lang, 'whole site held out', 'sitio completo retenido')}{' '}
         <strong>{score(row.site, lang)}</strong>.
       </p>
+      {row.proposed ? (
+        <p data-story-proposed={row.id}>
+          {t(lang, 'This is one of the two methods this product proposes. Against the criterion it declared before its first run it is', 'Este es uno de los dos métodos que propone este producto. Frente al criterio que declaró antes de su primera corrida queda')}{' '}
+          <strong>{data.proposedVerdicts[row.id]?.[lang] ?? t(lang, 'not evaluated', 'no evaluado')}</strong>.{' '}
+          <Link to={topicPath('/methodology', 'pooling')}>{t(lang, 'The method', 'El método')}</Link>
+          {' · '}
+          <Link to={topicPath('/benchmark', 'verdict')}>{t(lang, 'its verdict', 'su veredicto')}</Link>
+        </p>
+      ) : null}
       <p>
         {t(lang, 'The criterion, fixed before the run: the best learned model must be above zero and 0.10 above the null model', 'El criterio, fijado antes de correr: el mejor modelo aprendido debe estar sobre cero y 0,10 sobre el modelo nulo')} ({score(v.nullSite, lang)}).{' '}
         <strong>{v.generalises ? t(lang, 'It is met.', 'Se cumple.') : t(lang, 'It is not met.', 'No se cumple.')}</strong>

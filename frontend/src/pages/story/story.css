@@ -31,6 +31,11 @@
 .fr-story-hit { fill: transparent; stroke: none; }
 .fr-story-dot { fill: var(--color-fg-subtle); stroke: var(--color-bg); stroke-width: 2; transition: r 200ms ease, fill 200ms ease; }
 .fr-story-dot.on { fill: var(--color-accent); }
+/* The rows of the two methods this product proposes, in their own colour, so the last step shows them apart. */
+.fr-story-rowlabel.proposed { fill: var(--color-magenta); font-weight: 600; }
+.fr-story-dot.proposed { fill: var(--color-magenta); }
+.fr-story-dot.proposed.on { fill: var(--color-magenta); stroke: var(--color-fg); }
+.fr-story-proposed-key { fill: var(--color-magenta); }
 .fr-story-open { fill: var(--color-bg); stroke: var(--color-fg-subtle); stroke-width: 2; }
 .fr-story-link { stroke: var(--color-fg-faint); stroke-width: 2; }
 .fr-story-miss { fill: none; stroke: var(--color-bad); stroke-width: 2.5; }

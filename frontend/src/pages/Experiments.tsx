@@ -9,9 +9,11 @@
 
 import { DocPage, TabGroups, useShellLang } from '@fasl-work/caos-app-shell';
 import type { TabGroupDef } from '@fasl-work/caos-app-shell';
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { useBenchmark, useIndex } from '../lib/facts';
+import { topicFromUrl } from '../lib/topic';
 import { notAvailable } from '../lib/format';
 import { GROUPS, TOPICS } from './experiments/topics';
 
@@ -20,6 +22,12 @@ export default function Experiments() {
   const b = useBenchmark();
   const index = useIndex();
   const lang = es ? 'es' : 'en';
+  // A link may name the topic to open on (`?topic=transfer`); the selection stays the tab control's own until then.
+  const [selection, setSelection] = useState<{ group: string; tab?: string } | undefined>(() => {
+    const id = topicFromUrl(TOPICS.map((topic) => topic.id));
+    const topic = TOPICS.find((x) => x.id === id);
+    return topic ? { group: topic.group, tab: topic.id } : undefined;
+  });
   const n = index?.n_cases ?? notAvailable();
   const groups: TabGroupDef[] = GROUPS.map((g) => ({
     id: g.id,
@@ -42,7 +50,7 @@ export default function Experiments() {
         </>
       }
     >
-      <TabGroups groups={groups} ariaLabel={es ? 'temas de experimentos' : 'experiment topics'} />
+      <TabGroups groups={groups} value={selection} onChange={setSelection} ariaLabel={es ? 'temas de experimentos' : 'experiment topics'} />
     </DocPage>
   );
 }

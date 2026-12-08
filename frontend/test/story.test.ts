@@ -77,12 +77,18 @@ test('the blasts, the predictions and the curves are those of the committed arti
   assert.equal(data.score?.r2, artifact.scores.kuznetsov.r2_identity);
 });
 
-test('the benchmark rows are the learned arms with their random and held-out-by-site scores', () => {
+test('the benchmark rows are the learned arms and the two proposed methods, with their random and held-out-by-site scores', () => {
   const f = facts(benchmark);
-  assert.deepEqual(data.arms.map((a) => a.id).sort(), [...f.learned].sort());
+  const proposed = ['pooled-rock-factor', 'site-centred-residual'];
+  assert.deepEqual(data.arms.map((a) => a.id).sort(), [...new Set([...f.learned, ...proposed])].sort());
   for (const arm of data.arms) {
     assert.equal(arm.site, f.site(arm.id));
     assert.equal(arm.random, f.random(arm.id)?.r2_identity ?? null);
+    assert.equal(arm.proposed, proposed.includes(arm.id), arm.id);
+  }
+  for (const id of proposed) {
+    const v = benchmark.verdict.proposed_methods?.[id as 'pooled-rock-factor'] as { verdict_label: { en: string; es: string } };
+    assert.deepEqual(data.proposedVerdicts[id], v.verdict_label, `${id}: the verdict label is the artifact's`);
   }
   assert.equal(data.verdict.bestLearned, benchmark.verdict.best_learned_arm);
   assert.equal(data.verdict.nullSite, benchmark.verdict.null_r2_identity);

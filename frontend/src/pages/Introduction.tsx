@@ -18,6 +18,7 @@ import type { BenchmarkArtifact } from '../lib/contract.types';
 import { f, facts, iv, useBenchmark } from '../lib/facts';
 import { notAvailable } from '../lib/format';
 import { siteIntervalScore } from '../lib/intervals';
+import { topicPath } from '../lib/topic';
 import { BenchSectionDiagram, OverviewDiagram } from '../viz/Diagrams';
 
 export default function Introduction() {
@@ -161,6 +162,8 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
           {F ? (es ? ` El mejor predictor aprendido con todos los tiros es ${label(benchmark?.verdict.supports.all.best_learned_arm ?? '')}.` : ` The best learned arm over every blast is ${label(benchmark?.verdict.supports.all.best_learned_arm ?? '')}.`) : null}
         </p>
       </DocSection>
+
+      <ProposedSection benchmark={benchmark} />
 
       <DocSection title={{ en: 'The principles: what the designer controls, and what the rock decides', es: 'Los principios: lo que controla el diseñador y lo que decide la roca' }} area="principles" refs={SECTION_REFS['intro-principles']}>
         <p>
@@ -320,5 +323,78 @@ function TechnicalView({ given }: { given?: BenchmarkArtifact | null }) {
         </div>
       ) : null}
     </>
+  );
+}
+
+/**
+ * The two methods this product proposes, right after the problem they answer: what each does, its model, the verdict the
+ * artifact writes on its declared criterion, and links to its method topic, its verdict on Benchmark and its manuscript. The
+ * statements are the artifact's own, in both languages; nothing here is typed.
+ */
+function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | undefined }) {
+  const es = useShellLang() === 'es';
+  const lang = es ? 'es' : 'en';
+  const pm = benchmark?.verdict.proposed_methods;
+  const statement = (id: 'pooled-rock-factor' | 'site-centred-residual'): string => {
+    const v = pm?.[id];
+    return v && 'statement' in v ? v.statement[lang] : notAvailable();
+  };
+  const manuscript = manuscripts().find((m) => m.kind !== 'technical-report');
+  const links = (
+    <p className="fr-proposed-links">
+      <Link to={topicPath('/methodology', 'pooling')}>{es ? 'El método, término a término' : 'The method, term by term'}</Link>
+      {' · '}
+      <Link to={topicPath('/benchmark', 'verdict')}>{es ? 'Los veredictos, cláusula a cláusula' : 'The verdicts, clause by clause'}</Link>
+      {' · '}
+      <Link to={topicPath('/experiments', 'transfer')}>{es ? 'La curva con tiros revelados' : 'The curve with blasts revealed'}</Link>
+      {manuscript ? (
+        <>
+          {' · '}
+          {es ? 'El manuscrito: ' : 'The manuscript: '}
+          <a href={manuscript.url} lang="en" rel="noopener noreferrer">{manuscript.title}</a>
+        </>
+      ) : null}
+    </p>
+  );
+  return (
+    <DocSection title={{ en: 'The two methods this product proposes', es: 'Los dos métodos que propone este producto' }} refs={SECTION_REFS['intro-methods']}>
+      <p>
+        {es
+          ? 'Los demás predictores de este sitio son métodos publicados por otros, reproducidos. Este producto propone además dos métodos propios para la pregunta que el benchmark deja abierta, una mina que ningún modelo ha visto. Los dos están implementados en el motor blastfrag, corren en los tres protocolos junto a los demás predictores, entregan un intervalo del 90 por ciento y se juzgan con un criterio que cada uno declaró como datos antes de su primera corrida puntuada; una prueba fija el resumen criptográfico de cada declaración, así que un umbral editado después hace fallar el conjunto de pruebas.'
+          : 'The other predictors on this site are methods published by others, reproduced. This product also proposes two methods of its own for the question the benchmark leaves open, a mine no model has seen. Both are implemented in the engine blastfrag, run in all three protocols beside the other arms, return a 90 percent interval, and are judged by a criterion each declared as data before its first scored run; a test pins the hash of each declaration, so a threshold edited afterward fails the suite.'}{' '}
+        <Cite id="gelman2006" />
+      </p>
+      <div className="fr-scope-grid fr-proposed" data-block="proposed-methods">
+        <div data-method="pooled-rock-factor">
+          <h3>{es ? 'El factor de roca parcialmente agrupado' : 'The partially pooled rock factor'}</h3>
+          <p>
+            {es
+              ? 'Conserva la ecuación de Kuznetsov y trata los factores de roca de los sitios como una muestra de una población: el factor de cada sitio se contrae hacia una recta en el logaritmo del módulo de Young en la medida en que los datos lo justifican, la inferencia es exacta sobre una grilla, sin muestreo, y cada predicción es una distribución con su intervalo. Con k tiros revelados de una mina nueva, el factor de esa mina se actualiza.'
+              : 'It keeps the Kuznetsov equation and treats the rock factors of the sites as a sample from a population: the factor of each site is shrunk toward a line in the logarithm of Young’s modulus by as much as the data justify, the inference is exact on a grid, with no sampling, and each prediction is a distribution with its interval. With k blasts of a new mine revealed, the factor of that mine updates.'}{' '}
+            <Cite id="kuznetsov1973" />
+          </p>
+          <Equation
+            tex={String.raw`\ln x_{50,ij}=k_{ij}+\theta_j+\varepsilon_{ij},\qquad \theta_j=a+b\ln E_j+\eta_j,\quad \eta_j\sim\mathcal N(0,\tau^2),\ \varepsilon_{ij}\sim\mathcal N(0,\sigma^2)`}
+            caption={es ? 'k_ij es el logaritmo del tamaño de Kuznetsov con A = 1 para el diseño del tiro i en el sitio j, θ_j = ln A_j el factor del sitio, E_j su módulo, τ la dispersión entre sitios que el módulo no explica y σ la dispersión dentro del sitio.' : 'k_ij is the logarithm of the Kuznetsov size at A = 1 for the design of blast i at site j, θ_j = ln A_j the factor of the site, E_j its modulus, τ the between-site spread the modulus does not explain and σ the within-site scatter.'}
+          />
+          <p className="fr-proposed-verdict">{statement('pooled-rock-factor')}</p>
+        </div>
+        <div data-method="site-centred-residual">
+          <h3>{es ? 'El aprendiz de residuo centrado por sitio' : 'The site-centred residual learner'}</h3>
+          <p>
+            {es
+              ? 'Deja que un aprendiz vea solo lo que varía dentro de una mina. El tamaño es el ancla del sitio, tomada del factor agrupado, más el término de diseño de Kuznetsov, más una corrección por potenciación monótona de las seis entradas que no son el módulo, cada una centrada en la media del diseño planificado de su propio sitio, de modo que ninguna entrada puede actuar como etiqueta del sitio.'
+              : 'It lets a learner see only what varies inside a mine. The size is the anchor of the site, taken from the pooled factor, plus the Kuznetsov design term, plus a monotone boosted correction of the six inputs that are not the modulus, each centred on the mean of the planned design of its own site, so that no input can act as a site label.'}{' '}
+            <Cite id="friedman2001" />
+          </p>
+          <Equation
+            tex={String.raw`\ln x_{50,ij}=\hat\theta_j+k(\text{design}_{ij})+g(\mathbf z_{ij}),\qquad \mathbf z_{ij}=\mathbf u_{ij}-\bar{\mathbf u}_j`}
+            caption={es ? 'θ̂_j es la mediana posterior del factor agrupado del sitio, k el término de diseño de Kuznetsov con A = 1, g un regresor de potenciación con restricciones monótonas y z las seis entradas centradas en la media de su sitio.' : 'θ̂_j is the posterior median of the pooled factor of the site, k the Kuznetsov design term at A = 1, g a boosted regressor with monotone constraints and z the six inputs centred on the mean of their site.'}
+          />
+          <p className="fr-proposed-verdict">{statement('site-centred-residual')}</p>
+        </div>
+      </div>
+      {links}
+    </DocSection>
   );
 }

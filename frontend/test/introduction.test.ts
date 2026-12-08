@@ -114,7 +114,7 @@ for (const lang of LANGS) {
     for (const e of equations) assert.match(e, /equation-caption/);
     assert.equal(count(html, /data-callout="honest"/g), 1, 'one honest callout on the whole page');
     const tags = [...html.matchAll(/<section[^>]*data-doc-section=""[^>]*>/g)].map((m) => m[0]);
-    assert.equal(tags.length, 6, 'five areas and the data section');
+    assert.equal(tags.length, 7, 'five areas, the two proposed methods and the data section');
     for (const tag of tags) assert.match(tag, /data-refs="\d+"|data-no-refs-reason="[^"]{12,}"/);
   });
 }
@@ -188,3 +188,23 @@ test('a manuscript without a concept DOI is not linked, and the block holds no t
   assert.match(readFileSync(join(frontend, 'vite.config.ts'), 'utf8'), /__MANUSCRIPTS__: JSON\.stringify\(manuscriptsOf\(product\.manuscripts\)\)/);
   assert.deepEqual(manuscriptsOf([{ kind: 'a', title: 'x' }, { kind: 'b', title: 'y', concept_doi: '10.1/2' }]).map((m) => m.url), ['https://doi.org/10.1/2']);
 });
+
+for (const lang of LANGS) {
+  test(`${lang}: the two proposed methods have their own section right after the problem, with the artifact's statements and links to their topics`, () => {
+    const html = render(lang, 'technical', committed);
+    const secs = sections(html);
+    const at = secs.findIndex((s) => s.html.includes('data-block="proposed-methods"'));
+    assert.equal(secs[at - 1]?.area, 'problem', 'the section follows the problem');
+    const block = secs[at].html;
+    const pm = committed.verdict.proposed_methods!;
+    for (const id of ['pooled-rock-factor', 'site-centred-residual'] as const) {
+      const v = pm[id] as { statement: Record<Lang, string> };
+      assert.ok(text(block).includes(text(v.statement[lang])), `${id}: the artifact's statement`);
+      assert.match(block, new RegExp(`data-method="${id}"`));
+    }
+    assert.ok(count(block, /class="equation"/g) >= 2, 'one model equation per method');
+    assert.match(block, /href="\/methodology\?topic=pooling"/);
+    assert.match(block, /href="\/benchmark\?topic=verdict"/);
+    assert.match(block, /href="\/experiments\?topic=transfer"/);
+  });
+}

@@ -2,6 +2,18 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.11.001] - 2026-12-07
+
+The two methods this product proposes, the partially pooled rock factor and the site-centred residual learner, are now in view wherever a reader starts, not only in the last topic of each page. No method, data source or measured number changed: the bake differs from 0.11.000 only in its version stamps.
+
+### App
+
+- Introduction, technical view: a section on the two proposed methods right after the problem, with what each does, its model equation, the verdict the benchmark artifact writes on its declared criterion, and links to its method topic, its verdicts on Benchmark, the k-shot curve on Experiments and its manuscript on Zenodo.
+- Story, last step: the pooled rock factor joins the learned models, and both proposed methods are drawn in their own colour with a key entry; selecting one states its verdict label from the artifact and links to its method and verdict.
+- Benchmark: the verdicts of the two proposed methods come right after the limits of the verdict, in the first topic, now labelled "The verdicts, with the two proposed methods".
+- Methodology: the topic of the two methods is labelled "Proposed here: pooled rock factor and site-centred residual".
+- Methodology, Benchmark and Experiments open on the topic a link names with `?topic=<id>` (`frontend/src/lib/topic.ts`).
+
 ## [0.11.000] - 2026-12-07
 
 The engine `blastfrag` 0.5 (0.5.1), with this product's own methods for a mine it has not seen: a partially pooled rock factor and a site-centred residual learner, each judged by the criterion it declared before the bake, and both refuted on it; two published interval methods (a Gaussian process and quantile gradient boosting) beside them. The app on the shared shell 0.26.4 and the product template 0.15.017, with a guided story. The notebooks to the content bar. The technical report and a manuscript on the pooled rock factor, published on Zenodo. No number of an arm of 0.10.001 moved: `scripts/compare_committed_numbers.py v0.10.001` lists only added paths, version stamps and the verdict fields the two interval methods change.

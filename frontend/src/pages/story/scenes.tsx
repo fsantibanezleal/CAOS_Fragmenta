@@ -417,7 +417,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
   const labelW = plot.x0 - 10;
   const short = (id: string) => armLabel(id, lang).split(/[,:(]/)[0].trim();
   return frame(
-    t(lang, `Variance explained by each learned model: a random split of blasts, and the whole site held out. The null model is the dashed line.`, `Varianza explicada por cada modelo aprendido: una partición al azar de tiros, y el sitio completo retenido. El modelo nulo es la línea discontinua.`),
+    t(lang, `Variance explained by each learned model and by the two methods this product proposes, in their own colour: a random split of blasts, and the whole site held out. The null model is the dashed line.`, `Varianza explicada por cada modelo aprendido y por los dos métodos que propone este producto, en su propio color: una partición al azar de tiros, y el sitio completo retenido. El modelo nulo es la línea discontinua.`),
     <>
       <Ticks ticks={ticks} axis="x" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 1, lang)} />
       <line className="fr-story-zero" x1={xOf(0)} x2={xOf(0)} y1={plot.y0} y2={plot.y1} aria-hidden="true" />
@@ -438,12 +438,12 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
           const name = fitName(short(row.id), labelW - 4);
           return (
             <g key={row.id}>
-              <text className={on ? 'fr-story-rowlabel on' : 'fr-story-rowlabel'} x={labelW} y={y + 4} textAnchor="end">
+              <text className={`fr-story-rowlabel${on ? ' on' : ''}${row.proposed ? ' proposed' : ''}`} x={labelW} y={y + 4} textAnchor="end">
                 {name}
               </text>
               <line className="fr-story-link" x1={xOf(row.site ?? SCORE_DOMAIN[0])} x2={xOf(row.random ?? SCORE_DOMAIN[0])} y1={y} y2={y} />
               <circle className="fr-story-open" cx={xOf(row.random ?? SCORE_DOMAIN[0])} cy={y} r={on ? 7 : 5} />
-              <circle className={on ? 'fr-story-dot on' : 'fr-story-dot'} cx={xOf(row.site ?? SCORE_DOMAIN[0])} cy={y} r={on ? 8 : 6} />
+              <circle className={`fr-story-dot${on ? ' on' : ''}${row.proposed ? ' proposed' : ''}`} cx={xOf(row.site ?? SCORE_DOMAIN[0])} cy={y} r={on ? 8 : 6} />
               {off ? (
                 <text className="fr-story-note" x={xOf(SCORE_DOMAIN[0]) + 10} y={y - 8}>
                   {t(lang, `off scale: ${num(row.site, 1, lang)}`, `fuera de escala: ${num(row.site, 1, lang)}`)}
@@ -454,7 +454,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         })}
       </g>
       {rows.map((row, i) => {
-        const label = `${armLabel(row.id, lang)}: ${t(lang, 'random split', 'partición al azar')} ${num(row.random, 2, lang)}, ${t(lang, 'held out by site', 'sitio retenido')} ${num(row.site, 2, lang)}`;
+        const label = `${armLabel(row.id, lang)}${row.proposed ? t(lang, ', proposed by this product', ', propuesto por este producto') : ''}: ${t(lang, 'random split', 'partición al azar')} ${num(row.random, 2, lang)}, ${t(lang, 'held out by site', 'sitio retenido')} ${num(row.site, 2, lang)}`;
         const pitch = (plot.y1 - plot.y0) / rows.length;
         return <Hit key={row.id} id={row.id} chosen={row.id === choice} label={label} onSelect={onSelect} x={(plot.x0 + plot.x1) / 2} y={yOf(i)} w={plot.x1 - plot.x0 - 8} h={Math.max(10, Math.min(24, pitch - 2))} />;
       })}
@@ -467,6 +467,14 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         <text className="fr-story-note" x={plot.x0 + 122} y={plot.y1 + 40}>
           {t(lang, 'random split', 'partición al azar')}
         </text>
+        {rows.some((row) => row.proposed) ? (
+          <>
+            <circle className="fr-story-dot proposed" cx={plot.x0 + 226} cy={plot.y1 + 36} r={5} />
+            <text className="fr-story-note" x={plot.x0 + 236} y={plot.y1 + 40}>
+              {t(lang, 'proposed here', 'propuesto aquí')}
+            </text>
+          </>
+        ) : null}
       </g>
       <AxisTitle plot={plot} y={String(plot.y1 + 56)}>
         {t(lang, 'Variance explained about the identity line', 'Varianza explicada respecto a la identidad')}

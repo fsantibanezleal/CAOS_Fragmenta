@@ -33,6 +33,7 @@ export const INTRODUCTION_REFS: Record<string, string[]> = {
   'intro-principles': ['hudaverdi2010', 'amoako2022'],
   'intro-math': ['kuznetsov1973', 'hudaverdi2010', 'amoako2022'],
   'intro-pipeline': ['hudaverdi2010', 'kulatilake2012', 'sui2025'],
+  'intro-methods': ['kuznetsov1973', 'gelman2006', 'friedman2001'],
   'intro-data': ['hudaverdi2010', 'kulatilake2012', 'sui2025', 'li2023'],
   'intro-honesty': ['amoako2022', 'huan2025'],
 };
