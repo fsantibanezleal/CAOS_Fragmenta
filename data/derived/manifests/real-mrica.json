@@ -1,5 +1,5 @@
 {
- "app_version": "0.11.000",
+ "app_version": "0.11.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 99095,
@@ -9,7 +9,7 @@
  "case_id": "real-mrica",
  "category": "real-campaign",
  "controls": {},
- "digest": "60aea4d95b23ccb680064714564b695283f717f543d27534b92ccbd2caa2890d",
+ "digest": "f7cfcab0d643a8aeb69f629189eb95ec072590af88be2222c11603b4cab647ac",
  "engine": {
   "package": "blastfrag",
   "version": "0.05.001"
