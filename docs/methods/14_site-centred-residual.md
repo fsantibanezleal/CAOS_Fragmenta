@@ -1,6 +1,6 @@
 # The site-centred residual learner
 
-Arm `site-centred-residual`, a method of this product (engine `blastfrag` 0.5.1). Every learned arm of [the kernels and ensembles page](07_kernels-and-ensembles.md) loses its score at a new
+Arm `site-centred-residual`, a method of this product (engine `blastfrag` 0.6.0). Every learned arm of [the kernels and ensembles page](07_kernels-and-ensembles.md) loses its score at a new
 mine, and the reason is visible in its inputs: the Young modulus takes one value per site, so a tree that splits on it holds a site label, not a rock law. This arm asks a narrower
 question: if the learner is only allowed to see what varies inside a mine, does it still add anything to a pooled rock factor?
 

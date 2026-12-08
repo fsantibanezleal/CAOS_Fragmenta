@@ -18,6 +18,7 @@ benchmark, and its sources.
 | 14 | [The site-centred residual learner](methods/14_site-centred-residual.md) | `site-centred-residual` |
 | 15 | [Gaussian process](methods/15_gaussian-process.md) | `gaussian-process` |
 | 16 | [Quantile boosting](methods/16_quantile-boosting.md) | `quantile-boosting` |
+| 17 | [The shrunk Kuznetsov anchor and its calibration by a new mine's first blasts](methods/17_shrunk-anchor.md) | `shrunk-anchor`, `shrunk-anchor-transfer` |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure
