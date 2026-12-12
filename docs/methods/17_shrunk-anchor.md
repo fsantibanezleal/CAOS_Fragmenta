@@ -144,7 +144,7 @@ seeded draws, not a guarantee for one mine.
 `export_arm` writes `kind: "shrunk-anchor"` with $`w`$, $`\boldsymbol\gamma`$, $`\bar m`$ and either the per-site rock
 factors or the $`\ln E`$ line. `predict_portable(document, blast, site_mean=[mean ln k, mean ln X_B, mean ln H/B],
 site=...)` returns the size in metres; it reproduces the fitted arm on every site batch of the corpus to
-$`10^{-12}`$ (the engine's `tests/test_anchored.py` and, here, `tests/test_pipeline.py` and `frontend/test/learned.test.ts`).
+$`10^{-12}`$ (the engine's own anchored tests and, here, `tests/test_pipeline.py` and `frontend/test/learned.test.ts`).
 
 ## 7. Limits
 
