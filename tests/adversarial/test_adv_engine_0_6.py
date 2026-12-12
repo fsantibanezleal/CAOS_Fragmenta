@@ -31,7 +31,7 @@ GATES: dict[str, tuple[str, ...]] = {
     "SA-007": (ENGINE + "test_the_anchor_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_the_arm",),
     "SA-009": (
         ENGINE + "test_the_calibration_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers",
-        ENGINE + "test_the_calibration_verdict_is_in_the_benchmark_with_its_numbers_and_the_k_shot_curve_beside_it",
+        ENGINE + "test_the_calibration_verdict_is_in_the_benchmark_with_its_numbers_and_its_k_shot_curve",
     ),
 }
 

@@ -129,12 +129,14 @@ def test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languag
 
 def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest(benchmark):
     proposed = benchmark["verdict"]["proposed_methods"]
-    assert set(proposed) == {"pooled-rock-factor", "site-centred-residual", *ANCHOR_ARMS, "shrunk-anchor-calibration"}
+    expected = {"pooled-rock-factor", "site-centred-residual", *ANCHOR_ARMS, "shrunk-anchor-calibration"}
+    assert set(proposed) == expected
     assert proposed["pooled-rock-factor"]["criterion_digest"] == criteria.digest(criteria.POOLED_KILL)
     assert proposed["site-centred-residual"]["criterion_digest"] == criteria.digest(criteria.RESIDUAL_KILL)
     for arm in ANCHOR_ARMS:
         assert proposed[arm]["criterion_digest"] == criteria.digest(criteria.ANCHOR_KILL), arm
-    assert proposed["shrunk-anchor-calibration"]["criterion_digest"] == criteria.digest(criteria.CALIBRATION_KILL)
+    calibration_digest = criteria.digest(criteria.CALIBRATION_KILL)
+    assert proposed["shrunk-anchor-calibration"]["criterion_digest"] == calibration_digest
 
 
 def test_every_sentence_of_a_proposed_verdict_is_in_both_languages(benchmark):
@@ -386,7 +388,7 @@ def test_the_calibration_statement_in_english_is_the_engines_text_and_the_spanis
         assert set(both["statement"]) == {"en", "es"} and both["verdict_label"]["es"]
 
 
-def test_the_calibration_verdict_is_in_the_benchmark_with_its_numbers_and_the_k_shot_curve_beside_it(benchmark):
+def test_the_calibration_verdict_is_in_the_benchmark_with_its_numbers_and_its_k_shot_curve(benchmark):
     verdict = benchmark["verdict"]["proposed_methods"][CALIBRATION]
     assert verdict["criterion_id"] == criteria.CALIBRATION_KILL["id"]
     assert verdict["criterion_digest"] == criteria.digest(criteria.CALIBRATION_KILL)

@@ -27,6 +27,7 @@ LEARNED_FACTORIES: dict[str, Callable[[], bf.Arm]] = {}
 def _factories() -> dict[str, Callable[[], bf.Arm]]:
     if LEARNED_FACTORIES:
         return LEARNED_FACTORIES
+    from blastfrag.anchored import ShrunkAnchor, ShrunkAnchorTransfer
     from blastfrag.learned import (
         GaussianProcess,
         GradientBoosting,
@@ -36,7 +37,6 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
         StackingEnsemble,
         SupportVectorRegression,
     )
-    from blastfrag.anchored import ShrunkAnchor, ShrunkAnchorTransfer
     from blastfrag.pooling import PooledRockFactor
     from blastfrag.residual import SiteCentredResidual
 

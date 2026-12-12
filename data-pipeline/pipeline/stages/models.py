@@ -115,9 +115,10 @@ def _site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
 
 
 def _anchor_site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
-    """The three site means the shrunk anchors' portable reader takes as ``site_mean``: ln of the Kuznetsov size
-    at a rock factor of one (metres), ln XB_m and ln H_over_B, over the blasts of the site that have absolute
-    geometry (the rows the engine arm resolves). A site with none has no entry: the arms abstain there."""
+    """The three site means the shrunk anchors' portable reader takes as ``site_mean``: ln of the Kuznetsov
+    size at a rock factor of one (metres), ln XB_m and ln H_over_B, over the blasts of the site that have
+    absolute geometry (the rows the engine arm resolves). A site with none has no entry: the arms abstain
+    there."""
     out: dict[str, list[float]] = {}
     by_site: dict[str, list[tuple[float, float, float]]] = {}
     for blast in blasts:
@@ -241,8 +242,8 @@ def build(trained: TrainedArms) -> dict:
         "note": (
             "predictions of the original fitted models at full precision; for the rock-factor arms "
             "(kuznetsov-transfer, pooled-rock-factor, site-centred-residual) the value is the rock factor "
-            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer) the value is "
-            "the size in metres of the fitted arm predicting the shipped blasts of the site together"
+            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer) the "
+            "value is the size in metres of the fitted arm predicting the shipped blasts of the site together"
         ),
     }
     if anchored:

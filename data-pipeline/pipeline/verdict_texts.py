@@ -157,7 +157,9 @@ _ANCHOR_NAMES: dict[str, tuple[str, str]] = {
 def render_anchor(v: dict[str, Any]) -> reasons.Reason:
     """The statement of one shrunk-anchor arm's verdict, in both languages."""
     if v["arm"] not in _ANCHOR_NAMES:
-        raise reasons.UnknownReason(f"the engine produced an anchor arm the catalogue does not know: {v['arm']!r}")
+        raise reasons.UnknownReason(
+            f"the engine produced an anchor arm the catalogue does not know: {v['arm']!r}"
+        )
     name_en, name_es = _ANCHOR_NAMES[v["arm"]]
     word = _verdict_pair(v["verdict"])
     low, high = v["interval_90"]
@@ -168,8 +170,8 @@ def render_anchor(v: dict[str, Any]) -> reasons.Reason:
         f"{low:.3f} to {high:.3f}; needed 0.05 and an interval above zero)."
     )
     es = (
-        f"{name_es} queda {_VERDICT_ES_F[v['verdict']]} según su criterio, declarado después de la exploración que la "
-        f"encontró. "
+        f"{name_es} queda {_VERDICT_ES_F[v['verdict']]} según su criterio, declarado después de la "
+        f"exploración que la encontró. "
         f"En las voladuras con geometría resoluble obtiene {_es(v['score'])} frente a "
         f"{_es(v['comparator_score'])} de {v['comparator']}, una diferencia de {_es(v['difference'])} "
         f"(intervalo de 90 por ciento por remuestreo de sitios de {_es(low)} a {_es(high)}; se necesitaba "
@@ -191,12 +193,12 @@ def render_calibration(v: dict[str, Any]) -> reasons.Reason:
     gains_en = ", ".join(f"{g:.3f} at {k}" for k, g in gains.items()) or "none scored"
     gains_es = ", ".join(f"{_es(g)} con {k}" for k, g in gains.items()) or "ninguna puntuada"
     en = (
-        f"The calibration of the shrunk anchor by a new mine's first blasts is {v['verdict']} by its "
+        f"The calibration of the shrunk anchor by a new mine's first blasts is {word['en']} by its "
         f"criterion, declared after the exploration that found it. With three blasts revealed, the median "
         f"site's mean absolute log error is {at3(v['k3_anchor_median_site_mae_log'], False)}, against "
         f"{at3(v['k3_comparator_median_site_mae_log'], False)} for the rock factor back-solved from those "
-        f"blasts (needed 0.03 lower) and {at3(v['k3_pooled_median_site_mae_log'], False)} for the pooled rock "
-        f"factor. Gain over the back-solved factor by revealed count: {gains_en}."
+        f"blasts (needed 0.03 lower) and {at3(v['k3_pooled_median_site_mae_log'], False)} for the pooled "
+        f"rock factor. Gain over the back-solved factor by revealed count: {gains_en}."
     )
     es = (
         f"La calibración del ancla contraída con los primeros tiros de una mina nueva queda "
