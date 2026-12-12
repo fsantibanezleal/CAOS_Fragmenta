@@ -664,7 +664,9 @@ def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_
             for row, value in zip(inputs, expected):
                 if document["kind"] == "shrunk-anchor":
                     site_mean = payload["fixtures"]["anchor_site_means"].get(row["site"])
-                    got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean, site=row["site"])
+                    got, _ = bf.predict_portable(
+                        document, row["features"], site_mean=site_mean, site=row["site"]
+                    )
                 else:
                     site_mean = payload["fixtures"].get("site_means", {}).get(row["site"])
                     got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean)
