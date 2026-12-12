@@ -13,6 +13,7 @@
   "claims": {
     "BS-1": "sec:pooled-rock-factor",
     "BS-2": "sec:site-centred-residual",
-    "NC-1": "sec:experimental-design"
+    "NC-1": "sec:experimental-design",
+    "BS-3": "sec:shrunk-anchor"
   }
 }
