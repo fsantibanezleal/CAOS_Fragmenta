@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "5156d8d048eb1dceb53cb9640d2ce6188406d51879d2043ca0bacb2e48813c4d",
+ "digest": "ba871a96b8501c1ae1c675a44427dcaf3287c8f4ef0143b8b862ad9b9380bfc7",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1745,12 +1745,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "ed7854f751252ff902b18f7b71ae837418326a0665b2e07d9e5e597eb01e5d86",
+  "digest": "5e8e4176c27da165eb5c17229768fffc2c7990ccf86e03e5b2f5942d44781d8e",
   "path": "models/Ozmert.json",
   "scope": "Ozmert"
  },
@@ -2776,6 +2778,150 @@
     "x50_m": 0.172594
    }
   },
+  "shrunk-anchor": {
+   "Oz1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.210606
+   },
+   "Oz2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.221459
+   },
+   "Oz3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.203324
+   },
+   "Oz4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.242203
+   },
+   "Oz5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.218643
+   },
+   "Oz6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.242061
+   },
+   "Oz7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.222109
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "Oz1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.200154
+   },
+   "Oz2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.20915
+   },
+   "Oz3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.194085
+   },
+   "Oz4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.226196
+   },
+   "Oz5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.206822
+   },
+   "Oz6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.22608
+   },
+   "Oz7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.209688
+   }
+  },
   "site-centred-residual": {
    "Oz1": {
     "abstained": false,
@@ -3159,11 +3305,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": "Ozmert",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Ozmert",
@@ -3744,6 +3890,92 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": 0.03148624694996592,
+   "mae_m": 0.06501004168959441,
+   "mape_pct": 39.93321452451107,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.16821776556523158,
+   "r2_identity": -0.11139555650013522,
+   "r2_identity_interval": [
+    -8.521911171057347,
+    0.24168096098475825
+   ],
+   "r2_identity_point": -0.11139555650013522,
+   "rmse_m": 0.06772154595260478,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Oz7",
+     "error_m": 0.10210883188463821,
+     "error_pct": 85.09069323719851,
+     "measured_m": 0.12,
+     "predicted_m": 0.2221088318846382,
+     "site": "Ozmert"
+    },
+    {
+     "blast_id": "Oz2",
+     "error_m": 0.08145880712760403,
+     "error_pct": 58.18486223400288,
+     "measured_m": 0.14,
+     "predicted_m": 0.22145880712760405,
+     "site": "Ozmert"
+    },
+    {
+     "blast_id": "Oz3",
+     "error_m": 0.06332370385360292,
+     "error_pct": 45.231217038287795,
+     "measured_m": 0.14,
+     "predicted_m": 0.20332370385360293,
+     "site": "Ozmert"
+    }
+   ]
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": 0.01888200393696245,
+   "mae_m": 0.05995810541869673,
+   "mape_pct": 35.43309009677621,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.16727157917680824,
+   "r2_identity": 0.025969667143726838,
+   "r2_identity_interval": [
+    -5.909024832385264,
+    0.23873446913098817
+   ],
+   "r2_identity_point": 0.025969667143726838,
+   "rmse_m": 0.06339846990098813,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Oz7",
+     "error_m": 0.08968755018369554,
+     "error_pct": 74.73962515307961,
+     "measured_m": 0.12,
+     "predicted_m": 0.20968755018369553,
+     "site": "Ozmert"
+    },
+    {
+     "blast_id": "Oz6",
+     "error_m": -0.07392005727235404,
+     "error_pct": -24.64001909078468,
+     "measured_m": 0.3,
+     "predicted_m": 0.22607994272764595,
+     "site": "Ozmert"
+    },
+    {
+     "blast_id": "Oz1",
+     "error_m": -0.06984629791371594,
+     "error_pct": -25.868999227302197,
+     "measured_m": 0.27,
+     "predicted_m": 0.20015370208628408,
+     "site": "Ozmert"
+    }
+   ]
+  },
   "site-centred-residual": {
    "bias_m": 0.026406568575088506,
    "mae_m": 0.061489606107363794,
@@ -4090,6 +4322,26 @@
    "powder-up": 0.15693681764612694,
    "spacing-wide": 0.18674394920023765,
    "stemming-long": 0.154736415241274
+  },
+  "shrunk-anchor": {
+   "base": 0.22291481837853735,
+   "blocky": 0.22291481837853735,
+   "burden-tight": 0.20888464176867805,
+   "burden-wide": 0.2357317474229776,
+   "powder-down": 0.2578939966590595,
+   "powder-up": 0.19516756373706415,
+   "spacing-wide": 0.22840017843659613,
+   "stemming-long": 0.22291481837853735
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.21031057536553388,
+   "blocky": 0.21031057536553388,
+   "burden-tight": 0.19868163969806232,
+   "burden-wide": 0.22085404386190333,
+   "powder-down": 0.23891896135617582,
+   "powder-up": 0.18721740676477605,
+   "spacing-wide": 0.21483197625063258,
+   "stemming-long": 0.21031057536553388
   },
   "site-centred-residual": {
    "base": 0.21783514000365994,

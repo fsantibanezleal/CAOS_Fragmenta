@@ -34,6 +34,8 @@ export const ORDER = [
   'quantile-boosting',
   'pooled-rock-factor',
   'site-centred-residual',
+  'shrunk-anchor',
+  'shrunk-anchor-transfer',
   'null',
 ];
 

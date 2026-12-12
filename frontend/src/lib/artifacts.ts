@@ -136,6 +136,12 @@ export interface ArmMeta {
   source: Record<Lang, string>;
 }
 
+/** Where both shrunk Kuznetsov anchors come from, in both languages. */
+const ANCHOR_SOURCE = {
+  en: "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010, Eq. 1); the site-level anchor, the within-site response and the nested shrinkage are the method of this product",
+  es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1); el ancla a nivel de sitio, la respuesta dentro del sitio y la contracción anidada son el método de este producto',
+};
+
 export const ARMS: ArmMeta[] = [
   {
     id: 'null',
@@ -380,6 +386,28 @@ export const ARMS: ArmMeta[] = [
     },
     distribution: true,
     source: { en: 'the pooled rock factor of this product plus a monotone histogram boosting correction (Friedman 2001)', es: 'el factor de roca agrupado de este producto más una corrección monótona por potenciación de histogramas (Friedman 2001)' },
+  },
+  {
+    id: 'shrunk-anchor',
+    tier: 'statistical',
+    label: { en: 'Published-factor shrunk anchor', es: 'Ancla contraída, factor publicado' },
+    blurb: {
+      en: 'The Kuznetsov equation with the site’s published rock factor entering at the site level only: the site’s level is the mean of its blasts, and inside the site the size answers to the in-situ block size and the bench-to-burden ratio through slopes fitted within sites, then shrunk toward the grand mean by a weight chosen by an inner leave-one-site-out. It reads the site’s published factor, so it knows something about the target site that the fitted arms never get; it needs the planned blasts of the site together.',
+      es: 'La ecuación de Kuznetsov con el factor de roca publicado del sitio entrando solo a nivel de sitio: el nivel del sitio es la media de sus tiros, y dentro del sitio el tamaño responde al tamaño de bloque in situ y a la razón altura de banco a bordo mediante pendientes ajustadas dentro de los sitios, contraídas hacia la media global con un peso elegido por dejar un sitio fuera interno. Lee el factor publicado del sitio, así que sabe del sitio objetivo algo que los predictores ajustados nunca reciben; necesita los tiros planificados del sitio en conjunto.',
+    },
+    distribution: false,
+    source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
+  },
+  {
+    id: 'shrunk-anchor-transfer',
+    tier: 'statistical',
+    label: { en: 'Modulus-factor shrunk anchor', es: 'Ancla contraída, factor desde módulo' },
+    blurb: {
+      en: 'The same method with the rock factor predicted from Young’s modulus by a log-linear line over the training sites, so nothing is read of the target site beyond its inputs. For a training site the anchor comes from the line fitted on the other training sites, so the within-site fit sees the anchor error a new site would carry. It needs the planned blasts of the site together.',
+      es: 'El mismo método con el factor de roca predicho desde el módulo de Young por una recta log-lineal sobre los sitios de entrenamiento, de modo que no se lee nada del sitio objetivo más allá de sus datos de entrada. Para un sitio de entrenamiento el ancla viene de la recta ajustada con los otros sitios de entrenamiento, así que el ajuste dentro del sitio ve el error de ancla que traería un sitio nuevo. Necesita los tiros planificados del sitio en conjunto.',
+    },
+    distribution: false,
+    source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
   },
 ];
 

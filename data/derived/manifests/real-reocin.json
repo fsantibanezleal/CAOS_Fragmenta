@@ -1,18 +1,18 @@
 {
- "app_version": "0.11.001",
+ "app_version": "0.12.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 94640,
+  "bytes": 101554,
   "format": "json",
   "path": "real-reocin/case.json"
  },
  "case_id": "real-reocin",
  "category": "real-campaign",
  "controls": {},
- "digest": "e84cabc360482c19f725d4e8f2889be0e91bdf7a2149f407a96373eb5530fc80",
+ "digest": "abafb0b1dd72d5d1e4d782d19e7caf455794edf8373a1809e7c1e7e6668f06ba",
  "engine": {
   "package": "blastfrag",
-  "version": "0.05.001"
+  "version": "0.06.000"
  },
  "expected_band": {
   "en": "coarse, 0.44 to 0.96 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 94640,
+  "trace_bytes": 101554,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

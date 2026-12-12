@@ -77,9 +77,9 @@ test('the blasts, the predictions and the curves are those of the committed arti
   assert.equal(data.score?.r2, artifact.scores.kuznetsov.r2_identity);
 });
 
-test('the benchmark rows are the learned arms and the two proposed methods, with their random and held-out-by-site scores', () => {
+test('the benchmark rows are the learned arms and the proposed methods, with their random and held-out-by-site scores', () => {
   const f = facts(benchmark);
-  const proposed = ['pooled-rock-factor', 'site-centred-residual'];
+  const proposed = ['pooled-rock-factor', 'site-centred-residual', 'shrunk-anchor', 'shrunk-anchor-transfer'];
   assert.deepEqual(data.arms.map((a) => a.id).sort(), [...new Set([...f.learned, ...proposed])].sort());
   for (const arm of data.arms) {
     assert.equal(arm.site, f.site(arm.id));

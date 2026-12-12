@@ -165,7 +165,7 @@ where none is recorded it says so.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
-| engine | blastfrag | 0.5.1 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
+| engine | blastfrag | 0.6.0 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
 | engine | numpy | 2.5.4 | arrays in the bake and in the runtime lane | none recorded |
 | engine | scikit-learn | 1.9.1 | the learned arms fitted in the bake | none recorded |
 | engine | xgboost | 3.4.1 | the gradient-boosted arm and the stacking base learner | none recorded |
@@ -235,7 +235,7 @@ network after the install. Training is not a stage of its own: the learned arms 
   size, measured on the committed files:
 
 <!-- facts:payload -->
-The committed artifacts come to about 7.4 MB: 5.3 MB of portable models, 610 kB of benchmark, 1.4 MB of cases and the manifests.
+The committed artifacts come to about 7.7 MB: 5.4 MB of portable models, 731 kB of benchmark, 1.5 MB of cases and the manifests.
 <!-- /facts -->
 
 - **Live, closed forms**: `frontend/src/engine/live.ts` recomputes the classical mean size, the regressions, the
@@ -301,6 +301,7 @@ rock factor predicted from the Young modulus is the transferred rock factor of M
 | M-7 | sota | Quantile gradient boosting at the levels 0.05, 0.5 and 0.95 | Each blast it answers carries a 90 percent interval that holds its point, and the benchmark reports its coverage and mean log width on every protocol | `tests/test_engine_0_5.py` |
 | BS-1 | beyond | The Kuznetsov rock factor of each site partially pooled toward a line in the Young modulus, exact inference, a predictive distribution and a k-shot curve | The verdict of its declared criterion is in the benchmark with the digest of the declaration, every clause with its value, and the k-shot curve and the prior sweep beside it | `tests/test_engine_0_5.py` |
 | BS-2 | beyond | A monotone boosted correction of the pooled anchor on inputs centred by site | The verdict of its declared criterion is in the benchmark on both row sets with the site-resampled interval of the difference to the best Kuznetsov-family arm | `tests/test_engine_0_5.py` |
+| BS-3 | beyond | The Kuznetsov anchor at the site level, with a within-site response fitted inside sites and shrunk toward the grand mean by a weight chosen inside the training sites of each fold, in two forms (the site's published rock factor, and the factor of the line in the Young modulus), and a calibration of a new mine by its first measured blasts | The verdict of its declared criterion is in the benchmark for each form with the difference to its declared comparator and the site-resampled interval, the twin-excluded run beside it, the verdict of the calibration criterion with the k-shot curve beside the pooled rock factor's, and the browser reader reproduces the fitted arm at every fixture to a relative 1e-12 | `tests/test_engine_0_5.py`, `frontend/test/learned.test.ts` |
 
 ## Cases
 
@@ -374,6 +375,7 @@ Each claim names what the product adds, the evidence that can be re-run (the bak
 |---|---|---|---|
 | BS-1 | The rock factor of each site is partially pooled toward a line in the Young modulus, with exact inference and a predictive distribution, so a mine the model has not seen receives an interval and a measured gain from each blast revealed at it. | `data/derived/benchmark.json` (`verdict.proposed_methods`, `extensions.pooled_rock_factor`) and `docs/methods/13_pooled-rock-factor.md`: refuted by its declared criterion, with calibrated intervals (coverage 0.912) and a gain from three revealed blasts of 0.078. | Kulatilake, Hudaverdi and Wu 2012, https://doi.org/10.1007/s10706-012-9496-3 (the factor estimated for each blast) and Gelman 2006, https://doi.org/10.1214/06-BA117A (a prior for a between-group spread) |
 | BS-2 | A boosted correction of the pooled anchor that sees only what varies inside a mine: monotone in the inputs the equation orders, and fed with inputs centred on their own site. | `data/derived/benchmark.json` (`verdict.proposed_methods`, `extensions.site_centred_residual`) and `docs/methods/14_site-centred-residual.md`: refuted by its declared criterion, 0.200 against 0.352 for the capped Kuznetsov arm, interval of the difference -0.675 to 0.134. | Sui et al. 2025, https://doi.org/10.3390/app15031254 (learned arms that split on the site's modulus) and Friedman 2001, https://doi.org/10.1214/aos/1013203451 |
+| BS-3 | The level of a mine from the Kuznetsov equation, the direction inside a mine from slopes fitted inside sites, shrunk toward the grand mean by a weight chosen inside the training sites of each fold; a published-factor form and a Young-modulus form. | `data/derived/benchmark.json` (`verdict.proposed_methods`, `extensions.shrunk_anchor`, `extensions.twin_excluded`) and `docs/methods/17_shrunk-anchor.md`: the published-factor form is supported by its declared criterion (0.481 against 0.352 for the capped Kuznetsov arm, difference 0.129, interval 0.030 to 0.332), the Young-modulus form partial (0.361 against 0.298, interval -0.094 to 0.466); the calibration of a new mine by its first blasts is supported by `CALIBRATION_KILL` (`extensions.shrunk_anchor.k_shot`): at three revealed blasts the median site's error is 0.192 against 0.235 for the back-solved rock factor and 0.230 for the pooled rock factor. | Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010, https://doi.org/10.1002/nag.957, Eq. 1) and Gelman and Hill 2007 (partial pooling inside groups) |
 
 ### BS-1, the partially pooled rock factor
 
@@ -399,6 +401,22 @@ Each claim names what the product adds, the evidence that can be re-run (the bak
 - **Kill criterion.** `RESIDUAL_KILL`: refuted if on both row sets the margin is below 0.05 and the interval includes zero.
 - **Measured outcome.** Refuted on both row sets: 0.200 against 0.352 for the capped Kuznetsov arm, a difference of -0.152 with interval -0.675 to 0.134; the finding is
   that the within-site response is not learnable from ten sites with these inputs.
+
+### BS-3, the shrunk Kuznetsov anchor
+
+- **Hypothesis.** The Kuznetsov equation is right about the level of a site and wrong about the direction inside one; entering the rock factor at the site level only, and fitting what happens inside a site from the
+  blasts of other sites, beats the capped equation (published factor) and the transferred equation (Young-modulus factor) by at least 0.05 on a mine it has not seen.
+- **Method.** Site anchor = ln A plus the mean Kuznetsov design term over the site's blasts; within-site slopes on ln XB and ln H/B by least squares on site-centred values; the prediction centres the inputs on the
+  planned design of the site, is shrunk toward the grand mean of the site means by a weight chosen by a nested leave-one-site-out, and is capped at the in-situ block (`docs/methods/17_shrunk-anchor.md`).
+- **Evaluation.** Held out by site over the 91 blasts with resolvable geometry, each form against its declared comparator on the blasts both answered, with a site-resampled 90 percent interval of the difference, and
+  the run with the twin of each held-out site removed from training.
+- **Kill criterion.** `ANCHOR_KILL`, declared as data in the engine and pinned by its digest, **after** the exploration that found the method (its text and `declared_after_exploration` say so): supported if the margin
+  of 0.05 holds and the interval is above zero, partial if the margin holds and the interval includes zero, refuted otherwise. Its guard is the protocol: the one tuned quantity is chosen inside the training sites.
+- **Measured outcome.** Published-factor form supported, Young-modulus form partial (the numbers in the table above, read from the benchmark). With the twin of the held-out Reocin site removed the gain is kept
+  (0.452 against 0.352; 0.306 against 0.284). Calibrating the transfer form with the first blasts of a held-out site (an empirical-Bayes shift of the site level by the revealed blasts' log errors, `docs/methods/17_shrunk-anchor.md`
+  section 5) is judged by `CALIBRATION_KILL`, declared after the exploration that found it: a gain of at least 0.03 over the back-solved factor at three blasts, a gain at every count from one to five, and a lower error than the
+  pooled rock factor at three. Supported: 0.192 against 0.235 and 0.230, the gains 0.053, 0.042, 0.043 and 0.042 at one, two, three and five blasts. Miami publishes no hole diameter and both arms abstain there. The published form reads a site constant the fitted arms never get; the Young-modulus form reads nothing of
+  the target site beyond its inputs.
 
 ## Novel contributions
 

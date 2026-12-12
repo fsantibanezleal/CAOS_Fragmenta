@@ -27,6 +27,7 @@ LEARNED_FACTORIES: dict[str, Callable[[], bf.Arm]] = {}
 def _factories() -> dict[str, Callable[[], bf.Arm]]:
     if LEARNED_FACTORIES:
         return LEARNED_FACTORIES
+    from blastfrag.anchored import ShrunkAnchor, ShrunkAnchorTransfer
     from blastfrag.learned import (
         GaussianProcess,
         GradientBoosting,
@@ -59,6 +60,11 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
             "quantile-boosting": QuantileBoosting,
             "pooled-rock-factor": PooledRockFactor,
             "site-centred-residual": SiteCentredResidual,
+            # Engine 0.6.0. The third method the product proposes, in two forms: the Kuznetsov anchor at the
+            # site level (the site's published rock factor, or the factor of the Young-modulus line) with a
+            # within-site response, shrunk toward the grand mean. Fitted on the same rows as the arms above.
+            "shrunk-anchor": ShrunkAnchor,
+            "shrunk-anchor-transfer": ShrunkAnchorTransfer,
         }
     )
     return LEARNED_FACTORIES

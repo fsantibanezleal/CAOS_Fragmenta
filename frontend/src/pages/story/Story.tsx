@@ -176,7 +176,7 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
       {picked ? (
         <p data-story-proposed={picked.id}>
           <strong>{armLabel(picked.id, lang)}</strong>{' '}
-          {t(lang, `is one of the two methods this product proposes (random split ${score(picked.random, lang)}, site held out ${score(picked.site, lang)}). Against the criterion it declared before its first run it is`, `es uno de los dos métodos que propone este producto (partición al azar ${score(picked.random, lang)}, sitio retenido ${score(picked.site, lang)}). Frente al criterio que declaró antes de su primera corrida queda`)}{' '}
+          {t(lang, `is one of the methods this product proposes (random split ${score(picked.random, lang)}, site held out ${score(picked.site, lang)}). Against the criterion it declared it is`, `es uno de los métodos que propone este producto (partición al azar ${score(picked.random, lang)}, sitio retenido ${score(picked.site, lang)}). Frente al criterio que declaró queda`)}{' '}
           <strong>{data.proposedVerdicts[picked.id]?.[lang] ?? t(lang, 'not evaluated', 'no evaluado')}</strong>.{' '}
           <Link to={topicPath('/methodology', 'pooling')}>{t(lang, 'The method', 'El método')}</Link>
           {' · '}

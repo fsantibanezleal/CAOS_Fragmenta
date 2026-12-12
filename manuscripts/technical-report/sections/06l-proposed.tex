@@ -124,3 +124,36 @@ Algorithm~\ref{alg:residual} states the fit with its nested search and the predi
 \State shift the pooled predictive distribution so that its median equals the point, and return the exponentials of its 5th and 95th percentiles as the interval; abstain where the geometry is not resolvable
 \end{algorithmic}
 \end{algorithm}
+
+\subsection{The shrunk Kuznetsov anchor}\label{sec:shrunk-anchor-method}
+The third proposed method starts from what the two above leave standing: most of the variance of $\ln x_{50}$ lies between sites, and inside a site the Kuznetsov equation points the wrong way.
+Over the 91 blasts with resolvable geometry, with each site's mean removed, the equation at the site's published rock factor correlates $-0.11$ with the measured $\ln x_{50}$, and the powder factor has a positive within-site slope because the designs were adapted to the rock; $\ln X_B$ is the stable within-site predictor ($+0.30$).
+The method keeps the equation for the level of a site and replaces its direction inside one.
+
+\paragraph{The model.}
+For blast $i$ of site $j$, with $k_i$ the Kuznetsov size at a rock factor of one (Equation~\ref{eq:kuznetsov}) and $\mathbf z_i=(\ln X_{B,i},\,\ln (H/B)_i)$,
+\begin{equation}\label{eq:anchor-tr}
+\ln\hat x_{50,i}=(1-w)\bigl(\ln A_j+\overline{\ln k}_j+\boldsymbol\gamma^{\top}(\mathbf z_i-\bar{\mathbf z}_j)\bigr)+w\,\bar m,\qquad \hat x_{50,i}=\min\bigl(e^{\ln\hat x_{50,i}},X_{B,i}\bigr),
+\end{equation}
+where $\boldsymbol\gamma$ are within-site least-squares slopes on the site-centred inputs, $\bar m$ is the mean over training sites of the site means of $\ln x_{50}$, and $w\in\{0,0.1,\dots,0.6\}$ is chosen by a leave-one-site-out inside the training sites of each fold on the mean absolute log error of the inner predictions.
+The centring uses inputs only, the planned design of a held-out site.
+The slopes are the within estimator of a fixed-effects regression on the site-centred target $\tilde y$ and inputs $\tilde{\mathbf z}$,
+\begin{equation}\label{eq:anchor-gamma-tr}
+\hat{\boldsymbol\gamma}=\Bigl(\textstyle\sum_{i}\tilde{\mathbf z}_i\tilde{\mathbf z}_i^{\top}\Bigr)^{-1}\textstyle\sum_{i}\tilde{\mathbf z}_i\,\tilde y_i,
+\end{equation}
+so a constant added to every blast of a site, its rock factor included, drops out, and the level and the response are estimated from different information: the level from one number per site, the response from the spread of the designs inside each site.
+The powder factor is not an input, because its within-site slope measures how the designs were adapted to the rock and a model that learned it would predict coarser fragments from more explosive.
+The form \texttt{shrunk-anchor} reads $A_j$ from the published rock factor of the site; the form \texttt{shrunk-anchor-transfer} reads $\ln A_j=\alpha+\beta\ln E_j$ from the line over the training sites, a training site's anchor coming from the line fitted without it.
+On the full corpus both choose $w=0.2$, with slopes $+0.147$ and $+0.322$, a grand mean of $0.297$ m and the line $\ln A=0.384+0.503\ln E$.
+
+\paragraph{Calibration and measured outcome.}
+With $k$ blasts of a new site measured, the level moves by $\delta=\bar e\,(k/\sigma^2)/(k/\sigma^2+1/\tau^2)$, the empirical-Bayes shift of their log errors, with $\tau^2$ and $\sigma^2$ read from the inner leave-one-site-out that chose $w$.
+The criteria, written after the exploration that found the method and saying so in their text, ask for a gain of at least $0.05$ over the comparator on the same blasts with a site-resampled 90 percent interval above zero, and for the calibration a three-blast error at least $0.03$ below the rock factor back-solved from the revealed blasts, lower at every count from one to five, and lower than the partially pooled rock factor at three.
+The published-factor form scores $0.481$ against $0.352$ for the capped Kuznetsov predictor (difference $0.129$, interval $0.030$ to $0.332$) and is supported; the transfer form scores $0.361$ against $0.298$ for the transferred rock factor (difference $0.063$, interval $-0.094$ to $0.466$) and is partial.
+Without the twin Reocin site in training the forms score $0.452$ and $0.306$ against $0.352$ and $0.284$.
+The calibration is supported: with three blasts revealed the median site's mean absolute log error is $0.192$ against $0.235$ for the back-solved factor and $0.230$ for the pooled rock factor.
+By held-out site, the published-factor form has the lower mean absolute log error in five of the nine sites, and at Akdaglar and Dongri-Buzurg it orders the blasts with the measurements where the capped equation orders them against ($+0.61$ and $+0.38$ against $-0.32$ and $-0.65$); at Mrica it orders them against.
+The weight was first chosen on the score in metres, which gave $0.469$ and $0.358$ on the plain protocol but fell below both comparators without the twin, $0.305$ and $0.218$, because the coarse Reocin sites dominate a score in metres; the mean absolute log error, chosen after that run was seen and disclosed as such, held on both protocols.
+Fitting the Kuznetsov form to the measured sizes ($0.18$), free log-linear models ($0.09$ to $0.25$), 340 site-descriptor configurations chosen by the same nested protocol ($-1.49$ and $-0.49$) and shrinkage toward the transfer prediction ($0.350$) all scored lower on the same protocol.
+Both forms abstain at Miami, which publishes no hole diameter; the within-site slopes describe how these mines adapted their designs, not a causal response.
+The module is \texttt{blastfrag.anchored} of the engine $\mathtt{blastfrag}$ 0.6.0, and the method's derivation, criteria and limits are in the dedicated manuscript that accompanies this report.

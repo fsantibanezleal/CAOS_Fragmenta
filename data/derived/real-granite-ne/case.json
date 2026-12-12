@@ -163,13 +163,13 @@
  },
  "controls": {
   "extrapolation_control": {
-   "n_predictions": 60,
+   "n_predictions": 65,
    "n_unstamped": 0,
    "passed": true,
    "unstamped": []
   }
  },
- "digest": "cef63f701bf1c331bee08101d930f403d1b1b9ab78ad3e031d54671080fefeb4",
+ "digest": "86766e5409689c3ac6f41ba9f4d82ce288e91c4a9c55441b2656588ae3d2533f",
  "distributions": {},
  "geometry_report": {},
  "live_models": {
@@ -181,12 +181,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "764151e65a32890bae0e5cca4a95d01881a6097d395ce9d6ffb3fa6c5cb94159",
+  "digest": "448498be33de84387972f581976bb26dce81761d1265b2a22244b1ddf57755a8",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -988,6 +990,125 @@
     "x50_m": 0.628568
    }
   },
+  "shrunk-anchor": {
+   "NE1": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Granite-NE",
+     "es": "no hay factor de roca disponible para Granite-NE"
+    },
+    "x50_m": null
+   },
+   "NE2": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Granite-NE",
+     "es": "no hay factor de roca disponible para Granite-NE"
+    },
+    "x50_m": null
+   },
+   "NE3": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Granite-NE",
+     "es": "no hay factor de roca disponible para Granite-NE"
+    },
+    "x50_m": null
+   },
+   "NE4": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Granite-NE",
+     "es": "no hay factor de roca disponible para Granite-NE"
+    },
+    "x50_m": null
+   },
+   "NE5": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "no rock factor is available for Granite-NE",
+     "es": "no hay factor de roca disponible para Granite-NE"
+    },
+    "x50_m": null
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "NE1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.184733
+   },
+   "NE2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.184733
+   },
+   "NE3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.184733
+   },
+   "NE4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.184733
+   },
+   "NE5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": true,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.184733
+   }
+  },
   "site-centred-residual": {
    "NE1": {
     "abstained": false,
@@ -1280,11 +1401,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
@@ -1745,6 +1866,62 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": null,
+   "mae_m": null,
+   "mape_pct": null,
+   "n_abstained": 5,
+   "n_extrapolated": 0,
+   "n_scored": 0,
+   "pearson_r2": null,
+   "r2_identity": null,
+   "rmse_m": null,
+   "scoreable": true,
+   "worst_rows": []
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": 0.008113238303021597,
+   "mae_m": 0.018686647660604315,
+   "mape_pct": 11.396722169173886,
+   "n_abstained": 0,
+   "n_extrapolated": 5,
+   "n_scored": 5,
+   "pearson_r2": null,
+   "r2_identity": -0.1591714088159002,
+   "r2_identity_interval": [
+    -4.775737873486872,
+    -0.0005605100711221223
+   ],
+   "r2_identity_point": -0.1591714088159002,
+   "rmse_m": 0.021894525246317093,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "NE1",
+     "error_m": 0.039133238303021595,
+     "error_pct": 26.877224109218126,
+     "measured_m": 0.1456,
+     "predicted_m": 0.1847332383030216,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE2",
+     "error_m": 0.021733238303021596,
+     "error_pct": 13.333275032528585,
+     "measured_m": 0.163,
+     "predicted_m": 0.1847332383030216,
+     "site": "Granite-NE"
+    },
+    {
+     "blast_id": "NE4",
+     "error_m": -0.014966761696978387,
+     "error_pct": -7.494622782663189,
+     "measured_m": 0.1997,
+     "predicted_m": 0.1847332383030216,
+     "site": "Granite-NE"
+    }
+   ]
+  },
   "site-centred-residual": {
    "bias_m": 0.09730745849486888,
    "mae_m": 0.09730745849486888,
@@ -2061,6 +2238,26 @@
    "powder-up": 0.6064724554094321,
    "spacing-wide": 0.6903010554729282,
    "stemming-long": 0.6087916907121557
+  },
+  "shrunk-anchor": {
+   "base": null,
+   "blocky": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null,
+   "stemming-long": null
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.1847332383030216,
+   "blocky": 0.1847332383030216,
+   "burden-tight": 0.1731061962878005,
+   "burden-wide": 0.19535484176887474,
+   "powder-down": 0.2137210683806372,
+   "powder-up": 0.1617386243010329,
+   "spacing-wide": 0.1892790479273172,
+   "stemming-long": 0.1847332383030216
   },
   "site-centred-residual": {
    "base": 0.2739274584948689,

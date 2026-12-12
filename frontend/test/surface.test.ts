@@ -10,7 +10,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { answerOnDesign, designOf, type DesignContext } from '../src/engine/design';
-import { fittedArms, predictModel } from '../src/engine/learned';
+import { FEATURE_ORDER, fittedArms, predictModel } from '../src/engine/learned';
+import { kuznetsovX50M, patternFromRatios } from '../src/engine/live';
 import { evaluateSurface, isoLines, SURFACE_N, type SurfaceCell } from '../src/engine/surface';
 import type { CaseArtifact, ModelsFile } from '../src/lib/contract.types';
 
@@ -143,4 +144,62 @@ test('a site with no geometry makes the two factor methods abstain with the arti
       assert.equal(answer.reason, reason);
     }
   }
+});
+
+// ---------------------------------------------------------------------------------------------------- engine 0.6.0: the shrunk anchors on a design
+
+const ANCHORS = ['shrunk-anchor', 'shrunk-anchor-transfer'] as const;
+const anchored: DesignContext = {
+  ...withSite,
+  site: blast.site,
+  siteDesignIndex: artifact.blasts.findIndex((b) => b.blast_id === blast.blast_id),
+};
+
+test('the shrunk anchors answer on the design as fired exactly as the bake did, in metres and with no interval', () => {
+  for (const arm of ANCHORS) {
+    const answer = answerOnDesign(arm, designOf(blast), holeMm, anchored)!;
+    const baked = artifact.predictions[arm]?.[blast.blast_id];
+    assert.ok(baked && !baked.abstained && answer.value !== null, `${arm}: an answer (${answer.reason})`);
+    assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${arm}: ${answer.value} against ${baked.x50_m}`);
+    assert.equal(answer.interval, undefined, `${arm}: carries no interval`);
+  }
+});
+
+test('adversarial: a changed design moves the site mean with the changed blast in place, and a planted site mean moves the answer', () => {
+  for (const arm of ANCHORS) {
+    const fired = answerOnDesign(arm, designOf(blast), holeMm, anchored)!;
+    const moved = { ...designOf(blast), S_over_B: designOf(blast).S_over_B * 1.2 };
+    const changed = answerOnDesign(arm, moved, holeMm, anchored)!;
+    const unreplaced = answerOnDesign(arm, moved, holeMm, { ...anchored, siteDesignIndex: null })!;
+    assert.notEqual(changed.value, fired.value, `${arm}: the changed design moves the answer`);
+    assert.notEqual(changed.value, unreplaced.value, `${arm}: replacing the case's blast changes the site mean`);
+    const planted = answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, siteDesigns: artifact.blasts.map((b) => ({ ...designOf(b), H_over_B: designOf(b).H_over_B * 1.5 })) })!;
+    assert.notEqual(planted.value, fired.value, `${arm}: the planted site mean is seen`);
+  }
+});
+
+test('with no site designs the anchors centre the design on itself, in the engine reader’s terms', () => {
+  const arms = fittedArms(models);
+  const design = designOf(blast);
+  const alone = { ...anchored, siteDesigns: [], siteDesignIndex: null };
+  for (const arm of ANCHORS) {
+    const answer = answerOnDesign(arm, design, holeMm, alone)!;
+    const own = [Math.log(kuznetsovX50M(patternFromRatios(design, holeMm), 1)), Math.log(design.XB_m), Math.log(design.H_over_B)];
+    const direct = predictModel(arms[arm], FEATURE_ORDER.map((k) => design[k]), 'en', { anchorSiteMean: own, site: blast.site });
+    assert.equal(answer.value, direct.value, arm);
+  }
+});
+
+test('a site with no geometry makes both anchors abstain with the artifact’s own reason, and no models file yet answers undefined', () => {
+  const miami = read<CaseArtifact>('real-miami/case.json');
+  const b = miami.blasts[0];
+  for (const lang of ['en', 'es'] as const) {
+    for (const arm of ANCHORS) {
+      const reason = miami.predictions[arm][b.blast_id].reason![lang];
+      const answer = answerOnDesign(arm, designOf(b), 165, { rockFactor: null, models, lang, site: b.site, siteDesigns: miami.blasts.map((x) => designOf(x)), noGeometryReason: reason })!;
+      assert.equal(answer.value, null);
+      assert.equal(answer.reason, reason);
+    }
+  }
+  for (const arm of ANCHORS) assert.equal(answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, models: null }), undefined);
 });
