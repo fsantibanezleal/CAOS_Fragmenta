@@ -35,7 +35,7 @@ GATES: dict[str, tuple[str, ...]] = {
     ),
 }
 
-ARTIFACT = ("SA-001", "SA-002", "SA-005", "SA-006")
+ARTIFACT = ("SA-001", "SA-002", "SA-005")
 CALIBRATION_ARTIFACT = GATES["SA-009"][1]
 
 
@@ -52,7 +52,6 @@ def planted(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> Run:
 
     def models(m: dict) -> None:
         del m["arms"]["shrunk-anchor"]  # SA-001
-        m["fixtures"]["expected"]["shrunk-anchor-transfer"][0] *= 1.000001  # SA-006
 
     mutate(repo, f"{DERIVED}/models/Murgul.json", models)
 
@@ -83,8 +82,14 @@ def test_sa_005_an_anchor_abstention_that_lost_its_spanish_reason_is_found(plant
     planted.must_fail(GATES["SA-005"][0], "shrunk-anchor")
 
 
-def test_sa_006_a_fixture_that_drifted_from_the_reader_is_found(planted: Run) -> None:
-    planted.must_fail(GATES["SA-006"][0], "shrunk-anchor-transfer")
+def test_sa_006_a_fixture_that_drifted_from_the_reader_is_found(repo: Path) -> None:
+    # Alone in its copy: with the anchor removed from another models file the walk would stop there first.
+    def drifted(m: dict) -> None:
+        m["fixtures"]["expected"]["shrunk-anchor-transfer"][0] *= 1.000001
+
+    mutate(repo, f"{DERIVED}/models/Murgul.json", drifted)
+    outcomes, out = run_gates(repo, *GATES["SA-006"])
+    Run(outcomes, out).must_fail(GATES["SA-006"][0], "shrunk-anchor-transfer")
 
 
 def test_sa_009_a_calibration_verdict_that_drifted_from_its_curve_is_found(planted: Run) -> None:
@@ -108,7 +113,7 @@ def test_sa_004_an_unknown_anchor_arm_that_no_longer_stops_the_bake_is_found(rep
         VERDICTS,
         "    if v[\"arm\"] not in _ANCHOR_NAMES:",
         "    if False:",
-        "DID NOT RAISE",
+        "KeyError: 'shrunk-anchor-new'",
     )
 
 
