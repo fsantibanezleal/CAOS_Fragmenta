@@ -26,7 +26,7 @@ export interface Topic {
 }
 
 export const TOPICS: Topic[] = [
-  { id: 'verdict', label: { en: 'The verdicts, with the two proposed methods', es: 'Los veredictos, con los dos métodos propuestos' }, areas: ['caveat', 'results'], Body: Verdict },
+  { id: 'verdict', label: { en: 'The verdicts, with the proposed methods', es: 'Los veredictos, con los métodos propuestos' }, areas: ['caveat', 'results'], Body: Verdict },
   { id: 'arms', label: { en: 'Every arm', es: 'Cada predictor' }, areas: ['results', 'results', 'comparison'], Body: Arms },
   { id: 'published', label: { en: 'Published reproductions', es: 'Reproducciones publicadas' }, areas: ['comparison', 'robustness'], Body: Published },
   { id: 'robustness', label: { en: 'Robustness', es: 'Robustez' }, areas: ['robustness'], Body: Robustness },

@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "3d7c869546b79111273771d3935b92d5a6fd71bf7736065d48f1d55fae0bea3a",
+ "digest": "fc157feeeed8c10a030265d4fce9a83384d83913b30ac4c7bb3350b3bf057250",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1745,12 +1745,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "b50825a3650574faf1d86a586aef9a3bee09fc18ed57fae163fcc852d7e9da09",
+  "digest": "02e7d5ee1774e8a04056f9b665dbdcb522d28e9e86eb54b2b0664a00474be812",
   "path": "models/Soma.json",
   "scope": "Soma"
  },
@@ -2776,6 +2778,150 @@
     "x50_m": 0.30114
    }
   },
+  "shrunk-anchor": {
+   "Sm1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.320471
+   },
+   "Sm2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.320471
+   },
+   "Sm3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.320471
+   },
+   "Sm4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.357389
+   },
+   "Sm5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.357389
+   },
+   "Sm6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.357389
+   },
+   "Sm7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.357389
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "Sm1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.278494
+   },
+   "Sm2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.278494
+   },
+   "Sm3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.278494
+   },
+   "Sm4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   },
+   "Sm5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   },
+   "Sm6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   },
+   "Sm7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   }
+  },
   "site-centred-residual": {
    "Sm1": {
     "abstained": false,
@@ -3159,11 +3305,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": "Soma",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Soma",
@@ -3744,6 +3890,92 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": 0.11728092496050331,
+   "mae_m": 0.11728092496050331,
+   "mape_pct": 56.87259449648942,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.5427135678391959,
+   "r2_identity": -8.00476409292006,
+   "r2_identity_interval": [
+    -47.656667263059866,
+    -4.48332741066979
+   ],
+   "r2_identity_point": -8.00476409292006,
+   "rmse_m": 0.12094687835409708,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Sm1",
+     "error_m": 0.17047056135440028,
+     "error_pct": 113.64704090293351,
+     "measured_m": 0.15,
+     "predicted_m": 0.3204705613544003,
+     "site": "Soma"
+    },
+    {
+     "blast_id": "Sm4",
+     "error_m": 0.13738869766508058,
+     "error_pct": 62.44940802958208,
+     "measured_m": 0.22,
+     "predicted_m": 0.3573886976650806,
+     "site": "Soma"
+    },
+    {
+     "blast_id": "Sm2",
+     "error_m": 0.13047056135440027,
+     "error_pct": 68.66871650231593,
+     "measured_m": 0.19,
+     "predicted_m": 0.3204705613544003,
+     "site": "Soma"
+    }
+   ]
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": 0.07013921109543211,
+   "mae_m": 0.07013921109543211,
+   "mape_pct": 35.35625159197517,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.5427135678391961,
+   "r2_identity": -2.64117563348863,
+   "r2_identity_interval": [
+    -16.11714952080173,
+    -1.2219805635630598
+   ],
+   "r2_identity_point": -2.64117563348863,
+   "rmse_m": 0.0769093795433878,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Sm1",
+     "error_m": 0.12849446777400234,
+     "error_pct": 85.66297851600156,
+     "measured_m": 0.15,
+     "predicted_m": 0.27849446777400233,
+     "site": "Soma"
+    },
+    {
+     "blast_id": "Sm2",
+     "error_m": 0.08849446777400233,
+     "error_pct": 46.576035670527546,
+     "measured_m": 0.19,
+     "predicted_m": 0.27849446777400233,
+     "site": "Soma"
+    },
+    {
+     "blast_id": "Sm4",
+     "error_m": 0.08637276858650447,
+     "error_pct": 39.26034935750203,
+     "measured_m": 0.22,
+     "predicted_m": 0.3063727685865045,
+     "site": "Soma"
+    }
+   ]
+  },
   "site-centred-residual": {
    "bias_m": 0.19052875691048138,
    "mae_m": 0.19052875691048138,
@@ -4090,6 +4322,26 @@
    "powder-up": 0.2429093157270526,
    "spacing-wide": 0.27617000574551587,
    "stemming-long": 0.24091359649407243
+  },
+  "shrunk-anchor": {
+   "base": 0.3415666392462176,
+   "blocky": 0.3415666392462176,
+   "burden-tight": 0.3200685607087796,
+   "burden-wide": 0.36120568976340917,
+   "powder-down": 0.3951643338982777,
+   "powder-up": 0.29905023506485456,
+   "spacing-wide": 0.34997171529147614,
+   "stemming-long": 0.3415666392462176
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.29442492538114645,
+   "blocky": 0.29442492538114645,
+   "burden-tight": 0.2781449617596949,
+   "burden-wide": 0.3091852859569597,
+   "powder-down": 0.3344753217814702,
+   "powder-up": 0.2620955742285718,
+   "spacing-wide": 0.3007546742104657,
+   "stemming-long": 0.29442492538114645
   },
   "site-centred-residual": {
    "base": 0.4148144711961957,

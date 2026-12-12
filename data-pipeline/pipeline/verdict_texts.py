@@ -15,7 +15,7 @@ from typing import Any
 
 from . import reasons
 
-__all__ = ["bilingual_verdict", "render_pooled", "render_residual"]
+__all__ = ["bilingual_verdict", "render_anchor", "render_calibration", "render_pooled", "render_residual"]
 
 #: The finding the residual criterion reports on a refutation with an interval through zero.
 TIE_FINDING = "the within-site response is not learnable from ten sites"
@@ -51,6 +51,7 @@ _READINGS: dict[str, str] = {
 #: (the bake always runs them). An engine text not listed here stops the bake.
 _NOT_EVALUATED: dict[str, str] = {
     "the extensions were not run": "no se calcularon las extensiones",
+    "the comparison could not be scored": "no se pudo puntuar la comparación",
     "KeyError: 'the transfer arm or the k-shot curve was not run'": (
         "no se calcularon el brazo de transferencia o la curva con k voladuras reveladas"
     ),
@@ -59,6 +60,10 @@ _NOT_EVALUATED: dict[str, str] = {
 
 def _es(number: float, digits: int = 3) -> str:
     return f"{number:.{digits}f}".replace(".", ",")
+
+
+#: The verdict words in the feminine, for a sentence whose subject is "el ancla" or "la calibración".
+_VERDICT_ES_F = {"supported": "respaldada", "partial": "parcial", "refuted": "refutada"}
 
 
 def _verdict_pair(verdict: str) -> reasons.Reason:
@@ -136,6 +141,75 @@ def render_residual(v: dict[str, Any]) -> reasons.Reason:
     return reasons.pair(" ".join(en), " ".join(es))
 
 
+#: The names of the two shrunk-anchor arms (engine 0.6.0), as the engine writes them, with their Spanish.
+_ANCHOR_NAMES: dict[str, tuple[str, str]] = {
+    "shrunk-anchor": (
+        "The shrunk Kuznetsov anchor with the site's published rock factor",
+        "El ancla de Kuznetsov contraída con el factor de roca publicado del sitio",
+    ),
+    "shrunk-anchor-transfer": (
+        "The shrunk Kuznetsov anchor with the rock factor predicted from Young's modulus",
+        "El ancla de Kuznetsov contraída con el factor de roca predicho desde el módulo de Young",
+    ),
+}
+
+
+def render_anchor(v: dict[str, Any]) -> reasons.Reason:
+    """The statement of one shrunk-anchor arm's verdict, in both languages."""
+    if v["arm"] not in _ANCHOR_NAMES:
+        raise reasons.UnknownReason(f"the engine produced an anchor arm the catalogue does not know: {v['arm']!r}")
+    name_en, name_es = _ANCHOR_NAMES[v["arm"]]
+    word = _verdict_pair(v["verdict"])
+    low, high = v["interval_90"]
+    en = (
+        f"{name_en} is {word['en']} by its criterion, declared after the exploration that found it. On the "
+        f"blasts with resolvable geometry it scores {v['score']:.3f} against {v['comparator_score']:.3f} for "
+        f"{v['comparator']}, a difference of {v['difference']:.3f} (90 percent site-resampled interval "
+        f"{low:.3f} to {high:.3f}; needed 0.05 and an interval above zero)."
+    )
+    es = (
+        f"{name_es} queda {_VERDICT_ES_F[v['verdict']]} según su criterio, declarado después de la exploración que la "
+        f"encontró. "
+        f"En las voladuras con geometría resoluble obtiene {_es(v['score'])} frente a "
+        f"{_es(v['comparator_score'])} de {v['comparator']}, una diferencia de {_es(v['difference'])} "
+        f"(intervalo de 90 por ciento por remuestreo de sitios de {_es(low)} a {_es(high)}; se necesitaba "
+        f"0,05 y un intervalo sobre cero)."
+    )
+    return reasons.pair(en, es)
+
+
+def render_calibration(v: dict[str, Any]) -> reasons.Reason:
+    """The statement of the calibration's verdict (a new mine's first blasts), in both languages."""
+    word = _verdict_pair(v["verdict"])
+
+    def at3(value: float | None, spanish: bool) -> str:
+        if value is None:
+            return "no puntuado" if spanish else "not scored"
+        return _es(value) if spanish else f"{value:.3f}"
+
+    gains = v["gains_over_comparator"]
+    gains_en = ", ".join(f"{g:.3f} at {k}" for k, g in gains.items()) or "none scored"
+    gains_es = ", ".join(f"{_es(g)} con {k}" for k, g in gains.items()) or "ninguna puntuada"
+    en = (
+        f"The calibration of the shrunk anchor by a new mine's first blasts is {v['verdict']} by its "
+        f"criterion, declared after the exploration that found it. With three blasts revealed, the median "
+        f"site's mean absolute log error is {at3(v['k3_anchor_median_site_mae_log'], False)}, against "
+        f"{at3(v['k3_comparator_median_site_mae_log'], False)} for the rock factor back-solved from those "
+        f"blasts (needed 0.03 lower) and {at3(v['k3_pooled_median_site_mae_log'], False)} for the pooled rock "
+        f"factor. Gain over the back-solved factor by revealed count: {gains_en}."
+    )
+    es = (
+        f"La calibración del ancla contraída con los primeros tiros de una mina nueva queda "
+        f"{_VERDICT_ES_F[v['verdict']]} según su criterio, declarado después de la exploración que la "
+        f"encontró. Con tres tiros revelados, el error logarítmico absoluto medio del sitio mediano es "
+        f"{at3(v['k3_anchor_median_site_mae_log'], True)}, frente a "
+        f"{at3(v['k3_comparator_median_site_mae_log'], True)} del factor de roca despejado de esos tiros "
+        f"(se necesitaba 0,03 menos) y {at3(v['k3_pooled_median_site_mae_log'], True)} del factor de roca "
+        f"agrupado. Ganancia sobre el factor despejado según los tiros revelados: {gains_es}."
+    )
+    return reasons.pair(en, es)
+
+
 def bilingual_verdict(name: str, v: dict[str, Any]) -> dict[str, Any]:
     """One proposed method's engine verdict, every sentence in both languages (the rest of it kept)."""
     out = dict(v)
@@ -158,6 +232,10 @@ def bilingual_verdict(name: str, v: dict[str, Any]) -> dict[str, Any]:
         }
         if v["finding"]:
             out["finding"] = reasons.pair(v["finding"], TIE_FINDING_ES)
+    elif name in _ANCHOR_NAMES:
+        out["statement"] = render_anchor(v)
+    elif name == "shrunk-anchor-calibration":
+        out["statement"] = render_calibration(v)
     else:
         raise reasons.UnknownReason(f"no bilingual text for the proposed method {name!r}")
     return out

@@ -662,8 +662,12 @@ def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_
         for name, expected in payload["fixtures"]["expected"].items():
             document = _resolve(arms[name], arms)
             for row, value in zip(inputs, expected):
-                site_mean = payload["fixtures"].get("site_means", {}).get(row["site"])
-                got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean)
+                if document["kind"] == "shrunk-anchor":
+                    site_mean = payload["fixtures"]["anchor_site_means"].get(row["site"])
+                    got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean, site=row["site"])
+                else:
+                    site_mean = payload["fixtures"].get("site_means", {}).get(row["site"])
+                    got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean)
                 if value is None:
                     assert got is None, (scope, name, row["blast_id"])
                     continue

@@ -17,6 +17,13 @@ pooled arm's own posterior (same rows, same fit), so the stage asserts the two a
 anchor by reference, as it does for the stacked model's base learners. The residual also needs the mean
 design of the planned blasts of the site, which the fixtures carry per site (`site_means`).
 
+Engine 0.6.0 adds the two shrunk Kuznetsov anchors. They export as a size in metres (not a factor): the
+reader needs the three site means of ln k1, ln XB and ln H/B over the site's planned blasts that have
+absolute geometry (k1 is the Kuznetsov size at a rock factor of one), which the fixtures carry per site
+(`anchor_site_means`), and, for the published form, the site's name. Their fixture values come from the
+fitted arm predicting each site's shipped blasts together, from the inputs alone: the measured size of a
+blast is withheld from the call, so no measurement can reach a fixture.
+
 The polynomial support-vector arm is left out by choice, not because the engine cannot export it: the
 What if tab shows one kernel model, and the radial one is the better of the two under every protocol
 of the benchmark. Its baked predictions are on every page as before.
@@ -62,7 +69,14 @@ LIVE_ARMS: tuple[str, ...] = (
     "quantile-boosting",
     "pooled-rock-factor",
     "site-centred-residual",
+    # engine 0.6.0
+    "shrunk-anchor",
+    "shrunk-anchor-transfer",
 )
+
+#: The arms that predict the blasts of a site together (see ``pipeline.stages.infer.GROUPED_ARMS``) and whose
+#: reader returns a size in metres from the site means of ``anchor_site_means``.
+ANCHOR_ARMS: tuple[str, ...] = ("shrunk-anchor", "shrunk-anchor-transfer")
 
 #: The arms whose reader returns a rock factor (the consumer multiplies it by its Kuznetsov size at a factor
 #: of one).
@@ -98,6 +112,43 @@ def _site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
         site: [sum(float(getattr(b, name)) for b in rows) / len(rows) for name in Z_NAMES]
         for site, rows in sorted(by_site.items())
     }
+
+
+def _anchor_site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
+    """The three site means the shrunk anchors' portable reader takes as ``site_mean``: ln of the Kuznetsov size
+    at a rock factor of one (metres), ln XB_m and ln H_over_B, over the blasts of the site that have absolute
+    geometry (the rows the engine arm resolves). A site with none has no entry: the arms abstain there."""
+    out: dict[str, list[float]] = {}
+    by_site: dict[str, list[tuple[float, float, float]]] = {}
+    for blast in blasts:
+        if not bf.has_absolute_geometry(blast):
+            continue
+        try:
+            k1 = bf.kuznetsov_x50_m(bf.reconstruct_pattern(blast), 1.0)
+        except bf.GeometryUnavailable:
+            continue
+        by_site.setdefault(blast.site, []).append(
+            (math.log(k1), math.log(blast.XB_m), math.log(blast.H_over_B))
+        )
+    for site, rows in sorted(by_site.items()):
+        out[site] = [sum(r[i] for r in rows) / len(rows) for i in range(3)]
+    return out
+
+
+def _anchor_expected(arm: bf.Arm, blasts: Sequence[bf.Blast]) -> list[float | None]:
+    """The fitted anchor's size for every blast, each site's blasts predicted together as the arm is meant to
+    be used, with the measured size withheld (``x50_m`` None) so the call can read inputs only."""
+    import dataclasses
+
+    by_site: dict[str, list[int]] = {}
+    for i, blast in enumerate(blasts):
+        by_site.setdefault(blast.site, []).append(i)
+    out: list[float | None] = [None] * len(blasts)
+    for indices in by_site.values():
+        stripped = [dataclasses.replace(blasts[i], x50_m=None) for i in indices]
+        for i, prediction in zip(indices, arm.predict(stripped)):
+            out[i] = prediction.x50_m
+    return out
 
 
 def _factor_parts(name: str, arm: bf.Arm, blast: bf.Blast, site_means: dict[str, list[float]]):
@@ -173,20 +224,31 @@ def build(trained: TrainedArms) -> dict:
 
     blasts = _fixture_blasts()
     site_means = _site_means(blasts)
+    anchored = {
+        name: _anchor_expected(trained.arms[name], blasts) for name in ANCHOR_ARMS if name in arms
+    }
     fixtures = {
         "inputs": [
             {"blast_id": b.blast_id, "site": b.site, "features": list(b.features())}
             for b in blasts
         ],
         "expected": {
-            name: [_fixture_value(name, trained.arms[name], b, site_means) for b in blasts] for name in arms
+            name: anchored[name]
+            if name in anchored
+            else [_fixture_value(name, trained.arms[name], b, site_means) for b in blasts]
+            for name in arms
         },
         "note": (
             "predictions of the original fitted models at full precision; for the rock-factor arms "
             "(kuznetsov-transfer, pooled-rock-factor, site-centred-residual) the value is the rock factor "
-            "of a site with no data"
+            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer) the value is "
+            "the size in metres of the fitted arm predicting the shipped blasts of the site together"
         ),
     }
+    if anchored:
+        # The anchors' reader needs the site means of ln k1, ln XB and ln H/B over the site's blasts that have
+        # absolute geometry, in the order [ln k1, ln XB_m, ln H_over_B].
+        fixtures["anchor_site_means"] = _anchor_site_means(blasts)
     if "site-centred-residual" in arms:
         # The residual's reader needs the mean design of the site's planned blasts: here, the shipped blasts
         # of the site, in the order of the residual's `inputs`.

@@ -274,7 +274,7 @@
   }
  },
  "controls": {},
- "digest": "3ab63c331edcd5d122dbd906807bc73f29dd2fcd642acbce0b579df5096fc91b",
+ "digest": "01e4f1e76b937e54008682ba0c6676798ef16ce04f8cb7a109507cb799714d10",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1814,12 +1814,14 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "shrunk-anchor",
+   "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "d8bdb8842c3cb7656621faea3481fb78af080ad73a4501d6b0c046da7f0178b1",
+  "digest": "e966348e8fee9df9a9ceee5d227641720f0d56a0a78cd216bf5f23c491aecd40",
   "path": "models/Dongri-Buzurg.json",
   "scope": "Dongri-Buzurg"
  },
@@ -3129,6 +3131,190 @@
     "x50_m": 0.226631
    }
   },
+  "shrunk-anchor": {
+   "Db1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.14699
+   },
+   "Db2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.161666
+   },
+   "Db3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.141372
+   },
+   "Db4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.164781
+   },
+   "Db5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.158786
+   },
+   "Db6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.158786
+   },
+   "Db7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.160858
+   },
+   "Db8": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.123189
+   },
+   "Db9": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.132481
+   }
+  },
+  "shrunk-anchor-transfer": {
+   "Db1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.186102
+   },
+   "Db2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.207133
+   },
+   "Db3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.17812
+   },
+   "Db4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.211629
+   },
+   "Db5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.202987
+   },
+   "Db6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.202987
+   },
+   "Db7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.205969
+   },
+   "Db8": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.152562
+   },
+   "Db9": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.165568
+   }
+  },
   "site-centred-residual": {
    "Db1": {
     "abstained": false,
@@ -3618,11 +3804,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.11.001",
+  "app_version": "0.12.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.05.001"
+   "version": "0.06.000"
   },
   "held_out_site": "Dongri-Buzurg",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Dongri-Buzurg",
@@ -4203,6 +4389,92 @@
     }
    ]
   },
+  "shrunk-anchor": {
+   "bias_m": -0.2634546476211389,
+   "mae_m": 0.2634546476211389,
+   "mape_pct": 59.94111344840246,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 9,
+   "pearson_r2": 0.18733706440428796,
+   "r2_identity": -3.0421590822712963,
+   "r2_identity_interval": [
+    -16.58804085641494,
+    -1.727246764942877
+   ],
+   "r2_identity_point": -3.0421590822712963,
+   "rmse_m": 0.300158682459725,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Db2",
+     "error_m": -0.5983344111245101,
+     "error_pct": -78.72821199006712,
+     "measured_m": 0.76,
+     "predicted_m": 0.16166558887548985,
+     "site": "Dongri-Buzurg"
+    },
+    {
+     "blast_id": "Db4",
+     "error_m": -0.3852190061759404,
+     "error_pct": -70.03981930471643,
+     "measured_m": 0.55,
+     "predicted_m": 0.1647809938240596,
+     "site": "Dongri-Buzurg"
+    },
+    {
+     "blast_id": "Db1",
+     "error_m": -0.2930104926887942,
+     "error_pct": -66.59329379290777,
+     "measured_m": 0.44,
+     "predicted_m": 0.1469895073112058,
+     "site": "Dongri-Buzurg"
+    }
+   ]
+  },
+  "shrunk-anchor-transfer": {
+   "bias_m": -0.22299379011793372,
+   "mae_m": 0.22299379011793372,
+   "mape_pct": 49.18391879801181,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 9,
+   "pearson_r2": 0.1883444002950617,
+   "r2_identity": -2.1336996239916783,
+   "r2_identity_interval": [
+    -11.484070179605052,
+    -1.17618943148533
+   ],
+   "r2_identity_point": -2.1336996239916783,
+   "rmse_m": 0.2642852298754197,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Db2",
+     "error_m": -0.5528673504106032,
+     "error_pct": -72.74570400139515,
+     "measured_m": 0.76,
+     "predicted_m": 0.20713264958939676,
+     "site": "Dongri-Buzurg"
+    },
+    {
+     "blast_id": "Db4",
+     "error_m": -0.33837143794868685,
+     "error_pct": -61.522079627033975,
+     "measured_m": 0.55,
+     "predicted_m": 0.21162856205131317,
+     "site": "Dongri-Buzurg"
+    },
+    {
+     "blast_id": "Db1",
+     "error_m": -0.25389806040207696,
+     "error_pct": -57.70410463683567,
+     "measured_m": 0.44,
+     "predicted_m": 0.18610193959792307,
+     "site": "Dongri-Buzurg"
+    }
+   ]
+  },
   "site-centred-residual": {
    "bias_m": -0.260849017587363,
    "mae_m": 0.260849017587363,
@@ -4549,6 +4821,26 @@
    "powder-up": 0.2608120373693714,
    "spacing-wide": 0.28291548756937984,
    "stemming-long": 0.264588400694816
+  },
+  "shrunk-anchor": {
+   "base": 0.14987868571219443,
+   "blocky": 0.14987868571219443,
+   "burden-tight": 0.14044537640646293,
+   "burden-wide": 0.1584962576350492,
+   "powder-down": 0.17339723556056988,
+   "powder-up": 0.13122258160913047,
+   "spacing-wide": 0.15356681448775186,
+   "stemming-long": 0.14987868571219443
+  },
+  "shrunk-anchor-transfer": {
+   "base": 0.1903395432153996,
+   "blocky": 0.1903395432153996,
+   "burden-tight": 0.17691617424051467,
+   "burden-wide": 0.20269500703695142,
+   "powder-down": 0.22425601607242399,
+   "powder-up": 0.16390089003023042,
+   "spacing-wide": 0.19561682676867526,
+   "stemming-long": 0.1903395432153996
   },
   "site-centred-residual": {
    "base": 0.15248431574597032,
