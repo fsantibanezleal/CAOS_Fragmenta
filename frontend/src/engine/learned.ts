@@ -18,6 +18,7 @@
  */
 
 import type { FlatTree, Lang, ModelsFile, PortableModel, Router, Standardise } from '../lib/contract.types';
+import { censoredStudentTInterval, predictiveScaleAndDf } from './studentT';
 
 type Kind<K extends PortableModel['kind']> = Extract<PortableModel, { kind: K }>;
 
@@ -40,7 +41,8 @@ export interface LearnedResult {
   reason: string | null;
   /**
    * The 90 percent interval in the unit of `value` (metres, or the rock factor for the pooled and site-centred arms),
-   * for an arm that returns one (engine 0.5.0); absent for the arms that do not, null when the arm abstains.
+   * for an arm that returns one (engine 0.5.0; the three shrunk anchors from engine 0.8.0); absent for the arms that do
+   * not, null when the arm abstains or, for a shrunk anchor, when its models file carries no `predictive` object.
    */
   interval?: [number, number] | null;
 }
@@ -62,6 +64,12 @@ export interface PredictOptions {
    * blasts of the site, geometry or not. The arm needs no hole diameter and no site name.
    */
   scaleFreeSiteMean?: number[] | null;
+  /**
+   * For the shrunk anchors (engine 0.8.0): whether the blast is one without a published hole diameter whose ln k1 the
+   * imputed anchor took from the imputed level, so its imputation variance widens the predictive. False (the default)
+   * for a blast with a diameter and for the two anchors that need one (their `imputed_var` is zero anyway).
+   */
+  diameterImputed?: boolean;
 }
 
 const f32 = Math.fround;
@@ -321,6 +329,12 @@ const IMPUTED_SITE_MEAN_REASON = {
   es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna; ln k1 de un tiro sin diámetro de barreno publicado es su término sin escala más imputed_half_ln_d',
 };
 
+/** The reader abstains on a `predictive` object that leaves no room for a variance estimate (the engine never exports one). */
+const PREDICTIVE_PARAMETERS_REASON = {
+  en: 'the predictive of the shrunk anchor needs more training rows than training sites, at least two sites and positive variances, and the document has none that does',
+  es: 'el predictivo del ancla contraída necesita más filas de entrenamiento que sitios de entrenamiento, al menos dos sitios y varianzas positivas, y el documento no tiene ninguno que lo cumpla',
+};
+
 const SCALE_FREE_SITE_MEAN_REASON = {
   en: 'the scale-free anchor needs site_mean, the four site means of the scale-free term, ln E, ln XB and ln H/B of its blasts, and none was given',
   es: 'el ancla de Kuznetsov sin escala necesita site_mean, las cuatro medias del sitio del término sin escala, ln E, ln XB y ln H/B de sus tiros, y no se dio ninguna',
@@ -392,7 +406,14 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
       let within = 0;
       for (let i = 0; i < model.gamma.length; i += 1) within += model.gamma[i] * (Math.log(byName[model.inputs[i]]) - siteMean[i + 1]);
       const size = Math.min(Math.exp((1 - model.w) * (level + within) + model.w * model.grand_mean_ln_m), byName.XB_m);
-      return plausibleSize(model, size, undefined, lang);
+      // Engine 0.8.0: the censored Student-t predictive of ln x50, centred at the log of the point (so its median is the
+      // point), censored above at ln XB. A document of engine 0.7.0 has no `predictive` object: the point stands, with no interval.
+      const predictive = model.predictive;
+      if (!predictive) return { ...plausibleSize(model, size, undefined, lang), interval: null };
+      const spread = predictiveScaleAndDf(predictive, options.diameterImputed === true);
+      if (spread === null) return { value: null, interval: null, reason: PREDICTIVE_PARAMETERS_REASON[lang] };
+      const [lnLow, lnHigh] = censoredStudentTInterval(Math.log(size), spread.scale, spread.df, Math.log(byName.XB_m), 0.9);
+      return plausibleSize(model, size, [Math.exp(lnLow), Math.exp(lnHigh)], lang);
     }
     case 'scale-free-anchor': {
       // The engine's reader for the scale-free Kuznetsov anchor: a size in metres and its interval from the inputs and

@@ -26,6 +26,7 @@ const files: ModelsFile[] = readdirSync(join(DERIVED, 'models'))
   .map((name) => JSON.parse(readFileSync(join(DERIVED, 'models', name), 'utf8')));
 
 const EXACT = new Set(['forest', 'xgboost', 'stacking']);
+const ANCHORS_WITH_PREDICTIVE = ['shrunk-anchor', 'shrunk-anchor-transfer', 'shrunk-anchor-imputed'];
 
 test('there is one models file per campaign plus the corpus', () => {
   assert.equal(files.length, 11);
@@ -137,7 +138,7 @@ test('the Gaussian process and the quantile boosting reproduce the 90 percent in
   for (const file of files) {
     const arms = fittedArms(file);
     for (const [name, wanted] of Object.entries(file.fixtures.expected_interval_90_m ?? {})) {
-      if (name === 'scale-free-anchor') continue; // it needs its four site means: its own test below holds it
+      if (name === 'scale-free-anchor' || ANCHORS_WITH_PREDICTIVE.includes(name)) continue; // they need their site means: their own tests below hold them
       file.fixtures.inputs.forEach((input, i) => {
         const { interval } = predictModel(arms[name], input.features);
         const want = wanted[i];
@@ -366,7 +367,7 @@ test('the imputed-diameter anchor reproduces the fitted arm at every fixture of 
       const want = expected[i];
       assert.ok(want !== null && got.value !== null, `${file.scope}/${input.blast_id}: the arm answers (${got.reason})`);
       assert.ok(Math.abs(got.value - want) <= 1e-12 * Math.abs(want), `${file.scope}/${input.blast_id}: ${got.value} against ${want}`);
-      assert.equal(got.interval, undefined, 'the arm returns no interval, as the transfer anchor');
+      assert.ok(got.interval, 'from engine 0.8.0 the arm returns the interval of its censored predictive (its parity is held below)');
       answered += 1;
       if (input.site === 'Miami') miami += 1;
     });
@@ -455,4 +456,124 @@ test('a changed design moves the imputed site mean: the changed blast replaces t
   const withGeometry = { ...base, noGeometryReason: null, siteHasGeometry: rows.map(() => true) };
   assert.notEqual(imputedSiteMeanOf(rows[1], 120, half, withGeometry)[0], imputedSiteMeanOf(rows[1], 200, half, withGeometry)[0]);
   assert.equal(imputedSiteMeanOf(rows[1], 120, half, base)[0], imputedSiteMeanOf(rows[1], 200, half, base)[0]);
+});
+
+
+// Engine 0.8.0: the censored predictive of the three shrunk anchors, held to the engine's portable reader.
+const ANCHOR_INTERVAL_TOLERANCE = 1e-9;
+
+/** What the reader takes for an anchor at a fixture row: its site means, the site, and whether its hole diameter is imputed. */
+function anchorOptions(file: ModelsFile, name: string, input: ModelsFile['fixtures']['inputs'][number]) {
+  const imputedForm = name === 'shrunk-anchor-imputed';
+  return {
+    anchorSiteMean: (imputedForm ? file.fixtures.imputed_site_means : file.fixtures.anchor_site_means)?.[input.site],
+    site: input.site,
+    diameterImputed: imputedForm && (file.fixtures.no_absolute_geometry ?? []).includes(input.blast_id),
+  };
+}
+
+test('the three shrunk anchors reproduce the engine interval at every fixture of every models file to a relative 1e-9, both ends, Miami included', () => {
+  let checked = 0;
+  let miami = 0;
+  let refused = 0;
+  for (const file of files) {
+    const arms = fittedArms(file);
+    for (const name of ANCHORS_WITH_PREDICTIVE) {
+      const model = arms[name];
+      assert.ok(model && 'predictive' in model && model.predictive, `${file.scope}/${name}: the document carries no predictive object`);
+      const wanted = file.fixtures.expected_interval_90_m?.[name];
+      assert.ok(wanted, `${file.scope}/${name}: no expected interval`);
+      file.fixtures.inputs.forEach((input, i) => {
+        const { value, interval } = predictModel(model, input.features, 'en', anchorOptions(file, name, input));
+        const want = wanted[i];
+        if (want === null) {
+          assert.equal(value, null, `${file.scope}/${name}/${input.blast_id}: expected a refusal`);
+          assert.equal(interval ?? null, null);
+          refused += 1;
+          return;
+        }
+        assert.ok(interval, `${file.scope}/${name}/${input.blast_id}: no interval, expected ${want}`);
+        for (const side of [0, 1]) {
+          assert.ok(
+            Math.abs(interval[side] - want[side]) <= ANCHOR_INTERVAL_TOLERANCE * Math.abs(want[side]),
+            `${file.scope}/${name}/${input.blast_id}: ${interval[side]} against ${want[side]}`,
+          );
+        }
+        assert.ok(value !== null && interval[0] <= value && value <= interval[1], `${name}/${input.blast_id}: the point sits inside its interval`);
+        if (input.site === 'Miami') miami += 1;
+        checked += 1;
+      });
+    }
+  }
+  assert.ok(checked > 2000 && refused > 0, `checked ${checked}, refused ${refused}`);
+  assert.ok(miami > 0, 'the imputed anchor answers Miami with an interval');
+});
+
+test('the imputation variance widens the interval of a blast without a published hole diameter, and only of the imputed form', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const miamiBlast = corpus.fixtures.inputs.find((input) => input.site === 'Miami') as (typeof corpus.fixtures.inputs)[number];
+  assert.ok((corpus.fixtures.no_absolute_geometry ?? []).includes(miamiBlast.blast_id));
+  const model = arms['shrunk-anchor-imputed'];
+  const options = anchorOptions(corpus, 'shrunk-anchor-imputed', miamiBlast);
+  const imputed = predictModel(model, miamiBlast.features, 'en', options).interval as [number, number];
+  const plain = predictModel(model, miamiBlast.features, 'en', { ...options, diameterImputed: false }).interval as [number, number];
+  const width = (band: [number, number]) => Math.log(band[1] / band[0]);
+  assert.ok((model as { predictive: { imputed_var: number } }).predictive.imputed_var > 0);
+  assert.ok(width(imputed) >= width(plain), 'the imputed blast is at least as wide');
+  for (const name of ['shrunk-anchor', 'shrunk-anchor-transfer']) {
+    assert.equal((arms[name] as { predictive: { imputed_var: number } }).predictive.imputed_var, 0, `${name} needs the diameter, so it imputes nothing`);
+  }
+});
+
+test('an older models file without a predictive object still answers the point, with no interval', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  for (const name of ANCHORS_WITH_PREDICTIVE) {
+    const { predictive: _dropped, ...older } = arms[name] as unknown as Record<string, unknown>;
+    const input = corpus.fixtures.inputs.find((row) => corpus.fixtures.expected[name][corpus.fixtures.inputs.indexOf(row)] !== null) as (typeof corpus.fixtures.inputs)[number];
+    const now = predictModel(arms[name], input.features, 'en', anchorOptions(corpus, name, input));
+    const before = predictModel(older as unknown as typeof arms[string], input.features, 'en', anchorOptions(corpus, name, input));
+    assert.equal(before.value, now.value, `${name}: the point is unchanged`);
+    assert.equal(before.interval, null, `${name}: no interval without predictive`);
+    assert.equal(before.reason, null);
+  }
+});
+
+test('a document with as many training rows as sites cannot give an interval: the reader abstains in both languages', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const model = arms['shrunk-anchor-transfer'] as unknown as { predictive: Record<string, number> };
+  const planted = { ...model, predictive: { ...model.predictive, n_rows: model.predictive.n_sites } } as unknown as typeof arms[string];
+  const input = corpus.fixtures.inputs.find((row) => corpus.fixtures.anchor_site_means?.[row.site]) as (typeof corpus.fixtures.inputs)[number];
+  for (const lang of ['en', 'es'] as const) {
+    const out = predictModel(planted, input.features, lang, anchorOptions(corpus, 'shrunk-anchor-transfer', input));
+    assert.equal(out.value, null);
+    assert.equal(out.interval, null);
+    assert.match(out.reason ?? '', lang === 'en' ? /more training rows than training sites/ : /más filas de entrenamiento que sitios/);
+  }
+});
+
+test('no point prediction of any arm moved from engine 0.7.0, to a relative 1e-10', () => {
+  const frozen = JSON.parse(readFileSync(join(process.cwd(), '..', 'tests', 'fixtures', 'points-engine-0.7.0.json'), 'utf8')) as {
+    engine: string;
+    scopes: Record<string, { blast_ids: string[]; expected: Record<string, (number | null)[]> }>;
+  };
+  assert.equal(frozen.engine, '0.07.000');
+  let checked = 0;
+  for (const file of files) {
+    const old = frozen.scopes[file.scope];
+    assert.ok(old, `${file.scope}: no frozen 0.7.0 values`);
+    assert.deepEqual(file.fixtures.inputs.map((row) => row.blast_id), old.blast_ids);
+    for (const [name, values] of Object.entries(old.expected)) {
+      const now = file.fixtures.expected[name];
+      assert.ok(now, `${file.scope}/${name}: the arm vanished`);
+      values.forEach((was, i) => {
+        if (was === null) return assert.equal(now[i], null, `${file.scope}/${name}[${i}]: an arm that abstained now answers`);
+        assert.ok(now[i] !== null && Math.abs((now[i] as number) - was) <= 1e-10 * Math.abs(was), `${file.scope}/${name}[${i}]: ${now[i]} against ${was} of engine 0.7.0`);
+        checked += 1;
+      });
+    }
+  }
+  assert.ok(checked > 15000, `only ${checked} points were compared`);
 });

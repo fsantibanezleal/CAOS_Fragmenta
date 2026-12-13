@@ -342,7 +342,7 @@ export interface components {
         };
         /**
          * ModelsFile
-         * @description Contract 2 (artifact), catalog row models-file 1.4.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
+         * @description Contract 2 (artifact), catalog row models-file 1.5.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
          */
         ModelsFile: {
             /** @constant */
@@ -761,7 +761,7 @@ export interface components {
                 site_means?: {
                     [key: string]: number[];
                 };
-                /** @description For the arms that return a size interval (the Gaussian process, quantile boosting and, from engine 0.7.0, the scale-free anchor, predicted with its site's blasts together): the original fitted arm's 90 percent interval in metres at every shipped blast, null where it abstained. */
+                /** @description For the arms that return a size interval (the Gaussian process, quantile boosting, the scale-free anchor and, from engine 0.8.0, the three shrunk anchors, whose interval is the censored Student-t predictive computed by the engine's portable reader on the fixture inputs and equal to the fitted arm's grouped interval to a relative 1e-9): the 90 percent interval in metres at every shipped blast, null where the arm abstained. */
                 expected_interval_90_m?: {
                     [key: string]: ([
                         number,
@@ -787,6 +787,8 @@ export interface components {
                 imputed_site_means?: {
                     [key: string]: number[];
                 };
+                /** @description The ids of the shipped blasts that have no absolute geometry (no published hole diameter): the imputed anchor adds its imputation variance to the predictive of these blasts only (engine 0.8.0). */
+                no_absolute_geometry?: string[];
             };
             digest: components["schemas"]["sha256"];
         };
@@ -1373,6 +1375,19 @@ export interface components {
             output: string;
             /** @description Engine 0.7.0: null for the two shrunk anchors of engine 0.6.0. For the anchor with an imputed hole diameter, half the mean log hole diameter in metres of the training sites that publish one: ln k1 of a blast of a site without a published diameter is its scale-free term plus this number, in the site mean the reader takes. */
             imputed_half_ln_d?: number | null;
+            /** @description Engine 0.8.0: the parameters of the censored predictive of ln x50. The reader's 90 percent interval is a Student-t centred at the log of the point, censored above at ln XB_m: site_part = tau2 + (imputed_var, only for a blast without a published hole diameter) + tau2 / n_sites, scale^2 = site_part + sig2, df = max(1, scale^4 / (site_part^2 / (n_sites - 1) + sig2^2 / (n_rows - n_sites))). Absent or null in a document of engine 0.7.0, which then has no interval. */
+            predictive?: {
+                /** @description The variance between sites of the level of ln x50 (the inner leave-one-site-out fit's component). */
+                tau2: number;
+                /** @description The variance of ln x50 within a site, about the arm's within-site fit (denominator n_rows - n_sites). */
+                sig2: number;
+                /** @description The number of training sites S. */
+                n_sites: number;
+                /** @description The number of training rows N. */
+                n_rows: number;
+                /** @description The variance of the imputed half log hole diameter of a site, added to tau2 for a blast without a published hole diameter; 0 for the two arms that need the diameter. */
+                imputed_var: number;
+            } | null;
         } & unknown;
         /** @description The scale-free Kuznetsov anchor (engine 0.7.0): a size in metres and a 90 percent interval from the inputs and four site means, with no hole diameter and no site name. L_d = rock_factor.intercept + rock_factor.slope * site_mean[1] + site_mean[0] + c_diameter_free; L_x = site_mean[2] + c_block; ln x50 = w_d L_d + w_x L_x + (1 - w_d - w_x) grand_mean_ln_m + (w_d + w_x) gamma . (ln inputs - site_mean[2:]); size = min(exp(ln x50), XB_m); the interval is the size times exp(-+ z90 interval_sd_ln). The reader needs site_mean, the four site means of the scale-free term (ln of the Kuznetsov size at a rock factor of one and a hole diameter of one metre), ln E_GPa, ln XB_m and ln H_over_B over all the blasts of the site, geometry or not. */
         scaleFreeAnchor: {

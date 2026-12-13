@@ -72,7 +72,7 @@ export const DESIGN_ARMS = [
 /**
  * The two shrunk Kuznetsov anchors (engine 0.6.0). They return a size in metres, not a factor, so they are not in
  * `FACTOR_ARMS`; they centre on the site's planned designs, as the residual does, and the published form reads the
- * site's published rock factor.
+ * site's published rock factor. From engine 0.8.0 each returns the 90 percent interval of its censored predictive.
  */
 const ANCHOR_ARMS: readonly string[] = ['shrunk-anchor', 'shrunk-anchor-transfer'];
 
@@ -87,7 +87,8 @@ const SCALE_FREE_ARM = 'scale-free-anchor';
  * The shrunk Kuznetsov anchor with an imputed hole diameter (engine 0.7.0). It returns a size in metres, not a factor, so
  * it is not in `FACTOR_ARMS`; it is a shrunk anchor (same reader, `anchorSiteMean`), but it needs no geometry: a planned
  * design of a site without absolute geometry takes its scale-free term plus the document's `imputed_half_ln_d` as its
- * ln k1, so it answers Miami, where the two shrunk anchors refuse. It has no interval.
+ * ln k1, so it answers Miami, where the two shrunk anchors refuse. From engine 0.8.0 it returns the censored predictive
+ * interval, widened by its imputation variance for a design without a published hole diameter.
  */
 const IMPUTED_ARM = 'shrunk-anchor-imputed';
 
@@ -279,7 +280,10 @@ export function answerOnDesign(arm: string, design: LiveBlast, holeMm: number, c
           if (ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason };
           return predictModel(model, x, ctx.lang, { anchorSiteMean: anchorSiteMeanOf(design, holeMm, ctx), site: ctx.site });
         }
-        return predictModel(model, x, ctx.lang, { anchorSiteMean: imputedSiteMeanOf(design, holeMm, half, ctx), site: ctx.site });
+        // The imputed ln k1 enters the point for a design without absolute geometry, and the imputation variance widens its
+        // interval in the same place (engine 0.8.0): the changed design is the case's own blast, so it takes the case's flag.
+        const geometry = (ctx.siteDesignIndex != null ? ctx.siteHasGeometry?.[ctx.siteDesignIndex] : undefined) ?? !ctx.noGeometryReason;
+        return predictModel(model, x, ctx.lang, { anchorSiteMean: imputedSiteMeanOf(design, holeMm, half, ctx), site: ctx.site, diameterImputed: !geometry });
       }
       if (ANCHOR_ARMS.includes(arm)) {
         if (ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason };
