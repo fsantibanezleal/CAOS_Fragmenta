@@ -180,7 +180,7 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
     (['r2_identity', 'pearson_r2', 'rmse_m', 'n_scored', 'n_abstained'] as const).every(
       (k) => artifact.scores[a]?.[k] === artifact.scores[b]?.[k],
     );
-  const foldedCaps = scored.filter((a) => a.cappedFrom && same(a.id, a.cappedFrom));
+  const foldedCaps = scored.filter((a) => (a.cappedFrom ?? a.imputesFrom) && same(a.id, (a.cappedFrom ?? a.imputesFrom) as string));
   // A model with no size on this case (the router predicts a group, not a size) is named, not a row of blanks.
   const sizeless = scored.filter((a) => artifact.scores[a.id].r2_identity === null && artifact.scores[a.id].rmse_m === null);
   const rows = scored
@@ -192,7 +192,7 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
   const selectedMeta = ARMS.find((a) => a.id === armId);
   const selectedRow =
     selectedMeta?.sharesMeanSizeWith ??
-    (selectedMeta && foldedCaps.includes(selectedMeta) ? selectedMeta.cappedFrom : undefined) ??
+    (selectedMeta && foldedCaps.includes(selectedMeta) ? (selectedMeta.cappedFrom ?? selectedMeta.imputesFrom) : undefined) ??
     armId;
   const shapeTargets = [...new Set(shapes.map((a) => a.sharesMeanSizeWith as string))];
   return (
@@ -248,13 +248,16 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
         </p>
       ) : null}
       {foldedCaps.map((a) => {
-        const base = ARM_BY_ID.get(a.cappedFrom as string)?.label[lang] ?? a.cappedFrom;
+        const from = (a.cappedFrom ?? a.imputesFrom) as string;
+        const base = ARM_BY_ID.get(from)?.label[lang] ?? from;
         return (
           <p key={a.id} className="fr-fine" data-folded-cap={a.id}>
             <button type="button" className="fr-inline-arm" onClick={() => onArm(a.id)}>
               {a.label[lang]}
             </button>
-            {t(lang, ` equals "${base}" on this case: no prediction here exceeds its in-situ block.`, ` coincide con «${base}» en este caso: ninguna predicción supera aquí su bloque in situ.`)}
+            {a.cappedFrom
+              ? t(lang, ` equals "${base}" on this case: no prediction here exceeds its in-situ block.`, ` coincide con «${base}» en este caso: ninguna predicción supera aquí su bloque in situ.`)
+              : t(lang, ` equals "${base}" on this case: every blast has a hole diameter, so none is imputed.`, ` coincide con «${base}» en este caso: todo tiro tiene diámetro de barreno, así que ninguno se imputa.`)}
           </p>
         );
       })}

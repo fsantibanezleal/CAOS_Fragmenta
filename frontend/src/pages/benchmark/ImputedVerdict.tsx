@@ -137,7 +137,7 @@ export function ImputedVerdict({ b }: { b: BenchmarkArtifact }) {
         {sameOnGeometry
           ? t(
               `On the blasts with a hole diameter it scores ${f(onGeometry.plain)}, the same as ${label(READER_ARM, 'en')}: a blast with geometry is resolved as before and only a blast without it takes the imputed diameter.`,
-              `En los tiros con diámetro de barreno puntúa ${f(onGeometry.plain)}, igual que el ${label(READER_ARM, 'es')}: un tiro con geometría se resuelve como antes y solo uno sin ella toma el diámetro imputado.`,
+              `En los tiros con diámetro de barreno puntúa ${f(onGeometry.plain)}, igual que ${label(READER_ARM, 'es')}; un tiro con geometría se resuelve como antes y solo uno sin ella toma el diámetro imputado.`,
             )
           : t(
               `On the blasts with a hole diameter it scores ${f(onGeometry.plain)} against ${f(reader.plain)} for ${label(READER_ARM, 'en')}.`,
