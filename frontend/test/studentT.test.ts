@@ -106,3 +106,12 @@ test('a document with no room for a variance estimate gives no scale', () => {
   assert.equal(predictiveScaleAndDf({ tau2: 0, sig2: 0.1, n_sites: 5, n_rows: 10, imputed_var: 0 }, false), null);
   assert.equal(predictiveScaleAndDf({ tau2: 0.2, sig2: Number.NaN, n_sites: 5, n_rows: 10, imputed_var: 0 }, false), null);
 });
+
+test('adversarial: a planted engine row moves the comparison, so the table is what holds the port to the engine', () => {
+  const row = table.censored.find((r) => !r.hi_is_cap)!;
+  const [, high] = censoredStudentTInterval(row.loc, row.scale, row.df, row.upper, row.level);
+  const planted = row.high * (1 + 1e-6);
+  assert.ok(Math.abs(high - planted) > 1e-9 * Math.max(1, Math.abs(planted)), 'a one-in-a-million drift of the engine value is seen');
+  const [, wider] = censoredStudentTInterval(row.loc, row.scale * 1.001, row.df, row.upper, row.level);
+  assert.ok(Math.abs(wider - row.high) > 1e-9 * Math.max(1, Math.abs(row.high)), 'a scale drift of one in a thousand is seen');
+});
