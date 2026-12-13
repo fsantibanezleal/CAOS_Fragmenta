@@ -28,7 +28,12 @@ NEW_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "
 ANCHOR_ARMS = ("shrunk-anchor", "shrunk-anchor-transfer")
 SCALE_FREE = "scale-free-anchor"
 IMPUTED = "shrunk-anchor-imputed"
-INTERVAL_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting", SCALE_FREE)
+PREDICTIVE = "anchor-predictive"
+# engine 0.8.0: the three shrunk anchors return the interval of their censored predictive
+INTERVAL_ARMS = (
+    "pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting", SCALE_FREE,
+    *ANCHOR_ARMS, IMPUTED,
+)
 PROTOCOLS = ("random-8020", "dedup-random", "leave-one-site-out")
 
 
@@ -51,13 +56,13 @@ def cases() -> dict[str, dict]:
 # ---------------------------------------------------------------------------------------------
 
 
-def test_the_engine_is_pinned_to_0_7_0_in_the_precompute_and_notebook_requirements():
+def test_the_engine_is_pinned_to_0_8_0_in_the_precompute_and_notebook_requirements():
     for name in ("requirements-precompute.txt", "notebooks/requirements.txt"):
-        assert re.search(r"^blastfrag==0\.7\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
+        assert re.search(r"^blastfrag==0\.8\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "07", "000"))  # the stamp of engine 0.7.0, never a literal
+    assert bf.__version__ == ".".join(("0", "08", "000"))  # the stamp of engine 0.8.0, never a literal
 
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
@@ -137,6 +142,7 @@ def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_dig
         *ANCHOR_ARMS,
         SCALE_FREE,
         IMPUTED,
+        PREDICTIVE,
         "shrunk-anchor-calibration",
     }
     assert set(proposed) == expected
@@ -146,6 +152,7 @@ def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_dig
         assert proposed[arm]["criterion_digest"] == criteria.digest(criteria.ANCHOR_KILL), arm
     assert proposed[SCALE_FREE]["criterion_digest"] == criteria.digest(criteria.SCALE_FREE_KILL)
     assert proposed[IMPUTED]["criterion_digest"] == criteria.digest(criteria.IMPUTED_KILL)
+    assert proposed[PREDICTIVE]["criterion_digest"] == criteria.digest(criteria.PREDICTIVE_KILL)
     calibration_digest = criteria.digest(criteria.CALIBRATION_KILL)
     assert proposed["shrunk-anchor-calibration"]["criterion_digest"] == calibration_digest
 

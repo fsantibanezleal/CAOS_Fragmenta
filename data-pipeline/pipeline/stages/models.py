@@ -31,6 +31,13 @@ blasts, geometry or not, which the fixtures carry per site (`scale_free_site_mea
 site that publishes no hole diameter. Its fixture values and intervals come from the fitted arm predicting
 each site's shipped blasts together with the measured size withheld, as the shrunk anchors do.
 
+Engine 0.8.0 adds the censored predictive of the three shrunk anchors. Their document carries a ``predictive`` object
+(``tau2``, ``sig2``, ``n_sites``, ``n_rows``, ``imputed_var``, written by ``bf.export_arm``, never copied by hand) and
+the reader ``bf.predict_portable_interval`` returns the 90 percent interval of a blast: a Student-t on ln x50 centred at
+the log of the point, censored above at ln XB. The fixtures carry that interval for every shipped blast, computed by the
+engine's portable reader on the fixture inputs alone (the measured size withheld); the stage asserts it equals the
+interval of the fitted arm predicting the site's blasts together, to a relative 1e-9, before it writes the file.
+
 The polynomial support-vector arm is left out by choice, not because the engine cannot export it: the
 What if tab shows one kernel model, and the radial one is the better of the two under every protocol
 of the benchmark. Its baked predictions are on every page as before.
@@ -87,6 +94,13 @@ LIVE_ARMS: tuple[str, ...] = (
 #: The arms that predict the blasts of a site together (see ``pipeline.stages.infer.GROUPED_ARMS``) and whose
 #: reader returns a size in metres from the site means of ``anchor_site_means``.
 ANCHOR_ARMS: tuple[str, ...] = ("shrunk-anchor", "shrunk-anchor-transfer")
+
+#: The three shrunk anchors, whose document carries the ``predictive`` object since engine 0.8.0 and whose reader
+#: ``bf.predict_portable_interval`` returns a 90 percent interval (the censored Student-t predictive).
+PREDICTIVE_ARMS: tuple[str, ...] = ("shrunk-anchor", "shrunk-anchor-transfer", "shrunk-anchor-imputed")
+
+#: The relative agreement the stage demands between the portable reader's interval and the fitted arm's.
+INTERVAL_PARITY = 1e-9
 
 #: The arm that needs no geometry: its reader returns a size in metres and an interval from the four site means
 #: of ``scale_free_site_means`` over every blast of the site (see ``pipeline.stages.infer.GROUPED_ARMS``).
@@ -222,6 +236,43 @@ def _anchor_expected(arm: bf.Arm, blasts: Sequence[bf.Blast]) -> list[float | No
     return [p.x50_m for p in _grouped_predictions(arm, blasts)]
 
 
+def _predictive_intervals(
+    name: str, document: dict, grouped: Sequence[bf.Prediction], blasts: Sequence[bf.Blast], fixtures: dict
+) -> list[list[float] | None]:
+    """The 90 percent interval of a shrunk anchor for every shipped blast, from the engine's portable reader on the
+    fixture inputs (the site means as the arm's fixtures carry them), and checked against the fitted arm.
+
+    ``diameter_imputed`` is true exactly where the arm used the imputed ln k1 for the blast: the imputed anchor on a
+    blast without a published hole diameter. The fitted arm's own interval (``Prediction.interval_90_m``, the sites'
+    blasts predicted together) must equal the reader's to a relative 1e-9 at both ends, and an arm that abstains
+    must have no interval: a mismatch stops the bake.
+    """
+    means = fixtures["imputed_site_means"] if name == IMPUTED_ARM else fixtures["anchor_site_means"]
+    imputing = document.get("imputed_half_ln_d") is not None
+    out: list[list[float] | None] = []
+    for blast, row, fitted in zip(blasts, fixtures["inputs"], grouped):
+        interval, _reason = bf.predict_portable_interval(
+            document,
+            row["features"],
+            site_mean=means.get(blast.site),
+            site=blast.site,
+            diameter_imputed=imputing and not bf.has_absolute_geometry(blast),
+        )
+        if interval is None or fitted.interval_90_m is None:
+            if interval is not None or fitted.interval_90_m is not None:
+                raise AssertionError(f"{name}/{blast.blast_id}: the reader and the fitted arm disagree on abstaining")
+            out.append(None)
+            continue
+        for got, want in zip(interval, fitted.interval_90_m):
+            if abs(got - want) > INTERVAL_PARITY * abs(want):
+                raise AssertionError(
+                    f"{name}/{blast.blast_id}: the portable interval {interval} differs from the fitted arm's "
+                    f"{tuple(fitted.interval_90_m)} beyond a relative {INTERVAL_PARITY}"
+                )
+        out.append([float(v) for v in interval])
+    return out
+
+
 def _factor_parts(name: str, arm: bf.Arm, blast: bf.Blast, site_means: dict[str, list[float]]):
     """What the portable reader of a rock-factor arm computes for a blast of a site with no data.
 
@@ -295,15 +346,18 @@ def build(trained: TrainedArms) -> dict:
 
     blasts = _fixture_blasts()
     site_means = _site_means(blasts)
-    anchored = {
-        name: _anchor_expected(trained.arms[name], blasts) for name in ANCHOR_ARMS if name in arms
+    grouped = {
+        name: _grouped_predictions(trained.arms[name], blasts)
+        for name in (*ANCHOR_ARMS, IMPUTED_ARM)
+        if name in arms
     }
+    anchored = {name: [p.x50_m for p in grouped[name]] for name in ANCHOR_ARMS if name in arms}
     scale_free = (
         _grouped_predictions(trained.arms[SCALE_FREE_ARM], blasts) if SCALE_FREE_ARM in arms else None
     )
     if scale_free is not None:
         anchored[SCALE_FREE_ARM] = [p.x50_m for p in scale_free]
-    imputed = _grouped_predictions(trained.arms[IMPUTED_ARM], blasts) if IMPUTED_ARM in arms else None
+    imputed = grouped.get(IMPUTED_ARM)
     if imputed is not None:
         anchored[IMPUTED_ARM] = [p.x50_m for p in imputed]
     fixtures = {
@@ -356,8 +410,17 @@ def build(trained: TrainedArms) -> dict:
         intervals[SCALE_FREE_ARM] = [
             None if p.interval_90_m is None else [float(v) for v in p.interval_90_m] for p in scale_free
         ]
+    for name in PREDICTIVE_ARMS:
+        if name not in arms:
+            continue
+        if "predictive" not in arms[name]:
+            raise AssertionError(f"{scope_of(trained)}: the {name} document carries no predictive object")
+        intervals[name] = _predictive_intervals(name, arms[name], grouped[name], blasts, fixtures)
     if intervals:
         fixtures["expected_interval_90_m"] = intervals
+    # The blasts whose hole diameter is not published: the imputed anchor adds its imputation variance to their
+    # predictive, so a reader of the fixtures needs to know which they are.
+    fixtures["no_absolute_geometry"] = [b.blast_id for b in blasts if not bf.has_absolute_geometry(b)]
     factor_intervals = {
         name: [_factor_parts(name, trained.arms[name], b, site_means)[1] for b in blasts]
         for name in ("pooled-rock-factor", "site-centred-residual")
