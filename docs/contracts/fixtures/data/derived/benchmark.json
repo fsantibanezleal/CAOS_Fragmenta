@@ -160,7 +160,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "0efaf0a749a45ef6ca24cc261179c94cf065d5edcd598c2c3cf15091deb7e813",
+ "digest": "95dec5574bb3f8dd1d107ed82bae62f3e4bcc13fd73dbee0899a390ecc7332e4",
  "duplicate_groups": [
   [
    "En1",
@@ -886,16 +886,17 @@
      "gaussian-process": -0.025648854068802684,
      "quantile-boosting": 0.049323008511445554,
      "random-forest": -0.23147984052740944,
+     "shrunk-anchor-imputed": 0.4196433890503525,
      "stacking": -0.03454220079774961,
      "xgboost": -0.0341857956443965
     },
-    "comparator": "quantile-boosting",
-    "comparator_no_geometry_mae_log": 1.3610294469099458,
-    "comparator_score": 0.049323008511445554,
-    "difference": 0.18713176824949163,
+    "comparator": "shrunk-anchor-imputed",
+    "comparator_no_geometry_mae_log": 0.1607488056153388,
+    "comparator_score": 0.4196433890503525,
+    "difference": -0.1831886122894153,
     "interval_90": [
-     0.048210475413042325,
-     0.48439717546521976
+     -0.5189874232526218,
+     0.066245607547534
     ],
     "n_blasts_compared": 97,
     "n_boot": 2000,
@@ -1755,6 +1756,78 @@
      },
      "seed": 0
     }
+   }
+  },
+  "shrunk_anchor_imputed": {
+   "comparison": {
+    "arm": "shrunk-anchor-imputed",
+    "boot_seed": 0,
+    "candidates": {
+     "gaussian-process": -0.025648854068802684,
+     "quantile-boosting": 0.049323008511445554,
+     "random-forest": -0.23147984052740944,
+     "stacking": -0.03454220079774961,
+     "xgboost": -0.0341857956443965
+    },
+    "comparator": "quantile-boosting",
+    "comparator_score": 0.049323008511445554,
+    "difference": 0.3703203805389069,
+    "difference_to_scale_free": 0.1831886122894153,
+    "difference_to_scale_free_interval_90": [
+     -0.06624560754753413,
+     0.5189874232526217
+    ],
+    "interval_90": [
+     0.19655332648732332,
+     0.845828224821067
+    ],
+    "n_blasts_compared": 97,
+    "n_boot": 2000,
+    "n_no_geometry": 6,
+    "n_no_geometry_capped": 6,
+    "no_geometry_mae_log": 0.1607488056153388,
+    "row_set": "all",
+    "scale_free_score": 0.23645477676093718,
+    "score": 0.4196433890503525,
+    "twin_comparator_score": -0.13742360397517706,
+    "twin_difference": 0.5076636916267316,
+    "twin_interval_90": [
+     0.3152895388488032,
+     0.912503857112002
+    ],
+    "twin_n_blasts_compared": 97,
+    "twin_score": 0.3702400876515546
+   },
+   "full_corpus_fit": {
+    "calibration": {
+     "sig2": 0.04504815514904484,
+     "tau2": 0.16143695940670938
+    },
+    "gamma": [
+     0.14710569647694316,
+     0.3222302525832482
+    ],
+    "grand_mean_ln_m": -1.2136881908439305,
+    "imputed_diameter_mm": 124.50276948833081,
+    "imputed_half_ln_d": -1.0417136592192986,
+    "inner_scores": {
+     "0": 0.36179861108961797,
+     "0.1": 0.331056037066631,
+     "0.2": 0.314100107253465,
+     "0.3": 0.31581032560910965,
+     "0.4": 0.32790719582330746,
+     "0.5": 0.351401589200935,
+     "0.6": 0.3824239469195482
+    },
+    "n_diameter_sites": 9,
+    "n_sites": 9,
+    "rock_factor_line": {
+     "intercept": 0.38410649326580054,
+     "slope": 0.5029089801679772
+    },
+    "selection": "w=0.2",
+    "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+    "w": 0.2
    }
   },
   "site_centred_residual": {
@@ -5098,6 +5171,497 @@
       }
      }
     },
+    "shrunk-anchor-imputed": {
+     "fit_summaries": {
+      "Akdaglar": {
+       "calibration": {
+        "sig2": 0.05676971624156978,
+        "tau2": 0.18249924667832731
+       },
+       "gamma": [
+        0.1632181842986618,
+        0.3537488879429016
+       ],
+       "grand_mean_ln_m": -1.143206233372627,
+       "imputed_diameter_mm": 129.83824537858746,
+       "imputed_half_ln_d": -1.020732934793586,
+       "inner_scores": {
+        "0": 0.40639674925991975,
+        "0.1": 0.3909720329063991,
+        "0.2": 0.3842082097589305,
+        "0.3": 0.3848356724688968,
+        "0.4": 0.38802918445679,
+        "0.5": 0.396151355428508,
+        "0.6": 0.40889909713635636
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.32419823168452155,
+        "slope": 0.5171815541299999
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Dongri-Buzurg": {
+       "calibration": {
+        "sig2": 0.03883295597620545,
+        "tau2": 0.09894680856939811
+       },
+       "gamma": [
+        0.146557641739012,
+        0.3159840631064101
+       ],
+       "grand_mean_ln_m": -1.247808078172228,
+       "imputed_diameter_mm": 127.96063561493904,
+       "imputed_half_ln_d": -1.028016298309583,
+       "inner_scores": {
+        "0": 0.30361796543054126,
+        "0.1": 0.2836482810729949,
+        "0.2": 0.28441926370057313,
+        "0.3": 0.2980506237744584,
+        "0.4": 0.3199543873935646,
+        "0.5": 0.3510836258810716,
+        "0.6": 0.3875604861978316
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.741575673308394,
+        "slope": 0.4057689987795044
+       },
+       "selection": "w=0.1",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.1
+      },
+      "Enusa": {
+       "calibration": {
+        "sig2": 0.04439609219168438,
+        "tau2": 0.18880607852685527
+       },
+       "gamma": [
+        0.1520862272463085,
+        0.320303812880967
+       ],
+       "grand_mean_ln_m": -1.246622363704359,
+       "imputed_diameter_mm": 120.19624372128439,
+       "imputed_half_ln_d": -1.0593147538041137,
+       "inner_scores": {
+        "0": 0.37132742495593224,
+        "0.1": 0.34285161416346926,
+        "0.2": 0.33101872252374415,
+        "0.3": 0.3383250633921517,
+        "0.4": 0.35618287578523083,
+        "0.5": 0.38345607716057456,
+        "0.6": 0.41689408372278575
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.34250624596630996,
+        "slope": 0.5179204377614376
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Miami": {
+       "calibration": {
+        "sig2": 0.04504815514904484,
+        "tau2": 0.16143695940670938
+       },
+       "gamma": [
+        0.14710569647694316,
+        0.3222302525832482
+       ],
+       "grand_mean_ln_m": -1.2136881908439305,
+       "imputed_diameter_mm": 124.50276948833081,
+       "imputed_half_ln_d": -1.0417136592192986,
+       "inner_scores": {
+        "0": 0.36179861108961797,
+        "0.1": 0.331056037066631,
+        "0.2": 0.314100107253465,
+        "0.3": 0.31581032560910965,
+        "0.4": 0.32790719582330746,
+        "0.5": 0.351401589200935,
+        "0.6": 0.3824239469195482
+       },
+       "n_diameter_sites": 9,
+       "n_sites": 9,
+       "rock_factor_line": {
+        "intercept": 0.38410649326580054,
+        "slope": 0.5029089801679772
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Mrica": {
+       "calibration": {
+        "sig2": 0.046293187745010685,
+        "tau2": 0.10396543910002057
+       },
+       "gamma": [
+        0.17509129501080864,
+        0.34752350709055624
+       ],
+       "grand_mean_ln_m": -1.140011170874501,
+       "imputed_diameter_mm": 132.42643558020876,
+       "imputed_half_ln_d": -1.010863995453223,
+       "inner_scores": {
+        "0": 0.30897301713180764,
+        "0.1": 0.2754182583225749,
+        "0.2": 0.2584283004782763,
+        "0.3": 0.2670515827586244,
+        "0.4": 0.2858757733020464,
+        "0.5": 0.3112271200476752,
+        "0.6": 0.34547697335518385
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.3653205301079427,
+        "slope": 0.5195883369369663
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Murgul": {
+       "calibration": {
+        "sig2": 0.045415268730481094,
+        "tau2": 0.18886404226837117
+       },
+       "gamma": [
+        0.12756650753640536,
+        0.35157036307164236
+       ],
+       "grand_mean_ln_m": -1.2172082007466396,
+       "imputed_diameter_mm": 120.19624372128439,
+       "imputed_half_ln_d": -1.0593147538041137,
+       "inner_scores": {
+        "0": 0.3805898259560965,
+        "0.1": 0.34735518826803147,
+        "0.2": 0.3301672737604259,
+        "0.3": 0.3342132388956058,
+        "0.4": 0.3472831004326905,
+        "0.5": 0.36971875204470017,
+        "0.6": 0.40220789819106384
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.3092506881184273,
+        "slope": 0.531396084015806
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Ozmert": {
+       "calibration": {
+        "sig2": 0.040811295686680744,
+        "tau2": 0.17853613766162052
+       },
+       "gamma": [
+        0.1593604299692301,
+        0.24515352819966996
+       ],
+       "grand_mean_ln_m": -1.1520565338490392,
+       "imputed_diameter_mm": 129.83824537858746,
+       "imputed_half_ln_d": -1.020732934793586,
+       "inner_scores": {
+        "0": 0.37750030228851694,
+        "0.1": 0.3424715778679555,
+        "0.2": 0.3191146111225922,
+        "0.3": 0.31863450181791564,
+        "0.4": 0.32908684917923814,
+        "0.5": 0.3542749614041125,
+        "0.6": 0.3875349740753166
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.2955417614083346,
+        "slope": 0.5250353237870629
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Reocin": {
+       "calibration": {
+        "sig2": 0.04580738233497646,
+        "tau2": 0.15927220618708932
+       },
+       "gamma": [
+        0.13158462323863024,
+        0.3148424612226684
+       ],
+       "grand_mean_ln_m": -1.4109355549497065,
+       "imputed_diameter_mm": 119.31168243700002,
+       "imputed_half_ln_d": -1.063008014901259,
+       "inner_scores": {
+        "0": 0.3635525460733829,
+        "0.1": 0.33060601700190995,
+        "0.2": 0.3071262671349875,
+        "0.3": 0.29778329431768874,
+        "0.4": 0.29973142918757134,
+        "0.5": 0.3071123853838033,
+        "0.6": 0.3223632728352147
+       },
+       "n_diameter_sites": 7,
+       "n_sites": 7,
+       "rock_factor_line": {
+        "intercept": 0.5648508291720516,
+        "slope": 0.4306111731785243
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Reocin-UG": {
+       "calibration": {
+        "sig2": 0.04580738233497646,
+        "tau2": 0.15927220618708932
+       },
+       "gamma": [
+        0.13158462323863024,
+        0.3148424612226684
+       ],
+       "grand_mean_ln_m": -1.4109355549497065,
+       "imputed_diameter_mm": 119.31168243700002,
+       "imputed_half_ln_d": -1.063008014901259,
+       "inner_scores": {
+        "0": 0.3635525460733829,
+        "0.1": 0.33060601700190995,
+        "0.2": 0.3071262671349875,
+        "0.3": 0.29778329431768874,
+        "0.4": 0.29973142918757134,
+        "0.5": 0.3071123853838033,
+        "0.6": 0.3223632728352147
+       },
+       "n_diameter_sites": 7,
+       "n_sites": 7,
+       "rock_factor_line": {
+        "intercept": 0.5648508291720516,
+        "slope": 0.4306111731785243
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Soma": {
+       "calibration": {
+        "sig2": 0.04668206584277774,
+        "tau2": 0.1738351746517553
+       },
+       "gamma": [
+        0.12405827752837495,
+        0.3311448572616731
+       ],
+       "grand_mean_ln_m": -1.1763133115955666,
+       "imputed_diameter_mm": 116.6269657431043,
+       "imputed_half_ln_d": -1.074387382355169,
+       "inner_scores": {
+        "0": 0.3879851376133854,
+        "0.1": 0.34749508872930235,
+        "0.2": 0.3226746488680628,
+        "0.3": 0.32019013366758803,
+        "0.4": 0.3312442632714063,
+        "0.5": 0.3555405211579067,
+        "0.6": 0.3896406424550567
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.24472497894582484,
+        "slope": 0.5389102704510981
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      }
+     },
+     "per_site": {
+      "Akdaglar": {
+       "bias_m": -0.007713318577169045,
+       "mae_m": 0.016265898473788426,
+       "mean_measured_m": 0.17090909090909093,
+       "mean_predicted_m": 0.16319577233192187,
+       "n_blasts": 22,
+       "n_scored": 22,
+       "rmse_m": 0.02148237348737696
+      },
+      "Dongri-Buzurg": {
+       "bias_m": -0.22299379011793372,
+       "mae_m": 0.22299379011793372,
+       "mean_measured_m": 0.41333333333333333,
+       "mean_predicted_m": 0.1903395432153996,
+       "n_blasts": 9,
+       "n_scored": 9,
+       "rmse_m": 0.2642852298754197
+      },
+      "Enusa": {
+       "bias_m": 0.07445364199680367,
+       "mae_m": 0.1018873612946019,
+       "mean_measured_m": 0.3958333333333333,
+       "mean_predicted_m": 0.470286975330137,
+       "n_blasts": 12,
+       "n_scored": 12,
+       "rmse_m": 0.11673748714528714
+      },
+      "Miami": {
+       "bias_m": 0.018333333333333337,
+       "mae_m": 0.018333333333333337,
+       "mean_measured_m": 0.08,
+       "mean_predicted_m": 0.09833333333333334,
+       "n_blasts": 6,
+       "n_scored": 6,
+       "rmse_m": 0.03027650354097492
+      },
+      "Mrica": {
+       "bias_m": 0.19284880274867167,
+       "mae_m": 0.19284880274867167,
+       "mean_measured_m": 0.16636363636363638,
+       "mean_predicted_m": 0.35921243911230805,
+       "n_blasts": 11,
+       "n_scored": 11,
+       "rmse_m": 0.19615423385966807
+      },
+      "Murgul": {
+       "bias_m": 0.07717482975021706,
+       "mae_m": 0.07717482975021706,
+       "mean_measured_m": 0.31142857142857144,
+       "mean_predicted_m": 0.3886034011787885,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.09588488400393276
+      },
+      "Ozmert": {
+       "bias_m": 0.01888200393696245,
+       "mae_m": 0.05995810541869673,
+       "mean_measured_m": 0.19142857142857145,
+       "mean_predicted_m": 0.21031057536553388,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.06339846990098813
+      },
+      "Reocin": {
+       "bias_m": -0.17687972607584485,
+       "mae_m": 0.18063420639459413,
+       "mean_measured_m": 0.616,
+       "mean_predicted_m": 0.43912027392415515,
+       "n_blasts": 10,
+       "n_scored": 10,
+       "rmse_m": 0.23546992416351278
+      },
+      "Reocin-UG": {
+       "bias_m": -0.18172490306700384,
+       "mae_m": 0.18172490306700384,
+       "mean_measured_m": 0.5933333333333334,
+       "mean_predicted_m": 0.4116084302663295,
+       "n_blasts": 6,
+       "n_scored": 6,
+       "rmse_m": 0.1941742925226354
+      },
+      "Soma": {
+       "bias_m": 0.07013921109543211,
+       "mae_m": 0.07013921109543211,
+       "mean_measured_m": 0.22428571428571428,
+       "mean_predicted_m": 0.29442492538114645,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.0769093795433878
+      }
+     },
+     "plain_supports": {
+      "all": {
+       "interval_95": [
+        -0.4491616864749222,
+        0.7159915751778199
+       ],
+       "n_sites": 10,
+       "score": {
+        "bias_m": -0.0024193926205682637,
+        "mae_m": 0.10017403993563434,
+        "mape_pct": 35.99699957245942,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 97,
+        "pearson_r": 0.650559275920046,
+        "pearson_r2": 0.42322737148561457,
+        "r2_identity": 0.4196433890503525,
+        "rmse_m": 0.14277468667387366
+       }
+      },
+      "geometry": {
+       "interval_95": [
+        -0.6232035239607446,
+        0.6627332120307037
+       ],
+       "n_sites": 9,
+       "score": {
+        "bias_m": -0.0037877042219244127,
+        "mae_m": 0.10557013048084099,
+        "mape_pct": 37.082271827542215,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 91,
+        "pearson_r": 0.6061025019909547,
+        "pearson_r2": 0.36736024291969527,
+        "r2_identity": 0.36096744386347124,
+        "rmse_m": 0.14720126320893315
+       }
+      }
+     },
+     "selection_counts": {
+      "w=0.1": 1,
+      "w=0.2": 5,
+      "w=0.3": 4
+     },
+     "supports": {
+      "all": {
+       "interval_95": [
+        -0.45326233455868264,
+        0.6590414661449349
+       ],
+       "n_sites": 10,
+       "score": {
+        "bias_m": -0.00770753557983794,
+        "mae_m": 0.10480799535519325,
+        "mape_pct": 36.75599795918136,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 97,
+        "pearson_r": 0.6131916134426229,
+        "pearson_r2": 0.376003954796367,
+        "r2_identity": 0.3702400876515546,
+        "rmse_m": 0.14872749176221722
+       }
+      },
+      "geometry": {
+       "interval_95": [
+        -0.6288182486000709,
+        0.6021243208981492
+       ],
+       "n_sites": 9,
+       "score": {
+        "bias_m": -0.009424515947739343,
+        "mae_m": 0.11050962142256864,
+        "mape_pct": 37.89131406393812,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 91,
+        "pearson_r": 0.5627072719594722,
+        "pearson_r2": 0.31663947391607145,
+        "r2_identity": 0.30641757388238433,
+        "rmse_m": 0.15335540421476024
+       }
+      }
+     }
+    },
     "shrunk-anchor-transfer": {
      "fit_summaries": {
       "Akdaglar": {
@@ -7022,6 +7586,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -7117,6 +7682,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -7219,6 +7785,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -7339,6 +7906,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -7464,6 +8032,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -7559,6 +8128,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -7794,6 +8364,16 @@
    "source": "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010 Eq. 1) at the site's published rock factor, entering at the site level, plus a within-site fixed-effect response to ln XB and ln H/B, shrunk toward the grand mean of the site means by a weight chosen by an inner leave-one-site-out; a calibration of this package",
    "tier": "statistical",
    "uses_site_constant": true
+  },
+  "shrunk-anchor-imputed": {
+   "fitted_on": "the training rows of each split: the rock-factor line (one point per site), the within-site slopes, the grand mean, the shrinkage weight by an inner leave-one-site-out, and the mean of the log hole diameter over the training sites that publish one, by which a missing diameter is imputed (one number per site, because the size scales as B^(1/2) at fixed pattern ratios). A training site's anchor comes from the line fitted on the other training sites",
+   "in_sample_corpus": false,
+   "lane": "live",
+   "router_in_sample": false,
+   "shares_mean_size_with": null,
+   "source": "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010 Eq. 1) at a rock factor predicted from Young's modulus by a log-linear line over the training sites, entering at the site level, plus a within-site fixed-effect response to ln XB and ln H/B, shrunk toward the grand mean of the site means by a weight chosen by an inner leave-one-site-out; where a site publishes no hole diameter the diameter is imputed by the training mean of the published ones, which is one number per site because the size scales as B^(1/2) at fixed pattern ratios; a calibration of this package",
+   "tier": "statistical",
+   "uses_site_constant": false
   },
   "shrunk-anchor-transfer": {
    "fitted_on": "the training rows of each split: the rock-factor line (one point per site), the within-site slopes, the grand mean, and the shrinkage weight by an inner leave-one-site-out. A training site's anchor comes from the line fitted on the other training sites",
@@ -8069,6 +8649,10 @@
     0.480880239992159
    ],
    [
+    "shrunk-anchor-imputed",
+    0.4196433890503525
+   ],
+   [
     "shrunk-anchor-transfer",
     0.36096744386347124
    ],
@@ -8122,6 +8706,7 @@
    "refitted-regression": 0.02894140676435386,
    "scale-free-anchor": 0.03236745654723672,
    "shrunk-anchor": -0.01417323015167471,
+   "shrunk-anchor-imputed": 0.02715472802284269,
    "shrunk-anchor-transfer": 0.0030101490692561184,
    "site-centred-residual": 0.025657110485688417,
    "stacking": -0.0038404329157896155,
@@ -8263,6 +8848,16 @@
      0.7774841366073996
     ]
    },
+   "shrunk-anchor-imputed": {
+    "all": [
+     -0.4491616864749222,
+     0.7159915751778199
+    ],
+    "geometry": [
+     -0.6232035239607446,
+     0.6627332120307037
+    ]
+   },
    "shrunk-anchor-transfer": {
     "all": [
      -0.6343820574393237,
@@ -8372,48 +8967,49 @@
      "gaussian-process": -0.025648854068802684,
      "quantile-boosting": 0.049323008511445554,
      "random-forest": -0.23147984052740944,
+     "shrunk-anchor-imputed": 0.4196433890503525,
      "stacking": -0.03454220079774961,
      "xgboost": -0.0341857956443965
     },
     "clauses": {
      "geometry_free": {
-      "comparator_value": 1.3610294469099458,
+      "comparator_value": 0.1607488056153388,
       "n_blasts": 6,
-      "passes": true,
+      "passes": false,
       "value": 0.1607488056153388
      },
      "interval_above_zero": {
-      "low": 0.048210475413042325,
-      "passes": true
+      "low": -0.5189874232526218,
+      "passes": false
      },
      "score_margin": {
       "floor": 0.05,
-      "passes": true,
-      "value": 0.18713176824949163
+      "passes": false,
+      "value": -0.1831886122894153
      }
     },
-    "comparator": "quantile-boosting",
-    "comparator_no_geometry_mae_log": 1.3610294469099458,
-    "comparator_score": 0.049323008511445554,
+    "comparator": "shrunk-anchor-imputed",
+    "comparator_no_geometry_mae_log": 0.1607488056153388,
+    "comparator_score": 0.4196433890503525,
     "criterion_digest": "037faf4be7be7d3312e550759edf0c9e72aa8a86caeb57c51801f7e62cfbb0d3",
     "criterion_id": "scale-free-anchor",
-    "difference": 0.18713176824949163,
+    "difference": -0.1831886122894153,
     "interval_90": [
-     0.048210475413042325,
-     0.48439717546521976
+     -0.5189874232526218,
+     0.066245607547534
     ],
     "n_blasts_compared": 97,
     "n_no_geometry": 6,
     "no_geometry_mae_log": 0.1607488056153388,
     "score": 0.23645477676093718,
     "statement": {
-     "en": "The scale-free Kuznetsov anchor is supported by its criterion, declared after the exploration that found it. Over all 97 blasts it scores 0.236 against 0.049 for quantile-boosting, the best arm that answers every blast, a difference of 0.187 (90 percent site-resampled interval 0.048 to 0.484; needed 0.05 and an interval above zero). On the 6 blasts without absolute geometry its mean absolute log error is 0.161 against 1.361 for quantile-boosting (needed lower).",
-     "es": "El ancla de Kuznetsov sin escala queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Sobre las 97 voladuras obtiene 0,236 frente a 0,049 de quantile-boosting, el mejor predictor que responde a todas las voladuras, una diferencia de 0,187 (intervalo de 90 por ciento por remuestreo de sitios de 0,048 a 0,484; se necesitaba 0,05 y un intervalo sobre cero). En las 6 voladuras sin geometr\u00eda absoluta su error logar\u00edtmico absoluto medio es 0,161 frente a 1,361 de quantile-boosting (se necesitaba menor)."
+     "en": "The scale-free Kuznetsov anchor is refuted by its criterion, declared after the exploration that found it. Over all 97 blasts it scores 0.236 against 0.420 for shrunk-anchor-imputed, the best arm that answers every blast, a difference of -0.183 (90 percent site-resampled interval -0.519 to 0.066; needed 0.05 and an interval above zero). On the 6 blasts without absolute geometry its mean absolute log error is 0.161 against 0.161 for shrunk-anchor-imputed (needed lower).",
+     "es": "El ancla de Kuznetsov sin escala queda refutada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Sobre las 97 voladuras obtiene 0,236 frente a 0,420 de shrunk-anchor-imputed, el mejor predictor que responde a todas las voladuras, una diferencia de -0,183 (intervalo de 90 por ciento por remuestreo de sitios de -0,519 a 0,066; se necesitaba 0,05 y un intervalo sobre cero). En las 6 voladuras sin geometr\u00eda absoluta su error logar\u00edtmico absoluto medio es 0,161 frente a 0,161 de shrunk-anchor-imputed (se necesitaba menor)."
     },
-    "verdict": "supported",
+    "verdict": "refuted",
     "verdict_label": {
-     "en": "supported",
-     "es": "respaldado"
+     "en": "refuted",
+     "es": "refutado"
     }
    },
    "shrunk-anchor": {
@@ -8480,6 +9076,63 @@
      "en": "The calibration of the shrunk anchor by a new mine's first blasts is supported by its criterion, declared after the exploration that found it. With three blasts revealed, the median site's mean absolute log error is 0.192, against 0.235 for the rock factor back-solved from those blasts (needed 0.03 lower) and 0.230 for the pooled rock factor. Gain over the back-solved factor by revealed count: 0.053 at 1, 0.042 at 2, 0.043 at 3, 0.042 at 5.",
      "es": "La calibraci\u00f3n del ancla contra\u00edda con los primeros tiros de una mina nueva queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Con tres tiros revelados, el error logar\u00edtmico absoluto medio del sitio mediano es 0,192, frente a 0,235 del factor de roca despejado de esos tiros (se necesitaba 0,03 menos) y 0,230 del factor de roca agrupado. Ganancia sobre el factor despejado seg\u00fan los tiros revelados: 0,053 con 1, 0,042 con 2, 0,043 con 3, 0,042 con 5."
     },
+    "verdict": "supported",
+    "verdict_label": {
+     "en": "supported",
+     "es": "respaldado"
+    }
+   },
+   "shrunk-anchor-imputed": {
+    "arm": "shrunk-anchor-imputed",
+    "candidates": {
+     "gaussian-process": -0.025648854068802684,
+     "quantile-boosting": 0.049323008511445554,
+     "random-forest": -0.23147984052740944,
+     "stacking": -0.03454220079774961,
+     "xgboost": -0.0341857956443965
+    },
+    "clauses": {
+     "interval_above_zero_both_runs": {
+      "low": 0.19655332648732332,
+      "passes": true,
+      "twin_low": 0.3152895388488032
+     },
+     "not_below_scale_free": {
+      "passes": true,
+      "scale_free_score": 0.23645477676093718,
+      "value": 0.1831886122894153
+     },
+     "score_margin": {
+      "floor": 0.05,
+      "passes": true,
+      "value": 0.3703203805389069
+     }
+    },
+    "comparator": "quantile-boosting",
+    "comparator_score": 0.049323008511445554,
+    "criterion_digest": "3dd3d63a8a22c5afcd0df7e7d2c2ea24f93da0f4246f06fa4f070466e499ee4c",
+    "criterion_id": "shrunk-anchor-imputed",
+    "difference": 0.3703203805389069,
+    "difference_to_scale_free": 0.1831886122894153,
+    "interval_90": [
+     0.19655332648732332,
+     0.845828224821067
+    ],
+    "n_blasts_compared": 97,
+    "n_no_geometry": 6,
+    "n_no_geometry_capped": 6,
+    "no_geometry_mae_log": 0.1607488056153388,
+    "scale_free_score": 0.23645477676093718,
+    "score": 0.4196433890503525,
+    "statement": {
+     "en": "The shrunk Kuznetsov anchor with an imputed hole diameter is supported by its criterion, declared after the exploration that found it. Over all 97 blasts it scores 0.420 against 0.049 for quantile-boosting, the best arm that answers every blast and is not a method of this package, a difference of 0.370 (90 percent site-resampled interval 0.197 to 0.846; needed 0.05 and an interval above zero). In the twin-excluded run, with the twin of each held-out site removed from training, the difference is 0.508 (interval 0.315 to 0.913; needed above zero). The scale-free anchor scores 0.236 on the same blasts; this arm needs a score not below it. The 6 blasts without absolute geometry take the imputed diameter, and 6 of them are answered by the cap at the in-situ block size, so for them the prediction is the in-situ block size and not a fitted level.",
+     "es": "El ancla de Kuznetsov contra\u00edda con di\u00e1metro de barreno imputado queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Sobre las 97 voladuras obtiene 0,420 frente a 0,049 de quantile-boosting, el mejor predictor que responde a todas las voladuras y no es un m\u00e9todo de este paquete, una diferencia de 0,370 (intervalo de 90 por ciento por remuestreo de sitios de 0,197 a 0,846; se necesitaba 0,05 y un intervalo sobre cero). En la corrida sin el gemelo, con el gemelo de cada sitio reservado retirado del entrenamiento, la diferencia es 0,508 (intervalo de 0,315 a 0,913; se necesitaba sobre cero). El ancla de Kuznetsov sin escala obtiene 0,236 sobre las mismas voladuras; este predictor necesita un puntaje no inferior. Las 6 voladuras sin geometr\u00eda absoluta toman el di\u00e1metro imputado, y 6 de ellas las responde el tope en el tama\u00f1o de bloque in situ, as\u00ed que para ellas la predicci\u00f3n es el tama\u00f1o de bloque in situ y no un nivel ajustado."
+    },
+    "twin_difference": 0.5076636916267316,
+    "twin_interval_90": [
+     0.3152895388488032,
+     0.912503857112002
+    ],
     "verdict": "supported",
     "verdict_label": {
      "en": "supported",
@@ -8592,6 +9245,7 @@
    "refitted-regression": 4.7602071317610655,
    "scale-free-anchor": 0.08473285266560399,
    "shrunk-anchor": 0.06361142068821057,
+   "shrunk-anchor-imputed": 0.07920965755028542,
    "shrunk-anchor-transfer": 0.09833861127041271,
    "site-centred-residual": 0.4471107133384771,
    "stacking": 0.7378748875567448,

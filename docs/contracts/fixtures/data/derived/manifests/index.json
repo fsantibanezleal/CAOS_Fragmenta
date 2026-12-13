@@ -1,19 +1,19 @@
 {
  "app_version": "0.13.000",
  "benchmark": {
-  "bytes": 243075,
-  "digest": "0efaf0a749a45ef6ca24cc261179c94cf065d5edcd598c2c3cf15091deb7e813",
+  "bytes": 265322,
+  "digest": "95dec5574bb3f8dd1d107ed82bae62f3e4bcc13fd73dbee0899a390ecc7332e4",
   "path": "benchmark.json",
   "verdict": "The learned tier generalises across sites: quantile-boosting explains 0.049 of the variance and exceeds a constant predictor by 0.266. Apart from arms whose source fitted them on this corpus, no arm has a site-resampled 95 percent interval above zero: with ten sites, none of them is distinguishable from predicting the corpus mean. The null's held-out predictions correlate with the measurements at -0.79: holding out a coarse site lowers the training mean, so any margin over the null under this protocol is larger than the skill it measures."
  },
  "cases": [
   {
    "artifact_path": "fx01-fixture/case.json",
-   "bytes": 70944,
+   "bytes": 73010,
    "case_id": "fx01-fixture",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "8aaf37b44d1eab11ba5814d072fdca9110c4cb6f03bb4307880c4d71b66e91ea",
+   "digest": "435c1641151d878ec6373753d782f491f4523d9797bbdf2ff2525cda0dee6986",
    "lane": "live",
    "manifest_path": "manifests/fx01-fixture.json",
    "real_or_synthetic": "real",
@@ -38,14 +38,15 @@
     "refitted-regression",
     "scale-free-anchor",
     "shrunk-anchor",
+    "shrunk-anchor-imputed",
     "shrunk-anchor-transfer",
     "site-centred-residual",
     "stacking",
     "svr-rbf",
     "xgboost"
    ],
-   "bytes": 222728,
-   "digest": "6faa22b1314e132bd90943f0a06e418f71c4e7e66829042b9e601a193a474157",
+   "bytes": 224575,
+   "digest": "ee0358b29f30def0037ed457369d7bae59557f944f02408a022c135231f74146",
    "path": "models/Fixture.json",
    "scope": "Fixture"
   }
