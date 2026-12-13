@@ -2075,6 +2075,7 @@ export interface components {
             weights: {
                 diameter_free: number;
                 block: number;
+                /** @description The weight left to the grand mean, one minus the other two; floating-point rounding can leave it a hair below zero. */
                 grand_mean: number;
             };
             selection: string;
