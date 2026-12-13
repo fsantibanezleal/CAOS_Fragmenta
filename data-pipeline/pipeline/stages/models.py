@@ -81,6 +81,7 @@ LIVE_ARMS: tuple[str, ...] = (
     "shrunk-anchor-transfer",
     # engine 0.7.0
     "scale-free-anchor",
+    "shrunk-anchor-imputed",
 )
 
 #: The arms that predict the blasts of a site together (see ``pipeline.stages.infer.GROUPED_ARMS``) and whose
@@ -90,6 +91,12 @@ ANCHOR_ARMS: tuple[str, ...] = ("shrunk-anchor", "shrunk-anchor-transfer")
 #: The arm that needs no geometry: its reader returns a size in metres and an interval from the four site means
 #: of ``scale_free_site_means`` over every blast of the site (see ``pipeline.stages.infer.GROUPED_ARMS``).
 SCALE_FREE_ARM = "scale-free-anchor"
+
+#: The shrunk anchor whose missing hole diameter is imputed (engine 0.7.0): it joins the shrunk anchors' document
+#: kind (a size in metres, transfer form) with ``imputed_half_ln_d`` set, needs NO geometry and answers Miami. Its
+#: reader takes the three site means of ``imputed_site_means`` over every blast of the site, where a blast without
+#: absolute geometry takes the scale-free term plus ``imputed_half_ln_d`` as its ln k1.
+IMPUTED_ARM = "shrunk-anchor-imputed"
 
 #: The arms whose reader returns a rock factor (the consumer multiplies it by its Kuznetsov size at a factor
 #: of one).
@@ -168,6 +175,29 @@ def _scale_free_site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]
         )
     return {
         site: [sum(r[i] for r in rows) / len(rows) for i in range(4)] for site, rows in sorted(by_site.items())
+    }
+
+
+def _imputed_site_means(arm: bf.Arm, blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
+    """The three site means the imputed anchor's portable reader takes as ``site_mean``: ln k1, ln XB_m and
+    ln H_over_B over EVERY blast of the site. ln k1 is the Kuznetsov size at a rock factor of one for a blast
+    with absolute geometry, and for one without it the scale-free term plus ``imputed_half_ln_d`` of the fitted
+    arm (the engine's own rule, ``ShrunkAnchorImputed._resolve``), so Miami has an entry like every other site."""
+    from blastfrag.scalefree import scale_free_term
+
+    half = float(arm.half_ln_d)  # type: ignore[attr-defined]
+    by_site: dict[str, list[tuple[float, float, float]]] = {}
+    for blast in blasts:
+        if bf.has_absolute_geometry(blast):
+            try:
+                ln_k1 = math.log(bf.kuznetsov_x50_m(bf.reconstruct_pattern(blast), 1.0))
+            except bf.GeometryUnavailable:
+                continue
+        else:
+            ln_k1 = scale_free_term(blast) + half
+        by_site.setdefault(blast.site, []).append((ln_k1, math.log(blast.XB_m), math.log(blast.H_over_B)))
+    return {
+        site: [sum(r[i] for r in rows) / len(rows) for i in range(3)] for site, rows in sorted(by_site.items())
     }
 
 
@@ -273,6 +303,9 @@ def build(trained: TrainedArms) -> dict:
     )
     if scale_free is not None:
         anchored[SCALE_FREE_ARM] = [p.x50_m for p in scale_free]
+    imputed = _grouped_predictions(trained.arms[IMPUTED_ARM], blasts) if IMPUTED_ARM in arms else None
+    if imputed is not None:
+        anchored[IMPUTED_ARM] = [p.x50_m for p in imputed]
     fixtures = {
         "inputs": [
             {"blast_id": b.blast_id, "site": b.site, "features": list(b.features())}
@@ -287,8 +320,8 @@ def build(trained: TrainedArms) -> dict:
         "note": (
             "predictions of the original fitted models at full precision; for the rock-factor arms "
             "(kuznetsov-transfer, pooled-rock-factor, site-centred-residual) the value is the rock factor "
-            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer) and the "
-            "scale-free anchor the value is the size in metres of the fitted arm predicting the shipped blasts "
+            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer, "
+            "shrunk-anchor-imputed) and the scale-free anchor the value is the size in metres of the fitted arm predicting the shipped blasts "
             "of the site together"
         ),
     }
@@ -296,6 +329,11 @@ def build(trained: TrainedArms) -> dict:
         # The scale-free anchor needs no geometry: its reader takes the four site means of the scale-free term,
         # ln E_GPa, ln XB_m and ln H_over_B over every shipped blast of the site (Miami included).
         fixtures["scale_free_site_means"] = _scale_free_site_means(blasts)
+    if imputed is not None:
+        # The imputed anchor needs no geometry: its reader takes the three site means of ln k1 (imputed where the
+        # blast has no absolute geometry), ln XB_m and ln H_over_B over every shipped blast of the site (Miami
+        # included).
+        fixtures["imputed_site_means"] = _imputed_site_means(trained.arms[IMPUTED_ARM], blasts)
     if any(name in arms for name in ANCHOR_ARMS):
         # The anchors' reader needs the site means of ln k1, ln XB and ln H/B over the site's blasts that have
         # absolute geometry, in the order [ln k1, ln XB_m, ln H_over_B].

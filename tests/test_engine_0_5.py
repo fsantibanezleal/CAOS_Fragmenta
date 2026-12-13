@@ -27,6 +27,7 @@ DERIVED = ROOT / "data" / "derived"
 NEW_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting")
 ANCHOR_ARMS = ("shrunk-anchor", "shrunk-anchor-transfer")
 SCALE_FREE = "scale-free-anchor"
+IMPUTED = "shrunk-anchor-imputed"
 INTERVAL_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting", SCALE_FREE)
 PROTOCOLS = ("random-8020", "dedup-random", "leave-one-site-out")
 
@@ -135,6 +136,7 @@ def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_dig
         "site-centred-residual",
         *ANCHOR_ARMS,
         SCALE_FREE,
+        IMPUTED,
         "shrunk-anchor-calibration",
     }
     assert set(proposed) == expected
@@ -143,6 +145,7 @@ def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_dig
     for arm in ANCHOR_ARMS:
         assert proposed[arm]["criterion_digest"] == criteria.digest(criteria.ANCHOR_KILL), arm
     assert proposed[SCALE_FREE]["criterion_digest"] == criteria.digest(criteria.SCALE_FREE_KILL)
+    assert proposed[IMPUTED]["criterion_digest"] == criteria.digest(criteria.IMPUTED_KILL)
     calibration_digest = criteria.digest(criteria.CALIBRATION_KILL)
     assert proposed["shrunk-anchor-calibration"]["criterion_digest"] == calibration_digest
 
@@ -589,3 +592,204 @@ def test_the_portable_reader_of_the_scale_free_arm_needs_four_site_means_and_dec
     for wrong in (None, [0.0, 0.0, 0.0]):
         value, reason = bf.predict_portable(document, features, site_mean=wrong)
         assert value is None and reason and "scale-free anchor needs site_mean" in reason
+
+
+# ---------------------------------------------------------------------------------------------
+# The shrunk anchor with an imputed hole diameter (engine 0.7.0): the transfer arm, answering Miami
+# ---------------------------------------------------------------------------------------------
+
+
+def test_the_imputed_arm_is_in_every_protocol_every_case_and_every_models_file(benchmark, cases):
+    for protocol in PROTOCOLS:
+        assert IMPUTED in benchmark["protocols"][protocol]["arms"], protocol
+    for name, case in cases.items():
+        assert IMPUTED in case["predictions"], name
+    for path in sorted((DERIVED / "models").glob("*.json")):
+        payload = _load(path)
+        document = payload["arms"][IMPUTED]
+        assert document["kind"] == "shrunk-anchor" and document["transfer"] is True, path.stem
+        assert isinstance(document["imputed_half_ln_d"], float), path.stem
+        for existing in ANCHOR_ARMS:
+            assert payload["arms"][existing]["imputed_half_ln_d"] is None, (path.stem, existing)
+        assert IMPUTED in payload["fixtures"]["expected"], path.stem
+        means = payload["fixtures"]["imputed_site_means"]
+        assert means and all(len(row) == 3 for row in means.values()), path.stem
+        assert "Miami" in means, path.stem
+
+
+def test_the_imputed_arm_answers_miami_with_the_block_size_everywhere(cases):
+    """Miami publishes no hole diameter: the arm answers with the in-situ block size (the cap binds), and the
+    other two shrunk anchors still abstain there."""
+    case = cases["real-miami"]
+    cells = case["predictions"][IMPUTED]
+    assert cells and all(c["x50_m"] is not None and c["abstained"] is False for c in cells.values())
+    by_id = {b["blast_id"]: b for b in case["blasts"]}
+    for blast, cell in cells.items():
+        block = by_id[blast]["features"]["XB_m"]
+        assert abs(cell["x50_m"] - block) <= 1e-9 * block, blast
+    for arm in ANCHOR_ARMS:
+        assert all(c["x50_m"] is None for c in case["predictions"][arm].values()), arm
+    for name, other in cases.items():
+        for blast, cell in other["predictions"][IMPUTED].items():
+            if not by_id.get(blast, {}).get("degenerate_reason"):
+                assert cell["x50_m"] is not None or by_id.get(blast) is None, (name, blast)
+
+
+def _imputed_row(difference: float, low: float, high: float, **over) -> dict:
+    return {
+        "arm": IMPUTED,
+        "comparator": "quantile-boosting",
+        "score": 0.5,
+        "comparator_score": 0.5 - difference,
+        "difference": difference,
+        "interval_90": [low, high],
+        "n_blasts_compared": 97,
+        "twin_difference": 0.5,
+        "twin_interval_90": [0.3, 0.9],
+        "scale_free_score": 0.4,
+        "n_no_geometry": 6,
+        "n_no_geometry_capped": 6,
+        "no_geometry_mae_log": 0.16,
+        "candidates": {"quantile-boosting": 0.049},
+        **over,
+    }
+
+
+def test_the_imputed_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers():
+    rows = (
+        _imputed_row(0.370, 0.187, 0.817),
+        _imputed_row(0.06, -0.07, 0.4),
+        _imputed_row(0.370, 0.187, 0.817, twin_interval_90=None, twin_difference=None),
+        _imputed_row(0.370, 0.187, 0.817, scale_free_score=None),
+        _imputed_row(0.370, 0.187, 0.817, n_no_geometry_capped=4),
+        _imputed_row(0.370, 0.187, 0.817, n_no_geometry=0, n_no_geometry_capped=0),
+        _imputed_row(0.370, 0.187, 0.817, comparator="xgboost"),
+    )
+    for row in rows:
+        verdict = criteria.evaluate_imputed(row)
+        engine_text = bf.benchmark._imputed_statement(verdict)
+        pair = verdict_texts.render_imputed(verdict)
+        assert pair["en"] == engine_text, row
+        numbers = re.findall(r"\d+\.\d+", engine_text)
+        assert numbers and all(n.replace(".", ",") in pair["es"] for n in numbers), row
+        assert verdict["comparator"] in pair["es"] and re.search(r"[áéíóúñ]", pair["es"])
+        both = verdict_texts.bilingual_verdict(IMPUTED, verdict)
+        assert set(both["statement"]) == {"en", "es"} and both["verdict_label"]["es"]
+    assert "for xgboost" in verdict_texts.render_imputed(criteria.evaluate_imputed(rows[-1]))["en"]
+
+
+def test_the_imputed_verdict_names_its_comparator_from_the_artifact_and_supersedes_the_scale_free_anchor(benchmark):
+    proposed = benchmark["verdict"]["proposed_methods"]
+    verdict = proposed[IMPUTED]
+    assert verdict["criterion_id"] == criteria.IMPUTED_KILL["id"]
+    comparison = benchmark["extensions"]["shrunk_anchor_imputed"]["comparison"]
+    assert verdict["comparator"] == comparison["comparator"] and verdict["difference"] == comparison["difference"]
+    assert comparison["comparator"] in verdict["statement"]["en"] and comparison["comparator"] in verdict["statement"]["es"]
+    assert verdict["n_no_geometry"] == comparison["n_no_geometry"]
+    # In a run holding both arms the scale-free anchor's unchanged rule picks the imputed arm as its comparator.
+    assert proposed[SCALE_FREE]["comparator"] == IMPUTED
+    assert proposed[SCALE_FREE]["verdict"] == "refuted"
+    assert benchmark["extensions"]["shrunk_anchor_imputed"]["full_corpus_fit"]["imputed_diameter_mm"] > 0
+
+
+def test_the_imputed_not_evaluated_reasons_are_in_both_languages():
+    skipped = {
+        "criterion_id": IMPUTED,
+        "criterion_digest": "x",
+        "arm": IMPUTED,
+        "verdict": "not evaluated",
+        "reason": "the extensions were not run, or no arm answered every blast",
+    }
+    out = verdict_texts.bilingual_verdict(IMPUTED, skipped)
+    assert out["reason"]["es"] and out["verdict_label"]["es"] == "no evaluado"
+    with pytest.raises(reasons.UnknownReason):
+        verdict_texts.bilingual_verdict(IMPUTED, {**skipped, "reason": "a new reason"})
+
+
+def test_the_imputed_site_means_impute_the_diameter_only_where_a_blast_has_no_geometry():
+    import math
+
+    from blastfrag.scalefree import scale_free_term
+    from pipeline.stages import models
+
+    corpus = list(bf.load_training_corpus())
+    arm = bf.benchmark.default_arms()[IMPUTED]().fit(corpus)
+    half = arm.half_ln_d
+    for site in ("Murgul", "Miami"):
+        rows = [b for b in corpus if b.site == site]
+        means = models._imputed_site_means(arm, rows)
+        assert set(means) == {site} and len(means[site]) == 3
+        ln_k1 = [
+            scale_free_term(b) + half
+            if not bf.has_absolute_geometry(b)
+            else math.log(bf.kuznetsov_x50_m(bf.reconstruct_pattern(b), 1.0))
+            for b in rows
+        ]
+        want = [sum(ln_k1) / len(rows), sum(math.log(b.XB_m) for b in rows) / len(rows),
+                sum(math.log(b.H_over_B) for b in rows) / len(rows)]
+        for got, w in zip(means[site], want):
+            assert abs(got - w) < 1e-12, (site, got, w)
+    miami = [b for b in corpus if b.site == "Miami"]
+    assert not any(bf.has_absolute_geometry(b) for b in miami)
+    # the transfer arm's site means have no entry for it, the imputed arm's has one
+    assert "Miami" not in models._anchor_site_means(miami) and "Miami" in models._imputed_site_means(arm, miami)
+
+
+def test_the_imputed_fixture_values_are_the_fitted_arm_predicting_each_site_together_from_inputs_alone():
+    from pipeline.stages import models
+
+    corpus = list(bf.load_training_corpus())
+    arm = bf.benchmark.default_arms()[IMPUTED]().fit(corpus)
+    blasts = [b for b in corpus if b.site in ("Murgul", "Miami")]
+    expected = [p.x50_m for p in models._grouped_predictions(arm, blasts)]
+    for site in ("Murgul", "Miami"):
+        together = arm.predict([b for b in blasts if b.site == site])
+        assert [e for b, e in zip(blasts, expected) if b.site == site] == [p.x50_m for p in together]
+    assert all(e is not None for e, b in zip(expected, blasts) if b.site == "Miami")
+
+
+def test_the_portable_reader_of_the_imputed_arm_needs_three_site_means_and_says_how_the_imputed_level_enters():
+    document = _load(DERIVED / "models" / "Murgul.json")["arms"][IMPUTED]
+    features = list(bf.load_training_corpus())[0].features()
+    for wrong in (None, [0.0, 0.0]):
+        value, reason = bf.predict_portable(document, features, site_mean=wrong)
+        assert value is None and reason and "imputed_half_ln_d" in reason
+
+
+def test_the_imputed_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_the_arm():
+    from pipeline.stages import models
+
+    corpus = list(bf.load_training_corpus())
+    arm = bf.benchmark.default_arms()[IMPUTED]().fit(corpus)
+    seen: list[object] = []
+
+    class Recorder:
+        def predict(self, blasts):
+            seen.extend(b.x50_m for b in blasts)
+            return arm.predict(blasts)
+
+    blasts = [b for b in corpus if b.site in ("Murgul", "Miami")]
+    assert any(b.x50_m is not None for b in blasts)
+    predictions = models._grouped_predictions(Recorder(), blasts)
+    assert len(seen) == len(blasts) and all(size is None for size in seen), "a measured size reached the arm"
+    assert [p.x50_m for p in predictions] == [p.x50_m for p in models._grouped_predictions(arm, blasts)]
+
+
+def test_the_two_existing_anchors_are_unchanged_and_the_imputed_arm_equals_the_transfer_anchor_where_there_is_geometry(
+    cases,
+):
+    for path in sorted((DERIVED / "models").glob("*.json")):
+        payload = _load(path)
+        for existing in ANCHOR_ARMS:
+            assert payload["arms"][existing]["imputed_half_ln_d"] is None, (path.stem, existing)
+        assert "Miami" not in payload["fixtures"]["anchor_site_means"], path.stem
+    checked = 0
+    for name, case in cases.items():
+        for blast in case["blasts"]:
+            if not blast["has_geometry"]:
+                continue
+            imputed = case["predictions"][IMPUTED][blast["blast_id"]]["x50_m"]
+            transfer = case["predictions"]["shrunk-anchor-transfer"][blast["blast_id"]]["x50_m"]
+            assert imputed == transfer, (name, blast["blast_id"], imputed, transfer)
+            checked += 1
+    assert checked > 90, checked

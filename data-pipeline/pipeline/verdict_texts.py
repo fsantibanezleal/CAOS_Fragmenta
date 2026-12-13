@@ -19,6 +19,7 @@ __all__ = [
     "bilingual_verdict",
     "render_anchor",
     "render_calibration",
+    "render_imputed",
     "render_pooled",
     "render_residual",
     "render_scale_free",
@@ -223,6 +224,77 @@ def render_scale_free(v: dict[str, Any]) -> reasons.Reason:
     return reasons.pair(en, es)
 
 
+def render_imputed(v: dict[str, Any]) -> reasons.Reason:
+    """The statement of the imputed-diameter anchor's verdict, in both languages. The comparator is the arm the
+    engine chose and wrote into the verdict, and the scale-free score is the one it measured on the same blasts;
+    both are read from the verdict, never fixed here."""
+    word = _verdict_pair(v["verdict"])
+    low, high = v["interval_90"]
+    twin = v.get("twin_interval_90")
+    sf = v.get("scale_free_score")
+    n = v.get("n_no_geometry") or 0
+    capped = v.get("n_no_geometry_capped") or 0
+    en = [
+        f"The shrunk Kuznetsov anchor with an imputed hole diameter is {word['en']} by its criterion, "
+        f"declared after the exploration that found it. Over all {v['n_blasts_compared']} blasts it scores "
+        f"{v['score']:.3f} against {v['comparator_score']:.3f} for {v['comparator']}, the best arm that "
+        f"answers every blast and is not a method of this package, a difference of {v['difference']:.3f} "
+        f"(90 percent site-resampled interval {low:.3f} to {high:.3f}; needed 0.05 and an interval "
+        "above zero)."
+    ]
+    es = [
+        f"El ancla de Kuznetsov contraída con diámetro de barreno imputado queda {_VERDICT_ES_F[v['verdict']]} "
+        f"según su criterio, declarado después de la exploración que la encontró. Sobre las "
+        f"{v['n_blasts_compared']} voladuras obtiene {_es(v['score'])} frente a {_es(v['comparator_score'])} de "
+        f"{v['comparator']}, el mejor predictor que responde a todas las voladuras y no es un método de este "
+        f"paquete, una diferencia de {_es(v['difference'])} (intervalo de 90 por ciento por remuestreo de "
+        f"sitios de {_es(low)} a {_es(high)}; se necesitaba 0,05 y un intervalo sobre cero)."
+    ]
+    if twin is None:
+        en.append("The twin-excluded run could not be scored.")
+        es.append("No se pudo puntuar la corrida sin el gemelo.")
+    else:
+        en.append(
+            f"In the twin-excluded run, with the twin of each held-out site removed from training, the "
+            f"difference is {v['twin_difference']:.3f} (interval {twin[0]:.3f} to {twin[1]:.3f}; needed "
+            "above zero)."
+        )
+        es.append(
+            f"En la corrida sin el gemelo, con el gemelo de cada sitio reservado retirado del entrenamiento, "
+            f"la diferencia es {_es(v['twin_difference'])} (intervalo de {_es(twin[0])} a {_es(twin[1])}; "
+            "se necesitaba sobre cero)."
+        )
+    if sf is None:
+        en.append("The scale-free anchor did not answer the same blasts, so that clause is not evaluated.")
+        es.append("El ancla de Kuznetsov sin escala no respondió a las mismas voladuras, así que esa cláusula no se evalúa.")
+    else:
+        en.append(f"The scale-free anchor scores {sf:.3f} on the same blasts; this arm needs a score not below it.")
+        es.append(
+            f"El ancla de Kuznetsov sin escala obtiene {_es(sf)} sobre las mismas voladuras; este predictor "
+            "necesita un puntaje no inferior."
+        )
+    if n:
+        tail_en = (
+            ", so for them the prediction is the in-situ block size and not a fitted level"
+            if capped == n
+            else ""
+        )
+        tail_es = (
+            ", así que para ellas la predicción es el tamaño de bloque in situ y no un nivel ajustado"
+            if capped == n
+            else ""
+        )
+        en.append(
+            f"The {n} blasts without absolute geometry take the imputed diameter, and {capped} of them are "
+            f"answered by the cap at the in-situ block size{tail_en}."
+        )
+        es.append(
+            f"Las {n} voladuras sin geometría absoluta toman el diámetro imputado, y {capped} de ellas las "
+            f"responde el tope en el tamaño de bloque in situ{tail_es}."
+        )
+    return reasons.pair(" ".join(en), " ".join(es))
+
+
 def render_calibration(v: dict[str, Any]) -> reasons.Reason:
     """The statement of the calibration's verdict (a new mine's first blasts), in both languages."""
     word = _verdict_pair(v["verdict"])
@@ -281,6 +353,8 @@ def bilingual_verdict(name: str, v: dict[str, Any]) -> dict[str, Any]:
         out["statement"] = render_anchor(v)
     elif name == "scale-free-anchor":
         out["statement"] = render_scale_free(v)
+    elif name == "shrunk-anchor-imputed":
+        out["statement"] = render_imputed(v)
     elif name == "shrunk-anchor-calibration":
         out["statement"] = render_calibration(v)
     else:

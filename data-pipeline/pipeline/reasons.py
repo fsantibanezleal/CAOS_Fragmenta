@@ -339,6 +339,18 @@ ENTRIES: tuple[Entry, ...] = (
         "the scale-free anchor needs at least 3 training sites with a published rock factor, got 2",
     ),
     Entry(
+        "imputed-no-diameter-site",
+        re.compile(
+            r"the imputed shrunk anchor needs at least one training site that publishes a hole diameter, "
+            r"got none"
+        ),
+        lambda m: (
+            "el ancla de Kuznetsov contraída con diámetro imputado necesita al menos un sitio de "
+            "entrenamiento que publique un diámetro de barreno y no recibió ninguno"
+        ),
+        "the imputed shrunk anchor needs at least one training site that publishes a hole diameter, got none",
+    ),
+    Entry(
         "fit-failure",
         re.compile(r"could not fit on the (?P<protocol>\S+) training rows: (?P<inner>.+)"),
         _fit_failure,
