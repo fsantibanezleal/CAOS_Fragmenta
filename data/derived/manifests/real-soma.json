@@ -1,18 +1,18 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 87377,
+  "bytes": 93929,
   "format": "json",
   "path": "real-soma/case.json"
  },
  "case_id": "real-soma",
  "category": "real-campaign",
  "controls": {},
- "digest": "fc157feeeed8c10a030265d4fce9a83384d83913b30ac4c7bb3350b3bf057250",
+ "digest": "76e8985b8aec63e5c6bbdec9912b4a642177756eefbc4adc609731f31b12ad14",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.08.000"
  },
  "expected_band": {
   "en": "fine, 0.15 to 0.28 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 87377,
+  "trace_bytes": 93929,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

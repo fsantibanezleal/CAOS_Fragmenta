@@ -9,7 +9,7 @@
 - **Portable models.** `stages/models.py` exports the four arms through the engine's `export_arm`. The pooled rock factor and the residual learner are
   exported as a rock factor (the browser multiplies it by its own Kuznetsov size at a factor of one), so their fixtures are not sizes; the residual learner
   also needs the site's mean design, which the models file carries as `fixtures.site_means`. A fixture of an interval arm carries its expected interval.
-- **Benchmark.** `stages/benchmark.py` builds the artifact from the engine's document (`BenchmarkResult.to_document`, schema `blastfrag.benchmark/v3.1`):
+- **Benchmark.** `stages/benchmark.py` builds the artifact from the engine's document (`BenchmarkResult.to_document`, schema `blastfrag.benchmark/v3.2`, v3.1 before engine 0.8.0):
   every arm in every protocol with the fields of its kind, `extensions`, `verdict.proposed_methods` and, in `site_meta`, each site's pooled rock factor
   (fit on every site). The product's schema id stays `fragmenta.benchmark/v3`; every new field is optional in the schema, so contract 2.1.0 is a minor
   bump that `scripts/check_contract_versions.py --base v0.10.001` accepts.

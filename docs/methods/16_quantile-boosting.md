@@ -25,6 +25,10 @@ Three quantiles are not a distribution function, so this arm carries an interval
 | pooled rock factor with a site-centred residual | 0.200 | 0.923 | 2.15 | 0.316 | 0.200 | 0.923 | 0.944 |
 | Gaussian process | -0.026 | 0.825 | 1.56 | 0.354 | -0.075 | 0.868 | 0.895 |
 | quantile boosting | 0.049 | 0.711 | 1.31 | n/a | 0.028 | 0.758 | 0.842 |
+| scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.845 | 1.65 | n/a | 0.159 | 0.835 | 0.895 |
+| shrunk Kuznetsov anchor, site rock factor | 0.481 | 0.912 | 1.70 | 0.259 | 0.481 | 0.912 | 0.947 |
+| shrunk Kuznetsov anchor, transferred rock factor | 0.361 | 0.879 | 1.65 | 0.256 | 0.361 | 0.879 | 0.941 |
+| shrunk Kuznetsov anchor, imputed hole diameter | 0.420 | 0.887 | 1.61 | 0.247 | 0.361 | 0.879 | 0.947 |
 <!-- /facts -->
 
 ### Every protocol

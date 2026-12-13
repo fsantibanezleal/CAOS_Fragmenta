@@ -1,0 +1,36 @@
+\subsection{The scale-free Kuznetsov anchor}\label{sec:scale-free-anchor-method}
+Every Kuznetsov-family predictor above abstains on the six Miami blasts, because that site publishes no hole diameter and no other absolute dimension, and the predictors that answer those blasts, the learned ones, miss them by a factor of 3.4 to 5.4 under leave-one-site-out (mean absolute log error 1.24 to 1.70).
+The fourth proposed method answers every blast of the corpus without inventing a dimension.
+It rests on a property of the Kuznetsov equation with Cunningham's correction \citep{kuznetsov1973,hudaverdi2010}: with the charge per hole equal to the powder factor times the rock volume of the hole, and every length of the pattern a ratio times the burden, which is a ratio times the hole diameter, the logarithm of the predicted size separates as
+\begin{equation}\label{eq:sf-tr-scaling}
+\ln x_{50}=\ln A+\tfrac12\ln D+s(\mathbf r),
+\end{equation}
+where $s$ is the logarithm of the size at a rock factor of one and a hole diameter of one metre and depends on the ratios $S/B$, $H/B$, $B/D$, $T/B$ and the powder factor only.
+On the 91 blasts with geometry the identity holds to $8.9\times10^{-16}$.
+Since the hole diameter is one number per site record, $\tfrac12\ln D$ is a constant of the site, of the same kind as the rock factor, and can be learned across the training sites rather than assumed for a site that does not publish it.
+
+The prediction combines a diameter-free Kuznetsov level, a block-size level and the grand mean $\bar m$ of the site means of $\ln x_{50}$, and keeps the within-site response of the shrunk anchor:
+\begin{equation}\label{eq:sf-tr-model}
+\ln\hat x_{50,i}=w_d\bigl(\overline{\alpha+\beta\ln E+s}_{\,j}+c_d\bigr)+w_x\bigl(\overline{\ln X_B}_{\,j}+c_x\bigr)+(1-w_d-w_x)\,\bar m+(w_d+w_x)\,\boldsymbol\gamma^{\top}(\mathbf z_i-\bar{\mathbf z}_j),
+\end{equation}
+capped at the in-situ block size.
+The line $\alpha+\beta\ln E$ is the line of the published rock factors in the Young modulus over the training sites; $c_d$ is the mean over training sites of the site mean of $\ln x_{50}-(\alpha+\beta\ln E+s)$, which absorbs the diameter term of a typical training site; $c_x$ is the mean over training sites of the site mean of $\ln x_{50}-\ln X_B$; $\boldsymbol\gamma$ are the within-site slopes on $\mathbf z=(\ln X_B,\ln H/B)$ of \eqref{eq:anchor-gamma-tr}.
+The weights $(w_d,w_x)$, the only tuned quantities, are chosen on a simplex grid of step 0.1 by a leave-one-site-out inside the training sites of each fold, scored by the mean absolute log error, as for the shrunk anchor.
+The inner held-out errors at the chosen weights give a between-site variance $\tau^2$ and a within-site variance $\sigma^2$, and the central 90 percent interval
+\begin{equation}\label{eq:sf-tr-interval}
+\hat x_{50,i}\,\exp\bigl(\pm z_{0.95}\sqrt{\tau^2+\sigma^2}\bigr),
+\end{equation}
+with $\tau^2=0.209$ and $\sigma^2=0.050$ on the whole corpus.
+Nothing of the predicted site is read beyond its inputs, and the arm is served live in the browser from its portable document like the other fitted predictors.
+
+The criterion was written after an exploration of nineteen site-level structures and before the engine implementation.
+Under leave-one-site-out over all 97 blasts the method is supported if it exceeds by at least 0.05 the best transferable predictor that answers every blast, if the site-resampled 90 percent interval of the difference lies above zero, and if its mean absolute log error on the blasts without geometry is below that predictor's.
+The run chose the quantile-boosting predictor as comparator: the scale-free anchor scores 0.236 against 0.049, a difference of 0.187 with interval 0.048 to 0.480, and 0.043 against $-0.137$ with the Reocin twins excluded (interval 0.038 to 0.480); on Miami its mean absolute log error is 0.161 against 1.361.
+That Miami error is the cap's: the measured Miami sizes average 0.865 of their in-situ block, every uncapped prediction lies above the block, all six predictions are the block size, and predicting the block size gives the same 0.161.
+Against the predictors that existed before it the outcome is supported; in the release run, which also holds the shrunk anchor with an imputed diameter (Section~\ref{sec:imputed-anchor-method}), the unchanged rule picks that predictor as the comparator and the outcome is refuted, 0.236 against 0.420.
+Its intervals cover 0.845 of the held-out blasts at a mean log width of 1.65, against 0.711 at 1.31 for the quantile-boosting predictor, which covers none of the Miami blasts.
+On the blasts with geometry it scores 0.159, below the 0.361 of the transfer form of the shrunk anchor, which reads the published diameter: where a diameter is published the shrunk anchor is the better predictor, and the scale-free anchor is the predictor for the records that publish none.
+
+A confirmation fixed before the implementation, on the five blasts of the granite field set \citep{sui2025}, failed: the scale-free anchor reached a mean absolute log error of 0.276 against 0.024 for the Gaussian process, the best learned predictor there, while the other learned predictors ranged from 0.520 to 0.809.
+It is one site with a Young modulus of 5.6 GPa, below the range of the rock factor line, and it was declared not to decide the criterion.
+The exploration also recorded what did not work: the block-size level alone, either level without the within-site response or without the cap, a soft minimum in place of the cap, and every attempt to bring the transfer form of the shrunk anchor to an interval above zero, which remains partial for want of sites rather than of structure.

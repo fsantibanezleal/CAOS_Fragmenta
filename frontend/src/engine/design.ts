@@ -65,14 +65,32 @@ export const DESIGN_ARMS = [
   'site-centred-residual',
   'shrunk-anchor',
   'shrunk-anchor-transfer',
+  'scale-free-anchor',
+  'shrunk-anchor-imputed',
 ] as const;
 
 /**
  * The two shrunk Kuznetsov anchors (engine 0.6.0). They return a size in metres, not a factor, so they are not in
  * `FACTOR_ARMS`; they centre on the site's planned designs, as the residual does, and the published form reads the
- * site's published rock factor.
+ * site's published rock factor. From engine 0.8.0 each returns the 90 percent interval of its censored predictive.
  */
 const ANCHOR_ARMS: readonly string[] = ['shrunk-anchor', 'shrunk-anchor-transfer'];
+
+/**
+ * The scale-free Kuznetsov anchor (engine 0.7.0). It returns a size in metres and its interval, so it is not in
+ * `FACTOR_ARMS`; it reads no hole diameter and no site name, centres on the site's planned designs as the residual and
+ * the shrunk anchors do, and answers a site with no absolute geometry (Miami), where the anchors refuse.
+ */
+const SCALE_FREE_ARM = 'scale-free-anchor';
+
+/**
+ * The shrunk Kuznetsov anchor with an imputed hole diameter (engine 0.7.0). It returns a size in metres, not a factor, so
+ * it is not in `FACTOR_ARMS`; it is a shrunk anchor (same reader, `anchorSiteMean`), but it needs no geometry: a planned
+ * design of a site without absolute geometry takes its scale-free term plus the document's `imputed_half_ln_d` as its
+ * ln k1, so it answers Miami, where the two shrunk anchors refuse. From engine 0.8.0 it returns the censored predictive
+ * interval, widened by its imputation variance for a design without a published hole diameter.
+ */
+const IMPUTED_ARM = 'shrunk-anchor-imputed';
 
 /** The arms that return a factor, not a size: the answer is the Kuznetsov size at that factor, and so is its interval. */
 const FACTOR_ARMS: readonly string[] = ['kuznetsov-transfer', 'pooled-rock-factor', 'site-centred-residual'];
@@ -98,6 +116,8 @@ export interface DesignContext {
   siteDesignIndex?: number | null;
   /** The case's site, whose published rock factor the published form of the shrunk anchor reads. */
   site?: string | null;
+  /** Per planned design of `siteDesigns`, whether its blast has absolute geometry: the imputed anchor takes the imputed ln k1 only where it has none. Absent: every design has it unless `noGeometryReason` is set. */
+  siteHasGeometry?: boolean[] | null;
   /** Why the case's site has no absolute geometry, in the interface language, or null where it has one: the two methods that need it abstain. */
   noGeometryReason?: string | null;
 }
@@ -168,6 +188,55 @@ export function anchorSiteMeanOf(design: LiveBlast, holeMm: number, ctx: Pick<De
   ];
 }
 
+/**
+ * The scale-free term of a design: ln of the Kuznetsov size in metres at a rock factor of one and a hole diameter of one
+ * metre. It is evaluated on the design's own ratios at a diameter of 1000 mm, a device that is no reconstruction of any
+ * real pattern: the diameter of a site is never read, so a site with none is answered like the others. It mirrors
+ * `blastfrag.scalefree.scale_free_term` (stemming T/B times the burden, no subdrill, ANFO, no deviation, not staggered).
+ */
+export const scaleFreeTerm = (design: LiveBlast): number => Math.log(kuznetsovX50M(patternFromRatios(design, 1000), 1));
+
+/**
+ * The four site means the scale-free anchor's reader takes: the scale-free term, ln E_GPa, ln XB_m and ln H/B over the
+ * site's planned designs with the changed blast in place of the case's own, all of them, with or without geometry. With
+ * no site designs the design is centred on itself (a within-site term of zero). A planned design that is not a blast is
+ * left out, as the bake leaves it out.
+ */
+export function scaleFreeSiteMeanOf(design: LiveBlast, ctx: Pick<DesignContext, 'siteDesigns' | 'siteDesignIndex' | 'lang'>): number[] {
+  const planned = ctx.siteDesigns?.length ? ctx.siteDesigns.map((d, i) => (i === ctx.siteDesignIndex ? design : d)) : [design];
+  const usable = planned.filter((d) => designRefusal(d, ctx.lang) === null);
+  const rows = usable.length ? usable : [design];
+  const mean = (value: (d: LiveBlast) => number) => rows.reduce((sum, d) => sum + value(d), 0) / rows.length;
+  return [mean(scaleFreeTerm), mean((d) => Math.log(d.E_GPa)), mean((d) => Math.log(d.XB_m)), mean((d) => Math.log(d.H_over_B))];
+}
+
+/**
+ * The three site means the imputed-diameter anchor's reader takes: ln k1, ln XB_m and ln H/B over EVERY planned design of
+ * the site, with the changed blast in place of the case's own. ln k1 is the Kuznetsov size at a rock factor of one for a
+ * design with absolute geometry (at `holeMm`) and, for one without it, the scale-free term plus `halfLnD` (the model's
+ * `imputed_half_ln_d`, the engine's own rule). With no site designs the design is centred on itself. A planned design
+ * that is not a blast is left out, as the bake leaves it out.
+ */
+export function imputedSiteMeanOf(
+  design: LiveBlast,
+  holeMm: number,
+  halfLnD: number,
+  ctx: Pick<DesignContext, 'siteDesigns' | 'siteDesignIndex' | 'siteHasGeometry' | 'noGeometryReason' | 'lang'>,
+): number[] {
+  const own = !ctx.noGeometryReason;
+  const planned = ctx.siteDesigns?.length
+    ? ctx.siteDesigns.map((d, i): [LiveBlast, boolean] => [i === ctx.siteDesignIndex ? design : d, ctx.siteHasGeometry?.[i] ?? own])
+    : [[design, own] as [LiveBlast, boolean]];
+  const usable = planned.filter(([d]) => designRefusal(d, ctx.lang) === null);
+  const rows = usable.length ? usable : [[design, own] as [LiveBlast, boolean]];
+  const mean = (value: (d: LiveBlast, geometry: boolean) => number) => rows.reduce((sum, [d, g]) => sum + value(d, g), 0) / rows.length;
+  return [
+    mean((d, g) => (g ? Math.log(kuznetsovX50M(patternFromRatios(d, holeMm), 1)) : scaleFreeTerm(d) + halfLnD)),
+    mean((d) => Math.log(d.XB_m)),
+    mean((d) => Math.log(d.H_over_B)),
+  ];
+}
+
 /** A cache of the fitted arms per models file, so a grid of designs does not rebuild them per cell. */
 const armsCache = new WeakMap<ModelsFile, ReturnType<typeof fittedArms>>();
 function armsOf(models: ModelsFile) {
@@ -203,6 +272,19 @@ export function answerOnDesign(arm: string, design: LiveBlast, holeMm: number, c
       const model = arms[arm];
       if (!model) return undefined;
       const x = FEATURES.map((k) => design[k]);
+      if (arm === SCALE_FREE_ARM) return predictModel(model, x, ctx.lang, { scaleFreeSiteMean: scaleFreeSiteMeanOf(design, ctx) });
+      if (arm === IMPUTED_ARM) {
+        const half = (model as { imputed_half_ln_d?: number | null }).imputed_half_ln_d;
+        // A document without its imputed level behaves as the transfer anchor: it takes the geometry it needs or refuses.
+        if (half == null) {
+          if (ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason };
+          return predictModel(model, x, ctx.lang, { anchorSiteMean: anchorSiteMeanOf(design, holeMm, ctx), site: ctx.site });
+        }
+        // The imputed ln k1 enters the point for a design without absolute geometry, and the imputation variance widens its
+        // interval in the same place (engine 0.8.0): the changed design is the case's own blast, so it takes the case's flag.
+        const geometry = (ctx.siteDesignIndex != null ? ctx.siteHasGeometry?.[ctx.siteDesignIndex] : undefined) ?? !ctx.noGeometryReason;
+        return predictModel(model, x, ctx.lang, { anchorSiteMean: imputedSiteMeanOf(design, holeMm, half, ctx), site: ctx.site, diameterImputed: !geometry });
+      }
       if (ANCHOR_ARMS.includes(arm)) {
         if (ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason };
         return predictModel(model, x, ctx.lang, { anchorSiteMean: anchorSiteMeanOf(design, holeMm, ctx), site: ctx.site });

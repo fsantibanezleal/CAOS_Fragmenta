@@ -132,6 +132,8 @@ export interface ArmMeta {
   sharesMeanSizeWith?: string;
   /** The arm this one caps at the in-situ block (the engine's `InSituCap`); equal to it wherever the cap does not bind. */
   cappedFrom?: string;
+  /** The arm this one extends to blasts with no hole diameter; equal to it on a case where every blast has one. */
+  imputesFrom?: string;
   /** Where the arm comes from, in the reader's language (BR-005). */
   source: Record<Lang, string>;
 }
@@ -392,8 +394,8 @@ export const ARMS: ArmMeta[] = [
     tier: 'statistical',
     label: { en: 'Published-factor shrunk anchor', es: 'Ancla contraída, factor publicado' },
     blurb: {
-      en: 'The Kuznetsov equation with the site’s published rock factor entering at the site level only: the site’s level is the mean of its blasts, and inside the site the size answers to the in-situ block size and the bench-to-burden ratio through slopes fitted within sites, then shrunk toward the grand mean by a weight chosen by an inner leave-one-site-out. It reads the site’s published factor, so it knows something about the target site that the fitted arms never get; it needs the planned blasts of the site together.',
-      es: 'La ecuación de Kuznetsov con el factor de roca publicado del sitio entrando solo a nivel de sitio: el nivel del sitio es la media de sus tiros, y dentro del sitio el tamaño responde al tamaño de bloque in situ y a la razón altura de banco a bordo mediante pendientes ajustadas dentro de los sitios, contraídas hacia la media global con un peso elegido por dejar un sitio fuera interno. Lee el factor publicado del sitio, así que sabe del sitio objetivo algo que los predictores ajustados nunca reciben; necesita los tiros planificados del sitio en conjunto.',
+      en: 'The Kuznetsov equation with the site’s published rock factor entering at the site level only: the site’s level is the mean of its blasts, and inside the site the size answers to the in-situ block size and the bench-to-burden ratio through slopes fitted within sites, then shrunk toward the grand mean by a weight chosen by an inner leave-one-site-out. It reads the site’s published factor, so it knows something about the target site that the fitted arms never get; it needs the planned blasts of the site together and returns a 90 percent interval, the censored Student-t predictive centred on its point.',
+      es: 'La ecuación de Kuznetsov con el factor de roca publicado del sitio entrando solo a nivel de sitio: el nivel del sitio es la media de sus tiros, y dentro del sitio el tamaño responde al tamaño de bloque in situ y a la razón altura de banco a bordo mediante pendientes ajustadas dentro de los sitios, contraídas hacia la media global con un peso elegido por dejar un sitio fuera interno. Lee el factor publicado del sitio, así que sabe del sitio objetivo algo que los predictores ajustados nunca reciben; necesita los tiros planificados del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto.',
     },
     distribution: false,
     source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
@@ -403,11 +405,40 @@ export const ARMS: ArmMeta[] = [
     tier: 'statistical',
     label: { en: 'Modulus-factor shrunk anchor', es: 'Ancla contraída, factor desde módulo' },
     blurb: {
-      en: 'The same method with the rock factor predicted from Young’s modulus by a log-linear line over the training sites, so nothing is read of the target site beyond its inputs. For a training site the anchor comes from the line fitted on the other training sites, so the within-site fit sees the anchor error a new site would carry. It needs the planned blasts of the site together.',
-      es: 'El mismo método con el factor de roca predicho desde el módulo de Young por una recta log-lineal sobre los sitios de entrenamiento, de modo que no se lee nada del sitio objetivo más allá de sus datos de entrada. Para un sitio de entrenamiento el ancla viene de la recta ajustada con los otros sitios de entrenamiento, así que el ajuste dentro del sitio ve el error de ancla que traería un sitio nuevo. Necesita los tiros planificados del sitio en conjunto.',
+      en: 'The same method with the rock factor predicted from Young’s modulus by a log-linear line over the training sites, so nothing is read of the target site beyond its inputs. For a training site the anchor comes from the line fitted on the other training sites, so the within-site fit sees the anchor error a new site would carry. It needs the planned blasts of the site together and returns a 90 percent interval, the censored Student-t predictive centred on its point.',
+      es: 'El mismo método con el factor de roca predicho desde el módulo de Young por una recta log-lineal sobre los sitios de entrenamiento, de modo que no se lee nada del sitio objetivo más allá de sus datos de entrada. Para un sitio de entrenamiento el ancla viene de la recta ajustada con los otros sitios de entrenamiento, así que el ajuste dentro del sitio ve el error de ancla que traería un sitio nuevo. Necesita los tiros planificados del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto.',
     },
     distribution: false,
     source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
+  },
+  {
+    id: 'scale-free-anchor',
+    tier: 'statistical',
+    label: { en: 'Scale-free Kuznetsov anchor', es: 'Ancla de Kuznetsov sin escala' },
+    blurb: {
+      en: 'The Kuznetsov equation with the hole diameter taken out. With the pattern ratios fixed the mean size grows as the square root of the burden, so the diameter enters only as one constant of the site: the arm evaluates the equation at a hole diameter of one metre and replaces that constant by one learned over the training sites, adds the in-situ block size as a second length scale and shrinks both toward the grand mean by weights chosen by an inner leave-one-site-out. It reads no hole diameter, so it answers Miami, which publishes none, and it returns a 90 percent interval; it needs the planned blasts of the site together.',
+      es: 'La ecuación de Kuznetsov sin el diámetro del tiro. Con las razones del patrón fijas el tamaño medio crece como la raíz cuadrada del burden, así que el diámetro entra solo como una constante del sitio: el predictor evalúa la ecuación con un diámetro de tiro de un metro y reemplaza esa constante por una aprendida sobre los sitios de entrenamiento, suma el tamaño de bloque in situ como segunda escala de longitud y contrae ambos hacia la media global con pesos elegidos por dejar un sitio fuera interno. No lee ningún diámetro de tiro, así que responde Miami, que no publica ninguno, y entrega un intervalo de 90 por ciento; necesita los tiros planificados del sitio en conjunto.',
+    },
+    distribution: false,
+    source: {
+      en: "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010, Eq. 1) at a unit hole diameter; the learned diameter constant, the block-size level and the nested shrinkage are the method of this product",
+      es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un diámetro de tiro unitario; la constante de diámetro aprendida, el nivel del tamaño de bloque y la contracción anidada son el método de este producto',
+    },
+  },
+  {
+    id: 'shrunk-anchor-imputed',
+    tier: 'statistical',
+    label: { en: 'Shrunk anchor with an imputed diameter', es: 'Ancla contraída con diámetro imputado' },
+    blurb: {
+      en: 'The modulus-factor shrunk anchor with the one number a blast without a hole diameter lacks put back. With the pattern ratios fixed the Kuznetsov size grows as the square root of the burden, so a missing diameter is exactly one constant per site: the arm replaces it by the mean, over the training sites that publish a diameter, of the log diameter, each site weighing one. A blast with geometry is resolved as before, so wherever the transfer anchor answers this arm gives the same size; a blast without geometry, such as every blast of Miami, is answered too, and there the in-situ block size binds. It needs the planned blasts of the site together and returns a 90 percent interval, the censored Student-t predictive centred on its point, wider for a blast whose diameter is imputed.',
+      es: 'El ancla contraída con factor desde módulo con el único número que le falta a un tiro sin diámetro de barreno puesto de vuelta. Con las razones del patrón fijas el tamaño de Kuznetsov crece como la raíz cuadrada del burden, así que un diámetro faltante es exactamente una constante por sitio: el predictor la reemplaza por la media, sobre los sitios de entrenamiento que publican un diámetro, del logaritmo del diámetro, pesando cada sitio uno. Un tiro con geometría se resuelve como antes, así que donde el ancla de transferencia responde este predictor da el mismo tamaño; un tiro sin geometría, como todos los de Miami, también se responde, y ahí manda el tamaño de bloque in situ. Necesita los tiros planificados del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto, más ancho para un tiro cuyo diámetro se imputa.',
+    },
+    imputesFrom: 'shrunk-anchor-transfer',
+    distribution: false,
+    source: {
+      en: 'Kuznetsov 1973 with Cunningham’s correction (Hudaverdi et al. 2010, Eq. 1) at a rock factor predicted from Young’s modulus, a within-site response shrunk toward the grand mean by an inner leave-one-site-out, and the missing hole diameter imputed by the training mean of the published ones (one number per site, because the size scales as the square root of the burden at fixed pattern ratios); a calibration of this product',
+      es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un factor de roca predicho desde el módulo de Young, una respuesta dentro del sitio contraída hacia la media global por dejar un sitio fuera interno, y el diámetro de barreno faltante imputado por la media de entrenamiento de los publicados (un número por sitio, porque el tamaño escala como la raíz cuadrada del burden con razones de patrón fijas); una calibración de este producto',
+    },
   },
 ];
 

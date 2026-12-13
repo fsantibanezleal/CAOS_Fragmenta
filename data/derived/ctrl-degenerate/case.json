@@ -221,7 +221,7 @@
    "passed": true
   }
  },
- "digest": "d1eb1a582529dc8237561c994eeab2170f7a4886b19f12a31a20f519aa2997d3",
+ "digest": "39421bbd1823ff22c67528d2b578997efe828c4c31a0aecab6ead7356dc55d54",
  "distributions": {},
  "geometry_report": {},
  "live_models": {
@@ -233,14 +233,16 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "448498be33de84387972f581976bb26dce81761d1265b2a22244b1ddf57755a8",
+  "digest": "e9feb77a975c2117559990d7087119d066bbd1d1e9de95ca96afb49d44ee34a8",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -1286,7 +1288,167 @@
     "x50_m": null
    }
   },
+  "scale-free-anchor": {
+   "DG01": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG02": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG03": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG04": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG05": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG06": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   }
+  },
   "shrunk-anchor": {
+   "DG01": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG02": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG03": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG04": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG05": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   },
+   "DG06": {
+    "abstained": true,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    },
+    "x50_m": null
+   }
+  },
+  "shrunk-anchor-imputed": {
    "DG01": {
     "abstained": true,
     "cv": null,
@@ -1848,11 +2010,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.12.000",
+  "app_version": "0.13.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.06.000"
+   "version": "0.08.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
@@ -2043,7 +2205,35 @@
    },
    "scoreable": false
   },
+  "scale-free-anchor": {
+   "abstain_reasons": [
+    {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    }
+   ],
+   "n_abstained": 6,
+   "reason": {
+    "en": "this case carries no measured fragment sizes, so it shows a response rather than a score",
+    "es": "este caso no trae tama\u00f1os de fragmento medidos, as\u00ed que muestra una respuesta y no un puntaje"
+   },
+   "scoreable": false
+  },
   "shrunk-anchor": {
+   "abstain_reasons": [
+    {
+     "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
+     "es": "este dise\u00f1o no es una voladura: el taco mide 4,60 bordos en un banco de 1,40 bordos de alto, as\u00ed que no hay columna de carga. Esto no es una voladura."
+    }
+   ],
+   "n_abstained": 6,
+   "reason": {
+    "en": "this case carries no measured fragment sizes, so it shows a response rather than a score",
+    "es": "este caso no trae tama\u00f1os de fragmento medidos, as\u00ed que muestra una respuesta y no un puntaje"
+   },
+   "scoreable": false
+  },
+  "shrunk-anchor-imputed": {
    "abstain_reasons": [
     {
      "en": "this design is not a blast: the stemming is 4.60 burdens in a bench 1.40 burdens tall, so there is no charge column. This is not a blast.",
@@ -2247,7 +2437,23 @@
    "powder-up": null,
    "spacing-wide": null
   },
+  "scale-free-anchor": {
+   "base": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null
+  },
   "shrunk-anchor": {
+   "base": null,
+   "burden-tight": null,
+   "burden-wide": null,
+   "powder-down": null,
+   "powder-up": null,
+   "spacing-wide": null
+  },
+  "shrunk-anchor-imputed": {
    "base": null,
    "burden-tight": null,
    "burden-wide": null,

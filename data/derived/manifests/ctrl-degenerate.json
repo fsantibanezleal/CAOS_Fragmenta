@@ -1,8 +1,8 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 88895,
+  "bytes": 97009,
   "format": "json",
   "path": "ctrl-degenerate/case.json"
  },
@@ -16,10 +16,10 @@
    "passed": true
   }
  },
- "digest": "d1eb1a582529dc8237561c994eeab2170f7a4886b19f12a31a20f519aa2997d3",
+ "digest": "39421bbd1823ff22c67528d2b578997efe828c4c31a0aecab6ead7356dc55d54",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.08.000"
  },
  "expected_band": {
   "en": "every arm abstains, with a reason",
@@ -62,7 +62,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 88895,
+  "trace_bytes": 97009,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

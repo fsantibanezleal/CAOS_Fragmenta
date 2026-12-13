@@ -27,6 +27,7 @@ The contributions are as follows.
 \item The model, its exact conditional posterior, the quadrature bound, and propositions on the risk of three estimators of a new site's rock factor, on the predicted curve of error against $k$, and on the calibration of the predictive interval (Sections~\ref{sec:pooled-rock-factor} and \ref{sec:theory}).
 \item The site-centred residual learner, with monotone signs derived from the Kuznetsov equation and hyperparameters chosen by nested whole-site validation (Section~\ref{sec:site-centred-residual}).
 \item A test of both against the Kuznetsov family and the published learned predictors run on the same whole-site folds, with criteria for refutation fixed as data and pinned by a digest before the scored run, a coverage check of every interval method, a sweep of the prior, a posterior predictive check, a run without the twin site, and ablations (Sections~\ref{sec:experimental-design} to \ref{sec:ablation}).
+\item A shrunk Kuznetsov anchor that centres each site on the Kuznetsov size of its own planned designs and shrinks toward the grand mean, with a calibration from the first measured blasts (Section~\ref{sec:shrunk-anchor}); a scale-free form that answers a site without a hole diameter (Section~\ref{sec:scale-free-anchor}); the same anchor with the one missing number, the site's half log diameter, imputed from the training sites (Section~\ref{sec:imputed-anchor}); and a censored Student-$t$ predictive of the anchor built from the two variance components its fit already measures (Section~\ref{sec:anchor-predictive}).
 \item A reading of the outcome that is mostly negative: why the pooled point prediction at a new site loses to a transferred line, what the pooling does buy, and what the nine sites cannot establish (Sections~\ref{sec:discussion} and \ref{sec:limitations}).
 \end{enumerate}
 
@@ -34,9 +35,13 @@ The main result is that both methods are refuted by their criteria, for differen
 The pooled rock factor passes its calibration clause (coverage \NPoolCov{} against a floor of 0.80) and its clause on three measured blasts (a gain of \NKThreeGain{} against 0.05 needed), and fails its clause on the point prediction at a new site: its score of \NPoolScore{} is below the floor of \NPoolFloor{} set by the transferred line.
 The cause is in the data and not in the inference: the line through the factors that the measured sizes imply explains \NImpliedRsq{} of their variance in $\ln E$, whereas the line through factors recovered from published predictions explains \NRecoveredRsq{} (Table~\ref{tab:lines}).
 The residual learner scores \NResScore{} against \NResBest{} for the best Kuznetsov arm, and the interval of the difference includes zero.
+The anchor fares better.
+With published rock factors it explains 0.481 of the variance against 0.352 for the capped Kuznetsov equation, and with factors transferred from the modulus 0.361 against 0.298, an interval that includes zero.
+With the hole diameter imputed where a site publishes none it answers every blast and scores 0.420 against 0.049 for the best transferable predictor that does, with a site-resampled interval of the difference from 0.187 to 0.817, which supports it on its criterion and supersedes the scale-free form.
+Its censored predictive lowers the continuous ranked probability score of $\ln x_{50}$ from 0.354 for a Gaussian process to 0.247 and covers 0.887 of the held-out blasts at a 0.90 level, but the interval of the difference reaches $+0.001$, so it is refuted at the boundary of its first clause.
 
 Section~\ref{sec:related-work} reviews the published predictors and the statistical tools the methods draw on.
-Section~\ref{sec:problem-formulation} states the problem, Sections~\ref{sec:pooled-rock-factor} and \ref{sec:site-centred-residual} the two methods, and Section~\ref{sec:theory} their theory.
+Section~\ref{sec:problem-formulation} states the problem, Sections~\ref{sec:pooled-rock-factor} and \ref{sec:site-centred-residual} the first two methods, Sections~\ref{sec:shrunk-anchor} to \ref{sec:anchor-predictive} the anchor and its three extensions, and Section~\ref{sec:theory} their theory.
 Section~\ref{sec:experimental-design} gives the hypotheses, data, comparators, metrics and statistics, Sections~\ref{sec:results} and \ref{sec:ablation} the measurements, and Sections~\ref{sec:discussion} to \ref{sec:conclusions} their interpretation, limits, reproduction and conclusions.
 
 \begin{figure}[tbp]\centering

@@ -7,6 +7,15 @@ import type { Citation } from '@fasl-work/caos-app-shell';
 
 export const METHODOLOGY_CITATIONS: Citation[] = [
   {
+    id: 'satterthwaite1946',
+    label: 'Satterthwaite 1946',
+    citation:
+      'Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. ' +
+      'Biometrics Bulletin 2:110-114. The degrees of freedom of a sum of variance estimates, which the ' +
+      'censored predictive of the shrunk anchors uses for its Student-t.',
+    doi: '10.2307/3002019',
+  },
+  {
     id: 'babaeian2019',
     label: 'Babaeian et al. 2019',
     citation:
@@ -75,4 +84,7 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-pooled': ['hudaverdi2010', 'kuznetsov1973', 'gelman2006', 'gneiting2007'],
   'm-residual': ['friedman2001', 'hudaverdi2010', 'gelman2006'],
   'm-shrunk': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
+  'm-scalefree': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
+  'm-imputed': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
+  'm-predictive': ['gneiting2007', 'satterthwaite1946'],
 };

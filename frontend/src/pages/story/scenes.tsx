@@ -134,7 +134,8 @@ export function layoutOf(step: StepId, data: StoryData, selected: string, cursor
 
   const rows = orderedArms(data);
   const labelW = Math.min(168, Math.round(width * 0.3));
-  const plot = { x0: labelW + 10, x1: width - 28, y0: 22, y1: height - 62 };
+  // a long ladder gives up its top margin so that no two rows sit closer than the 18 px a pointer needs (G5), at the smallest size too
+  const plot = { x0: labelW + 10, x1: width - 28, y0: rows.length > 13 ? 4 : 22, y1: height - 62 };
   const xOf = (v: number) => plot.x0 + ((clampScore(v) - SCORE_DOMAIN[0]) / (SCORE_DOMAIN[1] - SCORE_DOMAIN[0])) * (plot.x1 - plot.x0);
   const yOf = (i: number) => plot.y0 + ((i + 0.5) / rows.length) * (plot.y1 - plot.y0);
   rows.forEach((row, i) => {

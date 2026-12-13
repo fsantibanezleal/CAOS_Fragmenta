@@ -1,8 +1,8 @@
 /**
  * The six method topics of the Methodology page, one per method family (ADR-0017 section 2.1; the engine's `docs/methods`).
  * A topic holds one `method` section per method of its family: the learned topic four (the neural network, the kernels and
- * ensembles, the Gaussian process, the quantile boosting) and the pooling topic three (the pooled rock factor, the site-centred
- * residual, the shrunk anchor). At most six peers (ADR-0071 rule 5).
+ * ensembles, the Gaussian process, the quantile boosting) and the pooling topic six (the pooled rock factor, the site-centred
+ * residual, the shrunk anchor, the scale-free anchor, the imputed-diameter anchor, the censored predictive of the anchors). At most six peers (ADR-0071 rule 5).
  */
 
 import type { ComponentType } from 'react';
@@ -32,5 +32,5 @@ export const TOPICS: Topic[] = [
   { id: 'distributions', kind: 'classical', label: { en: 'Distribution shapes', es: 'Formas de distribución' }, refsKeys: ['m-distributions'], Body: Distributions },
   { id: 'router', kind: 'classical', label: { en: 'Router and regressions', es: 'Enrutador y regresiones' }, refsKeys: ['m-router'], Body: Router },
   { id: 'learned', kind: 'learned', label: { en: 'Learned predictors', es: 'Predictores aprendidos' }, refsKeys: ['m-network', 'm-ensembles', 'm-gp', 'm-quantile'], Body: Learned },
-  { id: 'pooling', kind: 'learned', label: { en: 'Proposed here: pooled rock factor, site-centred residual and shrunk anchor', es: 'Propuestos aquí: factor de roca agrupado, residuo centrado por sitio y ancla contraída' }, refsKeys: ['m-pooled', 'm-residual', 'm-shrunk'], Body: Pooling },
+  { id: 'pooling', kind: 'learned', label: { en: 'Proposed here: pooled rock factor, site-centred residual, shrunk anchor, scale-free anchor, imputed-diameter anchor and censored predictive', es: 'Propuestos aquí: factor de roca agrupado, residuo centrado por sitio, ancla contraída, ancla sin escala, ancla con diámetro imputado y predictivo censurado' }, refsKeys: ['m-pooled', 'm-residual', 'm-shrunk', 'm-scalefree', 'm-imputed', 'm-predictive'], Body: Pooling },
 ];

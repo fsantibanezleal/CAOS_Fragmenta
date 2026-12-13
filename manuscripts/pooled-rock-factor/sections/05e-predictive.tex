@@ -1,0 +1,155 @@
+\section{The censored predictive of the shrunk anchor}\label{sec:anchor-predictive}
+A predicted mean fragment size is used to choose a pattern, and a choice is only as good as the range it is made against: a blast designed for a 0.30 m mean size behaves differently when the size could fall anywhere between 0.20 and 0.45 m than when it could fall between 0.12 and 0.75 m.
+The shrunk anchor of Section~\ref{sec:shrunk-anchor} and its imputed form of Section~\ref{sec:imputed-anchor} return a point and nothing else.
+The only predictor of this work that returns a full predictive distribution is the partially pooled rock factor of Section~\ref{sec:pooled-rock-factor}, whose point score was refuted, and the learned predictors that return one (the Gaussian process) or an interval (quantile boosting) lose most of their coverage at a mine that was never seen.
+This section gives the shrunk anchor a predictive distribution built only from quantities its fit already estimates, and asks whether that distribution is better than every published alternative at a new mine, before and after the mine's first measured blasts.
+
+\subsection{The predictive}
+The fit of the shrunk anchor already measures two variance components from its inner leave-one-site-out.
+With $e_i$ the inner held-out log error of training blast $i$ at the chosen weight, $\bar e_j$ the mean over the blasts of site $j$, $S$ the number of training sites and $N$ the number of training blasts of the fit,
+\begin{equation}\label{eq:pred-components}
+\tau^2=\frac{1}{S-1}\sum_{j=1}^{S}\bigl(\bar e_j-\bar{\bar e}\bigr)^2,\qquad
+\sigma^2=\frac{1}{N-S}\sum_{i=1}^{N}\bigl(e_i-\bar e_{j(i)}\bigr)^2 ,
+\end{equation}
+the first measuring how far a new site's level can sit from the anchor's prediction, the second how far a blast sits from its site's level.
+These are the components the calibration of Section~\ref{sec:shrunk-anchor} already uses to move a site's level from its first $k$ measured blasts by the empirical-Bayes shift
+\begin{equation}\label{eq:pred-shift}
+\delta_k=\bar r_k\,\frac{k/\sigma^2}{k/\sigma^2+1/\tau^2},
+\end{equation}
+where $\bar r_k$ is the mean log error of the $k$ revealed blasts.
+The predictive follows the same model.
+For a blast of site $j$, the level of the site is uncertain by
+\begin{equation}\label{eq:pred-vk}
+v_k=\Bigl(\frac{k}{\sigma^2}+\frac{1}{\tau_j^2}\Bigr)^{-1}\ (k\ge 1),\qquad v_0=\tau_j^2,\qquad \tau_j^2=\tau^2+\mathbb 1[\text{diameter imputed}]\;\omega^2,
+\end{equation}
+where $\omega^2$ is the variance of the imputed half log diameter of \eqref{eq:imp-k1}: over the $m$ training sites that publish a diameter, $\omega^2=\operatorname{var}(\tfrac12\ln D_h)\,(1+1/m)$, the spread of the one number the imputation stands in for.
+The grand level is itself estimated from $S$ sites, which adds $\tau^2/S$, and the blast scatters about its site by $\sigma^2$, so the scale of the predictive is
+\begin{equation}\label{eq:pred-scale}
+s_k^2=v_k+\frac{\tau^2}{S}+\sigma^2 .
+\end{equation}
+Both variance components are estimates, $\tau^2$ from $S$ sites and $\sigma^2$ from $N-S$ residuals, so the predictive is a Student-$t$ whose degrees of freedom follow the Welch--Satterthwaite approximation,
+\begin{equation}\label{eq:pred-df}
+\nu_k=\frac{s_k^4}{\bigl(v_k+\tau^2/S\bigr)^2/(S-1)+\sigma^4/(N-S)} .
+\end{equation}
+At $k=0$ the site term dominates and $\nu_0$ is close to $S-1$; once blasts are revealed the within-site term dominates and the predictive approaches a normal.
+Finally the anchor's point is capped at the in-situ block size $X_B$, because a blast does not produce a mean fragment larger than the blocks the rock mass already holds.
+The predictive keeps the cap: with $c_k$ the uncapped log level, the anchor's log point at $k=0$ plus $\delta_k$,
+\begin{equation}\label{eq:pred-law}
+\ln x_{50}\sim\min\bigl(c_k+s_k\,T_{\nu_k},\ \ln X_B\bigr),
+\end{equation}
+a Student-$t$ censored at $\ln X_B$, with an atom of mass $1-F_{\nu_k}\bigl((\ln X_B-c_k)/s_k\bigr)$ at the block size.
+Its median is $\min(c_k,\ln X_B)$, which is the anchor's point at every $k$: the predictive adds a distribution without moving any prediction, and every point score of the earlier sections is unchanged.
+
+\subsection{Scores}
+The predictive is scored by the continuous ranked probability score of $\ln x_{50}$,
+\begin{equation}\label{eq:pred-crps}
+\operatorname{CRPS}(F,y)=\int_{-\infty}^{\infty}\bigl(F(u)-\mathbb 1[u\ge y]\bigr)^2\,du=2\int_0^1\bigl(\mathbb 1[y<q(p)]-p\bigr)\bigl(q(p)-y\bigr)\,dp,
+\end{equation}
+a proper score that rewards a distribution both for being near the measurement and for being sharp, computed on the quantile form with a midpoint grid of 2,000 probabilities because the censored law has an atom.
+Its 90 percent interval, the 0.05 and 0.95 quantiles, is scored by its coverage, its mean log width and the interval score
+\begin{equation}\label{eq:pred-is}
+\operatorname{IS}_{0.1}(l,u;y)=(u-l)+\frac{2}{0.1}(l-y)_+ +\frac{2}{0.1}(y-u)_+ ,
+\end{equation}
+which applies also to a predictor that returns an interval without a distribution, quantile boosting among them.
+The CRPS is the deciding score because it judges the whole distribution in the unit of the measurement: for a point forecast it reduces to the absolute error, so a distribution is never rewarded for its spread alone, and it is defined for the atom at the cap without a density.
+Coverage alone is not a score: an interval wide enough covers every blast, and the interval score charges the width that buys it.
+Every score is computed on the held-out site only, and every interval of a difference resamples sites, not blasts, because the site is the independent unit at a new mine.
+
+\subsection{Criterion}
+The predictive was found on 2026-12-13 by an exploration of predictive forms for the imputed shrunk anchor on this corpus: a normal law, a Student-$t$, the same with the imputation variance, its censored form, and two empirical forms built from the inner held-out errors; the criterion was written after that exploration.
+Under leave-one-site-out over all blasts, the predictive of the imputed shrunk anchor is supported if (1) its mean CRPS of $\ln x_{50}$ is below, by at least 0.03, that of the comparator, the predictor with the lowest such score among those that answer every blast with a predictive distribution, are fitted on the training rows only and are not methods of this work, and the site-resampled 90 percent interval of the difference lies below zero both in the plain run and in the run that holds out each Reocin site with its twin; (2) the pooled coverage of its 90 percent intervals is at least 0.85 at zero and at three revealed blasts; and (3) on the blasts with resolvable geometry, at three revealed blasts, its mean CRPS is below that of the partially pooled rock factor under the same draws by at least 0.03.
+It is partial if (1) holds and one of (2) and (3) fails, and refuted otherwise; the interval score against quantile boosting is reported beside it.
+The degrees of freedom of \eqref{eq:pred-df} were chosen after the criterion, by comparing $\nu=S-1$ with the Welch--Satterthwaite form on this corpus; Table~\ref{tab:pred-df} gives both, and no clause of the criterion depends on that choice.
+
+\subsection{Results}
+\begin{table}[t]
+\centering
+\caption{Predictive distributions at a mine never seen, leave-one-site-out over all 97 blasts. CRPS of $\ln x_{50}$, pooled coverage and mean log width of the 90 percent interval, interval score at $\alpha=0.1$.}\label{tab:pred-k0}
+\begin{tabular}{lrrrr}
+\toprule
+Predictor & CRPS & Coverage & Width & Interval score \\
+\midrule
+Censored predictive of the shrunk anchor & 0.247 & 0.887 & 1.61 & 2.10 \\
+Gaussian process & 0.354 & 0.825 & 1.56 & 2.74 \\
+Quantile boosting (interval only) & -- & 0.711 & 1.31 & 3.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pred-k0} gives the predictive at a mine never seen.
+The comparator chosen by the rule is the Gaussian process, the only predictor fitted on the training rows that returns a distribution for every blast.
+The anchor's predictive is lower by 0.108 in CRPS, 0.247 against 0.354, with a site-resampled 90 percent interval of the difference from $-0.232$ to $+0.001$; with each Reocin site held out with its twin the difference is $-0.117$, from $-0.244$ to $-0.004$.
+The margin of 0.03 holds by more than three times, but the plain interval crosses zero by 0.0007, so clause (1) fails and the predictive is refuted by its criterion; clauses (2) and (3) hold.
+The crossing sits at the noise of the resampling: over the seeds 0 to 9 of the site resampling the upper end of the plain interval lies between $-0.0057$ and $+0.0033$ and is below zero for seven of the ten, while the upper end of the twin-excluded interval is below zero for all ten.
+The criterion names seed 0, and the result is the one at seed 0.
+Its intervals cover 0.887 of the held-out blasts at a mean log width of 1.61, where the Gaussian process covers 0.825 at 1.56 and quantile boosting 0.711 at 1.31.
+Against quantile boosting the interval score is lower by 1.44, with an interval from $-3.51$ to $+0.08$.
+
+\begin{table}[t]
+\centering
+\caption{The predictive and the Gaussian process at each held-out site at zero revealed blasts: blasts, CRPS of $\ln x_{50}$, blasts inside the 90 percent interval and its mean log width.}\label{tab:pred-site}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Censored predictive} & \multicolumn{3}{c}{Gaussian process} \\
+Site & $n$ & CRPS & Inside & Width & CRPS & Inside & Width \\
+\midrule
+Akdaglar & 22 & 0.136 & 22 & 1.82 & 0.299 & 21 & 1.77 \\
+Dongri-Buzurg & 9 & 0.530 & 5 & 1.38 & 0.451 & 6 & 1.50 \\
+Enusa & 12 & 0.180 & 12 & 1.66 & 0.223 & 11 & 1.45 \\
+Miami & 6 & 0.105 & 6 & 0.94 & 1.009 & 1 & 1.36 \\
+Mrica & 11 & 0.556 & 4 & 1.43 & 0.406 & 9 & 1.85 \\
+Murgul & 7 & 0.190 & 7 & 1.75 & 0.121 & 7 & 1.59 \\
+Ozmert & 7 & 0.205 & 7 & 1.75 & 0.259 & 6 & 1.00 \\
+Reocin & 10 & 0.196 & 10 & 1.61 & 0.371 & 6 & 1.29 \\
+Reocin-UG & 6 & 0.188 & 6 & 1.73 & 0.558 & 6 & 2.20 \\
+Soma & 7 & 0.199 & 7 & 1.64 & 0.118 & 7 & 1.24 \\
+\midrule
+All & 97 & 0.247 & 86 & 1.61 & 0.354 & 80 & 1.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pred-site} splits the comparison by held-out site.
+The predictive has the lower CRPS at six of the ten sites and the Gaussian process at four: Dongri-Buzurg, Mrica, Murgul and Soma.
+The gap is largest at Miami, where no diameter is published, the cap binds on all six blasts and the predictive covers six of six at a CRPS of 0.105, while the Gaussian process covers one at 1.009.
+Without Miami the difference is smaller: on the 91 blasts with resolvable geometry it is $-0.055$, with a site-resampled interval from $-0.124$ to $+0.029$.
+A large part of the gain is therefore the cap and the imputed level at the one site without a diameter, and the rest is a smaller, uncertain gain spread over the sites with geometry.
+
+\begin{table}[t]
+\centering
+\caption{The predictive after $k$ revealed blasts of the new mine, over all blasts. Exploration draws (50 per site): $\nu=S-1$ against the Welch--Satterthwaite degrees of freedom. Engine draws (the 100 draws of the partially pooled rock factor, median): CRPS, and at $k=0$ and $k=3$ coverage and width; the partially pooled rock factor on the blasts with geometry.}\label{tab:pred-df}
+\begin{tabular}{rrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Exploration, $S-1$ / W--S} & \multicolumn{2}{c}{Engine, W--S} & \\
+$k$ & CRPS & Coverage & Width & CRPS & Coverage, width & Pooled rock factor \\
+\midrule
+0 & 0.247 / 0.247 & 0.887 / 0.887 & 1.69 / 1.61 & 0.247 & 0.887, 1.61 & 0.311 \\
+1 & 0.165 / 0.165 & 0.939 / 0.925 & 1.17 / 1.06 & 0.156 & & 0.224 \\
+2 & 0.143 / 0.141 & 0.953 / 0.936 & 1.09 / 0.98 & 0.142 & & 0.203 \\
+3 & 0.135 / 0.134 & 0.959 / 0.936 & 1.05 / 0.94 & 0.135 & 0.925, 0.95 & 0.193 \\
+5 & 0.126 / 0.125 & 0.958 / 0.938 & 1.04 / 0.93 & 0.127 & & 0.189 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pred-df} follows the mine as its first blasts are measured.
+The CRPS falls from 0.247 to 0.135 at three revealed blasts, and at every $k$ it is below the partially pooled rock factor's, whose intervals are also wider at every $k$ (2.15 at $k=0$, 1.15 at $k=3$).
+On the blasts with resolvable geometry at three revealed blasts it is 0.135 against 0.193 for the pooled rock factor under the same draws, the gain of 0.058 that clause (3) asks for.
+With $S-1$ degrees of freedom the intervals over-cover once blasts are revealed, near 0.96 at a 0.90 level; the Welch--Satterthwaite form brings the coverage to between 0.92 and 0.94 and the width at three blasts from 1.05 to about 0.94 with the same CRPS.
+The engine's values differ from the exploration's in the third decimal because it scores the draws of the pooled rock factor, the median over 100, where the exploration drew 50 per site with its own generator.
+
+\subsection{What could not be checked}
+The coverage is not even across sites.
+At $k=0$ every held-out blast is covered at eight sites, but only four of eleven at Mrica and five of nine at Dongri-Buzurg, the two sites whose levels the rock factor line misses most; with nine training sites, a predictive whose site variance is shared by all sites cannot know which new site will be the far one.
+A sealed confirmation was fixed before it was run: the predictive and the Gaussian process, fitted on all 97 corpus blasts, predict the five blasts of the Granite-NE field set, a mine outside the corpus whose Young modulus is below the corpus range.
+It passes if the predictive's CRPS is below the Gaussian process's on the five.
+It does not: with the engine's predictive the anchor scores 0.128 and covers five of five at a width of 1.68, the Gaussian process 0.094 and five of five at 1.32 (with $\nu=S-1$ the anchor scored 0.131 at 1.76).
+Granite-NE publishes a hole diameter, so the imputed level plays no part there and the anchor is the transferred-factor anchor; one site with a modulus outside the corpus range does not decide the criterion, and the result is reported as it came.
+A linear pool of the predictive and the Gaussian process, with its weight chosen by an inner leave-one-site-out, was also tried; the inner selection gave the anchor 0.8 to 1.0 of the weight at every fold and the pool scored 0.249 against 0.247, with a difference of $+0.003$ (interval $-0.001$ to $+0.009$), so the Gaussian process adds nothing the anchor does not already carry on this corpus.
+
+\subsection{Limits}
+The predictive inherits every limit of the anchor it is built on: it is no better at a site than the rock factor line is, and it says so only through a site variance shared by all sites.
+Its intervals cover near 0.93 once blasts are revealed, above the 0.90 they are built for, and it is censored at a cap that the corpus supports but that a different rock mass, with a mean fragment larger than its in-situ blocks after a poor blast, would violate.
+The degrees of freedom were chosen on this corpus after the criterion was written.
+The two variance components are estimated from nine training sites in every fold, so $\tau^2$ is itself uncertain by a factor of about two, and the Student-$t$ carries that uncertainty only through its degrees of freedom; a hierarchical prior on $\tau^2$ would carry it more fully and was not tried.
+The predictive is a law of $\ln x_{50}$ for one blast at a time; it says nothing about the joint behaviour of the blasts of one site, which share a level and are therefore correlated, so the interval of a mean over several blasts of a new site is not the mean of their intervals.

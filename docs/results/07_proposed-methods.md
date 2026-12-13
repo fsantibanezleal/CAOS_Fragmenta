@@ -2,9 +2,9 @@
 
 # The proposed methods and the interval arms
 
-Benchmark baked with engine `blastfrag` 0.06.000 and application 0.12.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.08.000 and application 0.13.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
-Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md).
+Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval (for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are in the calibration table, and the predictive is judged below by the score of its distribution.
 
 ## The partially pooled rock factor against its criterion
 
@@ -37,6 +37,52 @@ The criterion has the SHA-256 digest `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e
 | pooled rock factor with a site-centred residual | 0.200 | 0.923 | 2.15 | 0.316 | 0.200 | 0.923 | 0.944 |
 | Gaussian process | -0.026 | 0.825 | 1.56 | 0.354 | -0.075 | 0.868 | 0.895 |
 | quantile boosting | 0.049 | 0.711 | 1.31 | n/a | 0.028 | 0.758 | 0.842 |
+| scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.845 | 1.65 | n/a | 0.159 | 0.835 | 0.895 |
+| shrunk Kuznetsov anchor, site rock factor | 0.481 | 0.912 | 1.70 | 0.259 | 0.481 | 0.912 | 0.947 |
+| shrunk Kuznetsov anchor, transferred rock factor | 0.361 | 0.879 | 1.65 | 0.256 | 0.361 | 0.879 | 0.941 |
+| shrunk Kuznetsov anchor, imputed hole diameter | 0.420 | 0.887 | 1.61 | 0.247 | 0.361 | 0.879 | 0.947 |
+
+## The censored predictive of the shrunk anchors against its criterion
+
+> The censored predictive of the shrunk anchor with an imputed hole diameter is refuted by its criterion, declared after the exploration that found it. Over all 97 blasts its mean continuous ranked probability score of ln x50 is 0.247 against 0.354 for gaussian-process, the arm with the lowest such score among those that answer every blast with a distribution and are not methods of this package: a difference of -0.108 (90 percent site-resampled interval -0.232 to 0.001; needed 0.03 lower and an interval below zero). In the twin-excluded run the difference is -0.117 (interval -0.244 to -0.004). Its 90 percent intervals cover 0.887 of the blasts at zero revealed blasts and 0.925 at three (needed 0.85 at both). On the blasts with resolvable geometry at three revealed blasts its score is 0.135 against 0.193 for the pooled rock factor under the same draws (needed 0.03 lower).
+
+| run | comparator | anchor, mean CRPS | comparator, mean CRPS | difference | site-resampled 90 percent interval |
+|---|---|---|---|---|---|
+| each site held out | Gaussian process | 0.2466 | 0.3544 | -0.1079 | -0.2323 to 0.0007 |
+| twin of each site removed | Gaussian process | 0.2515 | 0.3684 | -0.1168 | -0.2438 to -0.0042 |
+
+| clause | measured | threshold | passes |
+|---|---|---|---|
+| score gain over the comparator, and an interval below zero in both runs | -0.1079; upper ends 0.0007 and -0.0042 | at least 0.03 lower, both below zero | no |
+| coverage of the 90 percent interval at zero and at three revealed blasts | 0.887 and 0.925 | at least 0.85 at both | yes |
+| score against the pooled rock factor at three revealed blasts, blasts with a hole diameter | 0.1355 against 0.1932 | at least 0.03 lower | yes |
+
+| revealed blasts | coverage, every blast | mean log width | CRPS, every blast | CRPS, blasts with a hole diameter |
+|---|---|---|---|---|
+| 0 | 0.887 | 1.61 | 0.2466 | 0.2559 |
+| 1 | 0.943 | 1.07 | 0.1559 | 0.1586 |
+| 2 | 0.935 | 0.98 | 0.1421 | 0.1426 |
+| 3 | 0.925 | 0.95 | 0.1354 | 0.1355 |
+| 5 | 0.936 | 0.92 | 0.1271 | 0.1272 |
+
+Beside the criterion, never deciding it: the interval score (alpha 0.10, log scale) is 2.096 against 3.540 for quantile boosting, a difference of -1.443 (90 percent site-resampled interval -3.513 to 0.083).
+
+Coverage of the intervals of the imputed anchor at each site held out whole, with no blast of the site revealed:
+
+| site | blasts | inside the interval | share |
+|---|---|---|---|
+| Mrica | 11 | 4 | 0.36 |
+| Dongri-Buzurg | 9 | 5 | 0.56 |
+| Akdaglar | 22 | 22 | 1.00 |
+| Enusa | 12 | 12 | 1.00 |
+| Miami | 6 | 6 | 1.00 |
+| Murgul | 7 | 7 | 1.00 |
+| Ozmert | 7 | 7 | 1.00 |
+| Reocin | 10 | 10 | 1.00 |
+| Reocin-UG | 6 | 6 | 1.00 |
+| Soma | 7 | 7 | 1.00 |
+
+The criterion, declared as data after the exploration that found the predictive, has the SHA-256 digest `3f2540239186d96bf1e3bec9d1570790023cf109cb23b2b1032ba34e1563d39c`.
 
 ## The k-shot curve
 
@@ -94,6 +140,8 @@ The two parts of one mine are Reocin with Reocin-UG. Held out by site, each is s
 |---|---|---|---|---|
 | Kuznetsov mean size, transferred rock factor | 0.298 | 0.284 | 0.298 | 0.284 |
 | Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.100 | 0.177 | 0.100 |
+| scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.043 | 0.159 | -0.055 |
 | shrunk Kuznetsov anchor, site rock factor | 0.481 | 0.452 | 0.481 | 0.452 |
+| shrunk Kuznetsov anchor, imputed hole diameter | 0.420 | 0.370 | 0.361 | 0.306 |
 | shrunk Kuznetsov anchor, transferred rock factor | 0.361 | 0.306 | 0.361 | 0.306 |
 | pooled rock factor with a site-centred residual | 0.200 | 0.129 | 0.200 | 0.129 |
