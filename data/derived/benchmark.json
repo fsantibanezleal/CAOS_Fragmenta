@@ -1670,7 +1670,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "357e27d795e6f1a14b35e36f15d56834be8ecd74ebc1895071d39bda150dff44",
+ "digest": "f2e9c172a99df5666e6dbfabae4df0c0fa016bc30cdc3612b345f7bdcbc9a205",
  "duplicate_groups": [
   [
    "En1",
@@ -1719,102 +1719,162 @@
     "group-discriminant": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "kuznetsov": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "kuznetsov-capped": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "kuznetsov-transfer": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     },
     "null": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "oracle": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "pooled-rock-factor": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "a method of this package"
+     "reason": {
+      "en": "a method of this package",
+      "es": "es un m\u00e9todo de este paquete"
+     }
     },
     "published-neural-net": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "published-regression": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "quantile-boosting": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     },
     "random-forest": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     },
     "refitted-regression": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "not fitted on the training rows only, or a control"
+     "reason": {
+      "en": "not fitted on the training rows only, or a control",
+      "es": "no se ajusta solo con las filas de entrenamiento, o es un control"
+     }
     },
     "scale-free-anchor": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "a method of this package"
+     "reason": {
+      "en": "a method of this package",
+      "es": "es un m\u00e9todo de este paquete"
+     }
     },
     "shrunk-anchor": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "a method of this package"
+     "reason": {
+      "en": "a method of this package",
+      "es": "es un m\u00e9todo de este paquete"
+     }
     },
     "shrunk-anchor-transfer": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "a method of this package"
+     "reason": {
+      "en": "a method of this package",
+      "es": "es un m\u00e9todo de este paquete"
+     }
     },
     "site-centred-residual": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "a method of this package"
+     "reason": {
+      "en": "a method of this package",
+      "es": "es un m\u00e9todo de este paquete"
+     }
     },
     "stacking": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     },
     "svr-poly": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     },
     "svr-rbf": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     },
     "xgboost": {
      "eligible": false,
      "mean_crps": null,
-     "reason": "does not answer every blast with a distribution"
+     "reason": {
+      "en": "does not answer every blast with a distribution",
+      "es": "no responde cada voladura con una distribuci\u00f3n"
+     }
     }
    },
    "comparator": "gaussian-process",

@@ -41,7 +41,7 @@
 <text class="mu" x="322.0" y="104.0">predictions, refusals with reasons,</text>
 <text class="mu" x="322.0" y="118.0">curves</text>
 <rect class="bx" x="312.0" y="140.0" width="270.0" height="66.0" rx="6"/>
-<text class="hd" x="322.0" y="161.0">Benchmark, 980 kB</text>
+<text class="hd" x="322.0" y="161.0">Benchmark, 982 kB</text>
 <text class="mu" x="322.0" y="180.0">spreads, two supports, intervals, per</text>
 <text class="mu" x="322.0" y="194.0">site</text>
 <rect class="bx bx-warn" x="312.0" y="216.0" width="270.0" height="52.0" rx="6"/>
@@ -93,7 +93,7 @@
 <text class="mu" x="322.0" y="104.0">predicciones, negativas con razón,</text>
 <text class="mu" x="322.0" y="118.0">curvas</text>
 <rect class="bx" x="312.0" y="140.0" width="270.0" height="66.0" rx="6"/>
-<text class="hd" x="322.0" y="161.0">Benchmark, 980 kB</text>
+<text class="hd" x="322.0" y="161.0">Benchmark, 982 kB</text>
 <text class="mu" x="322.0" y="180.0">dispersiones, dos soportes, intervalos,</text>
 <text class="mu" x="322.0" y="194.0">por sitio</text>
 <rect class="bx bx-warn" x="312.0" y="216.0" width="270.0" height="66.0" rx="6"/>
