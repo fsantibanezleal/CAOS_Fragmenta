@@ -106,7 +106,7 @@
   }
  },
  "controls": {},
- "digest": "cccc25107d84345c4796cc5051c69a5139a9e28025a214e7d694fbac55733564",
+ "digest": "8aaf37b44d1eab11ba5814d072fdca9110c4cb6f03bb4307880c4d71b66e91ea",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1646,6 +1646,7 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "scale-free-anchor",
    "shrunk-anchor",
    "shrunk-anchor-transfer",
    "site-centred-residual",
@@ -1653,7 +1654,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "c87e2008e63a99ca83d395fbe11dba9715a8dab0340520306c174de235eb2a2a",
+  "digest": "6faa22b1314e132bd90943f0a06e418f71c4e7e66829042b9e601a193a474157",
   "path": "models/Fixture.json",
   "scope": "Fixture"
  },
@@ -2120,6 +2121,47 @@
     "x50_m": null
    }
   },
+  "scale-free-anchor": {
+   "Mg1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.126661,
+     0.753461
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.308924
+   },
+   "Mg2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.124975,
+     0.743429
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.304811
+   },
+   "Mg3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.130699,
+     0.777481
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.318773
+   }
+  },
   "shrunk-anchor": {
    "Mg1": {
     "abstained": false,
@@ -2355,11 +2397,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.12.000",
+  "app_version": "0.13.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.06.000"
+   "version": "0.07.000"
   },
   "held_out_site": "Murgul",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Murgul",
@@ -2935,6 +2977,49 @@
     }
    ]
   },
+  "scale-free-anchor": {
+   "bias_m": 0.007117157961957312,
+   "mae_m": 0.04502798129554554,
+   "mape_pct": 15.658052928069319,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.6452579471403879,
+   "r2_identity": 0.3052165355769674,
+   "r2_identity_interval": [
+    -1.2525946234713494,
+    0.3962466823696331
+   ],
+   "r2_identity_point": 0.3052165355769674,
+   "rmse_m": 0.049898668002484124,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mg1",
+     "error_m": 0.0789244016043418,
+     "error_pct": 34.314957219279044,
+     "measured_m": 0.23,
+     "predicted_m": 0.3089244016043418,
+     "site": "Murgul"
+    },
+    {
+     "blast_id": "Mg2",
+     "error_m": 0.05481105318018742,
+     "error_pct": 21.924421272074966,
+     "measured_m": 0.25,
+     "predicted_m": 0.3048110531801874,
+     "site": "Murgul"
+    },
+    {
+     "blast_id": "Mg5",
+     "error_m": -0.051047255357071664,
+     "error_pct": -13.433488251860963,
+     "measured_m": 0.38,
+     "predicted_m": 0.32895274464292834,
+     "site": "Murgul"
+    }
+   ]
+  },
   "shrunk-anchor": {
    "bias_m": 0.028950193850069857,
    "mae_m": 0.055799369107741206,
@@ -3367,6 +3452,16 @@
    "powder-up": 1.358738389817775,
    "spacing-wide": 0.46348426737137816,
    "stemming-long": 1.3506184292342107
+  },
+  "scale-free-anchor": {
+   "base": 0.3185457293905287,
+   "blocky": 0.3185457293905287,
+   "burden-tight": 0.2984965784450039,
+   "burden-wide": 0.3368611470945004,
+   "powder-down": 0.3685310463824614,
+   "powder-up": 0.2788948460053629,
+   "spacing-wide": 0.326384320083485,
+   "stemming-long": 0.3185457293905287
   },
   "shrunk-anchor": {
    "base": 0.34037876527864125,

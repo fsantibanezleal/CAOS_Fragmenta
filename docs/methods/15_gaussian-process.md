@@ -30,6 +30,7 @@ The split that the source used is not stated on the pages held for this work; th
 | pooled rock factor with a site-centred residual | 0.200 | 0.923 | 2.15 | 0.316 | 0.200 | 0.923 | 0.944 |
 | Gaussian process | -0.026 | 0.825 | 1.56 | 0.354 | -0.075 | 0.868 | 0.895 |
 | quantile boosting | 0.049 | 0.711 | 1.31 | n/a | 0.028 | 0.758 | 0.842 |
+| scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.845 | 1.65 | n/a | 0.159 | 0.835 | 0.895 |
 <!-- /facts -->
 
 ### Every protocol

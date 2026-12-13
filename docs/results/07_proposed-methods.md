@@ -2,7 +2,7 @@
 
 # The proposed methods and the interval arms
 
-Benchmark baked with engine `blastfrag` 0.06.000 and application 0.12.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.07.000 and application 0.13.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md).
 
@@ -37,6 +37,7 @@ The criterion has the SHA-256 digest `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e
 | pooled rock factor with a site-centred residual | 0.200 | 0.923 | 2.15 | 0.316 | 0.200 | 0.923 | 0.944 |
 | Gaussian process | -0.026 | 0.825 | 1.56 | 0.354 | -0.075 | 0.868 | 0.895 |
 | quantile boosting | 0.049 | 0.711 | 1.31 | n/a | 0.028 | 0.758 | 0.842 |
+| scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.845 | 1.65 | n/a | 0.159 | 0.835 | 0.895 |
 
 ## The k-shot curve
 
@@ -94,6 +95,7 @@ The two parts of one mine are Reocin with Reocin-UG. Held out by site, each is s
 |---|---|---|---|---|
 | Kuznetsov mean size, transferred rock factor | 0.298 | 0.284 | 0.298 | 0.284 |
 | Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.100 | 0.177 | 0.100 |
+| scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.043 | 0.159 | -0.055 |
 | shrunk Kuznetsov anchor, site rock factor | 0.481 | 0.452 | 0.481 | 0.452 |
 | shrunk Kuznetsov anchor, transferred rock factor | 0.361 | 0.306 | 0.361 | 0.306 |
 | pooled rock factor with a site-centred residual | 0.200 | 0.129 | 0.200 | 0.129 |
