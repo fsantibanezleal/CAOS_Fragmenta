@@ -1,8 +1,8 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 74702,
+  "bytes": 77449,
   "format": "json",
   "path": "real-miami/case.json"
  },
@@ -15,10 +15,10 @@
    "passed": true
   }
  },
- "digest": "91d7d60df3953d5f874d5c5713135c3bdf17359c184fe103c6e20407ba02d8d5",
+ "digest": "eb013d3349cb785e88d54eafd0e41345dde699542bc5dc6a9afb08d8583cdc34",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.07.000"
  },
  "expected_band": {
   "en": "the Kuznetsov predictor abstains on all six; the ratio arms answer",
@@ -30,7 +30,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 74702,
+  "trace_bytes": 77449,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

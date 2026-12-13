@@ -358,7 +358,7 @@
   }
  },
  "controls": {},
- "digest": "3c815544e545c1a39e90f5274eacd986b0393e91ba6c357f50707884e90aa839",
+ "digest": "0aaf1aabc25543c10cdfb079880022610215e2e95bf97de411fab8c78806aa1a",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1847,6 +1847,7 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "scale-free-anchor",
    "shrunk-anchor",
    "shrunk-anchor-transfer",
    "site-centred-residual",
@@ -1854,7 +1855,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "448498be33de84387972f581976bb26dce81761d1265b2a22244b1ddf57755a8",
+  "digest": "2ffb969331ec9123dcae74848b8841b29f77be270da918960205bf9ac9b83cf5",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -3590,6 +3591,164 @@
     "x50_m": 0.129464
    }
   },
+  "scale-free-anchor": {
+   "SI01": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.043356,
+     0.23065
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.1
+   },
+   "SI02": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.069142,
+     0.367829
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.159475
+   },
+   "SI03": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.078739,
+     0.418887
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.181612
+   },
+   "SI04": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.085763,
+     0.456251
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.197811
+   },
+   "SI05": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.091409,
+     0.486287
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.210834
+   },
+   "SI06": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.09618,
+     0.511669
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.221838
+   },
+   "SI07": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.100339,
+     0.533799
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.231432
+   },
+   "SI08": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.104044,
+     0.553509
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.239978
+   },
+   "SI09": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.107396,
+     0.571341
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.247709
+   },
+   "SI10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.110465,
+     0.587666
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.254787
+   },
+   "SI11": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.113301,
+     0.602752
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.261328
+   },
+   "SI12": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.115941,
+     0.616799
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.267418
+   }
+  },
   "shrunk-anchor": {
    "SI01": {
     "abstained": true,
@@ -4548,11 +4707,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.12.000",
+  "app_version": "0.13.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.06.000"
+   "version": "0.07.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
@@ -4675,6 +4834,15 @@
    "scoreable": false
   },
   "refitted-regression": {
+   "abstain_reasons": [],
+   "n_abstained": 0,
+   "reason": {
+    "en": "this case carries no measured fragment sizes, so it shows a response rather than a score",
+    "es": "este caso no trae tama\u00f1os de fragmento medidos, as\u00ed que muestra una respuesta y no un puntaje"
+   },
+   "scoreable": false
+  },
+  "scale-free-anchor": {
    "abstain_reasons": [],
    "n_abstained": 0,
    "reason": {
@@ -4895,6 +5063,16 @@
    "powder-up": 0.08923796269078682,
    "spacing-wide": 0.10157272483565112,
    "stemming-long": 0.0895792211132751
+  },
+  "scale-free-anchor": {
+   "base": 0.21451847232428115,
+   "blocky": 0.22515863193073668,
+   "burden-tight": 0.20154125557658598,
+   "burden-wide": 0.22637349531327536,
+   "powder-down": 0.2468724754722971,
+   "powder-up": 0.18885363946801823,
+   "spacing-wide": 0.21959215802276033,
+   "stemming-long": 0.21451847232428115
   },
   "shrunk-anchor": {
    "base": null,

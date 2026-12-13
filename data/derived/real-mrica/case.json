@@ -330,7 +330,7 @@
   }
  },
  "controls": {},
- "digest": "f8b04a060727f94275994fb9a5ad0be5fa8ded2b10a37dc4468314fbf388d7ba",
+ "digest": "e40fd6c3ce50e4524007f8f251773efc9cf4cb235f4feab650f5252d9a00276f",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1844,6 +1844,7 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "scale-free-anchor",
    "shrunk-anchor",
    "shrunk-anchor-transfer",
    "site-centred-residual",
@@ -1851,7 +1852,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "8a635aec18584e7ed5588f923f5292ecdf30bed47e6b13bb86ec3f3e671cef95",
+  "digest": "3b3a5dc05612a798b3f4da5fb2658d9d2f4df0ef5b60155fc1be97a3fccd3976",
   "path": "models/Mrica.json",
   "scope": "Mrica"
  },
@@ -3445,6 +3446,151 @@
     "x50_m": 0.081805
    }
   },
+  "scale-free-anchor": {
+   "Mr1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.241627,
+     0.861707
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.456303
+   },
+   "Mr10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.209417,
+     0.746837
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.395475
+   },
+   "Mr11": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.209417,
+     0.746837
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.395475
+   },
+   "Mr2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.241627,
+     0.861707
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.456303
+   },
+   "Mr3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.241627,
+     0.861707
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.456303
+   },
+   "Mr4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.241627,
+     0.861707
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.456303
+   },
+   "Mr5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.241627,
+     0.861707
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.456303
+   },
+   "Mr6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.241627,
+     0.861707
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.456303
+   },
+   "Mr7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.214422,
+     0.764683
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.404925
+   },
+   "Mr8": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.214422,
+     0.764683
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.404925
+   },
+   "Mr9": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.214422,
+     0.764683
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.404925
+   }
+  },
   "shrunk-anchor": {
    "Mr1": {
     "abstained": false,
@@ -4264,11 +4410,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.12.000",
+  "app_version": "0.13.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.06.000"
+   "version": "0.07.000"
   },
   "held_out_site": "Mrica",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Mrica",
@@ -4849,6 +4995,49 @@
     }
    ]
   },
+  "scale-free-anchor": {
+   "bias_m": 0.26486747625299895,
+   "mae_m": 0.26486747625299895,
+   "mape_pct": 165.77774178442857,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 11,
+   "pearson_r2": 0.4192230293441725,
+   "r2_identity": -139.53976518587777,
+   "r2_identity_interval": [
+    -500.260380914681,
+    -79.7501025188612
+   ],
+   "r2_identity_point": -139.53976518587777,
+   "rmse_m": 0.2687831992880457,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mr3",
+     "error_m": 0.32630256501064403,
+     "error_pct": 251.00197308511076,
+     "measured_m": 0.13,
+     "predicted_m": 0.45630256501064403,
+     "site": "Mrica"
+    },
+    {
+     "blast_id": "Mr5",
+     "error_m": 0.32630256501064403,
+     "error_pct": 251.00197308511076,
+     "measured_m": 0.13,
+     "predicted_m": 0.45630256501064403,
+     "site": "Mrica"
+    },
+    {
+     "blast_id": "Mr6",
+     "error_m": 0.306302565010644,
+     "error_pct": 204.201710007096,
+     "measured_m": 0.15,
+     "predicted_m": 0.45630256501064403,
+     "site": "Mrica"
+    }
+   ]
+  },
   "shrunk-anchor": {
    "bias_m": 0.11119387090462145,
    "mae_m": 0.11119387090462145,
@@ -5281,6 +5470,16 @@
    "powder-up": 0.10473369216628602,
    "spacing-wide": 0.11673416196932772,
    "stemming-long": 0.10932272017438582
+  },
+  "scale-free-anchor": {
+   "base": 0.4312311126166353,
+   "blocky": 0.4312311126166353,
+   "burden-tight": 0.40408958513234106,
+   "burden-wide": 0.4560255996425125,
+   "powder-down": 0.49889870904672334,
+   "powder-up": 0.3775537502136536,
+   "spacing-wide": 0.44184260061974656,
+   "stemming-long": 0.4312311126166353
   },
   "shrunk-anchor": {
    "base": 0.27755750726825784,

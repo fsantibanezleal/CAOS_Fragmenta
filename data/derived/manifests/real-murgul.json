@@ -1,18 +1,18 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 88756,
+  "bytes": 91829,
   "format": "json",
   "path": "real-murgul/case.json"
  },
  "case_id": "real-murgul",
  "category": "real-campaign",
  "controls": {},
- "digest": "ed163015842a51a4bb792be0672a1fcf6ea8c27f860301a9c9d6963b63866bca",
+ "digest": "607535e62d6af2f2b6e3dfd943c1b2a8e75e22bbeba093e38bd99d3b61bcbf02",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.07.000"
  },
  "expected_band": {
   "en": "medium, 0.23 to 0.38 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 88756,
+  "trace_bytes": 91829,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

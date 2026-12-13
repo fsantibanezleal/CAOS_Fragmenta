@@ -1,18 +1,18 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 87300,
+  "bytes": 90383,
   "format": "json",
   "path": "real-ozmert/case.json"
  },
  "case_id": "real-ozmert",
  "category": "real-campaign",
  "controls": {},
- "digest": "ba871a96b8501c1ae1c675a44427dcaf3287c8f4ef0143b8b862ad9b9380bfc7",
+ "digest": "a88e615c403ea1dd7a5bbbc61b019ff8554cbc02208a742643a626572956d62b",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.07.000"
  },
  "expected_band": {
   "en": "fine, 0.12 to 0.30 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 87300,
+  "trace_bytes": 90383,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

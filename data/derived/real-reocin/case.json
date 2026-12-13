@@ -302,7 +302,7 @@
   }
  },
  "controls": {},
- "digest": "abafb0b1dd72d5d1e4d782d19e7caf455794edf8373a1809e7c1e7e6668f06ba",
+ "digest": "0dc18f61a1ea9928023e2c32759ffce909475359b5fadf166bda2220e1fced50",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1816,6 +1816,7 @@
    "quantile-boosting",
    "random-forest",
    "refitted-regression",
+   "scale-free-anchor",
    "shrunk-anchor",
    "shrunk-anchor-transfer",
    "site-centred-residual",
@@ -1823,7 +1824,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "9a546e5321c4134c0dfb42e50d6cb7fa4df0ea77955e5fda42848b3a3743a03c",
+  "digest": "221d041011db7b6f0b5a0be3a87c8123c06d64b01d60496d9f4cab249eb0865e",
   "path": "models/Reocin.json",
   "scope": "Reocin"
  },
@@ -3275,6 +3276,138 @@
     "x50_m": 0.316854
    }
   },
+  "scale-free-anchor": {
+   "Rc1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.138638,
+     0.732119
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.31859
+   },
+   "Rc10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.181516,
+     0.958545
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.417122
+   },
+   "Rc2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.138638,
+     0.732119
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.31859
+   },
+   "Rc3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.139455,
+     0.736432
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.320467
+   },
+   "Rc4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.176407,
+     0.931565
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.405382
+   },
+   "Rc5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.174161,
+     0.919706
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.400221
+   },
+   "Rc6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.174161,
+     0.919706
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.400221
+   },
+   "Rc7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.179648,
+     0.948681
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.41283
+   },
+   "Rc8": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.181516,
+     0.958545
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.417122
+   },
+   "Rc9": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": [
+     0.181516,
+     0.958545
+    ],
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.417122
+   }
+  },
   "shrunk-anchor": {
    "Rc1": {
     "abstained": false,
@@ -4021,11 +4154,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.12.000",
+  "app_version": "0.13.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.06.000"
+   "version": "0.07.000"
   },
   "held_out_site": "Reocin",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Reocin",
@@ -4606,6 +4739,49 @@
     }
    ]
   },
+  "scale-free-anchor": {
+   "bias_m": -0.23323302965527767,
+   "mae_m": 0.23323302965527767,
+   "mape_pct": 34.56558339597934,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 10,
+   "pearson_r2": 0.21653504245065724,
+   "r2_identity": -1.8047205542437679,
+   "r2_identity_interval": [
+    -4.841821052709956,
+    -1.117872103367316
+   ],
+   "r2_identity_point": -1.8047205542437679,
+   "rmse_m": 0.2778437124266185,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Rc5",
+     "error_m": -0.5597788140758795,
+     "error_pct": -58.31029313290412,
+     "measured_m": 0.96,
+     "predicted_m": 0.40022118592412054,
+     "site": "Reocin"
+    },
+    {
+     "blast_id": "Rc6",
+     "error_m": -0.35977881407587947,
+     "error_pct": -47.339317641563085,
+     "measured_m": 0.76,
+     "predicted_m": 0.40022118592412054,
+     "site": "Reocin"
+    },
+    {
+     "blast_id": "Rc4",
+     "error_m": -0.34461810914042906,
+     "error_pct": -45.949081218723876,
+     "measured_m": 0.75,
+     "predicted_m": 0.40538189085957094,
+     "site": "Reocin"
+    }
+   ]
+  },
   "shrunk-anchor": {
    "bias_m": 0.0010954555756455431,
    "mae_m": 0.13086134732238117,
@@ -5038,6 +5214,16 @@
    "powder-up": 0.2675861478916827,
    "spacing-wide": 0.4971094013527516,
    "stemming-long": 0.27374552295000487
+  },
+  "scale-free-anchor": {
+   "base": 0.38276697034472235,
+   "blocky": 0.39860576958633753,
+   "burden-tight": 0.3586757581345147,
+   "burden-wide": 0.40477491551027367,
+   "powder-down": 0.44282970728151677,
+   "powder-up": 0.3351221674027084,
+   "spacing-wide": 0.3921858805183283,
+   "stemming-long": 0.3828480827921266
   },
   "shrunk-anchor": {
    "base": 0.6170954555756455,

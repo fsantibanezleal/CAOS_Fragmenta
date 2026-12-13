@@ -1,8 +1,8 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 91418,
+  "bytes": 94703,
   "format": "json",
   "path": "ctrl-oracle/case.json"
  },
@@ -15,10 +15,10 @@
    "passed": true
   }
  },
- "digest": "56b257f80b4724c4a1752275125a3fa3aa1d638b1df96bdebf4e2ecc6a7dba27",
+ "digest": "35c5937c58f016628d9df376f6a738d712672c576ff2c8bd5e2a4922b4978d31",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.07.000"
  },
  "expected_band": {
   "en": "the generating arm recovers its own truth to within 1e-9",
@@ -30,7 +30,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 91418,
+  "trace_bytes": 94703,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"
