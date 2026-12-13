@@ -241,7 +241,7 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
     distributions: ['Distributions.tsx'],
     router: ['Router.tsx'],
     learned: ['Network.tsx', 'Ensembles.tsx', 'GaussianProcess.tsx', 'QuantileBoosting.tsx'],
-    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx'],
+    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx'],
   };
   assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {
@@ -293,12 +293,12 @@ test('a topic with several methods is one method section with one headed part ea
       es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
     },
     pooling: {
-      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts'],
-      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeros tiros'],
+      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor'],
+      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeros tiros', 'ancla de kuznetsov sin escala'],
     },
   };
   for (const lang of ['en', 'es'] as const) {
-    for (const [id, parts] of [['learned', 4], ['pooling', 3]] as const) {
+    for (const [id, parts] of [['learned', 4], ['pooling', 4]] as const) {
       const { html } = topicHtml(id, lang);
       assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
       assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);

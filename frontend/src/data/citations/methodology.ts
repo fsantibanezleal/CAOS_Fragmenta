@@ -75,4 +75,5 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-pooled': ['hudaverdi2010', 'kuznetsov1973', 'gelman2006', 'gneiting2007'],
   'm-residual': ['friedman2001', 'hudaverdi2010', 'gelman2006'],
   'm-shrunk': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
+  'm-scalefree': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
 };

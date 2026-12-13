@@ -56,6 +56,12 @@ export interface PredictOptions {
   anchorSiteMean?: number[] | null;
   /** For the published form of the shrunk anchor: the site whose published rock factor anchors the prediction. */
   site?: string | null;
+  /**
+   * For the scale-free anchor (engine 0.7.0): the four site means of the scale-free term (ln of the Kuznetsov size in
+   * metres at a rock factor of one and a hole diameter of one metre), ln E_GPa, ln XB_m and ln H_over_B over ALL the
+   * blasts of the site, geometry or not. The arm needs no hole diameter and no site name.
+   */
+  scaleFreeSiteMean?: number[] | null;
 }
 
 const f32 = Math.fround;
@@ -309,6 +315,11 @@ const ANCHOR_SITE_MEAN_REASON = {
   es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna',
 };
 
+const SCALE_FREE_SITE_MEAN_REASON = {
+  en: 'the scale-free anchor needs site_mean, the four site means of the scale-free term, ln E, ln XB and ln H/B of its blasts, and none was given',
+  es: 'el ancla de Kuznetsov sin escala necesita site_mean, las cuatro medias del sitio del término sin escala, ln E, ln XB y ln H/B de sus tiros, y no se dio ninguna',
+};
+
 const noRockFactor = (site: string | null | undefined, lang: Lang) =>
   lang === 'es' ? `no hay factor de roca disponible para ${site ?? 'el sitio'}` : `no rock factor is available for ${site ?? 'the site'}`;
 
@@ -375,6 +386,24 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
       for (let i = 0; i < model.gamma.length; i += 1) within += model.gamma[i] * (Math.log(byName[model.inputs[i]]) - siteMean[i + 1]);
       const size = Math.min(Math.exp((1 - model.w) * (level + within) + model.w * model.grand_mean_ln_m), byName.XB_m);
       return plausibleSize(model, size, undefined, lang);
+    }
+    case 'scale-free-anchor': {
+      // The engine's reader for the scale-free Kuznetsov anchor: a size in metres and its interval from the inputs and
+      // the four site means. No hole diameter, no site name and no geometry: Miami is answered like every other site.
+      const siteMean = options.scaleFreeSiteMean;
+      if (!siteMean || siteMean.length !== 4 || siteMean.some((v) => !Number.isFinite(v))) {
+        return { value: null, interval: null, reason: SCALE_FREE_SITE_MEAN_REASON[lang] };
+      }
+      const byName = Object.fromEntries(FEATURE_ORDER.map((name, i) => [name, x[i]]));
+      const { diameter_free: wD, block: wX } = model.weights;
+      const levelD = model.rock_factor.intercept + model.rock_factor.slope * siteMean[1] + siteMean[0] + model.c_diameter_free;
+      const levelX = siteMean[2] + model.c_block;
+      let within = 0;
+      for (let i = 0; i < model.gamma.length; i += 1) within += model.gamma[i] * (Math.log(byName[model.inputs[i]]) - siteMean[i + 2]);
+      const lp = wD * levelD + wX * levelX + (1 - wD - wX) * model.grand_mean_ln_m + (wD + wX) * within;
+      const size = Math.min(Math.exp(lp), byName.XB_m);
+      const half = model.z90 * model.interval_sd_ln;
+      return plausibleSize(model, size, [size * Math.exp(-half), size * Math.exp(half)], lang);
     }
     case 'gaussian-process': {
       const z = standardised(model.standardise, x);

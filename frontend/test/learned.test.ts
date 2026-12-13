@@ -15,7 +15,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { scaleFreeTerm } from '../src/engine/design';
 import { FEATURE_ORDER, fittedArms, predictModel } from '../src/engine/learned';
+import type { LiveBlast } from '../src/engine/live';
 import type { CaseArtifact, CaseIndex, ModelsFile } from '../src/lib/contract.types';
 
 const DERIVED = join(process.cwd(), '..', 'data', 'derived');
@@ -40,6 +42,7 @@ test('the walker reproduces every fitted model at every fixture', () => {
         const { value } = predictModel(model, input.features, 'en', {
           siteMean: file.fixtures.site_means?.[input.site],
           anchorSiteMean: file.fixtures.anchor_site_means?.[input.site],
+          scaleFreeSiteMean: file.fixtures.scale_free_site_means?.[input.site],
           site: input.site,
         });
         const want = expected[i];
@@ -133,6 +136,7 @@ test('the Gaussian process and the quantile boosting reproduce the 90 percent in
   for (const file of files) {
     const arms = fittedArms(file);
     for (const [name, wanted] of Object.entries(file.fixtures.expected_interval_90_m ?? {})) {
+      if (name === 'scale-free-anchor') continue; // it needs its four site means: its own test below holds it
       file.fixtures.inputs.forEach((input, i) => {
         const { interval } = predictModel(arms[name], input.features);
         const want = wanted[i];
@@ -264,3 +268,80 @@ test('a measured size never reaches an anchor prediction: the fixtures come from
   for (const input of corpus.fixtures.inputs) assert.deepEqual(Object.keys(input).sort(), ['blast_id', 'features', 'site']);
   assert.equal(predictModel(arms['shrunk-anchor'], corpus.fixtures.inputs[0].features).value, null);
 });
+
+// ---------------------------------------------------------------------------------------------------- engine 0.7.0: the scale-free anchor
+
+const SCALE_FREE = 'scale-free-anchor';
+
+test('the scale-free anchor reproduces the fitted arm and its interval at every fixture of every models file, to a relative 1e-12, Miami included', () => {
+  let answered = 0;
+  let miami = 0;
+  for (const file of files) {
+    const model = fittedArms(file)[SCALE_FREE];
+    assert.ok(model, `${file.scope}: no ${SCALE_FREE}`);
+    assert.ok(file.fixtures.scale_free_site_means, `${file.scope}: no scale-free site means`);
+    const expected = file.fixtures.expected[SCALE_FREE];
+    const bands = file.fixtures.expected_interval_90_m?.[SCALE_FREE];
+    assert.ok(bands && bands.length === expected.length, `${file.scope}: no interval fixtures`);
+    file.fixtures.inputs.forEach((input, i) => {
+      const got = predictModel(model, input.features, 'en', { scaleFreeSiteMean: file.fixtures.scale_free_site_means?.[input.site] });
+      const want = expected[i];
+      assert.ok(want !== null && got.value !== null, `${file.scope}/${input.blast_id}: the arm answers (${got.reason})`);
+      assert.ok(Math.abs(got.value - want) <= 1e-12 * Math.abs(want), `${file.scope}/${input.blast_id}: ${got.value} against ${want}`);
+      const band = bands[i] as [number, number];
+      assert.ok(got.interval && band, `${file.scope}/${input.blast_id}: an interval`);
+      for (const k of [0, 1] as const) {
+        assert.ok(Math.abs(got.interval[k] - band[k]) <= 1e-12 * Math.abs(band[k]), `${file.scope}/${input.blast_id}: interval end ${k}`);
+      }
+      answered += 1;
+      if (input.site === 'Miami') miami += 1;
+    });
+  }
+  assert.ok(answered > 1200, `answered ${answered}`);
+  assert.ok(miami >= 66, `Miami answered ${miami} times`);
+});
+
+test('the browser computes the four site means of every fixture site from the inputs alone, the scale-free term to 1e-12 of the engine', () => {
+  for (const file of files) {
+    const baked = file.fixtures.scale_free_site_means as Record<string, number[]>;
+    const bySite = new Map<string, number[][]>();
+    for (const input of file.fixtures.inputs) {
+      const d: LiveBlast = { S_over_B: input.features[0], H_over_B: input.features[1], B_over_D: input.features[2], T_over_B: input.features[3], Pf_kg_m3: input.features[4], XB_m: input.features[5], E_GPa: input.features[6] };
+      bySite.set(input.site, [...(bySite.get(input.site) ?? []), [scaleFreeTerm(d), Math.log(d.E_GPa), Math.log(d.XB_m), Math.log(d.H_over_B)]]);
+    }
+    assert.deepEqual([...bySite.keys()].sort(), Object.keys(baked).sort(), file.scope);
+    for (const [site, rows] of bySite) {
+      for (let k = 0; k < 4; k += 1) {
+        const mean = rows.reduce((s, r) => s + r[k], 0) / rows.length;
+        assert.ok(Math.abs(mean - baked[site][k]) <= 1e-12 * Math.max(1, Math.abs(baked[site][k])), `${file.scope}/${site}/${k}: ${mean} against ${baked[site][k]}`);
+      }
+    }
+  }
+});
+
+test('the scale-free anchor declines without four finite site means, in both languages, and needs no site name', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const first = corpus.fixtures.inputs[0];
+  for (const lang of ['en', 'es'] as const) {
+    for (const bad of [undefined, null, [0, 0, 0], [0, 0, 0, Number.NaN]]) {
+      const refused = predictModel(arms[SCALE_FREE], first.features, lang, { scaleFreeSiteMean: bad as number[] | null | undefined });
+      assert.equal(refused.value, null);
+      assert.equal(refused.interval, null);
+      assert.match(refused.reason ?? '', lang === 'en' ? /scale-free anchor needs site_mean/ : /sin escala necesita site_mean/);
+    }
+  }
+  assert.ok(predictModel(arms[SCALE_FREE], first.features, 'en', { scaleFreeSiteMean: corpus.fixtures.scale_free_site_means?.[first.site] }).value !== null);
+});
+
+test('adversarial: a planted site mean moves the scale-free answer, and the interval brackets the point', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arm = fittedArms(corpus)[SCALE_FREE];
+  const first = corpus.fixtures.inputs[0];
+  const real = corpus.fixtures.scale_free_site_means?.[first.site] as number[];
+  const a = predictModel(arm, first.features, 'en', { scaleFreeSiteMean: real });
+  const b = predictModel(arm, first.features, 'en', { scaleFreeSiteMean: [real[0] + 0.5, real[1], real[2], real[3]] });
+  assert.notEqual(a.value, b.value);
+  assert.ok(a.interval && a.value !== null && a.interval[0] < a.value && a.value < a.interval[1]);
+});
+

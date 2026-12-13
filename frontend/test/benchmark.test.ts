@@ -20,6 +20,7 @@ import { MemoryRouter } from 'react-router';
 import { CITATIONS, SECTION_REFS } from '../src/data/citations';
 import { BENCHMARK_REFS } from '../src/data/citations/benchmark';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
+import { fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
 
@@ -351,6 +352,19 @@ test('adversarial: the calibration table is the benchmark’s k-shot curve and a
   assert.equal(curve.median_site_mae_log['3'].anchor === null, false);
 });
 
+test('adversarial: the sealed confirmation on Granite-NE is re-derived from the baked case, fails as declared, and a planted prediction flips it', () => {
+  const granite = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'data', 'derived', 'real-granite-ne', 'case.json'), 'utf8'));
+  const field = fieldConfirmation(granite);
+  assert.ok(field, 'the baked case carries the anchor, the measurements and a learned arm');
+  assert.equal(field.nBlasts, 5);
+  assert.equal(field.passes, field.anchor.mae < field.bestLearned.mae);
+  assert.equal(field.passes, false, 'the declared confirmation failed');
+  const planted = structuredClone(granite);
+  for (const blast of planted.blasts) planted.predictions['scale-free-anchor'][blast.blast_id].x50_m = blast.x50_measured_m;
+  assert.equal(fieldConfirmation(planted)!.passes, true, 'an anchor that matches the measurements passes');
+  assert.ok(Math.abs(field.anchor.mae - field.rows.find((r) => r.arm === 'scale-free-anchor')!.mae) === 0);
+});
+
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
   const dir = join(FRONTEND, 'src', 'pages');
   const files = [
@@ -375,6 +389,25 @@ test('a criterion digest wraps anywhere so a phone-width page does not scroll si
   const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
   assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 3);
   const calibration = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'Calibration.tsx'), 'utf8');
+  const scaleFree = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ScaleFreeVerdict.tsx'), 'utf8');
+  assert.equal([...scaleFree.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   assert.equal([...calibration.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
+
+for (const lang of ['en', 'es'] as const) {
+  test(`the scale-free anchor is on the verdicts topic with its verdict, the comparator the engine chose, the Miami comparison and the failed confirmation, read from the artifacts, in ${lang}`, () => {
+    const verdict = benchmark.verdict.proposed_methods?.['scale-free-anchor'];
+    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the scale-free verdict');
+    const html = topicHtml('verdict', lang).html;
+    const block = html.slice(html.indexOf('data-method="scale-free-anchor"'));
+    assert.ok(block.length < html.length, `${lang}: the scale-free block is on the page`);
+    const text = textOf(block);
+    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(verdict.comparator), `${lang}: the comparator is named from the artifact`);
+    assert.ok(text.includes(lang === 'es' ? 'Ancla de Kuznetsov sin escala' : 'Scale-free Kuznetsov anchor'));
+    assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="geometry-rows"'), `${lang}: the Miami and the geometry-rows limits`);
+    assert.ok(block.includes('data-limit="field-confirmation"'), `${lang}: the field confirmation is stated`);
+  });
+}
+

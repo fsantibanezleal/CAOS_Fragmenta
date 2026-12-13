@@ -409,6 +409,20 @@ export const ARMS: ArmMeta[] = [
     distribution: false,
     source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
   },
+  {
+    id: 'scale-free-anchor',
+    tier: 'statistical',
+    label: { en: 'Scale-free Kuznetsov anchor', es: 'Ancla de Kuznetsov sin escala' },
+    blurb: {
+      en: 'The Kuznetsov equation with the hole diameter taken out. With the pattern ratios fixed the mean size grows as the square root of the burden, so the diameter enters only as one constant of the site: the arm evaluates the equation at a hole diameter of one metre and replaces that constant by one learned over the training sites, adds the in-situ block size as a second length scale and shrinks both toward the grand mean by weights chosen by an inner leave-one-site-out. It reads no hole diameter, so it answers Miami, which publishes none, and it returns a 90 percent interval; it needs the planned blasts of the site together.',
+      es: 'La ecuación de Kuznetsov sin el diámetro del tiro. Con las razones del patrón fijas el tamaño medio crece como la raíz cuadrada del burden, así que el diámetro entra solo como una constante del sitio: el predictor evalúa la ecuación con un diámetro de tiro de un metro y reemplaza esa constante por una aprendida sobre los sitios de entrenamiento, suma el tamaño de bloque in situ como segunda escala de longitud y contrae ambos hacia la media global con pesos elegidos por dejar un sitio fuera interno. No lee ningún diámetro de tiro, así que responde Miami, que no publica ninguno, y entrega un intervalo de 90 por ciento; necesita los tiros planificados del sitio en conjunto.',
+    },
+    distribution: false,
+    source: {
+      en: "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010, Eq. 1) at a unit hole diameter; the learned diameter constant, the block-size level and the nested shrinkage are the method of this product",
+      es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un diámetro de tiro unitario; la constante de diámetro aprendida, el nivel del tamaño de bloque y la contracción anidada son el método de este producto',
+    },
+  },
 ];
 
 export const ARM_BY_ID = new Map(ARMS.map((arm) => [arm.id, arm]));

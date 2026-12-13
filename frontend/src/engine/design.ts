@@ -65,6 +65,7 @@ export const DESIGN_ARMS = [
   'site-centred-residual',
   'shrunk-anchor',
   'shrunk-anchor-transfer',
+  'scale-free-anchor',
 ] as const;
 
 /**
@@ -73,6 +74,13 @@ export const DESIGN_ARMS = [
  * site's published rock factor.
  */
 const ANCHOR_ARMS: readonly string[] = ['shrunk-anchor', 'shrunk-anchor-transfer'];
+
+/**
+ * The scale-free Kuznetsov anchor (engine 0.7.0). It returns a size in metres and its interval, so it is not in
+ * `FACTOR_ARMS`; it reads no hole diameter and no site name, centres on the site's planned designs as the residual and
+ * the shrunk anchors do, and answers a site with no absolute geometry (Miami), where the anchors refuse.
+ */
+const SCALE_FREE_ARM = 'scale-free-anchor';
 
 /** The arms that return a factor, not a size: the answer is the Kuznetsov size at that factor, and so is its interval. */
 const FACTOR_ARMS: readonly string[] = ['kuznetsov-transfer', 'pooled-rock-factor', 'site-centred-residual'];
@@ -168,6 +176,28 @@ export function anchorSiteMeanOf(design: LiveBlast, holeMm: number, ctx: Pick<De
   ];
 }
 
+/**
+ * The scale-free term of a design: ln of the Kuznetsov size in metres at a rock factor of one and a hole diameter of one
+ * metre. It is evaluated on the design's own ratios at a diameter of 1000 mm, a device that is no reconstruction of any
+ * real pattern: the diameter of a site is never read, so a site with none is answered like the others. It mirrors
+ * `blastfrag.scalefree.scale_free_term` (stemming T/B times the burden, no subdrill, ANFO, no deviation, not staggered).
+ */
+export const scaleFreeTerm = (design: LiveBlast): number => Math.log(kuznetsovX50M(patternFromRatios(design, 1000), 1));
+
+/**
+ * The four site means the scale-free anchor's reader takes: the scale-free term, ln E_GPa, ln XB_m and ln H/B over the
+ * site's planned designs with the changed blast in place of the case's own, all of them, with or without geometry. With
+ * no site designs the design is centred on itself (a within-site term of zero). A planned design that is not a blast is
+ * left out, as the bake leaves it out.
+ */
+export function scaleFreeSiteMeanOf(design: LiveBlast, ctx: Pick<DesignContext, 'siteDesigns' | 'siteDesignIndex' | 'lang'>): number[] {
+  const planned = ctx.siteDesigns?.length ? ctx.siteDesigns.map((d, i) => (i === ctx.siteDesignIndex ? design : d)) : [design];
+  const usable = planned.filter((d) => designRefusal(d, ctx.lang) === null);
+  const rows = usable.length ? usable : [design];
+  const mean = (value: (d: LiveBlast) => number) => rows.reduce((sum, d) => sum + value(d), 0) / rows.length;
+  return [mean(scaleFreeTerm), mean((d) => Math.log(d.E_GPa)), mean((d) => Math.log(d.XB_m)), mean((d) => Math.log(d.H_over_B))];
+}
+
 /** A cache of the fitted arms per models file, so a grid of designs does not rebuild them per cell. */
 const armsCache = new WeakMap<ModelsFile, ReturnType<typeof fittedArms>>();
 function armsOf(models: ModelsFile) {
@@ -203,6 +233,7 @@ export function answerOnDesign(arm: string, design: LiveBlast, holeMm: number, c
       const model = arms[arm];
       if (!model) return undefined;
       const x = FEATURES.map((k) => design[k]);
+      if (arm === SCALE_FREE_ARM) return predictModel(model, x, ctx.lang, { scaleFreeSiteMean: scaleFreeSiteMeanOf(design, ctx) });
       if (ANCHOR_ARMS.includes(arm)) {
         if (ctx.noGeometryReason) return { value: null, reason: ctx.noGeometryReason };
         return predictModel(model, x, ctx.lang, { anchorSiteMean: anchorSiteMeanOf(design, holeMm, ctx), site: ctx.site });
