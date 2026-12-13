@@ -39,6 +39,7 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
     )
     from blastfrag.pooling import PooledRockFactor
     from blastfrag.residual import SiteCentredResidual
+    from blastfrag.scalefree import ScaleFreeAnchor
 
     LEARNED_FACTORIES.update(
         {
@@ -65,6 +66,11 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
             # within-site response, shrunk toward the grand mean. Fitted on the same rows as the arms above.
             "shrunk-anchor": ShrunkAnchor,
             "shrunk-anchor-transfer": ShrunkAnchorTransfer,
+            # Engine 0.7.0. The fourth method the product proposes: the Kuznetsov anchor at a unit hole
+            # diameter (the diameter is a site constant that a constant learned over the training sites
+            # replaces), with the in-situ block size as a second length scale. It needs no geometry, so it
+            # answers every blast, Miami included. Fitted on the same rows as the arms above.
+            "scale-free-anchor": ScaleFreeAnchor,
         }
     )
     return LEARNED_FACTORIES

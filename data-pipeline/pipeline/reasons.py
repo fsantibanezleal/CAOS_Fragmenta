@@ -321,6 +321,24 @@ ENTRIES: tuple[Entry, ...] = (
         "the shrunk anchor needs at least 3 training sites with resolvable geometry and a rock factor, got 2",
     ),
     Entry(
+        "scale-free-unfitted",
+        re.compile(r"the scale-free anchor has not been fitted"),
+        lambda m: "el ancla de Kuznetsov sin escala no se ha ajustado",
+        "the scale-free anchor has not been fitted",
+    ),
+    Entry(
+        "scale-free-too-few-sites",
+        re.compile(
+            r"the scale-free anchor needs at least (?P<need>\d+) training sites with a published rock "
+            r"factor, got (?P<got>\d+)"
+        ),
+        lambda m: (
+            f"el ancla de Kuznetsov sin escala necesita al menos {m['need']} sitios de entrenamiento con "
+            f"un factor de roca publicado y recibió {m['got']}"
+        ),
+        "the scale-free anchor needs at least 3 training sites with a published rock factor, got 2",
+    ),
+    Entry(
         "fit-failure",
         re.compile(r"could not fit on the (?P<protocol>\S+) training rows: (?P<inner>.+)"),
         _fit_failure,

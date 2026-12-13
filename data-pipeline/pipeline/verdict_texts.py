@@ -15,7 +15,14 @@ from typing import Any
 
 from . import reasons
 
-__all__ = ["bilingual_verdict", "render_anchor", "render_calibration", "render_pooled", "render_residual"]
+__all__ = [
+    "bilingual_verdict",
+    "render_anchor",
+    "render_calibration",
+    "render_pooled",
+    "render_residual",
+    "render_scale_free",
+]
 
 #: The finding the residual criterion reports on a refutation with an interval through zero.
 TIE_FINDING = "the within-site response is not learnable from ten sites"
@@ -52,6 +59,9 @@ _READINGS: dict[str, str] = {
 _NOT_EVALUATED: dict[str, str] = {
     "the extensions were not run": "no se calcularon las extensiones",
     "the comparison could not be scored": "no se pudo puntuar la comparación",
+    "the extensions were not run, or no arm answered every blast": (
+        "no se calcularon las extensiones, o ningún predictor respondió a todas las voladuras"
+    ),
     "KeyError: 'the transfer arm or the k-shot curve was not run'": (
         "no se calcularon el brazo de transferencia o la curva con k voladuras reveladas"
     ),
@@ -180,6 +190,39 @@ def render_anchor(v: dict[str, Any]) -> reasons.Reason:
     return reasons.pair(en, es)
 
 
+def render_scale_free(v: dict[str, Any]) -> reasons.Reason:
+    """The statement of the scale-free anchor's verdict, in both languages. The comparator is the arm the engine
+    chose and wrote into the verdict; it is named from there, never fixed here."""
+    word = _verdict_pair(v["verdict"])
+    low, high = v["interval_90"]
+
+    def mae(value: float | None, spanish: bool) -> str:
+        if value is None:
+            return "no puntuado" if spanish else "not scored"
+        return _es(value) if spanish else f"{value:.3f}"
+
+    en = (
+        f"The scale-free Kuznetsov anchor is {word['en']} by its criterion, declared after the exploration "
+        f"that found it. Over all {v['n_blasts_compared']} blasts it scores {v['score']:.3f} against "
+        f"{v['comparator_score']:.3f} for {v['comparator']}, the best arm that answers every blast, a "
+        f"difference of {v['difference']:.3f} (90 percent site-resampled interval {low:.3f} to {high:.3f}; "
+        f"needed 0.05 and an interval above zero). On the {v['n_no_geometry']} blasts without absolute "
+        f"geometry its mean absolute log error is {mae(v['no_geometry_mae_log'], False)} against "
+        f"{mae(v['comparator_no_geometry_mae_log'], False)} for {v['comparator']} (needed lower)."
+    )
+    es = (
+        f"El ancla de Kuznetsov sin escala queda {_VERDICT_ES_F[v['verdict']]} según su criterio, declarado "
+        f"después de la exploración que la encontró. Sobre las {v['n_blasts_compared']} voladuras obtiene "
+        f"{_es(v['score'])} frente a {_es(v['comparator_score'])} de {v['comparator']}, el mejor predictor "
+        f"que responde a todas las voladuras, una diferencia de {_es(v['difference'])} (intervalo de 90 por "
+        f"ciento por remuestreo de sitios de {_es(low)} a {_es(high)}; se necesitaba 0,05 y un intervalo "
+        f"sobre cero). En las {v['n_no_geometry']} voladuras sin geometría absoluta su error logarítmico "
+        f"absoluto medio es {mae(v['no_geometry_mae_log'], True)} frente a "
+        f"{mae(v['comparator_no_geometry_mae_log'], True)} de {v['comparator']} (se necesitaba menor)."
+    )
+    return reasons.pair(en, es)
+
+
 def render_calibration(v: dict[str, Any]) -> reasons.Reason:
     """The statement of the calibration's verdict (a new mine's first blasts), in both languages."""
     word = _verdict_pair(v["verdict"])
@@ -236,6 +279,8 @@ def bilingual_verdict(name: str, v: dict[str, Any]) -> dict[str, Any]:
             out["finding"] = reasons.pair(v["finding"], TIE_FINDING_ES)
     elif name in _ANCHOR_NAMES:
         out["statement"] = render_anchor(v)
+    elif name == "scale-free-anchor":
+        out["statement"] = render_scale_free(v)
     elif name == "shrunk-anchor-calibration":
         out["statement"] = render_calibration(v)
     else:

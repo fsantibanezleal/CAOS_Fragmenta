@@ -169,6 +169,16 @@ def _pooled_refusal() -> str:
     raise AssertionError("the pooled rock factor fitted on two sites")
 
 
+def _scale_free_refusal() -> str:
+    """The text the engine raises when the scale-free anchor is fitted on fewer than three sites with a factor."""
+    rows = [b for b in bf.load_training_corpus() if b.site in {"Akdaglar", "Ozmert"}]
+    try:
+        bf.default_arms()["scale-free-anchor"]().fit(rows)
+    except ValueError as exc:
+        return str(exc)
+    raise AssertionError("the scale-free anchor fitted on two sites")
+
+
 def _engine_examples() -> list[str]:
     """Reasons the engine itself produces, one call per template it has."""
     akdaglar, miami = _blast("Akdaglar"), _blast("Miami")
@@ -190,6 +200,9 @@ def _engine_examples() -> list[str]:
         bf.default_arms()["gaussian-process"]().predict_one(akdaglar).abstain_reason,
         bf.default_arms()["quantile-boosting"]().predict_one(akdaglar).abstain_reason,
         _pooled_refusal(),
+        # Engine 0.7.0: the scale-free anchor, unfitted, and refused on too few sites with a published factor.
+        bf.default_arms()["scale-free-anchor"]().predict_one(akdaglar).abstain_reason,
+        _scale_free_refusal(),
     ]
     for blast in (miami, dataclasses.replace(akdaglar, site="Nowhere")):
         try:

@@ -24,6 +24,13 @@ absolute geometry (k1 is the Kuznetsov size at a rock factor of one), which the 
 fitted arm predicting each site's shipped blasts together, from the inputs alone: the measured size of a
 blast is withheld from the call, so no measurement can reach a fixture.
 
+Engine 0.7.0 adds the scale-free Kuznetsov anchor. It exports as a size in metres with a 90 percent interval
+and needs NO geometry: its reader takes the four site means of the scale-free term (ln of the Kuznetsov size at
+a rock factor of one and a hole diameter of one metre), ln E_GPa, ln XB_m and ln H_over_B over ALL the site's
+blasts, geometry or not, which the fixtures carry per site (`scale_free_site_means`). It answers Miami, the one
+site that publishes no hole diameter. Its fixture values and intervals come from the fitted arm predicting
+each site's shipped blasts together with the measured size withheld, as the shrunk anchors do.
+
 The polynomial support-vector arm is left out by choice, not because the engine cannot export it: the
 What if tab shows one kernel model, and the radial one is the better of the two under every protocol
 of the benchmark. Its baked predictions are on every page as before.
@@ -72,11 +79,17 @@ LIVE_ARMS: tuple[str, ...] = (
     # engine 0.6.0
     "shrunk-anchor",
     "shrunk-anchor-transfer",
+    # engine 0.7.0
+    "scale-free-anchor",
 )
 
 #: The arms that predict the blasts of a site together (see ``pipeline.stages.infer.GROUPED_ARMS``) and whose
 #: reader returns a size in metres from the site means of ``anchor_site_means``.
 ANCHOR_ARMS: tuple[str, ...] = ("shrunk-anchor", "shrunk-anchor-transfer")
+
+#: The arm that needs no geometry: its reader returns a size in metres and an interval from the four site means
+#: of ``scale_free_site_means`` over every blast of the site (see ``pipeline.stages.infer.GROUPED_ARMS``).
+SCALE_FREE_ARM = "scale-free-anchor"
 
 #: The arms whose reader returns a rock factor (the consumer multiplies it by its Kuznetsov size at a factor
 #: of one).
@@ -136,20 +149,47 @@ def _anchor_site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
     return out
 
 
-def _anchor_expected(arm: bf.Arm, blasts: Sequence[bf.Blast]) -> list[float | None]:
-    """The fitted anchor's size for every blast, each site's blasts predicted together as the arm is meant to
+def _scale_free_site_means(blasts: Sequence[bf.Blast]) -> dict[str, list[float]]:
+    """The four site means the scale-free anchor's portable reader takes as ``site_mean``: the scale-free term
+    (ln of the Kuznetsov size at a rock factor of one and a hole diameter of one metre), ln E_GPa, ln XB_m and
+    ln H_over_B, over EVERY blast of the site: the arm needs no geometry, so no blast is left out and Miami
+    has an entry like every other site."""
+    from blastfrag.scalefree import scale_free_term
+
+    by_site: dict[str, list[tuple[float, float, float, float]]] = {}
+    for blast in blasts:
+        by_site.setdefault(blast.site, []).append(
+            (
+                scale_free_term(blast),
+                math.log(blast.E_GPa),
+                math.log(blast.XB_m),
+                math.log(blast.H_over_B),
+            )
+        )
+    return {
+        site: [sum(r[i] for r in rows) / len(rows) for i in range(4)] for site, rows in sorted(by_site.items())
+    }
+
+
+def _grouped_predictions(arm: bf.Arm, blasts: Sequence[bf.Blast]) -> list[bf.Prediction]:
+    """The fitted arm's prediction for every blast, each site's blasts predicted together as the arm is meant to
     be used, with the measured size withheld (``x50_m`` None) so the call can read inputs only."""
     import dataclasses
 
     by_site: dict[str, list[int]] = {}
     for i, blast in enumerate(blasts):
         by_site.setdefault(blast.site, []).append(i)
-    out: list[float | None] = [None] * len(blasts)
+    out: list[bf.Prediction | None] = [None] * len(blasts)
     for indices in by_site.values():
         stripped = [dataclasses.replace(blasts[i], x50_m=None) for i in indices]
         for i, prediction in zip(indices, arm.predict(stripped)):
-            out[i] = prediction.x50_m
-    return out
+            out[i] = prediction
+    return out  # type: ignore[return-value]
+
+
+def _anchor_expected(arm: bf.Arm, blasts: Sequence[bf.Blast]) -> list[float | None]:
+    """The fitted anchor's size for every blast (see :func:`_grouped_predictions`)."""
+    return [p.x50_m for p in _grouped_predictions(arm, blasts)]
 
 
 def _factor_parts(name: str, arm: bf.Arm, blast: bf.Blast, site_means: dict[str, list[float]]):
@@ -228,6 +268,11 @@ def build(trained: TrainedArms) -> dict:
     anchored = {
         name: _anchor_expected(trained.arms[name], blasts) for name in ANCHOR_ARMS if name in arms
     }
+    scale_free = (
+        _grouped_predictions(trained.arms[SCALE_FREE_ARM], blasts) if SCALE_FREE_ARM in arms else None
+    )
+    if scale_free is not None:
+        anchored[SCALE_FREE_ARM] = [p.x50_m for p in scale_free]
     fixtures = {
         "inputs": [
             {"blast_id": b.blast_id, "site": b.site, "features": list(b.features())}
@@ -242,11 +287,16 @@ def build(trained: TrainedArms) -> dict:
         "note": (
             "predictions of the original fitted models at full precision; for the rock-factor arms "
             "(kuznetsov-transfer, pooled-rock-factor, site-centred-residual) the value is the rock factor "
-            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer) the "
-            "value is the size in metres of the fitted arm predicting the shipped blasts of the site together"
+            "of a site with no data; for the shrunk anchors (shrunk-anchor, shrunk-anchor-transfer) and the "
+            "scale-free anchor the value is the size in metres of the fitted arm predicting the shipped blasts "
+            "of the site together"
         ),
     }
-    if anchored:
+    if scale_free is not None:
+        # The scale-free anchor needs no geometry: its reader takes the four site means of the scale-free term,
+        # ln E_GPa, ln XB_m and ln H_over_B over every shipped blast of the site (Miami included).
+        fixtures["scale_free_site_means"] = _scale_free_site_means(blasts)
+    if any(name in arms for name in ANCHOR_ARMS):
         # The anchors' reader needs the site means of ln k1, ln XB and ln H/B over the site's blasts that have
         # absolute geometry, in the order [ln k1, ln XB_m, ln H_over_B].
         fixtures["anchor_site_means"] = _anchor_site_means(blasts)
@@ -263,6 +313,11 @@ def build(trained: TrainedArms) -> dict:
         for name in INTERVAL_ARMS
         if name in arms
     }
+    if scale_free is not None:
+        # The interval of the grouped prediction: x times exp(-+ z90 * interval_sd_ln), the sites together.
+        intervals[SCALE_FREE_ARM] = [
+            None if p.interval_90_m is None else [float(v) for v in p.interval_90_m] for p in scale_free
+        ]
     if intervals:
         fixtures["expected_interval_90_m"] = intervals
     factor_intervals = {

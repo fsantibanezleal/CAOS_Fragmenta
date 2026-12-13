@@ -26,7 +26,8 @@ from pipeline import reasons, verdict_texts  # noqa: E402
 DERIVED = ROOT / "data" / "derived"
 NEW_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting")
 ANCHOR_ARMS = ("shrunk-anchor", "shrunk-anchor-transfer")
-INTERVAL_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting")
+SCALE_FREE = "scale-free-anchor"
+INTERVAL_ARMS = ("pooled-rock-factor", "site-centred-residual", "gaussian-process", "quantile-boosting", SCALE_FREE)
 PROTOCOLS = ("random-8020", "dedup-random", "leave-one-site-out")
 
 
@@ -49,13 +50,13 @@ def cases() -> dict[str, dict]:
 # ---------------------------------------------------------------------------------------------
 
 
-def test_the_engine_is_pinned_to_0_6_0_in_the_precompute_and_notebook_requirements():
+def test_the_engine_is_pinned_to_0_7_0_in_the_precompute_and_notebook_requirements():
     for name in ("requirements-precompute.txt", "notebooks/requirements.txt"):
-        assert re.search(r"^blastfrag==0\.6\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
+        assert re.search(r"^blastfrag==0\.7\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "06", "000"))  # the stamp of engine 0.6.0, never a literal
+    assert bf.__version__ == ".".join(("0", "07", "000"))  # the stamp of engine 0.7.0, never a literal
 
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
@@ -129,12 +130,19 @@ def test_miami_abstains_in_the_two_proposed_arms_with_the_reason_in_both_languag
 
 def test_each_proposed_method_is_judged_by_its_own_criterion_with_the_pinned_digest(benchmark):
     proposed = benchmark["verdict"]["proposed_methods"]
-    expected = {"pooled-rock-factor", "site-centred-residual", *ANCHOR_ARMS, "shrunk-anchor-calibration"}
+    expected = {
+        "pooled-rock-factor",
+        "site-centred-residual",
+        *ANCHOR_ARMS,
+        SCALE_FREE,
+        "shrunk-anchor-calibration",
+    }
     assert set(proposed) == expected
     assert proposed["pooled-rock-factor"]["criterion_digest"] == criteria.digest(criteria.POOLED_KILL)
     assert proposed["site-centred-residual"]["criterion_digest"] == criteria.digest(criteria.RESIDUAL_KILL)
     for arm in ANCHOR_ARMS:
         assert proposed[arm]["criterion_digest"] == criteria.digest(criteria.ANCHOR_KILL), arm
+    assert proposed[SCALE_FREE]["criterion_digest"] == criteria.digest(criteria.SCALE_FREE_KILL)
     calibration_digest = criteria.digest(criteria.CALIBRATION_KILL)
     assert proposed["shrunk-anchor-calibration"]["criterion_digest"] == calibration_digest
 
@@ -418,3 +426,166 @@ def test_a_calibration_the_engine_could_not_evaluate_is_named_and_an_unknown_rea
     assert out["reason"]["es"] and out["verdict_label"]["es"] == "no evaluado"
     with pytest.raises(reasons.UnknownReason):
         verdict_texts.bilingual_verdict(CALIBRATION, {**skipped, "reason": "a new reason"})
+
+
+# ---------------------------------------------------------------------------------------------
+# The scale-free anchor (engine 0.7.0): one arm, one criterion, no geometry needed
+# ---------------------------------------------------------------------------------------------
+
+
+def test_the_scale_free_arm_is_in_every_protocol_every_case_and_every_models_file(benchmark, cases):
+    for protocol in PROTOCOLS:
+        assert SCALE_FREE in benchmark["protocols"][protocol]["arms"], protocol
+    for name, case in cases.items():
+        assert SCALE_FREE in case["predictions"], name
+    for path in sorted((DERIVED / "models").glob("*.json")):
+        payload = _load(path)
+        assert payload["arms"][SCALE_FREE]["kind"] == SCALE_FREE, path.stem
+        assert SCALE_FREE in payload["fixtures"]["expected"], path.stem
+        assert SCALE_FREE in payload["fixtures"]["expected_interval_90_m"], path.stem
+        means = payload["fixtures"]["scale_free_site_means"]
+        assert means and all(len(row) == 4 for row in means.values()), path.stem
+        assert "Miami" in means, path.stem
+
+
+def test_the_scale_free_arm_answers_miami_everywhere_with_an_interval(benchmark, cases):
+    """The arm needs no geometry: Miami publishes no hole diameter and is answered like every other site."""
+    cells = cases["real-miami"]["predictions"][SCALE_FREE]
+    assert cells and all(
+        c["x50_m"] is not None and c["abstained"] is False for c in cells.values()
+    ), "the scale-free anchor abstained at Miami"
+    for cell in cells.values():
+        low, high = cell["interval_90_m"]
+        assert 0.0 < low <= cell["x50_m"] <= high
+    for name, case in cases.items():
+        for blast, cell in case["predictions"][SCALE_FREE].items():
+            if not case["blasts"][[b["blast_id"] for b in case["blasts"]].index(blast)].get("degenerate_reason"):
+                assert cell["x50_m"] is not None, (name, blast)
+
+
+def _scale_free_row(difference: float, low: float, high: float, geometry_free: bool = True) -> dict:
+    return {
+        "arm": SCALE_FREE,
+        "comparator": "quantile-boosting",
+        "score": 0.5,
+        "comparator_score": 0.5 - difference,
+        "difference": difference,
+        "interval_90": [low, high],
+        "n_blasts_compared": 97,
+        "n_no_geometry": 6,
+        "no_geometry_mae_log": 0.161 if geometry_free else 1.4,
+        "comparator_no_geometry_mae_log": 1.361,
+        "candidates": {"quantile-boosting": 0.049},
+    }
+
+
+def test_the_scale_free_statement_in_english_is_the_engines_text_and_the_spanish_carries_its_numbers():
+    rows = (
+        _scale_free_row(0.187, 0.048, 0.480),
+        _scale_free_row(0.06, -0.07, 0.4),
+        _scale_free_row(-0.1, -0.3, -0.02, geometry_free=False),
+        {**_scale_free_row(0.187, 0.048, 0.480), "no_geometry_mae_log": None},
+    )
+    for row in rows:
+        verdict = criteria.evaluate_scale_free(row)
+        engine_text = bf.benchmark._scale_free_statement(verdict)
+        pair = verdict_texts.render_scale_free(verdict)
+        assert pair["en"] == engine_text, row["difference"]
+        numbers = re.findall(r"\d+\.\d+", engine_text)
+        assert numbers and all(n.replace(".", ",") in pair["es"] for n in numbers), row["difference"]
+        assert verdict["comparator"] in pair["es"] and re.search(r"[áéíóúñ]", pair["es"])
+        both = verdict_texts.bilingual_verdict(SCALE_FREE, verdict)
+        assert set(both["statement"]) == {"en", "es"} and both["verdict_label"]["es"]
+
+
+def test_the_scale_free_statement_names_the_comparator_the_engine_chose():
+    verdict = criteria.evaluate_scale_free({**_scale_free_row(0.187, 0.048, 0.480), "comparator": "xgboost"})
+    pair = verdict_texts.render_scale_free(verdict)
+    assert "for xgboost" in pair["en"] and "de xgboost" in pair["es"] and "quantile-boosting" not in pair["en"]
+
+
+def test_the_scale_free_verdict_in_the_benchmark_names_its_comparator_and_carries_the_miami_numbers(benchmark):
+    verdict = benchmark["verdict"]["proposed_methods"][SCALE_FREE]
+    assert verdict["criterion_id"] == criteria.SCALE_FREE_KILL["id"]
+    assert verdict["verdict"] in ("supported", "partial", "refuted")
+    comparison = benchmark["extensions"]["scale_free_anchor"]["comparison"]
+    assert verdict["comparator"] == comparison["comparator"], "the verdict names a comparator the comparison does not"
+    assert verdict["difference"] == comparison["difference"]
+    assert comparison["comparator"] in verdict["statement"]["en"], "the English statement does not name the comparator"
+    assert comparison["comparator"] in verdict["statement"]["es"], "the Spanish statement does not name the comparator"
+    assert verdict["no_geometry_mae_log"] == comparison["no_geometry_mae_log"]
+    assert set(benchmark["extensions"]["scale_free_anchor"]["full_corpus_fit"]["weights"]) >= {"diameter_free", "block"}
+
+
+def test_the_scale_free_arm_not_evaluated_reasons_are_in_both_languages():
+    skipped = {
+        "criterion_id": SCALE_FREE,
+        "criterion_digest": "x",
+        "arm": SCALE_FREE,
+        "verdict": "not evaluated",
+        "reason": "the extensions were not run, or no arm answered every blast",
+    }
+    out = verdict_texts.bilingual_verdict(SCALE_FREE, skipped)
+    assert out["reason"]["es"] and out["verdict_label"]["es"] == "no evaluado"
+    with pytest.raises(reasons.UnknownReason):
+        verdict_texts.bilingual_verdict(SCALE_FREE, {**skipped, "reason": "a new reason"})
+
+
+def test_the_scale_free_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_the_arm():
+    from pipeline.stages import models
+
+    seen: list[object] = []
+
+    class Recorder:
+        def predict(self, blasts):
+            seen.extend(b.x50_m for b in blasts)
+            return [bf.Prediction(method="recorder", blast_id=b.blast_id, x50_m=1.0) for b in blasts]
+
+    blasts = list(bf.load_training_corpus())
+    assert any(b.x50_m is not None for b in blasts)
+    predictions = models._grouped_predictions(Recorder(), blasts)
+    assert len(seen) == len(blasts) and all(size is None for size in seen), "a measured size reached the arm"
+    assert [p.x50_m for p in predictions] == [1.0] * len(blasts)
+
+
+def test_the_scale_free_site_means_are_over_every_blast_of_the_site_geometry_or_not():
+    import math
+
+    from blastfrag.scalefree import scale_free_term
+    from pipeline.stages import models
+
+    corpus = list(bf.load_training_corpus())
+    for site in ("Murgul", "Miami"):
+        rows = [b for b in corpus if b.site == site]
+        means = models._scale_free_site_means(rows)
+        assert set(means) == {site} and len(means[site]) == 4
+        columns = (
+            [scale_free_term(b) for b in rows],
+            [math.log(b.E_GPa) for b in rows],
+            [math.log(b.XB_m) for b in rows],
+            [math.log(b.H_over_B) for b in rows],
+        )
+        for got, column in zip(means[site], columns):
+            assert abs(got - sum(column) / len(column)) < 1e-12, (site, got)
+
+
+def test_the_scale_free_fixture_values_are_the_fitted_arm_predicting_each_site_together():
+    from pipeline.stages import models
+
+    corpus = list(bf.load_training_corpus())
+    arm = bf.benchmark.default_arms()[SCALE_FREE]().fit(corpus)
+    blasts = [b for b in corpus if b.site in ("Murgul", "Miami")]
+    expected = [p.x50_m for p in models._grouped_predictions(arm, blasts)]
+    for site in ("Murgul", "Miami"):
+        together = arm.predict([b for b in blasts if b.site == site])
+        mine = [e for b, e in zip(blasts, expected) if b.site == site]
+        assert mine == [p.x50_m for p in together]
+        assert all(p.interval_90_m is not None and p.x50_m is not None for p in together)
+
+
+def test_the_portable_reader_of_the_scale_free_arm_needs_four_site_means_and_declines_with_the_engine_reason():
+    document = _load(DERIVED / "models" / "Murgul.json")["arms"][SCALE_FREE]
+    features = list(bf.load_training_corpus())[0].features()
+    for wrong in (None, [0.0, 0.0, 0.0]):
+        value, reason = bf.predict_portable(document, features, site_mean=wrong)
+        assert value is None and reason and "scale-free anchor needs site_mean" in reason
