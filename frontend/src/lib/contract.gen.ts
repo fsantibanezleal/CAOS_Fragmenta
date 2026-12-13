@@ -794,7 +794,7 @@ export interface components {
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.4.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
+         * @description Contract 2 (artifact), catalog row benchmark 2.5.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
          */
         Benchmark: {
             /** @constant */
@@ -878,6 +878,7 @@ export interface components {
                     "scale-free-anchor"?: components["schemas"]["scaleFreeVerdict"];
                     "shrunk-anchor-calibration"?: components["schemas"]["calibrationVerdict"];
                     "shrunk-anchor-imputed"?: components["schemas"]["imputedVerdict"];
+                    "anchor-predictive"?: components["schemas"]["predictiveVerdict"];
                 };
             };
             /** @description arm -> what it is, what it was fitted on and what it shares with another arm. */
@@ -1032,6 +1033,7 @@ export interface components {
                 shrunk_anchor?: components["schemas"]["anchorExtension"];
                 scale_free_anchor?: components["schemas"]["scaleFreeExtension"];
                 shrunk_anchor_imputed?: components["schemas"]["imputedExtension"];
+                anchor_predictive?: components["schemas"]["predictiveExtension"];
             };
             /** @description The engine document this one was built from. */
             engine_schema?: string;
@@ -2098,6 +2100,24 @@ export interface components {
                     };
                 };
             };
+            /**
+             * @description The blasts the curve was run on (engine 0.8.0).
+             * @enum {unknown}
+             */
+            row_set?: "geometry" | "all";
+            /** @description For each number of revealed blasts, the median over draws of the pooled scores of the anchor's predictive distribution (engine 0.8.0). */
+            by_k?: {
+                k: number;
+                n_draws: number;
+                skipped_sites: string[];
+                anchor: {
+                    mae_log: number | null;
+                    coverage_90: number | null;
+                    crps_ln: number | null;
+                    mean_log_width_90: number | null;
+                    n_scored: number | null;
+                };
+            }[];
         };
         /** @description What the scale-free Kuznetsov anchor fitted on a set of training rows (engine 0.7.0): the weights of its three levels, the learned constants that replace the unknown hole diameter and the block-size level, the within-site slopes, the grand mean and the variance components of its interval. */
         scaleFreeFit: {
@@ -2290,6 +2310,123 @@ export interface components {
                     scale_free_score: number | null;
                     /** @enum {unknown} */
                     passes: true | false | "not evaluated";
+                };
+            };
+            statement: components["schemas"]["text"];
+            /** @enum {unknown} */
+            verdict: "supported" | "partial" | "refuted";
+            verdict_label: components["schemas"]["text"];
+        } | {
+            arm: string;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            reason: components["schemas"]["text"];
+            /** @constant */
+            verdict: "not evaluated";
+            verdict_label: components["schemas"]["text"];
+        };
+        /** @description What the censored predictive of the shrunk anchors adds beside the arms (engine 0.8.0): the imputed anchor's mean CRPS of ln x50 against the comparator the engine's rule chose, in the plain and the twin-excluded run, with the site-resampled intervals of the differences; the coverage and the mean log width of its 90 percent intervals at zero and at three revealed blasts; the scores at three revealed blasts beside the pooled rock factor's; and the interval score against quantile boosting. */
+        predictiveExtension: {
+            arm: string;
+            comparator: string | null;
+            row_set: string;
+            criterion_id: string;
+            comparator_rule: string;
+            /** @description Every arm the comparator rule considered; the lowest mean CRPS among the eligible ones is the comparator. */
+            candidates: {
+                [key: string]: {
+                    eligible: boolean;
+                    mean_crps: number | null;
+                    reason: string | null;
+                };
+            };
+            n_blasts_compared: number | null;
+            score: number | null;
+            comparator_score: number | null;
+            difference: number | null;
+            interval_90: [
+                number,
+                number
+            ] | null;
+            twin_n_blasts_compared: number | null;
+            twin_score: number | null;
+            twin_comparator_score: number | null;
+            twin_difference: number | null;
+            twin_interval_90: [
+                number,
+                number
+            ] | null;
+            coverage_k0: number | null;
+            mean_log_width_k0: number | null;
+            n_scored_k0: number | null;
+            coverage_k3: number | null;
+            mean_log_width_k3: number | null;
+            crps_k3: number | null;
+            k3_geometry_score: number | null;
+            k3_pooled_score: number | null;
+            interval_score: null | {
+                comparator: string;
+                n_blasts_compared: number;
+                score: number | null;
+                comparator_score: number | null;
+                difference: number | null;
+                difference_interval_90: [
+                    number,
+                    number
+                ] | null;
+                alpha: number;
+                deciding: boolean;
+            };
+            /** @description The k-shot curve of the imputed anchor on the blasts with resolvable geometry and on every blast with a measured size, with the scores of the predictive distribution at each number of revealed blasts. */
+            k_shot: {
+                geometry: components["schemas"]["anchorKShot"];
+                all: components["schemas"]["anchorKShot"];
+            };
+            n_boot: number;
+            boot_seed: number;
+        };
+        /** @description The outcome of the censored predictive of the shrunk anchors on its declared criterion (engine 0.8.0), or why it was not evaluated. */
+        predictiveVerdict: {
+            arm: string;
+            comparator: string;
+            criterion_id: string;
+            criterion_digest: components["schemas"]["sha256"];
+            n_blasts_compared: number | null;
+            score: number;
+            comparator_score: number;
+            difference: number;
+            interval_90: [
+                number,
+                number
+            ];
+            twin_difference: number | null;
+            twin_interval_90: [
+                number,
+                number
+            ] | null;
+            coverage_k0: number | null;
+            coverage_k3: number | null;
+            k3_geometry_score: number | null;
+            k3_pooled_score: number | null;
+            clauses: {
+                crps_margin_and_interval_both_runs: {
+                    floor: number;
+                    value: number;
+                    high: number;
+                    twin_high: number | null;
+                    margin_passes: boolean;
+                    passes: boolean;
+                };
+                coverage_floor_k0_and_k3: {
+                    floor: number;
+                    k0: number | null;
+                    k3: number | null;
+                    passes: boolean;
+                };
+                below_pooled_at_k3: {
+                    floor: number;
+                    value: number | null;
+                    passes: boolean;
                 };
             };
             statement: components["schemas"]["text"];

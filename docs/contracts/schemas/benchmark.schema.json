@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark.schema.json",
   "title": "Benchmark",
-  "description": "Contract 2 (artifact), catalog row benchmark 2.4.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
+  "description": "Contract 2 (artifact), catalog row benchmark 2.5.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -358,6 +358,9 @@
             },
             "shrunk-anchor-imputed": {
               "$ref": "#/$defs/imputedVerdict"
+            },
+            "anchor-predictive": {
+              "$ref": "#/$defs/predictiveVerdict"
             }
           },
           "description": "The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0), and the scale-free Kuznetsov anchor (engine 0.7.0). From engine 0.7.0 also the shrunk anchor with an imputed hole diameter, which supersedes the scale-free anchor when a run holds both."
@@ -1038,6 +1041,9 @@
         },
         "shrunk_anchor_imputed": {
           "$ref": "#/$defs/imputedExtension"
+        },
+        "anchor_predictive": {
+          "$ref": "#/$defs/predictiveExtension"
         }
       },
       "description": "What the proposed methods add beside the arms (engine 0.5.0, from 0.6.0 the shrunk anchors and from 0.7.0 the scale-free anchor); absent when the extensions were not run, in which case their verdicts say not evaluated."
@@ -3984,6 +3990,86 @@
               ]
             }
           }
+        },
+        "row_set": {
+          "enum": [
+            "geometry",
+            "all"
+          ],
+          "description": "The blasts the curve was run on (engine 0.8.0)."
+        },
+        "by_k": {
+          "type": "array",
+          "description": "For each number of revealed blasts, the median over draws of the pooled scores of the anchor's predictive distribution (engine 0.8.0).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "anchor",
+              "k",
+              "n_draws",
+              "skipped_sites"
+            ],
+            "properties": {
+              "k": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n_draws": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped_sites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "anchor": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "coverage_90",
+                  "crps_ln",
+                  "mae_log",
+                  "mean_log_width_90",
+                  "n_scored"
+                ],
+                "properties": {
+                  "mae_log": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "coverage_90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "crps_ln": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "mean_log_width_90": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n_scored": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "description": "How many revealed blasts calibrate a new mine for one shrunk anchor (engine 0.6.0 after 2f53abd): the median over held-out sites of the site's mean absolute log error on the blasts not revealed, for the calibrated anchor and for the Kuznetsov equation with the rock factor back-solved from the revealed blasts, on the same seeded draws as the pooled rock factor's curve."
@@ -4938,6 +5024,591 @@
           }
         }
       ]
+    },
+    "predictiveExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm",
+        "boot_seed",
+        "candidates",
+        "comparator",
+        "comparator_rule",
+        "comparator_score",
+        "coverage_k0",
+        "coverage_k3",
+        "criterion_id",
+        "crps_k3",
+        "difference",
+        "interval_90",
+        "interval_score",
+        "k3_geometry_score",
+        "k3_pooled_score",
+        "k_shot",
+        "mean_log_width_k0",
+        "mean_log_width_k3",
+        "n_blasts_compared",
+        "n_boot",
+        "n_scored_k0",
+        "row_set",
+        "score",
+        "twin_comparator_score",
+        "twin_difference",
+        "twin_interval_90",
+        "twin_n_blasts_compared",
+        "twin_score"
+      ],
+      "properties": {
+        "arm": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "comparator": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row_set": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criterion_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "comparator_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidates": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "eligible",
+              "mean_crps",
+              "reason"
+            ],
+            "properties": {
+              "eligible": {
+                "type": "boolean"
+              },
+              "mean_crps": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "One arm the rule considered: whether it qualified, its mean CRPS of ln x50, and the reason when it did not."
+          },
+          "description": "Every arm the comparator rule considered; the lowest mean CRPS among the eligible ones is the comparator."
+        },
+        "n_blasts_compared": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "comparator_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "difference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "interval_90": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "twin_n_blasts_compared": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "twin_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "twin_comparator_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "twin_difference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "twin_interval_90": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage_k0": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mean_log_width_k0": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_scored_k0": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "coverage_k3": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mean_log_width_k3": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "crps_k3": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "k3_geometry_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "k3_pooled_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "interval_score": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "alpha",
+                "comparator",
+                "comparator_score",
+                "deciding",
+                "difference",
+                "difference_interval_90",
+                "n_blasts_compared",
+                "score"
+              ],
+              "properties": {
+                "comparator": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "n_blasts_compared": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "comparator_score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "difference": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "difference_interval_90": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "alpha": {
+                  "type": "number"
+                },
+                "deciding": {
+                  "type": "boolean"
+                }
+              },
+              "description": "The mean interval score (alpha 0.10, log scale) against quantile boosting, an interval-only arm: reported and never deciding."
+            }
+          ]
+        },
+        "k_shot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all",
+            "geometry"
+          ],
+          "properties": {
+            "geometry": {
+              "$ref": "#/$defs/anchorKShot"
+            },
+            "all": {
+              "$ref": "#/$defs/anchorKShot"
+            }
+          },
+          "description": "The k-shot curve of the imputed anchor on the blasts with resolvable geometry and on every blast with a measured size, with the scores of the predictive distribution at each number of revealed blasts."
+        },
+        "n_boot": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "boot_seed": {
+          "type": "integer"
+        }
+      },
+      "description": "What the censored predictive of the shrunk anchors adds beside the arms (engine 0.8.0): the imputed anchor's mean CRPS of ln x50 against the comparator the engine's rule chose, in the plain and the twin-excluded run, with the site-resampled intervals of the differences; the coverage and the mean log width of its 90 percent intervals at zero and at three revealed blasts; the scores at three revealed blasts beside the pooled rock factor's; and the interval score against quantile boosting."
+    },
+    "predictiveVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "clauses",
+            "comparator",
+            "comparator_score",
+            "coverage_k0",
+            "coverage_k3",
+            "criterion_digest",
+            "criterion_id",
+            "difference",
+            "interval_90",
+            "k3_geometry_score",
+            "k3_pooled_score",
+            "n_blasts_compared",
+            "score",
+            "statement",
+            "twin_difference",
+            "twin_interval_90",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "comparator": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "n_blasts_compared": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "score": {
+              "type": "number"
+            },
+            "comparator_score": {
+              "type": "number"
+            },
+            "difference": {
+              "type": "number"
+            },
+            "interval_90": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "twin_difference": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "twin_interval_90": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "coverage_k0": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "coverage_k3": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "k3_geometry_score": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "k3_pooled_score": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "clauses": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "below_pooled_at_k3",
+                "coverage_floor_k0_and_k3",
+                "crps_margin_and_interval_both_runs"
+              ],
+              "properties": {
+                "crps_margin_and_interval_both_runs": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "high",
+                    "margin_passes",
+                    "passes",
+                    "twin_high",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "high": {
+                      "type": "number"
+                    },
+                    "twin_high": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "margin_passes": {
+                      "type": "boolean"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "coverage_floor_k0_and_k3": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "k0",
+                    "k3",
+                    "passes"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "k0": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "k3": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "below_pooled_at_k3": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "value": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "enum": [
+                "supported",
+                "partial",
+                "refuted"
+              ]
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "criterion_digest",
+            "criterion_id",
+            "reason",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "const": "not evaluated"
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ],
+      "description": "The outcome of the censored predictive of the shrunk anchors on its declared criterion (engine 0.8.0), or why it was not evaluated."
     }
   }
 }
