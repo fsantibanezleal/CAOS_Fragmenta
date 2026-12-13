@@ -84,7 +84,7 @@
       "kind": "technical-report",
       "concept_doi": "10.5281/zenodo.24945934",
       "title": "Closed-form and learned predictors of mean fragment size in bench blasts, compared under random and whole-site validation on 97 published blasts",
-      "version": "0.11.000",
+      "version": "0.13.000",
       "covers": [
         "NC-1"
       ]
@@ -93,7 +93,7 @@
       "kind": "manuscript",
       "concept_doi": "10.5281/zenodo.24945943",
       "title": "Site-level predictors of blast fragmentation at an unseen mine: a shrunk Kuznetsov anchor with an imputed hole diameter supported, its censored predictive refuted at the noise boundary, and partial pooling of the rock factor refuted",
-      "version": "0.01",
+      "version": "0.02",
       "covers": [
         "BS-1",
         "BS-2",
