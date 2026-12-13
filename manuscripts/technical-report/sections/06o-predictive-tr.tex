@@ -1,0 +1,25 @@
+\subsection{The censored predictive of the shrunk anchors}\label{sec:anchor-predictive-method}
+The three shrunk anchors return a point. Their fit already measures the two variance components a predictive distribution needs: from the inner held-out log errors $e_i$ of the training blasts at the chosen weight, with $\bar e_j$ the mean of site $j$, $S$ training sites and $N$ training blasts,
+\begin{equation}\label{eq:pred-tr-components}
+\tau^2=\frac{1}{S-1}\sum_{j}\bigl(\bar e_j-\bar{\bar e}\bigr)^2,\qquad \sigma^2=\frac{1}{N-S}\sum_{i}\bigl(e_i-\bar e_{j(i)}\bigr)^2 ,
+\end{equation}
+the spread of a new site's level about the anchor and of a blast about its site.
+For a blast of a site with $k$ revealed blasts the uncertainty of the site level is $v_0=\tau_j^2$ and $v_k=(k/\sigma^2+1/\tau_j^2)^{-1}$, where $\tau_j^2=\tau^2+\omega^2$ for a blast whose diameter is imputed, $\omega^2=\operatorname{var}(\tfrac12\ln D_h)(1+1/m)$ over the $m$ training sites with a diameter, and $\tau_j^2=\tau^2$ otherwise.
+The predictive of $\ln x_{50}$ is a Student-$t$ censored at the log of the in-situ block size,
+\begin{equation}\label{eq:pred-tr-law}
+\ln x_{50}\sim\min\bigl(c_k+s_k T_{\nu_k},\ \ln X_B\bigr),\qquad s_k^2=v_k+\frac{\tau^2}{S}+\sigma^2,\qquad \nu_k=\frac{s_k^4}{(v_k+\tau^2/S)^2/(S-1)+\sigma^4/(N-S)},
+\end{equation}
+with $c_k$ the log of the capped point plus the calibration shift of the $k$ revealed blasts and $\nu_k$ the Welch--Satterthwaite degrees of freedom, floored at one.
+Its median is the anchor's point, so no point prediction changes, and the published-factor, transferred-factor and imputed forms of the anchor share one law, differing only in their centre and, for the imputed form, in $\omega^2$.
+The distribution function is the regularized incomplete beta function evaluated by its continued fraction, and the quantiles are found by bisection on it with 56 halvings, in the numerical library only; the browser reader repeats the same arithmetic from the five numbers the portable document carries ($\tau^2$, $\sigma^2$, $S$, $N$, $\omega^2$).
+
+Its criterion was written after the exploration that found it and before the engine implementation.
+Under leave-one-site-out over all blasts the predictive of the imputed anchor is supported if its mean continuous ranked probability score of $\ln x_{50}$ is below the comparator's by at least 0.03 with the site-resampled 90 percent interval of the difference below zero in the plain run and with each Reocin site held out with its twin, if its 90 percent intervals cover at least 0.85 of the blasts at zero and at three revealed blasts, and if on the blasts with resolvable geometry at three revealed blasts it is below the partially pooled rock factor by at least 0.03.
+The run chose the Gaussian process as comparator. The predictive scores 0.247 against 0.354, a difference of $-0.108$ with interval $-0.232$ to $+0.001$, and $-0.117$ ($-0.244$ to $-0.004$) with the twins held out together; it covers 0.887 at width 1.61 at zero revealed blasts and 0.925 at width 0.95 at three; on the blasts with geometry at three revealed blasts it scores 0.135 against 0.193.
+The plain interval crosses zero by 0.0007, so the first clause fails and the outcome is refuted, at a boundary the resampling seed moves: over seeds 0 to 9 the upper end lies between $-0.0057$ and $+0.0033$.
+Against quantile boosting, which returns an interval and no distribution, the interval score is lower by 1.44 ($-3.51$ to $+0.08$).
+The gain is not even: at Miami the predictive covers six of six blasts at a score of 0.105 where the Gaussian process covers one at 1.009, on the 91 blasts with geometry the difference is $-0.055$ ($-0.124$ to $+0.029$), and at Mrica and Dongri-Buzurg its intervals cover four of eleven and five of nine, because a site variance shared by all sites cannot tell which new site is the far one.
+The predictive is scored by the continuous ranked probability score of $\ln x_{50}$ on the quantile form with a midpoint grid of 2,000 probabilities, because the censored law has an atom at the cap, and its interval by coverage, mean log width and the interval score at level 0.1.
+The degrees of freedom were chosen after the criterion was written, by comparing $\nu=S-1$ with the Welch--Satterthwaite form: at zero revealed blasts both cover 0.887, at widths 1.69 and 1.61, and at three revealed blasts $S-1$ over-covers at 0.96 where the Welch--Satterthwaite form covers 0.93 to 0.94 with a narrower interval and the same score.
+The browser reader repeats the interval from the portable document, and the engine's tests hold it to the arm's own interval to $10^{-9}$ in logarithms on every held-out blast, Miami included.
+On the Granite-NE field set, outside the corpus, it scores 0.128 against 0.094 for the Gaussian process, both covering five of five.

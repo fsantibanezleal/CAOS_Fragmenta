@@ -1,0 +1,90 @@
+\section{The shrunk anchor with an imputed diameter}\label{sec:imputed-anchor}
+The scale-free anchor of Section~\ref{sec:scale-free-anchor} answers every blast, but it pays for it on the blasts that do publish a diameter: it replaces the diameter term of every site by a constant fitted to the measured sizes of the training sites, and that constant, which also absorbs the bias of the rock factor line, costs it 0.2 of explained variance on the 91 blasts with geometry, where it scores 0.159 against the 0.361 of the transfer form of the shrunk anchor.
+The scaling of \eqref{eq:sf-scaling} says more than that the diameter can be learned: it says that a record without a diameter lacks exactly one number, the term $\tfrac12\ln D_j$ of its site, and nothing else.
+This section builds the predictor that follows from taking that literally.
+Where a site publishes its diameter, the predictor is the transfer form of the shrunk anchor, unchanged; where it does not, the one missing number is imputed from the diameters that the training sites publish, and the shrunk anchor is applied as if the diameter were known.
+The hypothesis is that this keeps the full skill of the shrunk anchor on the sites with geometry and adds an answer on the sites without it, and that the combination beats every predictor that answers every blast, the scale-free anchor included.
+
+\subsection{The imputed level}
+For a blast $i$ of a site $j$ that publishes no hole diameter, the Kuznetsov size at a rock factor of one is, by \eqref{eq:sf-scaling},
+\begin{equation}\label{eq:imp-k1}
+\ln k_{1,i}=s(\mathbf r_i)+\widehat{\tfrac12\ln D},\qquad \widehat{\tfrac12\ln D}=\frac{1}{2\,|J_D|}\sum_{h\in J_D}\ln D_h,
+\end{equation}
+where $J_D$ is the set of training sites that publish a hole diameter and each of them weighs one, whatever its number of blasts.
+For a blast of a site with geometry, $\ln k_{1,i}$ is the size on its reconstructed pattern, as before.
+The site anchor of the transfer form is then formed as in \eqref{eq:anchor-level}: the rock factor of the site from the line of the published factors in the Young modulus over the training sites, plus the site mean of $\ln k_1$ over the planned blasts,
+\begin{equation}\label{eq:imp-anchor}
+a_j=\alpha+\beta\ln E_j+\overline{\ln k_1}_{\,j},
+\end{equation}
+and the prediction is the shrunk anchor's,
+\begin{equation}\label{eq:imp-model}
+\ln\hat x_{50,i}=(1-w)\bigl(a_j+\boldsymbol\gamma^{\top}(\mathbf z_i-\bar{\mathbf z}_j)\bigr)+w\,\bar m,\qquad \hat x_{50,i}=\min\bigl(e^{\ln\hat x_{50,i}},X_{B,i}\bigr),
+\end{equation}
+with the within-site slopes $\boldsymbol\gamma$, the grand mean $\bar m$ and the shrinkage weight $w$ chosen by the inner leave-one-site-out exactly as for the transfer form.
+A diameter that differs from the imputed one moves the level by a known amount: for a true diameter $D_j$ the error that the imputation adds to the log prediction, before the cap, is
+\begin{equation}\label{eq:imp-error}
+\Delta_j=(1-w)\,\tfrac12\ln\frac{\widehat D}{D_j},\qquad \widehat D=\exp\bigl(2\,\widehat{\tfrac12\ln D}\bigr),
+\end{equation}
+so a factor of two between the two diameters costs $0.35\,(1-w)$ in logarithms, and the shrinkage toward the grand mean damps it.
+The imputed number is itself uncertain: over the $m=|J_D|$ training sites its spread, counting the error of the mean, is
+\begin{equation}\label{eq:imp-var}
+\omega^2=\operatorname{var}_{h\in J_D}\bigl(\tfrac12\ln D_h\bigr)\Bigl(1+\frac1m\Bigr),
+\end{equation}
+the quantity that the predictive of Section~\ref{sec:anchor-predictive} adds to the site variance of a blast whose diameter is imputed; on the whole corpus $\omega=0.22$, and the shrinkage weight chosen there is $w=0.2$, so a factor of two in the diameter costs 0.28 in logarithms.
+On the whole corpus nine of the ten sites publish a diameter, and the imputed value is $\exp(2\,\widehat{\tfrac12\ln D})=124.5$ mm, within the corpus range of 76 to 229 mm.
+
+Two properties follow from the construction and are held by the engine's tests.
+First, a blast without geometry never enters a fit: the transfer form leaves out every training blast that has no absolute geometry, and the imputation acts only when a blast is predicted, so the fitted line, slopes, grand mean and weight of every fold are those of the transfer form, and on every blast with geometry the prediction is the transfer form's, identical in every fold.
+Second, the imputed diameter is a statistic of the inputs of the training sites, never of a measured size, and the held-out site enters no fit.
+The method therefore adds exactly one quantity to the shrunk anchor, and that quantity is read from the training designs.
+It differs from the scale-free anchor in where the missing number comes from: there, a constant fitted to the measured sizes stands for the diameter term of every site; here, the diameter is read wherever it exists and the training mean of the published diameters stands in only where it does not.
+
+\subsection{Criterion}
+The structure was found on 2026-12-13 by a second exploration of site-level structures on this corpus, after the scale-free anchor had been implemented, and its criterion was written after that exploration and before the method was implemented in the engine.
+Under leave-one-site-out over all blasts, it is supported if (1) its score exceeds by at least 0.05 the score of the comparator, the best-scoring predictor that answers every blast among the predictors fitted on the training rows only that are not methods of this work, (2) the site-resampled 90 percent interval of that difference lies above zero both in the plain run and in the run that holds out each Reocin site with its twin, and (3) its score is not below that of the scale-free anchor.
+It is partial if (1) holds and one of (2) and (3) fails, and refuted otherwise.
+The criterion is stricter than the scale-free anchor's in two ways: the interval must clear zero in both runs, and the method must not lose to the method of this work that it would replace.
+The comparator rule excludes the methods of this work so that a method is never judged against another proposal; the scale-free anchor's rule, written earlier, does not, and Section~\ref{sec:scale-free-anchor} reports the consequence.
+
+\subsection{Results}
+\begin{table}[t]
+\centering
+\caption{The shrunk anchor with an imputed diameter under leave-one-site-out over all 97 blasts, against the best transferable predictor that answers every blast and is not a method of this work. Score: variance explained about the identity line, metres; interval: site-resampled, 2,000 draws, 90 percent.}\label{tab:imputed}
+\begin{tabular}{lrrrr}
+\toprule
+Run & Imputed anchor & Comparator & Difference & Interval \\
+\midrule
+All sites & 0.420 & 0.049 & 0.370 & 0.187 to 0.817 \\
+Reocin twins excluded & 0.370 & $-0.137$ & 0.508 & 0.317 to 0.902 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The score is the variance explained about the identity line in metres, the statistic of every comparison in this work,
+\begin{equation}\label{eq:imp-score}
+R^2_{\mathrm{id}}=1-\frac{\sum_i\bigl(x_{50,i}-\hat x_{50,i}\bigr)^2}{\sum_i\bigl(x_{50,i}-\bar x_{50}\bigr)^2},
+\end{equation}
+which, unlike the squared correlation, charges a predictor for a bias and for a wrong scale, and can be negative.
+Table~\ref{tab:imputed} gives the result.
+The comparator chosen by the run is the quantile-boosting predictor; the imputed anchor exceeds it by 0.370 over all blasts and by 0.508 with the twins held out together, and both intervals lie above zero.
+Against the scale-free anchor it gains 0.183 over all blasts, with an interval from $-0.048$ to 0.486, and 0.327 with the twins held out together, from 0.047 to 0.610; the third clause asks only that it not score below the scale-free anchor, and it does not.
+The three clauses hold, and the outcome under the criterion is supported.
+Among the predictors of this work that are fitted on the training rows only and answer every blast, it has the highest score.
+
+The gain has a plain decomposition.
+On the 91 blasts with geometry the method is the transfer form of the shrunk anchor and scores its 0.361.
+On the six Miami blasts it answers where the transfer form abstains, and every one of its six answers is the in-situ block size: the imputed level, like the two levels of the scale-free anchor, lies above the block for every Miami blast, the cap binds, and the mean absolute log error, 0.161, is exactly that of predicting the block size.
+The method is the shrunk anchor made complete, not a new model of the level: its improvement over the predictors that answer every blast comes from the skill of the shrunk anchor on the sites with geometry together with a bounded answer on the site without it, where the learned predictors miss by 1.24 to 1.70 in logarithms, the quantile-boosting predictor by 1.361.
+
+\subsection{What could not be checked}
+The sealed check of the scale-free anchor used the granite field set \citep{sui2025}, whose source publishes a hole diameter of 250 mm; there the imputed anchor is the transfer form of the shrunk anchor and reaches a mean absolute log error of 0.107, against 0.024 for the Gaussian process.
+That check therefore says nothing about the imputation, which acts only on a site without a published diameter, and no mine outside the corpus with blast-level records and no published diameter has been found; the search is recorded as blocked on data.
+On the corpus the only imputed site is Miami, and there the cap decides the answer, so the imputed level itself is not tested by any measured size in this work: what is tested is that imputing it never costs anything on the sites with geometry, because it does not act there, and that the answer it gives on Miami is bounded.
+Calibrating that answer with measured Miami blasts, by the empirical-Bayes shift of the shrunk anchor, does not improve it: over 100 seeded draws of the revealed blasts the mean absolute log error of the other Miami blasts is 0.206 with one blast revealed, 0.186 with two and 0.174 with three, against 0.161 with none, because without revealed blasts the cap already places every answer at the block size, which Miami's measured sizes approach more closely than at any other site, and a shift estimated from one or two blasts moves the level away from it.
+Predicting the mean of the revealed blasts instead gives 0.54 at every number of blasts.
+
+\subsection{Limits}
+The method keeps every limit of the transfer form of the shrunk anchor: nine published rock factors on one rock descriptor, a within-site response that is a correlation in historical designs and not a causal design response, and a between-site uncertainty that dominates the error at a new mine.
+It adds one of its own: the imputed diameter is a corpus mean, so a mine whose holes are far from 124.5 mm carries half the logarithm of the ratio as a level error, about 0.35 for a factor of two, before the cap.
+Its result rests on the corpus as it is: one site without a diameter, at which the cap decides the answer, and nine with one, at which the method is the transfer form; a corpus with more sites lacking a diameter, or with one whose blocks are larger than its fragments by a wider margin, would test the imputed level where this one cannot.
+A mine that records its diameter should use the transfer form; the method's value is that the same predictor serves a mine that does not, with a statement of what it assumed.

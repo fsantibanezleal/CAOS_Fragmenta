@@ -17,7 +17,10 @@
     "M-7": "sec:quantile",
     "BS-1": "sec:pooled-method",
     "BS-2": "sec:residual-method",
-    "BS-3": "sec:shrunk-anchor-method"
+    "BS-3": "sec:shrunk-anchor-method",
+    "BS-4": "sec:scale-free-anchor-method",
+    "BS-5": "sec:imputed-anchor-method",
+    "BS-6": "sec:anchor-predictive-method"
   },
   "contracts": {
     "blast-record": "sec:data-blast-record",
