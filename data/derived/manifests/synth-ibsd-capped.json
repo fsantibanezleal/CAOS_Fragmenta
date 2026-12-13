@@ -2,14 +2,14 @@
  "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 106680,
+  "bytes": 109820,
   "format": "json",
   "path": "synth-ibsd-capped/case.json"
  },
  "case_id": "synth-ibsd-capped",
  "category": "structural-control",
  "controls": {},
- "digest": "0aaf1aabc25543c10cdfb079880022610215e2e95bf97de411fab8c78806aa1a",
+ "digest": "f7fdaea011def775b6fcd2ad96815cf65233ab91f56b8e240d8af12d60f532b1",
  "engine": {
   "package": "blastfrag",
   "version": "0.07.000"
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 106680,
+  "trace_bytes": 109820,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

@@ -358,7 +358,7 @@
   }
  },
  "controls": {},
- "digest": "512f2456a60b5804893be6a4a7c8eb0f6570084e38517920e50811acbef89c00",
+ "digest": "8fd5c3ff6be52e51b63be63f60a2053c561a9dc22f53defb5e7842b627168c8a",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1849,13 +1849,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "2ffb969331ec9123dcae74848b8841b29f77be270da918960205bf9ac9b83cf5",
+  "digest": "606ec0b951262de5b2275275a6a99e66f3a8edccac7454e312997523082fb55a",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -3907,6 +3908,128 @@
     "x50_m": null
    }
   },
+  "shrunk-anchor-imputed": {
+   "SB01": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB02": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB03": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB04": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB05": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB06": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB07": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB08": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB09": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB11": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   },
+   "SB12": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.341627
+   }
+  },
   "shrunk-anchor-transfer": {
    "SB01": {
     "abstained": false,
@@ -4835,6 +4958,15 @@
    },
    "scoreable": false
   },
+  "shrunk-anchor-imputed": {
+   "abstain_reasons": [],
+   "n_abstained": 0,
+   "reason": {
+    "en": "this case carries no measured fragment sizes, so it shows a response rather than a score",
+    "es": "este caso no trae tama\u00f1os de fragmento medidos, as\u00ed que muestra una respuesta y no un puntaje"
+   },
+   "scoreable": false
+  },
   "shrunk-anchor-transfer": {
    "abstain_reasons": [],
    "n_abstained": 0,
@@ -5040,6 +5172,16 @@
    "powder-up": null,
    "spacing-wide": null,
    "stemming-long": null
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.34162676804682085,
+   "blocky": 0.34162676804682085,
+   "burden-tight": 0.3201249050248074,
+   "burden-wide": 0.36126927578850965,
+   "powder-down": 0.39523389794437686,
+   "powder-up": 0.2991028793511769,
+   "spacing-wide": 0.3500333237071341,
+   "stemming-long": 0.34162676804682085
   },
   "shrunk-anchor-transfer": {
    "base": 0.34162676804682085,

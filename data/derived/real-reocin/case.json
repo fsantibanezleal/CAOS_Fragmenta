@@ -302,7 +302,7 @@
   }
  },
  "controls": {},
- "digest": "0dc18f61a1ea9928023e2c32759ffce909475359b5fadf166bda2220e1fced50",
+ "digest": "605de3182fe315a2848d6640cd1ef4dd44dbd56b019995f4227f19adab07af27",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1818,13 +1818,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "221d041011db7b6f0b5a0be3a87c8123c06d64b01d60496d9f4cab249eb0865e",
+  "digest": "d2afa1aefe871734eb7563d904ba853fe07784de456a8ba3af6c359aa30430b4",
   "path": "models/Reocin.json",
   "scope": "Reocin"
  },
@@ -3510,6 +3511,108 @@
     "x50_m": 0.648361
    }
   },
+  "shrunk-anchor-imputed": {
+   "Rc1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.42966
+   },
+   "Rc10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.4905
+   },
+   "Rc2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.42966
+   },
+   "Rc3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.434443
+   },
+   "Rc4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.491179
+   },
+   "Rc5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.479461
+   },
+   "Rc6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.479461
+   },
+   "Rc7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.481031
+   },
+   "Rc8": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.4905
+   },
+   "Rc9": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.4905
+   }
+  },
   "shrunk-anchor-transfer": {
    "Rc1": {
     "abstained": false,
@@ -4825,6 +4928,49 @@
     }
    ]
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": -0.14636029234019568,
+   "mae_m": 0.15646039179413926,
+   "mape_pct": 21.489632033026087,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 10,
+   "pearson_r2": 0.2432883545183369,
+   "r2_identity": -0.6500748025286562,
+   "r2_identity_interval": [
+    -2.1338653391386253,
+    -0.18707214705633649
+   ],
+   "r2_identity_point": -0.6500748025286562,
+   "rmse_m": 0.21311184590444224,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Rc5",
+     "error_m": -0.48053904854142826,
+     "error_pct": -50.056150889732116,
+     "measured_m": 0.96,
+     "predicted_m": 0.4794609514585717,
+     "site": "Reocin"
+    },
+    {
+     "blast_id": "Rc6",
+     "error_m": -0.2805390485414283,
+     "error_pct": -36.913032702819514,
+     "measured_m": 0.76,
+     "predicted_m": 0.4794609514585717,
+     "site": "Reocin"
+    },
+    {
+     "blast_id": "Rc4",
+     "error_m": -0.25882074213616224,
+     "error_pct": -34.509432284821635,
+     "measured_m": 0.75,
+     "predicted_m": 0.49117925786383776,
+     "site": "Reocin"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": -0.14636029234019568,
    "mae_m": 0.15646039179413926,
@@ -5234,6 +5380,16 @@
    "powder-up": 0.5402826852604983,
    "spacing-wide": 0.6322805867779873,
    "stemming-long": 0.6133802129755392
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.46963970765980434,
+   "blocky": 0.46963970765980434,
+   "burden-tight": 0.443671398944117,
+   "burden-wide": 0.4931840846068458,
+   "powder-down": 0.5335244362803784,
+   "powder-up": 0.4180708841151571,
+   "spacing-wide": 0.479736343961616,
+   "stemming-long": 0.46717803199593777
   },
   "shrunk-anchor-transfer": {
    "base": 0.46963970765980434,

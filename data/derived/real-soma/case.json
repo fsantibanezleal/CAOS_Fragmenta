@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "4505c46e9e133af5aefdc01fb83e8655444904d349d78bba64eb6a9e46f4bd8b",
+ "digest": "3916b5af0223cc14fd032143eb7f7cc5bf5a194af522b109c4561a4700d222c8",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1747,13 +1747,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "3695f504ef77cda4691ee7218784afb779963ead49fcb1c3b0360e9b3cea5a8c",
+  "digest": "368a40e7c0394bf7c065e88ee390f96d73ec6fdeabe8185cc31b96602e441bbf",
   "path": "models/Soma.json",
   "scope": "Soma"
  },
@@ -2944,6 +2945,78 @@
     "x50_m": 0.357389
    }
   },
+  "shrunk-anchor-imputed": {
+   "Sm1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.278494
+   },
+   "Sm2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.278494
+   },
+   "Sm3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.278494
+   },
+   "Sm4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   },
+   "Sm5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   },
+   "Sm6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   },
+   "Sm7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.306373
+   }
+  },
   "shrunk-anchor-transfer": {
    "Sm1": {
     "abstained": false,
@@ -4070,6 +4143,49 @@
     }
    ]
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": 0.07013921109543211,
+   "mae_m": 0.07013921109543211,
+   "mape_pct": 35.35625159197517,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.5427135678391961,
+   "r2_identity": -2.64117563348863,
+   "r2_identity_interval": [
+    -16.11714952080173,
+    -1.2219805635630598
+   ],
+   "r2_identity_point": -2.64117563348863,
+   "rmse_m": 0.0769093795433878,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Sm1",
+     "error_m": 0.12849446777400234,
+     "error_pct": 85.66297851600156,
+     "measured_m": 0.15,
+     "predicted_m": 0.27849446777400233,
+     "site": "Soma"
+    },
+    {
+     "blast_id": "Sm2",
+     "error_m": 0.08849446777400233,
+     "error_pct": 46.576035670527546,
+     "measured_m": 0.19,
+     "predicted_m": 0.27849446777400233,
+     "site": "Soma"
+    },
+    {
+     "blast_id": "Sm4",
+     "error_m": 0.08637276858650447,
+     "error_pct": 39.26034935750203,
+     "measured_m": 0.22,
+     "predicted_m": 0.3063727685865045,
+     "site": "Soma"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": 0.07013921109543211,
    "mae_m": 0.07013921109543211,
@@ -4479,6 +4595,16 @@
    "powder-up": 0.29905023506485456,
    "spacing-wide": 0.34997171529147614,
    "stemming-long": 0.3415666392462176
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.29442492538114645,
+   "blocky": 0.29442492538114645,
+   "burden-tight": 0.2781449617596949,
+   "burden-wide": 0.3091852859569597,
+   "powder-down": 0.3344753217814702,
+   "powder-up": 0.2620955742285718,
+   "spacing-wide": 0.3007546742104657,
+   "stemming-long": 0.29442492538114645
   },
   "shrunk-anchor-transfer": {
    "base": 0.29442492538114645,

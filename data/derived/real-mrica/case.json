@@ -330,7 +330,7 @@
   }
  },
  "controls": {},
- "digest": "e40fd6c3ce50e4524007f8f251773efc9cf4cb235f4feab650f5252d9a00276f",
+ "digest": "027d813f37301c6532a9feb642a43db993b69bb3da663e7962aa65ad760b0354",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1846,13 +1846,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "3b3a5dc05612a798b3f4da5fb2658d9d2f4df0ef5b60155fc1be97a3fccd3976",
+  "digest": "c3fd6bf8ea294d1a188cd94129852fa311c3acd40f6b94507e9800101b7fb178",
   "path": "models/Mrica.json",
   "scope": "Mrica"
  },
@@ -3703,6 +3704,118 @@
     "x50_m": 0.269679
    }
   },
+  "shrunk-anchor-imputed": {
+   "Mr1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.37346
+   },
+   "Mr10": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.331766
+   },
+   "Mr11": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.331766
+   },
+   "Mr2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.37346
+   },
+   "Mr3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.37346
+   },
+   "Mr4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.37346
+   },
+   "Mr5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.37346
+   },
+   "Mr6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.37346
+   },
+   "Mr7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.349016
+   },
+   "Mr8": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.349016
+   },
+   "Mr9": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.349016
+   }
+  },
   "shrunk-anchor-transfer": {
    "Mr1": {
     "abstained": false,
@@ -5081,6 +5194,49 @@
     }
    ]
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": 0.19284880274867167,
+   "mae_m": 0.19284880274867167,
+   "mape_pct": 121.03981368529243,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 11,
+   "pearson_r2": 0.43296544503082,
+   "r2_identity": -73.84975078440316,
+   "r2_identity_interval": [
+    -265.2112215630008,
+    -42.051782767947465
+   ],
+   "r2_identity_point": -73.84975078440316,
+   "rmse_m": 0.19615423385966807,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mr3",
+     "error_m": 0.24345963649298102,
+     "error_pct": 187.27664345613925,
+     "measured_m": 0.13,
+     "predicted_m": 0.37345963649298103,
+     "site": "Mrica"
+    },
+    {
+     "blast_id": "Mr5",
+     "error_m": 0.24345963649298102,
+     "error_pct": 187.27664345613925,
+     "measured_m": 0.13,
+     "predicted_m": 0.37345963649298103,
+     "site": "Mrica"
+    },
+    {
+     "blast_id": "Mr6",
+     "error_m": 0.22345963649298103,
+     "error_pct": 148.9730909953207,
+     "measured_m": 0.15,
+     "predicted_m": 0.37345963649298103,
+     "site": "Mrica"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": 0.19284880274867167,
    "mae_m": 0.19284880274867167,
@@ -5490,6 +5646,16 @@
    "powder-up": 0.24300862044303626,
    "spacing-wide": 0.2843874832889559,
    "stemming-long": 0.27755750726825784
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.35921243911230805,
+   "blocky": 0.35921243911230805,
+   "burden-tight": 0.336603740427029,
+   "burden-wide": 0.3798660698465581,
+   "powder-down": 0.41557906399479455,
+   "powder-up": 0.31449957932607153,
+   "spacing-wide": 0.36805173288468757,
+   "stemming-long": 0.35921243911230805
   },
   "shrunk-anchor-transfer": {
    "base": 0.35921243911230805,

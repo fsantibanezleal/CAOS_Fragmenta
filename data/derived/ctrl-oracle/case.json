@@ -252,7 +252,7 @@
    "passed": true
   }
  },
- "digest": "35c5937c58f016628d9df376f6a738d712672c576ff2c8bd5e2a4922b4978d31",
+ "digest": "67698e6b15c757a4004490d8d54e56c5fd269029b472ba1d6627749d237d2a7f",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1743,13 +1743,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "2ffb969331ec9123dcae74848b8841b29f77be270da918960205bf9ac9b83cf5",
+  "digest": "606ec0b951262de5b2275275a6a99e66f3a8edccac7454e312997523082fb55a",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -3129,6 +3130,88 @@
     "x50_m": null
    }
   },
+  "shrunk-anchor-imputed": {
+   "OR01": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR02": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR03": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR04": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR05": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR06": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR07": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   },
+   "OR08": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.337413
+   }
+  },
   "shrunk-anchor-transfer": {
    "OR01": {
     "abstained": false,
@@ -4288,6 +4371,49 @@
    "scoreable": true,
    "worst_rows": []
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": 0.2405562260757353,
+   "mae_m": 0.2405562260757353,
+   "mape_pct": 248.46002130168037,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 8,
+   "pearson_r2": null,
+   "r2_identity": -21884.527907716438,
+   "r2_identity_interval": [
+    -74793.69362991814,
+    -14373.141084338595
+   ],
+   "r2_identity_point": -21884.527907716438,
+   "rmse_m": 0.24056172204711598,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "OR08",
+     "error_m": 0.24286940395859657,
+     "error_pct": 256.8853642108645,
+     "measured_m": 0.09454388524806617,
+     "predicted_m": 0.33741328920666275,
+     "site": "Synthetic"
+    },
+    {
+     "blast_id": "OR07",
+     "error_m": 0.2422936069241291,
+     "error_pct": 254.72499603651463,
+     "measured_m": 0.09511968228253363,
+     "predicted_m": 0.33741328920666275,
+     "site": "Synthetic"
+    },
+    {
+     "blast_id": "OR06",
+     "error_m": 0.24168190003084733,
+     "error_pct": 252.4583651314059,
+     "measured_m": 0.09573138917581543,
+     "predicted_m": 0.33741328920666275,
+     "site": "Synthetic"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": 0.2405562260757353,
    "mae_m": 0.2405562260757353,
@@ -4667,6 +4793,14 @@
    "powder-down": null,
    "powder-up": null,
    "spacing-wide": null
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.33741328920666275,
+   "burden-tight": 0.3161766209917927,
+   "burden-wide": 0.3568135346361492,
+   "powder-down": 0.39035925162956114,
+   "powder-up": 0.2954138720161198,
+   "spacing-wide": 0.34571616199518024
   },
   "shrunk-anchor-transfer": {
    "base": 0.33741328920666275,

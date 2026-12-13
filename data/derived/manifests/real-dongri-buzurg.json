@@ -2,14 +2,14 @@
  "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 101271,
+  "bytes": 104567,
   "format": "json",
   "path": "real-dongri-buzurg/case.json"
  },
  "case_id": "real-dongri-buzurg",
  "category": "real-campaign",
  "controls": {},
- "digest": "c520f9db543185f8cc7d358afc765d702bb8c8463c5acd017f338db88e12ab74",
+ "digest": "b6aacb3e2d487f3c4ec659443460c98829113611dc64a3edd274a9df1e5f9c65",
  "engine": {
   "package": "blastfrag",
   "version": "0.07.000"
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 101271,
+  "trace_bytes": 104567,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

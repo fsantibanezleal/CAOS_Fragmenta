@@ -1670,7 +1670,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "01100265ab3abc890eb8389ac92ffa54775c1d5f8feb29c011571c3a804081fa",
+ "digest": "329bf06101e5341c2ea5a19597b29488198364352c92fbf33d2b75b1b79113a1",
  "duplicate_groups": [
   [
    "En1",
@@ -2423,16 +2423,17 @@
      "gaussian-process": -0.025648854068802684,
      "quantile-boosting": 0.049323008511445554,
      "random-forest": -0.23147984052740944,
+     "shrunk-anchor-imputed": 0.4196433890503525,
      "stacking": -0.03454220079774961,
      "xgboost": -0.0341857956443965
     },
-    "comparator": "quantile-boosting",
-    "comparator_no_geometry_mae_log": 1.3610294469099458,
-    "comparator_score": 0.049323008511445554,
-    "difference": 0.18713176824949163,
+    "comparator": "shrunk-anchor-imputed",
+    "comparator_no_geometry_mae_log": 0.1607488056153388,
+    "comparator_score": 0.4196433890503525,
+    "difference": -0.1831886122894153,
     "interval_90": [
-     0.048210475413042325,
-     0.48439717546521976
+     -0.5189874232526218,
+     0.066245607547534
     ],
     "n_blasts_compared": 97,
     "n_boot": 2000,
@@ -3292,6 +3293,78 @@
      },
      "seed": 0
     }
+   }
+  },
+  "shrunk_anchor_imputed": {
+   "comparison": {
+    "arm": "shrunk-anchor-imputed",
+    "boot_seed": 0,
+    "candidates": {
+     "gaussian-process": -0.025648854068802684,
+     "quantile-boosting": 0.049323008511445554,
+     "random-forest": -0.23147984052740944,
+     "stacking": -0.03454220079774961,
+     "xgboost": -0.0341857956443965
+    },
+    "comparator": "quantile-boosting",
+    "comparator_score": 0.049323008511445554,
+    "difference": 0.3703203805389069,
+    "difference_to_scale_free": 0.1831886122894153,
+    "difference_to_scale_free_interval_90": [
+     -0.06624560754753413,
+     0.5189874232526217
+    ],
+    "interval_90": [
+     0.19655332648732332,
+     0.845828224821067
+    ],
+    "n_blasts_compared": 97,
+    "n_boot": 2000,
+    "n_no_geometry": 6,
+    "n_no_geometry_capped": 6,
+    "no_geometry_mae_log": 0.1607488056153388,
+    "row_set": "all",
+    "scale_free_score": 0.23645477676093718,
+    "score": 0.4196433890503525,
+    "twin_comparator_score": -0.13742360397517706,
+    "twin_difference": 0.5076636916267316,
+    "twin_interval_90": [
+     0.3152895388488032,
+     0.912503857112002
+    ],
+    "twin_n_blasts_compared": 97,
+    "twin_score": 0.3702400876515546
+   },
+   "full_corpus_fit": {
+    "calibration": {
+     "sig2": 0.04504815514904484,
+     "tau2": 0.16143695940670938
+    },
+    "gamma": [
+     0.14710569647694316,
+     0.3222302525832482
+    ],
+    "grand_mean_ln_m": -1.2136881908439305,
+    "imputed_diameter_mm": 124.50276948833081,
+    "imputed_half_ln_d": -1.0417136592192986,
+    "inner_scores": {
+     "0": 0.36179861108961797,
+     "0.1": 0.331056037066631,
+     "0.2": 0.314100107253465,
+     "0.3": 0.31581032560910965,
+     "0.4": 0.32790719582330746,
+     "0.5": 0.351401589200935,
+     "0.6": 0.3824239469195482
+    },
+    "n_diameter_sites": 9,
+    "n_sites": 9,
+    "rock_factor_line": {
+     "intercept": 0.38410649326580054,
+     "slope": 0.5029089801679772
+    },
+    "selection": "w=0.2",
+    "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+    "w": 0.2
    }
   },
   "site_centred_residual": {
@@ -6635,6 +6708,497 @@
       }
      }
     },
+    "shrunk-anchor-imputed": {
+     "fit_summaries": {
+      "Akdaglar": {
+       "calibration": {
+        "sig2": 0.05676971624156978,
+        "tau2": 0.18249924667832731
+       },
+       "gamma": [
+        0.1632181842986618,
+        0.3537488879429016
+       ],
+       "grand_mean_ln_m": -1.143206233372627,
+       "imputed_diameter_mm": 129.83824537858746,
+       "imputed_half_ln_d": -1.020732934793586,
+       "inner_scores": {
+        "0": 0.40639674925991975,
+        "0.1": 0.3909720329063991,
+        "0.2": 0.3842082097589305,
+        "0.3": 0.3848356724688968,
+        "0.4": 0.38802918445679,
+        "0.5": 0.396151355428508,
+        "0.6": 0.40889909713635636
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.32419823168452155,
+        "slope": 0.5171815541299999
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Dongri-Buzurg": {
+       "calibration": {
+        "sig2": 0.03883295597620545,
+        "tau2": 0.09894680856939811
+       },
+       "gamma": [
+        0.146557641739012,
+        0.3159840631064101
+       ],
+       "grand_mean_ln_m": -1.247808078172228,
+       "imputed_diameter_mm": 127.96063561493904,
+       "imputed_half_ln_d": -1.028016298309583,
+       "inner_scores": {
+        "0": 0.30361796543054126,
+        "0.1": 0.2836482810729949,
+        "0.2": 0.28441926370057313,
+        "0.3": 0.2980506237744584,
+        "0.4": 0.3199543873935646,
+        "0.5": 0.3510836258810716,
+        "0.6": 0.3875604861978316
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.741575673308394,
+        "slope": 0.4057689987795044
+       },
+       "selection": "w=0.1",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.1
+      },
+      "Enusa": {
+       "calibration": {
+        "sig2": 0.04439609219168438,
+        "tau2": 0.18880607852685527
+       },
+       "gamma": [
+        0.1520862272463085,
+        0.320303812880967
+       ],
+       "grand_mean_ln_m": -1.246622363704359,
+       "imputed_diameter_mm": 120.19624372128439,
+       "imputed_half_ln_d": -1.0593147538041137,
+       "inner_scores": {
+        "0": 0.37132742495593224,
+        "0.1": 0.34285161416346926,
+        "0.2": 0.33101872252374415,
+        "0.3": 0.3383250633921517,
+        "0.4": 0.35618287578523083,
+        "0.5": 0.38345607716057456,
+        "0.6": 0.41689408372278575
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.34250624596630996,
+        "slope": 0.5179204377614376
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Miami": {
+       "calibration": {
+        "sig2": 0.04504815514904484,
+        "tau2": 0.16143695940670938
+       },
+       "gamma": [
+        0.14710569647694316,
+        0.3222302525832482
+       ],
+       "grand_mean_ln_m": -1.2136881908439305,
+       "imputed_diameter_mm": 124.50276948833081,
+       "imputed_half_ln_d": -1.0417136592192986,
+       "inner_scores": {
+        "0": 0.36179861108961797,
+        "0.1": 0.331056037066631,
+        "0.2": 0.314100107253465,
+        "0.3": 0.31581032560910965,
+        "0.4": 0.32790719582330746,
+        "0.5": 0.351401589200935,
+        "0.6": 0.3824239469195482
+       },
+       "n_diameter_sites": 9,
+       "n_sites": 9,
+       "rock_factor_line": {
+        "intercept": 0.38410649326580054,
+        "slope": 0.5029089801679772
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Mrica": {
+       "calibration": {
+        "sig2": 0.046293187745010685,
+        "tau2": 0.10396543910002057
+       },
+       "gamma": [
+        0.17509129501080864,
+        0.34752350709055624
+       ],
+       "grand_mean_ln_m": -1.140011170874501,
+       "imputed_diameter_mm": 132.42643558020876,
+       "imputed_half_ln_d": -1.010863995453223,
+       "inner_scores": {
+        "0": 0.30897301713180764,
+        "0.1": 0.2754182583225749,
+        "0.2": 0.2584283004782763,
+        "0.3": 0.2670515827586244,
+        "0.4": 0.2858757733020464,
+        "0.5": 0.3112271200476752,
+        "0.6": 0.34547697335518385
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.3653205301079427,
+        "slope": 0.5195883369369663
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Murgul": {
+       "calibration": {
+        "sig2": 0.045415268730481094,
+        "tau2": 0.18886404226837117
+       },
+       "gamma": [
+        0.12756650753640536,
+        0.35157036307164236
+       ],
+       "grand_mean_ln_m": -1.2172082007466396,
+       "imputed_diameter_mm": 120.19624372128439,
+       "imputed_half_ln_d": -1.0593147538041137,
+       "inner_scores": {
+        "0": 0.3805898259560965,
+        "0.1": 0.34735518826803147,
+        "0.2": 0.3301672737604259,
+        "0.3": 0.3342132388956058,
+        "0.4": 0.3472831004326905,
+        "0.5": 0.36971875204470017,
+        "0.6": 0.40220789819106384
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.3092506881184273,
+        "slope": 0.531396084015806
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Ozmert": {
+       "calibration": {
+        "sig2": 0.040811295686680744,
+        "tau2": 0.17853613766162052
+       },
+       "gamma": [
+        0.1593604299692301,
+        0.24515352819966996
+       ],
+       "grand_mean_ln_m": -1.1520565338490392,
+       "imputed_diameter_mm": 129.83824537858746,
+       "imputed_half_ln_d": -1.020732934793586,
+       "inner_scores": {
+        "0": 0.37750030228851694,
+        "0.1": 0.3424715778679555,
+        "0.2": 0.3191146111225922,
+        "0.3": 0.31863450181791564,
+        "0.4": 0.32908684917923814,
+        "0.5": 0.3542749614041125,
+        "0.6": 0.3875349740753166
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.2955417614083346,
+        "slope": 0.5250353237870629
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Reocin": {
+       "calibration": {
+        "sig2": 0.04580738233497646,
+        "tau2": 0.15927220618708932
+       },
+       "gamma": [
+        0.13158462323863024,
+        0.3148424612226684
+       ],
+       "grand_mean_ln_m": -1.4109355549497065,
+       "imputed_diameter_mm": 119.31168243700002,
+       "imputed_half_ln_d": -1.063008014901259,
+       "inner_scores": {
+        "0": 0.3635525460733829,
+        "0.1": 0.33060601700190995,
+        "0.2": 0.3071262671349875,
+        "0.3": 0.29778329431768874,
+        "0.4": 0.29973142918757134,
+        "0.5": 0.3071123853838033,
+        "0.6": 0.3223632728352147
+       },
+       "n_diameter_sites": 7,
+       "n_sites": 7,
+       "rock_factor_line": {
+        "intercept": 0.5648508291720516,
+        "slope": 0.4306111731785243
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Reocin-UG": {
+       "calibration": {
+        "sig2": 0.04580738233497646,
+        "tau2": 0.15927220618708932
+       },
+       "gamma": [
+        0.13158462323863024,
+        0.3148424612226684
+       ],
+       "grand_mean_ln_m": -1.4109355549497065,
+       "imputed_diameter_mm": 119.31168243700002,
+       "imputed_half_ln_d": -1.063008014901259,
+       "inner_scores": {
+        "0": 0.3635525460733829,
+        "0.1": 0.33060601700190995,
+        "0.2": 0.3071262671349875,
+        "0.3": 0.29778329431768874,
+        "0.4": 0.29973142918757134,
+        "0.5": 0.3071123853838033,
+        "0.6": 0.3223632728352147
+       },
+       "n_diameter_sites": 7,
+       "n_sites": 7,
+       "rock_factor_line": {
+        "intercept": 0.5648508291720516,
+        "slope": 0.4306111731785243
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Soma": {
+       "calibration": {
+        "sig2": 0.04668206584277774,
+        "tau2": 0.1738351746517553
+       },
+       "gamma": [
+        0.12405827752837495,
+        0.3311448572616731
+       ],
+       "grand_mean_ln_m": -1.1763133115955666,
+       "imputed_diameter_mm": 116.6269657431043,
+       "imputed_half_ln_d": -1.074387382355169,
+       "inner_scores": {
+        "0": 0.3879851376133854,
+        "0.1": 0.34749508872930235,
+        "0.2": 0.3226746488680628,
+        "0.3": 0.32019013366758803,
+        "0.4": 0.3312442632714063,
+        "0.5": 0.3555405211579067,
+        "0.6": 0.3896406424550567
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.24472497894582484,
+        "slope": 0.5389102704510981
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      }
+     },
+     "per_site": {
+      "Akdaglar": {
+       "bias_m": -0.007713318577169045,
+       "mae_m": 0.016265898473788426,
+       "mean_measured_m": 0.17090909090909093,
+       "mean_predicted_m": 0.16319577233192187,
+       "n_blasts": 22,
+       "n_scored": 22,
+       "rmse_m": 0.02148237348737696
+      },
+      "Dongri-Buzurg": {
+       "bias_m": -0.22299379011793372,
+       "mae_m": 0.22299379011793372,
+       "mean_measured_m": 0.41333333333333333,
+       "mean_predicted_m": 0.1903395432153996,
+       "n_blasts": 9,
+       "n_scored": 9,
+       "rmse_m": 0.2642852298754197
+      },
+      "Enusa": {
+       "bias_m": 0.07445364199680367,
+       "mae_m": 0.1018873612946019,
+       "mean_measured_m": 0.3958333333333333,
+       "mean_predicted_m": 0.470286975330137,
+       "n_blasts": 12,
+       "n_scored": 12,
+       "rmse_m": 0.11673748714528714
+      },
+      "Miami": {
+       "bias_m": 0.018333333333333337,
+       "mae_m": 0.018333333333333337,
+       "mean_measured_m": 0.08,
+       "mean_predicted_m": 0.09833333333333334,
+       "n_blasts": 6,
+       "n_scored": 6,
+       "rmse_m": 0.03027650354097492
+      },
+      "Mrica": {
+       "bias_m": 0.19284880274867167,
+       "mae_m": 0.19284880274867167,
+       "mean_measured_m": 0.16636363636363638,
+       "mean_predicted_m": 0.35921243911230805,
+       "n_blasts": 11,
+       "n_scored": 11,
+       "rmse_m": 0.19615423385966807
+      },
+      "Murgul": {
+       "bias_m": 0.07717482975021706,
+       "mae_m": 0.07717482975021706,
+       "mean_measured_m": 0.31142857142857144,
+       "mean_predicted_m": 0.3886034011787885,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.09588488400393276
+      },
+      "Ozmert": {
+       "bias_m": 0.01888200393696245,
+       "mae_m": 0.05995810541869673,
+       "mean_measured_m": 0.19142857142857145,
+       "mean_predicted_m": 0.21031057536553388,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.06339846990098813
+      },
+      "Reocin": {
+       "bias_m": -0.17687972607584485,
+       "mae_m": 0.18063420639459413,
+       "mean_measured_m": 0.616,
+       "mean_predicted_m": 0.43912027392415515,
+       "n_blasts": 10,
+       "n_scored": 10,
+       "rmse_m": 0.23546992416351278
+      },
+      "Reocin-UG": {
+       "bias_m": -0.18172490306700384,
+       "mae_m": 0.18172490306700384,
+       "mean_measured_m": 0.5933333333333334,
+       "mean_predicted_m": 0.4116084302663295,
+       "n_blasts": 6,
+       "n_scored": 6,
+       "rmse_m": 0.1941742925226354
+      },
+      "Soma": {
+       "bias_m": 0.07013921109543211,
+       "mae_m": 0.07013921109543211,
+       "mean_measured_m": 0.22428571428571428,
+       "mean_predicted_m": 0.29442492538114645,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.0769093795433878
+      }
+     },
+     "plain_supports": {
+      "all": {
+       "interval_95": [
+        -0.4491616864749222,
+        0.7159915751778199
+       ],
+       "n_sites": 10,
+       "score": {
+        "bias_m": -0.0024193926205682637,
+        "mae_m": 0.10017403993563434,
+        "mape_pct": 35.99699957245942,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 97,
+        "pearson_r": 0.650559275920046,
+        "pearson_r2": 0.42322737148561457,
+        "r2_identity": 0.4196433890503525,
+        "rmse_m": 0.14277468667387366
+       }
+      },
+      "geometry": {
+       "interval_95": [
+        -0.6232035239607446,
+        0.6627332120307037
+       ],
+       "n_sites": 9,
+       "score": {
+        "bias_m": -0.0037877042219244127,
+        "mae_m": 0.10557013048084099,
+        "mape_pct": 37.082271827542215,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 91,
+        "pearson_r": 0.6061025019909547,
+        "pearson_r2": 0.36736024291969527,
+        "r2_identity": 0.36096744386347124,
+        "rmse_m": 0.14720126320893315
+       }
+      }
+     },
+     "selection_counts": {
+      "w=0.1": 1,
+      "w=0.2": 5,
+      "w=0.3": 4
+     },
+     "supports": {
+      "all": {
+       "interval_95": [
+        -0.45326233455868264,
+        0.6590414661449349
+       ],
+       "n_sites": 10,
+       "score": {
+        "bias_m": -0.00770753557983794,
+        "mae_m": 0.10480799535519325,
+        "mape_pct": 36.75599795918136,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 97,
+        "pearson_r": 0.6131916134426229,
+        "pearson_r2": 0.376003954796367,
+        "r2_identity": 0.3702400876515546,
+        "rmse_m": 0.14872749176221722
+       }
+      },
+      "geometry": {
+       "interval_95": [
+        -0.6288182486000709,
+        0.6021243208981492
+       ],
+       "n_sites": 9,
+       "score": {
+        "bias_m": -0.009424515947739343,
+        "mae_m": 0.11050962142256864,
+        "mape_pct": 37.89131406393812,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 91,
+        "pearson_r": 0.5627072719594722,
+        "pearson_r2": 0.31663947391607145,
+        "r2_identity": 0.30641757388238433,
+        "rmse_m": 0.15335540421476024
+       }
+      }
+     }
+    },
     "shrunk-anchor-transfer": {
      "fit_summaries": {
       "Akdaglar": {
@@ -8962,6 +9526,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -9305,6 +9870,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -9469,6 +10035,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -9758,6 +10325,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -10047,6 +10615,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -10336,6 +10905,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -10625,6 +11195,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -10914,6 +11485,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -11251,6 +11823,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -11540,6 +12113,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -11829,6 +12403,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -12156,6 +12731,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -12445,6 +13021,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -12734,6 +13311,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -13072,6 +13650,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -13349,6 +13928,301 @@
      },
      "tier": "statistical"
     },
+    "shrunk-anchor-imputed": {
+     "common": {
+      "arms": [
+       "gaussian-process",
+       "kuznetsov",
+       "kuznetsov-capped",
+       "kuznetsov-transfer",
+       "null",
+       "oracle",
+       "pooled-rock-factor",
+       "published-neural-net",
+       "published-regression",
+       "quantile-boosting",
+       "random-forest",
+       "refitted-regression",
+       "scale-free-anchor",
+       "shrunk-anchor",
+       "shrunk-anchor-imputed",
+       "shrunk-anchor-transfer",
+       "site-centred-residual",
+       "stacking",
+       "svr-poly",
+       "svr-rbf",
+       "xgboost"
+      ],
+      "draws_r2_identity": [
+       0.34655401692330223,
+       0.16275300204917442,
+       0.5658620859387036,
+       0.25393902161565474,
+       0.2947741198862649,
+       -0.256347913291449,
+       0.6013187924942323,
+       0.2743048805247664,
+       0.3273635524133518,
+       0.6876764359789667,
+       0.024216343311711075,
+       0.565282133801035,
+       0.5854312752842434,
+       0.4116456052536851,
+       0.31488994850368346,
+       0.8251456811934756,
+       0.5228515550350679,
+       0.36989933803185404,
+       0.3321458638479162,
+       0.44123167935673946,
+       0.3858640149770213,
+       -0.39881097402496946,
+       0.8205120319890633,
+       0.0026473389560258687,
+       0.5372890384288145,
+       0.5580306121248485,
+       0.7075626932508468,
+       0.41717785082174985,
+       0.1976485623887888,
+       0.2972593765573118,
+       0.5336351876809408,
+       0.4646132742053577,
+       0.6870775492411918,
+       0.43831308123819324,
+       0.09254798262060104,
+       0.627874463249988,
+       0.5471635605687013,
+       0.3206121775323466,
+       0.5116237796065926,
+       0.24905464432327007,
+       0.6496139481458165,
+       0.38826360913000857,
+       0.07976584016673538,
+       0.6920992795186949,
+       0.5613684831263708,
+       0.6902555068212517,
+       0.6064707754886891,
+       0.6354186472539202,
+       0.42736756573142953,
+       0.8150750826562636,
+       -0.1632320829415448,
+       0.5648494457602453,
+       0.5528721133935837,
+       0.1520136662112801,
+       0.4982002564860456,
+       -0.05129919864874366,
+       0.32409929891134925,
+       0.5664145943929668,
+       -0.8058128934622888,
+       0.5805566935739075,
+       -0.6825819309110104,
+       0.24442235412632118,
+       0.4947682485729502,
+       0.43572565138739683,
+       0.5051730754184671,
+       0.29184996555071396,
+       0.8275952220509432,
+       0.6023946835904814,
+       0.5790879685902799,
+       0.5791989163374429,
+       0.20069550444050321,
+       0.4515175040982501,
+       0.6219439833669114,
+       -0.09384759908261064,
+       -0.4627727929684826,
+       0.7559243540930491,
+       0.8149120395433922,
+       0.5838825246015926,
+       0.021739039015679973,
+       0.3708694892112485,
+       0.3553693254678866,
+       0.7215020923038802,
+       0.33136449140782676,
+       -0.4768477359410239,
+       0.009659221009020946,
+       0.35410241443344537,
+       0.20859046038635498,
+       0.4299089393525162,
+       0.4836518245696396,
+       0.6310757496562713,
+       0.5725970717501097,
+       0.5924970107256111,
+       0.22640029654350946,
+       -0.2326381032626068,
+       0.4896049425910932,
+       0.47033307623580556,
+       0.5323974856115521,
+       0.2227930087533161,
+       0.37480758857143803,
+       0.27699340583268184
+      ],
+      "n_rows": {
+       "mean": 15.38,
+       "median": 15.0,
+       "n": 100,
+       "p05": 13.95,
+       "p25": 15.0,
+       "p75": 16.0,
+       "p95": 17.0
+      },
+      "repeats": {
+       "mean": 0.3712965506263689,
+       "median": 0.43701936631279503,
+       "n": 100,
+       "p05": -0.263471066328125,
+       "p25": 0.2527179272925586,
+       "p75": 0.5791157055270706,
+       "p95": 0.7588737383655662
+      },
+      "rmse_repeats": {
+       "mean": 0.13241579321716254,
+       "median": 0.12973771409082102,
+       "n": 100,
+       "p05": 0.08571825324749809,
+       "p25": 0.1079288587930868,
+       "p75": 0.15242394995723982,
+       "p95": 0.18738347100445546
+      }
+     },
+     "draws": [
+      0.4906834614345771,
+      0.2123081251064648,
+      0.5658620859387036,
+      0.48338883658865184,
+      0.3356687025720797,
+      -0.256347913291449,
+      0.6013187924942323,
+      0.34680799718599253,
+      0.6196863937528088,
+      0.6560621809090454,
+      0.13201499003641715,
+      0.6356276586152767,
+      0.6151836928369552,
+      0.4116456052536851,
+      0.4558538085378132,
+      0.8577609767826182,
+      0.5228515550350679,
+      0.5306238074838607,
+      0.4162216455430092,
+      0.4233437658286434,
+      0.42539337288422174,
+      -0.2904950525906276,
+      0.8205120319890633,
+      0.0026473389560258687,
+      0.5721147408865173,
+      0.5981689970005875,
+      0.7103284507950165,
+      0.5275430017502829,
+      0.3649800754346012,
+      0.5647925152131579,
+      0.5924325974444933,
+      0.5096525526595591,
+      0.7127141456242465,
+      0.5244725474966783,
+      0.17968100522823094,
+      0.7151413594193273,
+      0.5720186558438838,
+      0.36886634065185553,
+      0.540683446813629,
+      0.31318113019569926,
+      0.7193374131005531,
+      0.5083253355714566,
+      0.07976584016673538,
+      0.7295292802720597,
+      0.6222885023061823,
+      0.7087892472542947,
+      0.6064707754886891,
+      0.680882301110094,
+      0.4572977423442799,
+      0.8441228173157694,
+      0.3304942352435858,
+      0.5648494457602453,
+      0.6277522916736031,
+      0.21474493587403143,
+      0.6917830690043916,
+      0.053002592983808605,
+      0.4244646746523344,
+      0.5936720951540642,
+      -0.2866304508222597,
+      0.6104410580796266,
+      0.06533745324407314,
+      0.4431458380006955,
+      0.5681321601433511,
+      0.4722401594405191,
+      0.5470834061243056,
+      0.29184996555071396,
+      0.8454006619231991,
+      0.6023946835904814,
+      0.5790879685902799,
+      0.5791989163374429,
+      0.31232982731731573,
+      0.6313715353700886,
+      0.6134701441287025,
+      0.0673184785033838,
+      -0.26415364088545923,
+      0.7939263542870074,
+      0.8612769882088224,
+      0.6332764228200102,
+      0.021739039015679973,
+      0.41788961522229917,
+      0.4252815749366661,
+      0.7833178600284718,
+      0.4198180028354649,
+      -0.13868642354793415,
+      0.12351869343360433,
+      0.42675401506408506,
+      0.20859046038635498,
+      0.4306689815028516,
+      0.5301901283252566,
+      0.6861163090501498,
+      0.6141398347534781,
+      0.5401670217760519,
+      0.2767180727830181,
+      -0.1025715161633074,
+      0.5383407838270527,
+      0.5636930279635897,
+      0.5605146820575524,
+      0.3110941834106353,
+      0.48112523373841654,
+      0.49777531686563814
+     ],
+     "r2_identity": 0.5260077746234806,
+     "repeats": {
+      "mean": 0.45421660844834455,
+      "median": 0.5260077746234806,
+      "n": 100,
+      "p05": -0.10437726153253873,
+      "p25": 0.3440231735325143,
+      "p75": 0.6136375667848963,
+      "p95": 0.7952556381721101
+     },
+     "rmse_repeats": {
+      "mean": 0.12681405024921152,
+      "median": 0.1220645313318482,
+      "n": 100,
+      "p05": 0.08341526379879698,
+      "p25": 0.10351805204153453,
+      "p75": 0.14288629277455703,
+      "p95": 0.18582471930696123
+     },
+     "seed0": {
+      "bias_m": -0.013991436707862131,
+      "mae_m": 0.08378563708491599,
+      "mape_pct": 28.673442472100643,
+      "n_abstained": 0,
+      "n_extrapolated": 0,
+      "n_scored": 17,
+      "pearson_r": 0.7239543349620692,
+      "pearson_r2": 0.5241098791103719,
+      "r2_identity": 0.4906834614345771,
+      "rmse_m": 0.12348366128704465
+     },
+     "selection_counts": {
+      "w=0.1": 1,
+      "w=0.2": 80,
+      "w=0.3": 19
+     },
+     "tier": "statistical"
+    },
     "shrunk-anchor-transfer": {
      "common": {
       "arms": [
@@ -13366,6 +14240,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -13660,6 +14535,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -14010,6 +14886,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -14299,6 +15176,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -14588,6 +15466,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -14877,6 +15756,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -15173,6 +16053,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -15992,6 +16873,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -16269,6 +17151,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -16555,6 +17438,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -16841,6 +17725,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -17127,6 +18012,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -17413,6 +18299,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -17699,6 +18586,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -18450,6 +19338,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -18736,6 +19625,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -19022,6 +19912,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -19724,6 +20615,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -20010,6 +20902,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -20296,6 +21189,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -21946,6 +22840,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -22461,6 +23356,610 @@
      },
      "tier": "statistical"
     },
+    "shrunk-anchor-imputed": {
+     "bias_m": -0.0024193926205682637,
+     "common": {
+      "arms": [
+       "gaussian-process",
+       "kuznetsov",
+       "kuznetsov-capped",
+       "kuznetsov-transfer",
+       "null",
+       "oracle",
+       "pooled-rock-factor",
+       "published-neural-net",
+       "published-regression",
+       "quantile-boosting",
+       "random-forest",
+       "refitted-regression",
+       "scale-free-anchor",
+       "shrunk-anchor",
+       "shrunk-anchor-imputed",
+       "shrunk-anchor-transfer",
+       "site-centred-residual",
+       "stacking",
+       "svr-poly",
+       "svr-rbf",
+       "xgboost"
+      ],
+      "interval_95": [
+       -0.6385767749276119,
+       0.6672356759811033
+      ],
+      "n_rows": 79,
+      "n_sites": 9,
+      "score": {
+       "bias_m": -0.0018003316849380176,
+       "mae_m": 0.106398052365663,
+       "mape_pct": 38.52845232757492,
+       "n_abstained": 0,
+       "n_extrapolated": 0,
+       "n_scored": 79,
+       "pearson_r": 0.6077018626639743,
+       "pearson_r2": 0.36930155388526387,
+       "r2_identity": 0.36368130293330425,
+       "rmse_m": 0.14863958898967036
+      }
+     },
+     "fit_summaries": {
+      "Akdaglar": {
+       "calibration": {
+        "sig2": 0.05676971624156978,
+        "tau2": 0.18249924667832731
+       },
+       "gamma": [
+        0.1632181842986618,
+        0.3537488879429016
+       ],
+       "grand_mean_ln_m": -1.143206233372627,
+       "imputed_diameter_mm": 129.83824537858746,
+       "imputed_half_ln_d": -1.020732934793586,
+       "inner_scores": {
+        "0": 0.40639674925991975,
+        "0.1": 0.3909720329063991,
+        "0.2": 0.3842082097589305,
+        "0.3": 0.3848356724688968,
+        "0.4": 0.38802918445679,
+        "0.5": 0.396151355428508,
+        "0.6": 0.40889909713635636
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.32419823168452155,
+        "slope": 0.5171815541299999
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Dongri-Buzurg": {
+       "calibration": {
+        "sig2": 0.03883295597620545,
+        "tau2": 0.09894680856939811
+       },
+       "gamma": [
+        0.146557641739012,
+        0.3159840631064101
+       ],
+       "grand_mean_ln_m": -1.247808078172228,
+       "imputed_diameter_mm": 127.96063561493904,
+       "imputed_half_ln_d": -1.028016298309583,
+       "inner_scores": {
+        "0": 0.30361796543054126,
+        "0.1": 0.2836482810729949,
+        "0.2": 0.28441926370057313,
+        "0.3": 0.2980506237744584,
+        "0.4": 0.3199543873935646,
+        "0.5": 0.3510836258810716,
+        "0.6": 0.3875604861978316
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.741575673308394,
+        "slope": 0.4057689987795044
+       },
+       "selection": "w=0.1",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.1
+      },
+      "Enusa": {
+       "calibration": {
+        "sig2": 0.04439609219168438,
+        "tau2": 0.18880607852685527
+       },
+       "gamma": [
+        0.1520862272463085,
+        0.320303812880967
+       ],
+       "grand_mean_ln_m": -1.246622363704359,
+       "imputed_diameter_mm": 120.19624372128439,
+       "imputed_half_ln_d": -1.0593147538041137,
+       "inner_scores": {
+        "0": 0.37132742495593224,
+        "0.1": 0.34285161416346926,
+        "0.2": 0.33101872252374415,
+        "0.3": 0.3383250633921517,
+        "0.4": 0.35618287578523083,
+        "0.5": 0.38345607716057456,
+        "0.6": 0.41689408372278575
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.34250624596630996,
+        "slope": 0.5179204377614376
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Miami": {
+       "calibration": {
+        "sig2": 0.04504815514904484,
+        "tau2": 0.16143695940670938
+       },
+       "gamma": [
+        0.14710569647694316,
+        0.3222302525832482
+       ],
+       "grand_mean_ln_m": -1.2136881908439305,
+       "imputed_diameter_mm": 124.50276948833081,
+       "imputed_half_ln_d": -1.0417136592192986,
+       "inner_scores": {
+        "0": 0.36179861108961797,
+        "0.1": 0.331056037066631,
+        "0.2": 0.314100107253465,
+        "0.3": 0.31581032560910965,
+        "0.4": 0.32790719582330746,
+        "0.5": 0.351401589200935,
+        "0.6": 0.3824239469195482
+       },
+       "n_diameter_sites": 9,
+       "n_sites": 9,
+       "rock_factor_line": {
+        "intercept": 0.38410649326580054,
+        "slope": 0.5029089801679772
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Mrica": {
+       "calibration": {
+        "sig2": 0.046293187745010685,
+        "tau2": 0.10396543910002057
+       },
+       "gamma": [
+        0.17509129501080864,
+        0.34752350709055624
+       ],
+       "grand_mean_ln_m": -1.140011170874501,
+       "imputed_diameter_mm": 132.42643558020876,
+       "imputed_half_ln_d": -1.010863995453223,
+       "inner_scores": {
+        "0": 0.30897301713180764,
+        "0.1": 0.2754182583225749,
+        "0.2": 0.2584283004782763,
+        "0.3": 0.2670515827586244,
+        "0.4": 0.2858757733020464,
+        "0.5": 0.3112271200476752,
+        "0.6": 0.34547697335518385
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.3653205301079427,
+        "slope": 0.5195883369369663
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Murgul": {
+       "calibration": {
+        "sig2": 0.045415268730481094,
+        "tau2": 0.18886404226837117
+       },
+       "gamma": [
+        0.12756650753640536,
+        0.35157036307164236
+       ],
+       "grand_mean_ln_m": -1.2172082007466396,
+       "imputed_diameter_mm": 120.19624372128439,
+       "imputed_half_ln_d": -1.0593147538041137,
+       "inner_scores": {
+        "0": 0.3805898259560965,
+        "0.1": 0.34735518826803147,
+        "0.2": 0.3301672737604259,
+        "0.3": 0.3342132388956058,
+        "0.4": 0.3472831004326905,
+        "0.5": 0.36971875204470017,
+        "0.6": 0.40220789819106384
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.3092506881184273,
+        "slope": 0.531396084015806
+       },
+       "selection": "w=0.2",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.2
+      },
+      "Ozmert": {
+       "calibration": {
+        "sig2": 0.040811295686680744,
+        "tau2": 0.17853613766162052
+       },
+       "gamma": [
+        0.1593604299692301,
+        0.24515352819966996
+       ],
+       "grand_mean_ln_m": -1.1520565338490392,
+       "imputed_diameter_mm": 129.83824537858746,
+       "imputed_half_ln_d": -1.020732934793586,
+       "inner_scores": {
+        "0": 0.37750030228851694,
+        "0.1": 0.3424715778679555,
+        "0.2": 0.3191146111225922,
+        "0.3": 0.31863450181791564,
+        "0.4": 0.32908684917923814,
+        "0.5": 0.3542749614041125,
+        "0.6": 0.3875349740753166
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.2955417614083346,
+        "slope": 0.5250353237870629
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Reocin": {
+       "calibration": {
+        "sig2": 0.04386341213631703,
+        "tau2": 0.16547188929099263
+       },
+       "gamma": [
+        0.13217121908579593,
+        0.30438256840152406
+       ],
+       "grand_mean_ln_m": -1.3005968338884737,
+       "imputed_diameter_mm": 115.37107874084806,
+       "imputed_half_ln_d": -1.0798007869074673,
+       "inner_scores": {
+        "0": 0.3674097787424096,
+        "0.1": 0.33631481134630536,
+        "0.2": 0.31578931725573917,
+        "0.3": 0.31137472219182166,
+        "0.4": 0.3172211670597847,
+        "0.5": 0.33379627214555296,
+        "0.6": 0.3571004705788498
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.4716095960768044,
+        "slope": 0.4679077038829514
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Reocin-UG": {
+       "calibration": {
+        "sig2": 0.047094033597013085,
+        "tau2": 0.16364220300006022
+       },
+       "gamma": [
+        0.14633949980210084,
+        0.332716827000439
+       ],
+       "grand_mean_ln_m": -1.2993709913919413,
+       "imputed_diameter_mm": 129.44254224808634,
+       "imputed_half_ln_d": -1.0222590927528452,
+       "inner_scores": {
+        "0": 0.36919553175852754,
+        "0.1": 0.3352948182610993,
+        "0.2": 0.3147995969296278,
+        "0.3": 0.31000184972829786,
+        "0.4": 0.31950784704490137,
+        "0.5": 0.3390528208888915,
+        "0.6": 0.36584089377235063
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.4355974246893261,
+        "slope": 0.4823125869084058
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      },
+      "Soma": {
+       "calibration": {
+        "sig2": 0.04668206584277774,
+        "tau2": 0.1738351746517553
+       },
+       "gamma": [
+        0.12405827752837495,
+        0.3311448572616731
+       ],
+       "grand_mean_ln_m": -1.1763133115955666,
+       "imputed_diameter_mm": 116.6269657431043,
+       "imputed_half_ln_d": -1.074387382355169,
+       "inner_scores": {
+        "0": 0.3879851376133854,
+        "0.1": 0.34749508872930235,
+        "0.2": 0.3226746488680628,
+        "0.3": 0.32019013366758803,
+        "0.4": 0.3312442632714063,
+        "0.5": 0.3555405211579067,
+        "0.6": 0.3896406424550567
+       },
+       "n_diameter_sites": 8,
+       "n_sites": 8,
+       "rock_factor_line": {
+        "intercept": 0.24472497894582484,
+        "slope": 0.5389102704510981
+       },
+       "selection": "w=0.3",
+       "selection_metric": "mean absolute log error of the pooled inner held-out predictions, lowest wins",
+       "w": 0.3
+      }
+     },
+     "mae_m": 0.10017403993563434,
+     "mape_pct": 35.99699957245942,
+     "n_abstained": 0,
+     "n_extrapolated": 0,
+     "n_scored": 97,
+     "pearson_r": 0.650559275920046,
+     "pearson_r2": 0.42322737148561457,
+     "per_site": {
+      "Akdaglar": {
+       "bias_m": -0.007713318577169045,
+       "mae_m": 0.016265898473788426,
+       "mean_measured_m": 0.17090909090909093,
+       "mean_predicted_m": 0.16319577233192187,
+       "n_blasts": 22,
+       "n_scored": 22,
+       "rmse_m": 0.02148237348737696
+      },
+      "Dongri-Buzurg": {
+       "bias_m": -0.22299379011793372,
+       "mae_m": 0.22299379011793372,
+       "mean_measured_m": 0.41333333333333333,
+       "mean_predicted_m": 0.1903395432153996,
+       "n_blasts": 9,
+       "n_scored": 9,
+       "rmse_m": 0.2642852298754197
+      },
+      "Enusa": {
+       "bias_m": 0.07445364199680367,
+       "mae_m": 0.1018873612946019,
+       "mean_measured_m": 0.3958333333333333,
+       "mean_predicted_m": 0.470286975330137,
+       "n_blasts": 12,
+       "n_scored": 12,
+       "rmse_m": 0.11673748714528714
+      },
+      "Miami": {
+       "bias_m": 0.018333333333333337,
+       "mae_m": 0.018333333333333337,
+       "mean_measured_m": 0.08,
+       "mean_predicted_m": 0.09833333333333334,
+       "n_blasts": 6,
+       "n_scored": 6,
+       "rmse_m": 0.03027650354097492
+      },
+      "Mrica": {
+       "bias_m": 0.19284880274867167,
+       "mae_m": 0.19284880274867167,
+       "mean_measured_m": 0.16636363636363638,
+       "mean_predicted_m": 0.35921243911230805,
+       "n_blasts": 11,
+       "n_scored": 11,
+       "rmse_m": 0.19615423385966807
+      },
+      "Murgul": {
+       "bias_m": 0.07717482975021706,
+       "mae_m": 0.07717482975021706,
+       "mean_measured_m": 0.31142857142857144,
+       "mean_predicted_m": 0.3886034011787885,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.09588488400393276
+      },
+      "Ozmert": {
+       "bias_m": 0.01888200393696245,
+       "mae_m": 0.05995810541869673,
+       "mean_measured_m": 0.19142857142857145,
+       "mean_predicted_m": 0.21031057536553388,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.06339846990098813
+      },
+      "Reocin": {
+       "bias_m": -0.14636029234019568,
+       "mae_m": 0.15646039179413926,
+       "mean_measured_m": 0.616,
+       "mean_predicted_m": 0.46963970765980434,
+       "n_blasts": 10,
+       "n_scored": 10,
+       "rmse_m": 0.21311184590444224
+      },
+      "Reocin-UG": {
+       "bias_m": -0.14709898145155934,
+       "mae_m": 0.14709898145155934,
+       "mean_measured_m": 0.5933333333333334,
+       "mean_predicted_m": 0.446234351881774,
+       "n_blasts": 6,
+       "n_scored": 6,
+       "rmse_m": 0.16237631206302164
+      },
+      "Soma": {
+       "bias_m": 0.07013921109543211,
+       "mae_m": 0.07013921109543211,
+       "mean_measured_m": 0.22428571428571428,
+       "mean_predicted_m": 0.29442492538114645,
+       "n_blasts": 7,
+       "n_scored": 7,
+       "rmse_m": 0.0769093795433878
+      }
+     },
+     "predictions": {
+      "Ad1": 0.1616374031888517,
+      "Ad10": 0.16122634868691016,
+      "Ad11": 0.14479146950481933,
+      "Ad12": 0.16712555701823553,
+      "Ad13": 0.14638519349781948,
+      "Ad14": 0.1374990993583496,
+      "Ad15": 0.17051799918425842,
+      "Ad16": 0.1752627179946804,
+      "Ad17": 0.1689791378127529,
+      "Ad18": 0.15624374429472612,
+      "Ad19": 0.17119716911220223,
+      "Ad2": 0.15891949689078286,
+      "Ad20": 0.16653813774820145,
+      "Ad21": 0.17984522770642897,
+      "Ad22": 0.14660897570705173,
+      "Ad3": 0.1458345002676449,
+      "Ad4": 0.15837975487557704,
+      "Ad5": 0.19838549746579556,
+      "Ad6": 0.19999696157546046,
+      "Ad7": 0.15736702662871993,
+      "Ad8": 0.14981763810774554,
+      "Ad9": 0.16774793467526675,
+      "Db1": 0.18610193959792307,
+      "Db2": 0.20713264958939676,
+      "Db3": 0.17811979750521517,
+      "Db4": 0.21162856205131317,
+      "Db5": 0.20298675831062435,
+      "Db6": 0.20298675831062435,
+      "Db7": 0.20596944326683522,
+      "Db8": 0.1525618524513513,
+      "Db9": 0.16556812785531289,
+      "En1": 0.4407648491579589,
+      "En10": 0.47539768421321066,
+      "En11": 0.4769851169159346,
+      "En12": 0.4769851169159346,
+      "En2": 0.4407648491579589,
+      "En3": 0.47539768421321066,
+      "En4": 0.4769851169159346,
+      "En5": 0.47539768421321066,
+      "En6": 0.47539768421321066,
+      "En7": 0.47539768421321066,
+      "En8": 0.4769851169159346,
+      "En9": 0.4769851169159346,
+      "Mg1": 0.3896873424871504,
+      "Mg2": 0.3872242506348506,
+      "Mg3": 0.38621589458257294,
+      "Mg4": 0.37428469562512273,
+      "Mg5": 0.3920019769374051,
+      "Mg6": 0.3939911353124813,
+      "Mg7": 0.39681851267193624,
+      "Mi1": 0.17,
+      "Mi2": 0.1,
+      "Mi3": 0.1,
+      "Mi4": 0.1,
+      "Mi5": 0.1,
+      "Mi6": 0.02,
+      "Mr1": 0.37345963649298103,
+      "Mr10": 0.3317656140619515,
+      "Mr11": 0.3317656140619515,
+      "Mr2": 0.37345963649298103,
+      "Mr3": 0.37345963649298103,
+      "Mr4": 0.37345963649298103,
+      "Mr5": 0.37345963649298103,
+      "Mr6": 0.37345963649298103,
+      "Mr7": 0.34901592771786644,
+      "Mr8": 0.34901592771786644,
+      "Mr9": 0.34901592771786644,
+      "Oz1": 0.20015370208628408,
+      "Oz2": 0.2091504883548465,
+      "Oz3": 0.1940850380693632,
+      "Oz4": 0.22619578077096975,
+      "Oz5": 0.20682152536593218,
+      "Oz6": 0.22607994272764595,
+      "Oz7": 0.20968755018369553,
+      "Rc1": 0.4296600033363679,
+      "Rc10": 0.490500497269718,
+      "Rc2": 0.4296600033363679,
+      "Rc3": 0.4344431747916593,
+      "Rc4": 0.49117925786383776,
+      "Rc5": 0.4794609514585717,
+      "Rc6": 0.4794609514585717,
+      "Rc7": 0.4810312425435131,
+      "Rc8": 0.490500497269718,
+      "Rc9": 0.490500497269718,
+      "Ru1": 0.43066666140673576,
+      "Ru2": 0.44934788997678166,
+      "Ru3": 0.44934788997678166,
+      "Ru4": 0.44934788997678166,
+      "Ru5": 0.44934788997678166,
+      "Ru6": 0.44934788997678166,
+      "Sm1": 0.27849446777400233,
+      "Sm2": 0.27849446777400233,
+      "Sm3": 0.27849446777400233,
+      "Sm4": 0.3063727685865045,
+      "Sm5": 0.3063727685865045,
+      "Sm6": 0.3063727685865045,
+      "Sm7": 0.3063727685865045
+     },
+     "r2_identity": 0.4196433890503525,
+     "rmse_m": 0.14277468667387366,
+     "selection_counts": {
+      "w=0.1": 1,
+      "w=0.2": 5,
+      "w=0.3": 4
+     },
+     "supports": {
+      "all": {
+       "interval_95": [
+        -0.4491616864749222,
+        0.7159915751778199
+       ],
+       "n_sites": 10,
+       "score": {
+        "bias_m": -0.0024193926205682637,
+        "mae_m": 0.10017403993563434,
+        "mape_pct": 35.99699957245942,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 97,
+        "pearson_r": 0.650559275920046,
+        "pearson_r2": 0.42322737148561457,
+        "r2_identity": 0.4196433890503525,
+        "rmse_m": 0.14277468667387366
+       }
+      },
+      "geometry": {
+       "interval_95": [
+        -0.6232035239607446,
+        0.6627332120307037
+       ],
+       "n_sites": 9,
+       "score": {
+        "bias_m": -0.0037877042219244127,
+        "mae_m": 0.10557013048084099,
+        "mape_pct": 37.082271827542215,
+        "n_abstained": 0,
+        "n_extrapolated": 0,
+        "n_scored": 91,
+        "pearson_r": 0.6061025019909547,
+        "pearson_r2": 0.36736024291969527,
+        "r2_identity": 0.36096744386347124,
+        "rmse_m": 0.14720126320893315
+       }
+      }
+     },
+     "tier": "statistical"
+    },
     "shrunk-anchor-transfer": {
      "bias_m": -0.0037877042219244127,
      "common": {
@@ -22479,6 +23978,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -23052,6 +24552,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -23977,6 +25478,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -24263,6 +25765,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -24549,6 +26052,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -24835,6 +26339,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -25126,6 +26631,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -25469,6 +26975,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -25633,6 +27140,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -25922,6 +27430,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -26211,6 +27720,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -26500,6 +28010,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -26789,6 +28300,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -27078,6 +28590,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -27415,6 +28928,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -27704,6 +29218,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -27993,6 +29508,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -28320,6 +29836,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -28609,6 +30126,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -28898,6 +30416,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -29234,6 +30753,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -29511,6 +31031,300 @@
      },
      "tier": "statistical"
     },
+    "shrunk-anchor-imputed": {
+     "common": {
+      "arms": [
+       "gaussian-process",
+       "kuznetsov",
+       "kuznetsov-capped",
+       "kuznetsov-transfer",
+       "null",
+       "oracle",
+       "pooled-rock-factor",
+       "published-neural-net",
+       "published-regression",
+       "quantile-boosting",
+       "random-forest",
+       "refitted-regression",
+       "scale-free-anchor",
+       "shrunk-anchor",
+       "shrunk-anchor-imputed",
+       "shrunk-anchor-transfer",
+       "site-centred-residual",
+       "stacking",
+       "svr-poly",
+       "svr-rbf",
+       "xgboost"
+      ],
+      "draws_r2_identity": [
+       0.17023020624104168,
+       0.23590745165182192,
+       0.39037801713161546,
+       0.5513334804426471,
+       0.01846816722647482,
+       0.5727838247176522,
+       0.5930272627725035,
+       -0.03445825530563007,
+       -0.33180146334617655,
+       0.4629688285069604,
+       0.5971889867169138,
+       -0.6257224059855482,
+       0.6592815030879565,
+       0.5447097113508743,
+       0.49834173773909696,
+       0.4582680384967952,
+       0.3376101612673684,
+       0.6157371320299121,
+       0.2490603781774966,
+       0.00044557020682878257,
+       0.23844751137461773,
+       0.7338120703706728,
+       0.1829767809392301,
+       0.7109606999807554,
+       0.5679371203207111,
+       0.2728709619394558,
+       0.1428014516323025,
+       0.6401573103071334,
+       0.4372977332180019,
+       0.6624028983624606,
+       -0.04928062604247341,
+       0.2195123640303419,
+       0.3406116596683275,
+       0.5371422752601964,
+       0.5630182557451854,
+       0.5441140991537694,
+       0.7280390313922804,
+       0.4284160299300984,
+       0.6852058325728517,
+       0.33347543510717637,
+       -0.5912972183078722,
+       -0.08416095483596653,
+       0.2604442813343816,
+       0.554081605273796,
+       0.27125059811794383,
+       0.7352607012307686,
+       0.19649401667639765,
+       0.2092966338984803,
+       0.0720530128518082,
+       0.426834536621727,
+       -0.0663856518577659,
+       0.2874859033441586,
+       0.5217084250651522,
+       0.49179879914786595,
+       0.2962558846154725,
+       0.30022282924398724,
+       0.46672026075731377,
+       0.5061595188450521,
+       0.5915817038160013,
+       0.383147364144396,
+       0.6155250687715943,
+       0.6100097263364985,
+       0.3723497486742935,
+       0.2984695325099127,
+       0.5942253181266367,
+       0.25743040186996147,
+       0.4045154863657746,
+       0.8244371067221413,
+       0.6052882971955397,
+       -0.2257578035215142,
+       0.6076362314663,
+       0.350195620461202,
+       0.7512305878818414,
+       0.3072569303412136,
+       0.15128757886224875,
+       0.5349248086441807,
+       0.4913609708709059,
+       0.19973094998568508,
+       0.6633746447825959,
+       0.4598569614874086,
+       0.3171009533863879,
+       0.7791965122992351,
+       0.7007631242156076,
+       0.1615829506764892,
+       -0.13908356852986348,
+       0.3075569343768072,
+       0.7198899135699628,
+       0.732088479807765,
+       -0.33095132333048816,
+       0.6046249491581803,
+       0.43792254164271827,
+       0.5624792324625048,
+       0.46853576249077056,
+       0.6376684673259506,
+       -0.1988142427156041,
+       0.5128509024480536,
+       0.5687426736489215,
+       0.5525063386392045,
+       0.492078468682559,
+       0.31256610127344864
+      ],
+      "n_rows": {
+       "mean": 17.12,
+       "median": 17.0,
+       "n": 100,
+       "p05": 14.95,
+       "p25": 16.0,
+       "p75": 18.0,
+       "p95": 19.0
+      },
+      "repeats": {
+       "mean": 0.3778528281773583,
+       "median": 0.44809529006975674,
+       "n": 100,
+       "p05": -0.2001614207558996,
+       "p25": 0.24640716147677688,
+       "p75": 0.5919430935551269,
+       "p95": 0.7321746593359104
+      },
+      "rmse_repeats": {
+       "mean": 0.1372447630631405,
+       "median": 0.1331381875134894,
+       "n": 100,
+       "p05": 0.0832639981957147,
+       "p25": 0.1049623249797065,
+       "p75": 0.1660059979646909,
+       "p95": 0.19973381844889693
+      }
+     },
+     "draws": [
+      0.17023020624104168,
+      0.30091954018788813,
+      0.5516354913338006,
+      0.6077072568999903,
+      0.2984773754759189,
+      0.6041538489648526,
+      0.6491525870231292,
+      0.05071623586375029,
+      -0.08842167760233743,
+      0.4587551487803593,
+      0.6300292307504138,
+      -0.42117839100723753,
+      0.6819404363038178,
+      0.5998823257973918,
+      0.551215241620761,
+      0.5531963274672287,
+      0.3783247072776583,
+      0.644086872846731,
+      0.33681010666650724,
+      0.3213495749643629,
+      0.20737614773141144,
+      0.7669331846052354,
+      0.26004051555522467,
+      0.7597817903949501,
+      0.5703326929074863,
+      0.24661550994289583,
+      0.18890557732642843,
+      0.6932791877861106,
+      0.4650702479191232,
+      0.7056525570710673,
+      -0.04928062604247341,
+      0.2195123640303419,
+      0.35502119023520473,
+      0.5708393450623008,
+      0.5892975829713325,
+      0.642899599055127,
+      0.832194563138392,
+      0.4730078508181763,
+      0.7307643590489385,
+      0.33347543510717637,
+      -0.4424708499060044,
+      -0.08416095483596653,
+      0.46295997680331213,
+      0.6407794678185792,
+      0.3570825001541309,
+      0.8052132439534074,
+      0.23793743228222108,
+      0.2962008657539337,
+      -0.02383120112352355,
+      0.5891759343348071,
+      -0.0663856518577659,
+      0.35423493756129176,
+      0.5217084250651522,
+      0.6389865088003392,
+      0.2962558846154725,
+      0.30022282924398724,
+      0.5008822517979723,
+      0.56717780646109,
+      0.631981037922499,
+      0.5846630612550141,
+      0.6449636850787468,
+      0.6100097263364985,
+      0.3723497486742935,
+      0.3828675643695503,
+      0.6178201619867645,
+      0.25743040186996147,
+      0.4574037342455094,
+      0.8403124382802591,
+      0.6446077172016431,
+      -0.2257578035215142,
+      0.5886645935723304,
+      0.4997627900733824,
+      0.7992752640889095,
+      0.3926829040785904,
+      0.2347249247012393,
+      0.49316167388116183,
+      0.4913609708709059,
+      0.2712200364591083,
+      0.7070656883431938,
+      0.49794330312789337,
+      0.5848706254507683,
+      0.7761250080165282,
+      0.7603196639281966,
+      0.1615829506764892,
+      -0.13908356852986348,
+      0.2787653508966764,
+      0.784012720860497,
+      0.7135326856242106,
+      -0.15198908649630116,
+      0.6046249491581803,
+      0.43792254164271827,
+      0.628344935268024,
+      0.4871412057852459,
+      0.6629459830186575,
+      -0.012966961832222124,
+      0.5759996109632397,
+      0.6066277286887377,
+      0.5812059650277603,
+      0.5278429854788709,
+      0.3901366229142814
+     ],
+     "r2_identity": 0.4988530466006379,
+     "repeats": {
+      "mean": 0.4344514646687955,
+      "median": 0.4988530466006379,
+      "n": 100,
+      "p05": -0.09095477214871373,
+      "p25": 0.2962421299000878,
+      "p75": 0.6287660091386215,
+      "p95": 0.7765193936587266
+     },
+     "rmse_repeats": {
+      "mean": 0.13235839277154546,
+      "median": 0.12569279871022648,
+      "n": 100,
+      "p05": 0.08251273056354906,
+      "p25": 0.10177277133270536,
+      "p75": 0.16056857453413353,
+      "p95": 0.19743003562284744
+     },
+     "seed0": {
+      "bias_m": -0.03608127360486985,
+      "mae_m": 0.12806248833624462,
+      "mape_pct": 34.02349675270704,
+      "n_abstained": 0,
+      "n_extrapolated": 0,
+      "n_scored": 19,
+      "pearson_r": 0.4990234510392911,
+      "pearson_r2": 0.24902440468716375,
+      "r2_identity": 0.17023020624104168,
+      "rmse_m": 0.1879756945263952
+     },
+     "selection_counts": {
+      "w=0.2": 67,
+      "w=0.3": 33
+     },
+     "tier": "statistical"
+    },
     "shrunk-anchor-transfer": {
      "common": {
       "arms": [
@@ -29528,6 +31342,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -29821,6 +31636,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -30168,6 +31984,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -30457,6 +32274,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -30746,6 +32564,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -31035,6 +32854,7 @@
        "refitted-regression",
        "scale-free-anchor",
        "shrunk-anchor",
+       "shrunk-anchor-imputed",
        "shrunk-anchor-transfer",
        "site-centred-residual",
        "stacking",
@@ -31464,6 +33284,16 @@
    "source": "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010 Eq. 1) at the site's published rock factor, entering at the site level, plus a within-site fixed-effect response to ln XB and ln H/B, shrunk toward the grand mean of the site means by a weight chosen by an inner leave-one-site-out; a calibration of this package",
    "tier": "statistical",
    "uses_site_constant": true
+  },
+  "shrunk-anchor-imputed": {
+   "fitted_on": "the training rows of each split: the rock-factor line (one point per site), the within-site slopes, the grand mean, the shrinkage weight by an inner leave-one-site-out, and the mean of the log hole diameter over the training sites that publish one, by which a missing diameter is imputed (one number per site, because the size scales as B^(1/2) at fixed pattern ratios). A training site's anchor comes from the line fitted on the other training sites",
+   "in_sample_corpus": false,
+   "lane": "live",
+   "router_in_sample": false,
+   "shares_mean_size_with": null,
+   "source": "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010 Eq. 1) at a rock factor predicted from Young's modulus by a log-linear line over the training sites, entering at the site level, plus a within-site fixed-effect response to ln XB and ln H/B, shrunk toward the grand mean of the site means by a weight chosen by an inner leave-one-site-out; where a site publishes no hole diameter the diameter is imputed by the training mean of the published ones, which is one number per site because the size scales as B^(1/2) at fixed pattern ratios; a calibration of this package",
+   "tier": "statistical",
+   "uses_site_constant": false
   },
   "shrunk-anchor-transfer": {
    "fitted_on": "the training rows of each split: the rock-factor line (one point per site), the within-site slopes, the grand mean, and the shrinkage weight by an inner leave-one-site-out. A training site's anchor comes from the line fitted on the other training sites",
@@ -31907,6 +33737,10 @@
     0.480880239992159
    ],
    [
+    "shrunk-anchor-imputed",
+    0.4196433890503525
+   ],
+   [
     "shrunk-anchor-transfer",
     0.36096744386347124
    ],
@@ -31960,6 +33794,7 @@
    "refitted-regression": 0.02894140676435386,
    "scale-free-anchor": 0.03236745654723672,
    "shrunk-anchor": -0.01417323015167471,
+   "shrunk-anchor-imputed": 0.02715472802284269,
    "shrunk-anchor-transfer": 0.0030101490692561184,
    "site-centred-residual": 0.025657110485688417,
    "stacking": -0.0038404329157896155,
@@ -32101,6 +33936,16 @@
      0.7774841366073996
     ]
    },
+   "shrunk-anchor-imputed": {
+    "all": [
+     -0.4491616864749222,
+     0.7159915751778199
+    ],
+    "geometry": [
+     -0.6232035239607446,
+     0.6627332120307037
+    ]
+   },
    "shrunk-anchor-transfer": {
     "all": [
      -0.6343820574393237,
@@ -32210,48 +34055,49 @@
      "gaussian-process": -0.025648854068802684,
      "quantile-boosting": 0.049323008511445554,
      "random-forest": -0.23147984052740944,
+     "shrunk-anchor-imputed": 0.4196433890503525,
      "stacking": -0.03454220079774961,
      "xgboost": -0.0341857956443965
     },
     "clauses": {
      "geometry_free": {
-      "comparator_value": 1.3610294469099458,
+      "comparator_value": 0.1607488056153388,
       "n_blasts": 6,
-      "passes": true,
+      "passes": false,
       "value": 0.1607488056153388
      },
      "interval_above_zero": {
-      "low": 0.048210475413042325,
-      "passes": true
+      "low": -0.5189874232526218,
+      "passes": false
      },
      "score_margin": {
       "floor": 0.05,
-      "passes": true,
-      "value": 0.18713176824949163
+      "passes": false,
+      "value": -0.1831886122894153
      }
     },
-    "comparator": "quantile-boosting",
-    "comparator_no_geometry_mae_log": 1.3610294469099458,
-    "comparator_score": 0.049323008511445554,
+    "comparator": "shrunk-anchor-imputed",
+    "comparator_no_geometry_mae_log": 0.1607488056153388,
+    "comparator_score": 0.4196433890503525,
     "criterion_digest": "037faf4be7be7d3312e550759edf0c9e72aa8a86caeb57c51801f7e62cfbb0d3",
     "criterion_id": "scale-free-anchor",
-    "difference": 0.18713176824949163,
+    "difference": -0.1831886122894153,
     "interval_90": [
-     0.048210475413042325,
-     0.48439717546521976
+     -0.5189874232526218,
+     0.066245607547534
     ],
     "n_blasts_compared": 97,
     "n_no_geometry": 6,
     "no_geometry_mae_log": 0.1607488056153388,
     "score": 0.23645477676093718,
     "statement": {
-     "en": "The scale-free Kuznetsov anchor is supported by its criterion, declared after the exploration that found it. Over all 97 blasts it scores 0.236 against 0.049 for quantile-boosting, the best arm that answers every blast, a difference of 0.187 (90 percent site-resampled interval 0.048 to 0.484; needed 0.05 and an interval above zero). On the 6 blasts without absolute geometry its mean absolute log error is 0.161 against 1.361 for quantile-boosting (needed lower).",
-     "es": "El ancla de Kuznetsov sin escala queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Sobre las 97 voladuras obtiene 0,236 frente a 0,049 de quantile-boosting, el mejor predictor que responde a todas las voladuras, una diferencia de 0,187 (intervalo de 90 por ciento por remuestreo de sitios de 0,048 a 0,484; se necesitaba 0,05 y un intervalo sobre cero). En las 6 voladuras sin geometr\u00eda absoluta su error logar\u00edtmico absoluto medio es 0,161 frente a 1,361 de quantile-boosting (se necesitaba menor)."
+     "en": "The scale-free Kuznetsov anchor is refuted by its criterion, declared after the exploration that found it. Over all 97 blasts it scores 0.236 against 0.420 for shrunk-anchor-imputed, the best arm that answers every blast, a difference of -0.183 (90 percent site-resampled interval -0.519 to 0.066; needed 0.05 and an interval above zero). On the 6 blasts without absolute geometry its mean absolute log error is 0.161 against 0.161 for shrunk-anchor-imputed (needed lower).",
+     "es": "El ancla de Kuznetsov sin escala queda refutada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Sobre las 97 voladuras obtiene 0,236 frente a 0,420 de shrunk-anchor-imputed, el mejor predictor que responde a todas las voladuras, una diferencia de -0,183 (intervalo de 90 por ciento por remuestreo de sitios de -0,519 a 0,066; se necesitaba 0,05 y un intervalo sobre cero). En las 6 voladuras sin geometr\u00eda absoluta su error logar\u00edtmico absoluto medio es 0,161 frente a 0,161 de shrunk-anchor-imputed (se necesitaba menor)."
     },
-    "verdict": "supported",
+    "verdict": "refuted",
     "verdict_label": {
-     "en": "supported",
-     "es": "respaldado"
+     "en": "refuted",
+     "es": "refutado"
     }
    },
    "shrunk-anchor": {
@@ -32318,6 +34164,63 @@
      "en": "The calibration of the shrunk anchor by a new mine's first blasts is supported by its criterion, declared after the exploration that found it. With three blasts revealed, the median site's mean absolute log error is 0.192, against 0.235 for the rock factor back-solved from those blasts (needed 0.03 lower) and 0.230 for the pooled rock factor. Gain over the back-solved factor by revealed count: 0.053 at 1, 0.042 at 2, 0.043 at 3, 0.042 at 5.",
      "es": "La calibraci\u00f3n del ancla contra\u00edda con los primeros tiros de una mina nueva queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Con tres tiros revelados, el error logar\u00edtmico absoluto medio del sitio mediano es 0,192, frente a 0,235 del factor de roca despejado de esos tiros (se necesitaba 0,03 menos) y 0,230 del factor de roca agrupado. Ganancia sobre el factor despejado seg\u00fan los tiros revelados: 0,053 con 1, 0,042 con 2, 0,043 con 3, 0,042 con 5."
     },
+    "verdict": "supported",
+    "verdict_label": {
+     "en": "supported",
+     "es": "respaldado"
+    }
+   },
+   "shrunk-anchor-imputed": {
+    "arm": "shrunk-anchor-imputed",
+    "candidates": {
+     "gaussian-process": -0.025648854068802684,
+     "quantile-boosting": 0.049323008511445554,
+     "random-forest": -0.23147984052740944,
+     "stacking": -0.03454220079774961,
+     "xgboost": -0.0341857956443965
+    },
+    "clauses": {
+     "interval_above_zero_both_runs": {
+      "low": 0.19655332648732332,
+      "passes": true,
+      "twin_low": 0.3152895388488032
+     },
+     "not_below_scale_free": {
+      "passes": true,
+      "scale_free_score": 0.23645477676093718,
+      "value": 0.1831886122894153
+     },
+     "score_margin": {
+      "floor": 0.05,
+      "passes": true,
+      "value": 0.3703203805389069
+     }
+    },
+    "comparator": "quantile-boosting",
+    "comparator_score": 0.049323008511445554,
+    "criterion_digest": "3dd3d63a8a22c5afcd0df7e7d2c2ea24f93da0f4246f06fa4f070466e499ee4c",
+    "criterion_id": "shrunk-anchor-imputed",
+    "difference": 0.3703203805389069,
+    "difference_to_scale_free": 0.1831886122894153,
+    "interval_90": [
+     0.19655332648732332,
+     0.845828224821067
+    ],
+    "n_blasts_compared": 97,
+    "n_no_geometry": 6,
+    "n_no_geometry_capped": 6,
+    "no_geometry_mae_log": 0.1607488056153388,
+    "scale_free_score": 0.23645477676093718,
+    "score": 0.4196433890503525,
+    "statement": {
+     "en": "The shrunk Kuznetsov anchor with an imputed hole diameter is supported by its criterion, declared after the exploration that found it. Over all 97 blasts it scores 0.420 against 0.049 for quantile-boosting, the best arm that answers every blast and is not a method of this package, a difference of 0.370 (90 percent site-resampled interval 0.197 to 0.846; needed 0.05 and an interval above zero). In the twin-excluded run, with the twin of each held-out site removed from training, the difference is 0.508 (interval 0.315 to 0.913; needed above zero). The scale-free anchor scores 0.236 on the same blasts; this arm needs a score not below it. The 6 blasts without absolute geometry take the imputed diameter, and 6 of them are answered by the cap at the in-situ block size, so for them the prediction is the in-situ block size and not a fitted level.",
+     "es": "El ancla de Kuznetsov contra\u00edda con di\u00e1metro de barreno imputado queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Sobre las 97 voladuras obtiene 0,420 frente a 0,049 de quantile-boosting, el mejor predictor que responde a todas las voladuras y no es un m\u00e9todo de este paquete, una diferencia de 0,370 (intervalo de 90 por ciento por remuestreo de sitios de 0,197 a 0,846; se necesitaba 0,05 y un intervalo sobre cero). En la corrida sin el gemelo, con el gemelo de cada sitio reservado retirado del entrenamiento, la diferencia es 0,508 (intervalo de 0,315 a 0,913; se necesitaba sobre cero). El ancla de Kuznetsov sin escala obtiene 0,236 sobre las mismas voladuras; este predictor necesita un puntaje no inferior. Las 6 voladuras sin geometr\u00eda absoluta toman el di\u00e1metro imputado, y 6 de ellas las responde el tope en el tama\u00f1o de bloque in situ, as\u00ed que para ellas la predicci\u00f3n es el tama\u00f1o de bloque in situ y no un nivel ajustado."
+    },
+    "twin_difference": 0.5076636916267316,
+    "twin_interval_90": [
+     0.3152895388488032,
+     0.912503857112002
+    ],
     "verdict": "supported",
     "verdict_label": {
      "en": "supported",
@@ -32430,6 +34333,7 @@
    "refitted-regression": 4.7602071317610655,
    "scale-free-anchor": 0.08473285266560399,
    "shrunk-anchor": 0.06361142068821057,
+   "shrunk-anchor-imputed": 0.07920965755028542,
    "shrunk-anchor-transfer": 0.09833861127041271,
    "site-centred-residual": 0.4471107133384771,
    "stacking": 0.7378748875567448,

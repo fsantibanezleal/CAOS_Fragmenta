@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "eb013d3349cb785e88d54eafd0e41345dde699542bc5dc6a9afb08d8583cdc34",
+ "digest": "06fe11e735ae8598b70b6c420ba0a04bab597c51491c003c3fb3f6cc9171d9ef",
  "distributions": {},
  "geometry_report": {
   "Miami": {
@@ -184,13 +184,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "a4c5d985a7db8cb9069b734e566d1291e7008f8c87aab07563d10e27da39ea6b",
+  "digest": "1799e43f0845982624b54eb714d8043bca48e469ddecbcdeaa559ac2caabf45d",
   "path": "models/Miami.json",
   "scope": "Miami"
  },
@@ -1324,6 +1325,68 @@
     "x50_m": null
    }
   },
+  "shrunk-anchor-imputed": {
+   "Mi1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.17
+   },
+   "Mi2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.1
+   },
+   "Mi3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.1
+   },
+   "Mi4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.1
+   },
+   "Mi5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.1
+   },
+   "Mi6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.02
+   }
+  },
   "shrunk-anchor-transfer": {
    "Mi1": {
     "abstained": true,
@@ -2213,6 +2276,49 @@
    "scoreable": true,
    "worst_rows": []
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": 0.018333333333333337,
+   "mae_m": 0.018333333333333337,
+   "mape_pct": 19.53703703703704,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 6,
+   "pearson_r2": 0.740607539657055,
+   "r2_identity": -0.1956521739130439,
+   "r2_identity_interval": [
+    -75.49999999999989,
+    0.9591974627688913
+   ],
+   "r2_identity_point": -0.1956521739130439,
+   "rmse_m": 0.03027650354097492,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Mi1",
+     "error_m": 0.07,
+     "error_pct": 70.0,
+     "measured_m": 0.1,
+     "predicted_m": 0.17,
+     "site": "Miami"
+    },
+    {
+     "blast_id": "Mi4",
+     "error_m": 0.020000000000000004,
+     "error_pct": 25.000000000000004,
+     "measured_m": 0.08,
+     "predicted_m": 0.1,
+     "site": "Miami"
+    },
+    {
+     "blast_id": "Mi2",
+     "error_m": 0.010000000000000009,
+     "error_pct": 11.111111111111121,
+     "measured_m": 0.09,
+     "predicted_m": 0.1,
+     "site": "Miami"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": null,
    "mae_m": null,
@@ -2532,6 +2638,16 @@
    "powder-up": null,
    "spacing-wide": null,
    "stemming-long": null
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.09833333333333334,
+   "blocky": 0.1438422520970392,
+   "burden-tight": 0.09833333333333334,
+   "burden-wide": 0.09833333333333334,
+   "powder-down": 0.09833333333333334,
+   "powder-up": 0.09833333333333334,
+   "spacing-wide": 0.09833333333333334,
+   "stemming-long": 0.098
   },
   "shrunk-anchor-transfer": {
    "base": null,

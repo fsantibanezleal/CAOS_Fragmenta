@@ -190,7 +190,7 @@
   }
  },
  "controls": {},
- "digest": "2db0fc17a15be90edec3afd3775f4d43696f0b609181a36c883bafe45ccdbbb2",
+ "digest": "3740334f770f423951504f86cdaec90c83ef2e6e0c15944bab95b7ef1c5fed5e",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1706,13 +1706,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "dd37a7c3f1a4b919976d06a0216cb66751ab061a5ee4a576cdefae98921ae7ec",
+  "digest": "7ffa827da62af016fff04a65b2ffb497c24413220b7fbf2d6d45e329b2a5d648",
   "path": "models/Reocin-UG.json",
   "scope": "Reocin-UG"
  },
@@ -2736,6 +2737,68 @@
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.496803
+   }
+  },
+  "shrunk-anchor-imputed": {
+   "Ru1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.430667
+   },
+   "Ru2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.449348
+   },
+   "Ru3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.449348
+   },
+   "Ru4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.449348
+   },
+   "Ru5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.449348
+   },
+   "Ru6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.449348
    }
   },
   "shrunk-anchor-transfer": {
@@ -3801,6 +3864,49 @@
     }
    ]
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": -0.14709898145155934,
+   "mae_m": 0.14709898145155934,
+   "mape_pct": 23.8070449829896,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 6,
+   "pearson_r2": 0.09924050632911399,
+   "r2_identity": -5.007458239814943,
+   "r2_identity_interval": [
+    -23.588405541653877,
+    -2.895439160983561
+   ],
+   "r2_identity_point": -5.007458239814943,
+   "rmse_m": 0.16237631206302164,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Ru6",
+     "error_m": -0.2406521100232183,
+     "error_pct": -34.87711739466932,
+     "measured_m": 0.69,
+     "predicted_m": 0.44934788997678166,
+     "site": "Reocin-UG"
+    },
+    {
+     "blast_id": "Ru1",
+     "error_m": -0.20933333859326425,
+     "error_pct": -32.70833415519754,
+     "measured_m": 0.64,
+     "predicted_m": 0.43066666140673576,
+     "site": "Reocin-UG"
+    },
+    {
+     "blast_id": "Ru4",
+     "error_m": -0.19065211002321836,
+     "error_pct": -29.789392191127867,
+     "measured_m": 0.64,
+     "predicted_m": 0.44934788997678166,
+     "site": "Reocin-UG"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": -0.14709898145155934,
    "mae_m": 0.14709898145155934,
@@ -4210,6 +4316,16 @@
    "powder-up": 0.4391867617685401,
    "spacing-wide": 0.5039668137931015,
    "stemming-long": 0.48054182431545145
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.446234351881774,
+   "blocky": 0.446234351881774,
+   "burden-tight": 0.4215602214362186,
+   "burden-wide": 0.46860535164194284,
+   "powder-down": 0.5069352679376095,
+   "powder-up": 0.39723555519480297,
+   "spacing-wide": 0.45582780380426047,
+   "stemming-long": 0.4346403739666308
   },
   "shrunk-anchor-transfer": {
    "base": 0.446234351881774,

@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "a88e615c403ea1dd7a5bbbc61b019ff8554cbc02208a742643a626572956d62b",
+ "digest": "fe4059c32bbade575e45f47fb987416c296f47880d81b39acff9b0c13b66f133",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1747,13 +1747,14 @@
    "refitted-regression",
    "scale-free-anchor",
    "shrunk-anchor",
+   "shrunk-anchor-imputed",
    "shrunk-anchor-transfer",
    "site-centred-residual",
    "stacking",
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "721277b14d9a99bbf4cc55357a290ae20613d62501c45556e93a429b8bc7f5a9",
+  "digest": "93c777d686306e2a73bfd88460ea9fb75cc2ec7fb7ec967a7d689b795c9569af",
   "path": "models/Ozmert.json",
   "scope": "Ozmert"
  },
@@ -2944,6 +2945,78 @@
     "x50_m": 0.222109
    }
   },
+  "shrunk-anchor-imputed": {
+   "Oz1": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.200154
+   },
+   "Oz2": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.20915
+   },
+   "Oz3": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.194085
+   },
+   "Oz4": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.226196
+   },
+   "Oz5": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.206822
+   },
+   "Oz6": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.22608
+   },
+   "Oz7": {
+    "abstained": false,
+    "cv": null,
+    "extrapolated": false,
+    "group": null,
+    "interval_90_m": null,
+    "n_simulations": null,
+    "reason": null,
+    "x50_m": 0.209688
+   }
+  },
   "shrunk-anchor-transfer": {
    "Oz1": {
     "abstained": false,
@@ -4070,6 +4143,49 @@
     }
    ]
   },
+  "shrunk-anchor-imputed": {
+   "bias_m": 0.01888200393696245,
+   "mae_m": 0.05995810541869673,
+   "mape_pct": 35.43309009677621,
+   "n_abstained": 0,
+   "n_extrapolated": 0,
+   "n_scored": 7,
+   "pearson_r2": 0.16727157917680824,
+   "r2_identity": 0.025969667143726838,
+   "r2_identity_interval": [
+    -5.909024832385264,
+    0.23873446913098817
+   ],
+   "r2_identity_point": 0.025969667143726838,
+   "rmse_m": 0.06339846990098813,
+   "scoreable": true,
+   "worst_rows": [
+    {
+     "blast_id": "Oz7",
+     "error_m": 0.08968755018369554,
+     "error_pct": 74.73962515307961,
+     "measured_m": 0.12,
+     "predicted_m": 0.20968755018369553,
+     "site": "Ozmert"
+    },
+    {
+     "blast_id": "Oz6",
+     "error_m": -0.07392005727235404,
+     "error_pct": -24.64001909078468,
+     "measured_m": 0.3,
+     "predicted_m": 0.22607994272764595,
+     "site": "Ozmert"
+    },
+    {
+     "blast_id": "Oz1",
+     "error_m": -0.06984629791371594,
+     "error_pct": -25.868999227302197,
+     "measured_m": 0.27,
+     "predicted_m": 0.20015370208628408,
+     "site": "Ozmert"
+    }
+   ]
+  },
   "shrunk-anchor-transfer": {
    "bias_m": 0.01888200393696245,
    "mae_m": 0.05995810541869673,
@@ -4479,6 +4595,16 @@
    "powder-up": 0.19516756373706415,
    "spacing-wide": 0.22840017843659613,
    "stemming-long": 0.22291481837853735
+  },
+  "shrunk-anchor-imputed": {
+   "base": 0.21031057536553388,
+   "blocky": 0.21031057536553388,
+   "burden-tight": 0.19868163969806232,
+   "burden-wide": 0.22085404386190333,
+   "powder-down": 0.23891896135617582,
+   "powder-up": 0.18721740676477605,
+   "spacing-wide": 0.21483197625063258,
+   "stemming-long": 0.21031057536553388
   },
   "shrunk-anchor-transfer": {
    "base": 0.21031057536553388,

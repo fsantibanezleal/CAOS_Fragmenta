@@ -2,7 +2,7 @@
  "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 92944,
+  "bytes": 97009,
   "format": "json",
   "path": "ctrl-degenerate/case.json"
  },
@@ -16,7 +16,7 @@
    "passed": true
   }
  },
- "digest": "dd2d4fee832551f4bed7355348dc4c6d071c9465d35ce98c54b679133e5f7724",
+ "digest": "3924efad58c74d1aa0daaad196d8a617048c4d5d3cb311801c1ac2928cbd82c3",
  "engine": {
   "package": "blastfrag",
   "version": "0.07.000"
@@ -62,7 +62,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 92944,
+  "trace_bytes": 97009,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"
