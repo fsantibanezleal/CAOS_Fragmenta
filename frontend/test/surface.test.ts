@@ -155,13 +155,34 @@ const anchored: DesignContext = {
   siteDesignIndex: artifact.blasts.findIndex((b) => b.blast_id === blast.blast_id),
 };
 
-test('the shrunk anchors answer on the design as fired exactly as the bake did, in metres and with no interval', () => {
+test('the shrunk anchors answer on the design as fired exactly as the bake did, in metres and with the bake’s 90 percent interval', () => {
   for (const arm of ANCHORS) {
     const answer = answerOnDesign(arm, designOf(blast), holeMm, anchored)!;
     const baked = artifact.predictions[arm]?.[blast.blast_id];
     assert.ok(baked && !baked.abstained && answer.value !== null, `${arm}: an answer (${answer.reason})`);
     assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${arm}: ${answer.value} against ${baked.x50_m}`);
-    assert.equal(answer.interval, undefined, `${arm}: carries no interval`);
+    const band = baked.interval_90_m!;
+    assert.ok(answer.interval, `${arm}: carries the interval of its censored predictive`);
+    assert.ok(Math.abs(answer.interval![0] - band[0]) < 2e-6 && Math.abs(answer.interval![1] - band[1]) < 2e-6, `${arm}: ${answer.interval} against ${band}`);
+    assert.ok(answer.interval![0] <= answer.value && answer.value <= answer.interval![1], `${arm}: the interval holds the point`);
+    assert.ok(answer.interval![1] <= blast.features.XB_m + 1e-12, `${arm}: the interval is capped at the in-situ block`);
+  }
+});
+
+test('adversarial: the interval on the design page is read from the predictive object of the document, and a planted variance moves it without moving the point', () => {
+  for (const arm of ANCHORS) {
+    const fired = answerOnDesign(arm, designOf(blast), holeMm, anchored)!;
+    const planted = structuredClone(models) as ModelsFile;
+    const document = planted.arms[arm] as { predictive?: { sig2: number } | null };
+    assert.ok(document.predictive, `${arm}: the models file carries the predictive object`);
+    document.predictive!.sig2 *= 4;
+    const widened = answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, models: planted })!;
+    assert.equal(widened.value, fired.value, `${arm}: the point does not move`);
+    assert.ok(widened.interval![0] < fired.interval![0] && widened.interval![1] >= fired.interval![1], `${arm}: a larger variance widens the interval`);
+    document.predictive = null;
+    const bare = answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, models: planted })!;
+    assert.equal(bare.value, fired.value, `${arm}: a document without the predictive object still answers its point`);
+    assert.ok(!bare.interval, `${arm}: and invents no interval`);
   }
 });
 
@@ -270,7 +291,8 @@ test('the imputed-diameter anchor answers on the design as fired exactly as the 
   const baked = artifact.predictions[IMPUTED]?.[blast.blast_id];
   assert.ok(baked && !baked.abstained && answer.value !== null, `an answer (${answer.reason})`);
   assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${answer.value} against ${baked.x50_m}`);
-  assert.equal(answer.interval, undefined, 'it returns no interval');
+  const band = baked.interval_90_m!;
+  assert.ok(answer.interval && Math.abs(answer.interval[0] - band[0]) < 2e-6 && Math.abs(answer.interval[1] - band[1]) < 2e-6, `the interval ${answer.interval} against ${band}`);
   const transfer = answerOnDesign('shrunk-anchor-transfer', designOf(blast), holeMm, anchored)!;
   assert.equal(answer.value, transfer.value, 'a blast with a diameter is resolved as the transfer anchor resolves it');
 });
@@ -288,6 +310,9 @@ test('a site with no geometry is answered by the imputed-diameter anchor, as the
       assert.ok(answer.value !== null, `${b.blast_id}: the browser answers (${answer.reason})`);
       assert.ok(Math.abs(answer.value - baked.x50_m) < 2e-6, `${b.blast_id}: ${answer.value} against ${baked.x50_m}`);
       assert.equal(answer.value, designOf(b).XB_m, `${b.blast_id}: the cap at the in-situ block binds`);
+      const band = baked.interval_90_m!;
+      assert.ok(answer.interval && Math.abs(answer.interval[0] - band[0]) < 2e-6 && Math.abs(answer.interval[1] - band[1]) < 2e-6, `${b.blast_id}: the interval ${answer.interval} against ${band}`);
+      assert.ok(answer.interval![1] <= designOf(b).XB_m + 1e-12, `${b.blast_id}: the upper end is at most the block`);
       const transfer = answerOnDesign('shrunk-anchor-transfer', designOf(b), 165, context)!;
       assert.equal(transfer.value, null);
       assert.equal(transfer.reason, reason);

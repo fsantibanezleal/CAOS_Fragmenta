@@ -474,6 +474,9 @@ test('every field in every shipped artifact is named in the generated TypeScript
     'benchmark.verdict.proposed_methods.*.candidates',
     // Engine 0.7.0, the imputed-diameter anchor: the same maps.
     'benchmark.extensions.shrunk_anchor_imputed.full_corpus_fit.inner_scores', 'benchmark.extensions.shrunk_anchor_imputed.comparison.candidates',
+    // Engine 0.8.0, the censored predictive of the shrunk anchors: the candidate arms of the comparator rule and the curves keyed by a k or a site.
+    'benchmark.extensions.anchor_predictive.candidates', 'benchmark.extensions.anchor_predictive.k_shot.*.median_site_mae_log',
+    'benchmark.extensions.anchor_predictive.k_shot.*.per_site', 'benchmark.extensions.anchor_predictive.k_shot.*.per_site.*',
     // Engine 0.6.0: the maps of the shrunk anchors keyed by an arm, a weight, a k or a site.
     'benchmark.extensions.shrunk_anchor.comparison', 'benchmark.extensions.shrunk_anchor.full_corpus_fit',
     'benchmark.extensions.shrunk_anchor.full_corpus_fit.*.inner_scores', 'benchmark.extensions.shrunk_anchor.k_shot',
