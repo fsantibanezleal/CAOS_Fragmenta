@@ -169,7 +169,7 @@
    "unstamped": []
   }
  },
- "digest": "1d269f7e8975e8d5614a90b052751510e381215228d6c69c96ef84e2534bd6a7",
+ "digest": "c696dd438e6a40747eef37fa1092846a1c3af061f9c4803e54f63fab7085bcbd",
  "distributions": {},
  "geometry_report": {},
  "live_models": {
@@ -190,7 +190,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "606ec0b951262de5b2275275a6a99e66f3a8edccac7454e312997523082fb55a",
+  "digest": "e9feb77a975c2117559990d7087119d066bbd1d1e9de95ca96afb49d44ee34a8",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -1132,7 +1132,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1142,7 +1145,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1152,7 +1158,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1162,7 +1171,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1172,7 +1184,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1184,7 +1199,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1194,7 +1212,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1204,7 +1225,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1214,7 +1238,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1224,7 +1251,10 @@
     "cv": null,
     "extrapolated": true,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.079607,
+     0.428686
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.184733
@@ -1526,7 +1556,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.07.000"
+   "version": "0.08.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",

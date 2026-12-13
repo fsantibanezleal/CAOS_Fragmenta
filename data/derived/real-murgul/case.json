@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "0f6d917c073f631210f4b3a4128938e2428dc31b3c08933411e2c795bc82416c",
+ "digest": "b532b8b0b981ebb48a00a133a0dfe706dacb203e5c2c3e1aca88ddf0b606a202",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1767,7 +1767,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "86b5ff1a376460dc77a218a3937a75b315478469b58715ba15655b84cc1416d9",
+  "digest": "1aaa12ffeecd1877055c725d1fc50de78482906f74ab6766cb8c4960454ec912",
   "path": "models/Murgul.json",
   "scope": "Murgul"
  },
@@ -2904,7 +2904,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.130995,
+     0.83
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.341328
@@ -2914,7 +2917,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.130167,
+     0.78
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.339171
@@ -2924,7 +2930,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.129828,
+     0.881461
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.338288
@@ -2934,7 +2943,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.125817,
+     0.75
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.327837
@@ -2944,7 +2956,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.131773,
+     0.894667
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.343356
@@ -2954,7 +2969,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.132442,
+     0.899207
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.345098
@@ -2964,7 +2982,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.133392,
+     0.90566
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.347574
@@ -2976,7 +2997,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.155613,
+     0.83
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.389687
@@ -2986,7 +3010,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.154629,
+     0.78
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.387224
@@ -2996,7 +3023,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.154227,
+     0.967166
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.386216
@@ -3006,7 +3036,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.149462,
+     0.75
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.374285
@@ -3016,7 +3049,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.156537,
+     0.981656
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.392002
@@ -3026,7 +3062,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.157331,
+     0.986637
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.393991
@@ -3036,7 +3075,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.15846,
+     0.993718
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.396819
@@ -3048,7 +3090,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.155613,
+     0.83
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.389687
@@ -3058,7 +3103,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.154629,
+     0.78
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.387224
@@ -3068,7 +3116,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.154227,
+     0.967166
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.386216
@@ -3078,7 +3129,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.149462,
+     0.75
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.374285
@@ -3088,7 +3142,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.156537,
+     0.981656
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.392002
@@ -3098,7 +3155,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.157331,
+     0.986637
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.393991
@@ -3108,7 +3168,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.15846,
+     0.993718
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.396819
@@ -3501,7 +3564,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.07.000"
+   "version": "0.08.000"
   },
   "held_out_site": "Murgul",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Murgul",

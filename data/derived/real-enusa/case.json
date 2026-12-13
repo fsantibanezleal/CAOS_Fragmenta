@@ -358,7 +358,7 @@
   }
  },
  "controls": {},
- "digest": "7a17e229c3a832c724b0a5c1e621321af38646df8156860cccb6ac5989a8865d",
+ "digest": "3fa72d647d11f2dd36e3581608e4be66ae47cd6fcc95c2b1e6e347512d651506",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1881,7 +1881,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "d02159b690a5c1dfbfa7fd82f1940dcc63efc49d594b8f61cb2b91328e991076",
+  "digest": "b725f8f848515ceb467ebd71a4559ce4b312eede4f3b28833b1e4e886165288e",
   "path": "models/Enusa.json",
   "scope": "Enusa"
  },
@@ -3781,7 +3781,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.160641,
+     0.58
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.417466
@@ -3791,7 +3794,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173263,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.450268
@@ -3801,7 +3807,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173842,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.451771
@@ -3811,7 +3820,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173842,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.451771
@@ -3821,7 +3833,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.160641,
+     0.58
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.417466
@@ -3831,7 +3846,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173263,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.450268
@@ -3841,7 +3859,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173842,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.451771
@@ -3851,7 +3872,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173263,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.450268
@@ -3861,7 +3885,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173263,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.450268
@@ -3871,7 +3898,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173263,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.450268
@@ -3881,7 +3911,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173842,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.451771
@@ -3891,7 +3924,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.173842,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.451771
@@ -3903,7 +3939,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.176223,
+     0.58
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.440765
@@ -3913,7 +3952,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -3923,7 +3965,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -3933,7 +3978,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -3943,7 +3991,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.176223,
+     0.58
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.440765
@@ -3953,7 +4004,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -3963,7 +4017,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -3973,7 +4030,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -3983,7 +4043,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -3993,7 +4056,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -4003,7 +4069,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4013,7 +4082,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4025,7 +4097,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.176223,
+     0.58
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.440765
@@ -4035,7 +4110,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -4045,7 +4123,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4055,7 +4136,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4065,7 +4149,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.176223,
+     0.58
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.440765
@@ -4075,7 +4162,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -4085,7 +4175,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4095,7 +4188,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -4105,7 +4201,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -4115,7 +4214,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.19007,
+     1.08
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.475398
@@ -4125,7 +4227,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4135,7 +4240,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190705,
+     1.11
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476985
@@ -4793,7 +4901,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.07.000"
+   "version": "0.08.000"
   },
   "held_out_site": "Enusa",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Enusa",

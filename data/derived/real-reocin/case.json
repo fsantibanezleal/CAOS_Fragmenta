@@ -302,7 +302,7 @@
   }
  },
  "controls": {},
- "digest": "605de3182fe315a2848d6640cd1ef4dd44dbd56b019995f4227f19adab07af27",
+ "digest": "7a47139c6964a05cab30ccb557e0aa1861d46bac48c2279bdb74c2d60709bae2",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1825,7 +1825,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "d2afa1aefe871734eb7563d904ba853fe07784de456a8ba3af6c359aa30430b4",
+  "digest": "2c24f6d777724c5500187b2e63d2ab6464c5c2bc606b7970dc345ed90773f87e",
   "path": "models/Reocin.json",
   "scope": "Reocin"
  },
@@ -3415,7 +3415,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.214037,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.557296
@@ -3425,7 +3428,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.249012,
+     1.688161
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.648361
@@ -3435,7 +3441,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.214037,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.557296
@@ -3445,7 +3454,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.216763,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.564392
@@ -3455,7 +3467,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.249406,
+     1.56
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.649387
@@ -3465,7 +3480,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.242617,
+     1.56
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.631711
@@ -3475,7 +3493,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.242617,
+     1.56
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.631711
@@ -3485,7 +3506,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.243526,
+     1.650967
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.634076
@@ -3495,7 +3519,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.249012,
+     1.688161
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.648361
@@ -3505,7 +3532,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.249012,
+     1.688161
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.648361
@@ -3517,7 +3547,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.18108,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.42966
@@ -3527,7 +3560,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.206721,
+     1.163844
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.4905
@@ -3537,7 +3573,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.18108,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.42966
@@ -3547,7 +3586,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.183095,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.434443
@@ -3557,7 +3599,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.207007,
+     1.165455
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.491179
@@ -3567,7 +3612,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.202068,
+     1.13765
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.479461
@@ -3577,7 +3625,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.202068,
+     1.13765
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.479461
@@ -3587,7 +3638,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.20273,
+     1.141376
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.481031
@@ -3597,7 +3651,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.206721,
+     1.163844
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.4905
@@ -3607,7 +3664,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.206721,
+     1.163844
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.4905
@@ -3619,7 +3679,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.18108,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.42966
@@ -3629,7 +3692,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.206721,
+     1.163844
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.4905
@@ -3639,7 +3705,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.18108,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.42966
@@ -3649,7 +3718,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.183095,
+     0.68
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.434443
@@ -3659,7 +3731,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.207007,
+     1.165455
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.491179
@@ -3669,7 +3744,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.202068,
+     1.13765
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.479461
@@ -3679,7 +3757,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.202068,
+     1.13765
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.479461
@@ -3689,7 +3770,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.20273,
+     1.141376
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.481031
@@ -3699,7 +3783,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.206721,
+     1.163844
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.4905
@@ -3709,7 +3796,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.206721,
+     1.163844
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.4905
@@ -4261,7 +4351,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.07.000"
+   "version": "0.08.000"
   },
   "held_out_site": "Reocin",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Reocin",

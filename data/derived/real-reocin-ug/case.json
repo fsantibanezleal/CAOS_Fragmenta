@@ -190,7 +190,7 @@
   }
  },
  "controls": {},
- "digest": "3740334f770f423951504f86cdaec90c83ef2e6e0c15944bab95b7ef1c5fed5e",
+ "digest": "ccf5f36835eab2e03c8504c757532034aca69017d5c69e9ca2a289e5fd958c5f",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1713,7 +1713,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "7ffa827da62af016fff04a65b2ffb497c24413220b7fbf2d6d45e329b2a5d648",
+  "digest": "77abd9a536aaa6489bdb67b90bc52b639e5d5321f5ed58130557c5658467008f",
   "path": "models/Reocin-UG.json",
   "scope": "Reocin-UG"
  },
@@ -2683,7 +2683,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.190441,
+     1.190487
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.476148
@@ -2693,7 +2696,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.198702,
+     1.242127
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.496803
@@ -2703,7 +2709,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.198702,
+     1.242127
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.496803
@@ -2713,7 +2722,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.198702,
+     1.242127
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.496803
@@ -2723,7 +2735,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.198702,
+     1.242127
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.496803
@@ -2733,7 +2748,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.198702,
+     1.242127
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.496803
@@ -2745,7 +2763,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.18157,
+     1.021497
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.430667
@@ -2755,7 +2776,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2765,7 +2789,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2775,7 +2802,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2785,7 +2815,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2795,7 +2828,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2807,7 +2843,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.18157,
+     1.021497
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.430667
@@ -2817,7 +2856,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2827,7 +2869,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2837,7 +2882,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2847,7 +2895,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -2857,7 +2908,10 @@
     "cv": null,
     "extrapolated": false,
     "group": null,
-    "interval_90_m": null,
+    "interval_90_m": [
+     0.189447,
+     1.065807
+    ],
     "n_simulations": null,
     "reason": null,
     "x50_m": 0.449348
@@ -3197,7 +3251,7 @@
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.07.000"
+   "version": "0.08.000"
   },
   "held_out_site": "Reocin-UG",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Reocin-UG",

@@ -2,17 +2,17 @@
  "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 107812,
+  "bytes": 108580,
   "format": "json",
   "path": "synth-sweep-powder/case.json"
  },
  "case_id": "synth-sweep-powder",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "d389cb0ef9c69bac3ccd11aafd65137c08bf3bce2f1e9645a320707fd09be87a",
+ "digest": "fea74dc337c103155e7a6c129bee7000c2224fc4d20ffb906689a9027d967a00",
  "engine": {
   "package": "blastfrag",
-  "version": "0.07.000"
+  "version": "0.08.000"
  },
  "expected_band": {
   "en": "monotonic: finer as the powder factor rises",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 107812,
+  "trace_bytes": 108580,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"
