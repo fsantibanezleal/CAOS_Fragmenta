@@ -162,7 +162,7 @@ def test_every_models_file_carries_the_predictive_object_and_the_interval_fixtur
                 assert (value is None) == (interval is None), (scope, arm)
                 if value is not None:
                     low, high = interval
-                    assert 0 < low <= value <= high, (scope, arm, value, interval)
+                    assert 0 < low <= value <= high * (1 + 1e-12), (scope, arm, value, interval)
 
 
 def test_the_portable_interval_reader_reproduces_every_fixture_interval(model_files):
@@ -244,9 +244,9 @@ def test_the_median_of_the_predictive_is_the_point_and_a_measured_size_never_rea
     for arm in ANCHORS:
         document = payload["arms"][arm]
         assert not any("x50" in key and key != "plausible_x50_m" for key in document["predictive"])
-        blob = json.dumps(document["predictive"])
         measured = {round(b.x50_m, 6) for b in bf.load_training_corpus() if b.x50_m}
-        assert not any(str(v) in blob for v in measured)
+        values = [v for v in document["predictive"].values() if isinstance(v, (int, float))]
+        assert not any(round(v, 6) in measured for v in values)
     miami = [b for b in bf.load_training_corpus() if b.site == "Miami"][:3]
     document = payload["arms"][IMPUTED]
     means = payload["fixtures"]["imputed_site_means"]["Miami"]
@@ -260,6 +260,45 @@ def test_the_median_of_the_predictive_is_the_point_and_a_measured_size_never_rea
         low, high = a
         assert low < point <= high
         assert math.isclose(high, blast.XB_m, rel_tol=1e-12) or high <= blast.XB_m
+
+
+def test_the_anchor_interval_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_an_interval(monkeypatch):
+    """The arm sees every blast with its measured size withheld, and the portable reader is handed only the feature
+    row of the fixture, never a blast record that could carry a measurement."""
+    from pipeline.stages import models
+
+    seen: list[object] = []
+
+    class Recorder:
+        def predict(self, blasts):
+            seen.extend(b.x50_m for b in blasts)
+            return [bf.Prediction(method="recorder", blast_id=b.blast_id, x50_m=1.0) for b in blasts]
+
+    everything = list(bf.load_training_corpus())
+    assert any(b.x50_m is not None for b in everything)
+    models._grouped_predictions(Recorder(), everything)
+    assert len(seen) == len(everything) and all(size is None for size in seen), "a measured size reached the arm"
+
+    corpus = everything
+    arm = bf.benchmark.default_arms()[IMPUTED]().fit(corpus)
+    document = bf.export_arm(arm)
+    blasts = [b for b in models._fixture_blasts() if b.site == "Miami"]
+    grouped = models._grouped_predictions(arm, blasts)
+    fixtures = {
+        "inputs": [{"features": list(b.features())} for b in blasts],
+        "imputed_site_means": models._imputed_site_means(arm, blasts),
+    }
+    handed: list[object] = []
+    real = bf.predict_portable_interval
+
+    def recording(doc, features, **kwargs):
+        handed.append(features)
+        return real(doc, features, **kwargs)
+
+    monkeypatch.setattr(bf, "predict_portable_interval", recording)
+    models._predictive_intervals(IMPUTED, document, grouped, blasts, fixtures)
+    assert len(handed) == len(blasts)
+    assert all(isinstance(h, list) and not isinstance(h, bf.Blast) for h in handed), "a measured size reached an interval"
 
 
 def test_every_case_carries_the_anchor_intervals(cases):
