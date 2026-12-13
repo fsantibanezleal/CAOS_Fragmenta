@@ -193,7 +193,7 @@ def test_im_006b_an_imputed_site_mean_that_drifted_from_the_fixtures_is_found(re
 def test_im_003_an_english_imputed_sentence_that_drifted_from_the_engines_text_is_found(repo: Path) -> None:
     edit(repo, VERDICTS, "and is not a method of this package, a difference", "and is not a method of this library, a difference")
     outcomes, out = run_gates(repo, *GATES["IM-003"])
-    Run(outcomes, out).must_fail(GATES["IM-003"][0], "not a method of this")
+    Run(outcomes, out).must_fail(GATES["IM-003"][0], "of this library")
 
 
 def test_im_007_a_measured_size_that_reaches_the_imputed_arm_is_found(repo: Path) -> None:
