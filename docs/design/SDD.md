@@ -78,6 +78,7 @@ figure stated here was read at its source or measured on the shipped data in the
 | The site-centred residual learner is a boosted correction of six inputs centred on their own site, with the sign of each input taken from the Kuznetsov equation | The modulus takes one value per site, so a learner that splits on it holds a site label; centring removes the site level, and the signs follow from the equation at a fixed hole diameter | Friedman 2001, https://doi.org/10.1214/aos/1013203451; Hudaverdi et al. 2010, https://doi.org/10.1002/nag.957 |
 | Gaussian process regression ships with five kernels, chosen by cross-validation grouped by site inside the training rows | A published comparison of five kernels on blast fragmentation; the split the source used is not stated on the pages held, so the arm does not claim to reproduce its numbers | Gao et al. 2018, https://doi.org/10.1007/s00366-017-0544-8 |
 | Quantile boosting ships at the levels 0.05, 0.5 and 0.95 with the quantile loss | The loss is the check function of quantile regression; the published method used LightGBM, and this arm replicates the method with scikit-learn's boosting so no compiled dependency is added | Koenker and Bassett 1978, https://doi.org/10.2307/1913643 |
+| The interval of a shrunk anchor is a Student-t with real degrees of freedom from the variance components, not a normal one | A level and two residual variances estimated from nine campaigns carry few degrees of freedom, and the Welch-Satterthwaite combination of the components gives them as a real number, so the interval widens where the estimate is thin | Satterthwaite 1946, https://doi.org/10.2307/3002019 |
 | Requirements are written in EARS form, each with its gate | The five EARS patterns used in the requirements files | Mavin et al. 2009, https://doi.org/10.1109/RE.2009.9 |
 
 Choices with no source because they are the product's own: the kill criterion (the learned tier generalises across
@@ -235,7 +236,7 @@ network after the install. Training is not a stage of its own: the learned arms 
   size, measured on the committed files:
 
 <!-- facts:payload -->
-The committed artifacts come to about 8.4 MB: 5.7 MB of portable models, 1004 kB of benchmark, 1.7 MB of cases and the manifests.
+The committed artifacts come to about 8.4 MB: 5.7 MB of portable models, 1006 kB of benchmark, 1.7 MB of cases and the manifests.
 <!-- /facts -->
 
 - **Live, closed forms**: `frontend/src/engine/live.ts` recomputes the classical mean size, the regressions, the

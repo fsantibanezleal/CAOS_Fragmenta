@@ -67,7 +67,7 @@ def test_the_installed_engine_is_the_pinned_one():
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
     assert benchmark["engine_version"] == bf.__version__
-    assert benchmark["engine_schema"] == "blastfrag.benchmark/v3.1"
+    assert benchmark["engine_schema"] == "blastfrag.benchmark/v3.2"
     assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == bf.__version__
     for name, case in cases.items():
         assert case["provenance"]["engine"]["version"] == bf.__version__, name

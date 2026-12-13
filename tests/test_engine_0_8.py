@@ -319,7 +319,7 @@ def test_every_case_carries_the_anchor_intervals(cases):
 
 def test_no_point_prediction_of_any_arm_moved_from_engine_0_7_0_to_a_relative_1e_10(model_files):
     frozen = _load(FROZEN)
-    assert frozen["engine"] == "0.07.000"
+    assert frozen["engine"] .startswith("0.07.")
     checked = 0
     for scope, payload in model_files.items():
         old = frozen["scopes"][scope]

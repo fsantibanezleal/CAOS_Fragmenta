@@ -25,9 +25,9 @@
     "sha256": "8feaa659c481c95830da0c51a3a156d00f9e414314e1e5a93d01a03d7fc6fcac"
   },
   "benchmark": {
-    "version": "2.5.0",
+    "version": "2.5.1",
     "schema": "docs/contracts/schemas/benchmark.schema.json",
-    "sha256": "10f2dbd5a327502bcf91f2f459d2882f40f8ba01dcaf82dc5310212129599125"
+    "sha256": "589d7655243b60492f2bd0de116bae58db349651df73a78312ab47c2f37fbcb8"
   },
   "readiness": {
     "version": "1.0.0",

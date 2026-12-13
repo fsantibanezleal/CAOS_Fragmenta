@@ -131,6 +131,14 @@ def _extensions(document: dict) -> dict:
             for name, arm in twin["arms"].items()
         }
         out["twin_excluded"] = twin
+    predictive = out.get("anchor_predictive")
+    if predictive:
+        predictive = dict(predictive)
+        predictive["candidates"] = {
+            name: {**row, "reason": None if row["reason"] is None else reasons.from_engine(row["reason"])}
+            for name, row in predictive["candidates"].items()
+        }
+        out["anchor_predictive"] = predictive
     return out
 
 

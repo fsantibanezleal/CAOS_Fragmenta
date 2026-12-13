@@ -351,6 +351,24 @@ ENTRIES: tuple[Entry, ...] = (
         "the imputed shrunk anchor needs at least one training site that publishes a hole diameter, got none",
     ),
     Entry(
+        "predictive-not-a-distribution",
+        re.compile(r"does not answer every blast with a distribution"),
+        lambda m: "no responde cada voladura con una distribución",
+        "does not answer every blast with a distribution",
+    ),
+    Entry(
+        "predictive-a-method-of-this-package",
+        re.compile(r"a method of this package"),
+        lambda m: "es un método de este paquete",
+        "a method of this package",
+    ),
+    Entry(
+        "predictive-not-held-out",
+        re.compile(r"not fitted on the training rows only, or a control"),
+        lambda m: "no se ajusta solo con las filas de entrenamiento, o es un control",
+        "not fitted on the training rows only, or a control",
+    ),
+    Entry(
         "fit-failure",
         re.compile(r"could not fit on the (?P<protocol>\S+) training rows: (?P<inner>.+)"),
         _fit_failure,
