@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark.schema.json",
   "title": "Benchmark",
-  "description": "Contract 2 (artifact), catalog row benchmark 2.3.1: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
+  "description": "Contract 2 (artifact), catalog row benchmark 2.4.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -355,9 +355,12 @@
             },
             "shrunk-anchor-calibration": {
               "$ref": "#/$defs/calibrationVerdict"
+            },
+            "shrunk-anchor-imputed": {
+              "$ref": "#/$defs/imputedVerdict"
             }
           },
-          "description": "The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0), and the scale-free Kuznetsov anchor (engine 0.7.0)."
+          "description": "The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0), and the scale-free Kuznetsov anchor (engine 0.7.0). From engine 0.7.0 also the shrunk anchor with an imputed hole diameter, which supersedes the scale-free anchor when a run holds both."
         }
       }
     },
@@ -1032,6 +1035,9 @@
         },
         "scale_free_anchor": {
           "$ref": "#/$defs/scaleFreeExtension"
+        },
+        "shrunk_anchor_imputed": {
+          "$ref": "#/$defs/imputedExtension"
         }
       },
       "description": "What the proposed methods add beside the arms (engine 0.5.0, from 0.6.0 the shrunk anchors and from 0.7.0 the scale-free anchor); absent when the extensions were not run, in which case their verdicts say not evaluated."
@@ -3674,6 +3680,20 @@
             }
           },
           "description": "The variance components of the calibration by revealed blasts (engine 0.6.0 after 2f53abd): tau2 between the sites' mean inner held-out errors, sig2 of a blast around its site's mean error."
+        },
+        "imputed_half_ln_d": {
+          "type": "number",
+          "description": "The anchor with an imputed hole diameter (engine 0.7.0): half the mean log hole diameter in metres of the training sites that publish one."
+        },
+        "imputed_diameter_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The imputed hole diameter in millimetres, exp(2 imputed_half_ln_d) times one thousand."
+        },
+        "n_diameter_sites": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The number of training sites that publish a hole diameter, each weighing one in the mean."
         }
       }
     },
@@ -4445,6 +4465,479 @@
         }
       ],
       "description": "The verdict of the scale-free Kuznetsov anchor on its declared criterion (engine 0.7.0): its score against the comparator the engine chose (the best arm that answers every blast) on all blasts, the difference with its site-resampled 90 percent interval, the mean absolute log error on the blasts without absolute geometry against the comparator's, each clause with its value, and the statement in both languages."
+    },
+    "imputedExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison",
+        "full_corpus_fit"
+      ],
+      "properties": {
+        "full_corpus_fit": {
+          "$ref": "#/$defs/anchorFit"
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "arm",
+                "boot_seed",
+                "candidates",
+                "comparator",
+                "comparator_score",
+                "difference",
+                "difference_to_scale_free",
+                "difference_to_scale_free_interval_90",
+                "interval_90",
+                "n_blasts_compared",
+                "n_boot",
+                "n_no_geometry",
+                "n_no_geometry_capped",
+                "no_geometry_mae_log",
+                "row_set",
+                "scale_free_score",
+                "score",
+                "twin_comparator_score",
+                "twin_difference",
+                "twin_interval_90",
+                "twin_n_blasts_compared",
+                "twin_score"
+              ],
+              "properties": {
+                "arm": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "comparator": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "row_set": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "candidates": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "description": "The score of every arm that answered every blast, is not a control and is not a method of this package; the best is the comparator, chosen by the engine run."
+                },
+                "n_blasts_compared": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "comparator_score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "difference": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "interval_90": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "n_no_geometry": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "n_no_geometry_capped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "How many of the blasts without absolute geometry the cap at the in-situ block size answered."
+                },
+                "no_geometry_mae_log": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "twin_n_blasts_compared": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "twin_score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "twin_comparator_score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "twin_difference": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "twin_interval_90": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scale_free_score": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "difference_to_scale_free": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "difference_to_scale_free_interval_90": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "n_boot": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "boot_seed": {
+                  "type": "integer"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "description": "What the shrunk Kuznetsov anchor with an imputed hole diameter adds beside the arms (engine 0.7.0): its fit on the whole corpus with the imputed diameter, and its comparison with the best arm that answers every blast and is not a method of this package, on all blasts, in the twin-excluded run, and against the scale-free anchor."
+    },
+    "imputedVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "candidates",
+            "clauses",
+            "comparator",
+            "comparator_score",
+            "criterion_digest",
+            "criterion_id",
+            "difference",
+            "difference_to_scale_free",
+            "interval_90",
+            "n_blasts_compared",
+            "n_no_geometry",
+            "n_no_geometry_capped",
+            "no_geometry_mae_log",
+            "scale_free_score",
+            "score",
+            "statement",
+            "twin_difference",
+            "twin_interval_90",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "comparator": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "candidates": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              ]
+            },
+            "n_blasts_compared": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "score": {
+              "type": "number"
+            },
+            "comparator_score": {
+              "type": "number"
+            },
+            "difference": {
+              "type": "number"
+            },
+            "interval_90": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "twin_difference": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "twin_interval_90": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scale_free_score": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "difference_to_scale_free": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "n_no_geometry": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "n_no_geometry_capped": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "no_geometry_mae_log": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "clauses": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "interval_above_zero_both_runs",
+                "not_below_scale_free",
+                "score_margin"
+              ],
+              "properties": {
+                "score_margin": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "floor",
+                    "passes",
+                    "value"
+                  ],
+                  "properties": {
+                    "floor": {
+                      "type": "number"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "interval_above_zero_both_runs": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "low",
+                    "passes",
+                    "twin_low"
+                  ],
+                  "properties": {
+                    "low": {
+                      "type": "number"
+                    },
+                    "twin_low": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "passes": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "not_below_scale_free": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "passes",
+                    "scale_free_score",
+                    "value"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "scale_free_score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "passes": {
+                      "enum": [
+                        true,
+                        false,
+                        "not evaluated"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "statement": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "enum": [
+                "supported",
+                "partial",
+                "refuted"
+              ]
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "criterion_digest",
+            "criterion_id",
+            "reason",
+            "verdict",
+            "verdict_label"
+          ],
+          "properties": {
+            "arm": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "criterion_digest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "criterion_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "verdict": {
+              "const": "not evaluated"
+            },
+            "verdict_label": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ]
     }
   }
 }
