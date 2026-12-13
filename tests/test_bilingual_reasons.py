@@ -170,7 +170,8 @@ def _pooled_refusal() -> str:
 
 
 def _scale_free_refusal() -> str:
-    """The text the engine raises when the scale-free anchor is fitted on fewer than three sites with a factor."""
+    """The text the engine raises when the scale-free anchor is fitted on fewer than three sites with a
+    factor."""
     rows = [b for b in bf.load_training_corpus() if b.site in {"Akdaglar", "Ozmert"}]
     try:
         bf.default_arms()["scale-free-anchor"]().fit(rows)
@@ -180,8 +181,8 @@ def _scale_free_refusal() -> str:
 
 
 def _imputed_refusal(sites: set[str]) -> str:
-    """The text the engine raises when the imputed shrunk anchor is fitted on the given sites (none publishes a diameter,
-    or too few have a factor)."""
+    """The text the engine raises when the imputed shrunk anchor is fitted on the given sites (none publishes
+    a diameter, or too few have a factor)."""
     rows = [b for b in bf.load_training_corpus() if b.site in sites]
     try:
         bf.default_arms()["shrunk-anchor-imputed"]().fit(rows)
@@ -214,8 +215,8 @@ def _engine_examples() -> list[str]:
         # Engine 0.7.0: the scale-free anchor, unfitted, and refused on too few sites with a published factor.
         bf.default_arms()["scale-free-anchor"]().predict_one(akdaglar).abstain_reason,
         _scale_free_refusal(),
-        # Engine 0.7.0: the shrunk anchor with an imputed diameter, unfitted, fitted on a site with no diameter at all,
-        # and on two sites with one.
+        # Engine 0.7.0: the shrunk anchor with an imputed diameter, unfitted, fitted on a site with no
+        # diameter at all, and on two sites with one.
         bf.default_arms()["shrunk-anchor-imputed"]().predict_one(akdaglar).abstain_reason,
         _imputed_refusal({"Miami"}),
         _imputed_refusal({"Akdaglar", "Ozmert"}),

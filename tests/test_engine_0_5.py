@@ -469,7 +469,8 @@ def test_the_scale_free_arm_answers_miami_everywhere_with_an_interval(benchmark,
         assert 0.0 < low <= cell["x50_m"] <= high
     for name, case in cases.items():
         for blast, cell in case["predictions"][SCALE_FREE].items():
-            if not case["blasts"][[b["blast_id"] for b in case["blasts"]].index(blast)].get("degenerate_reason"):
+            ids = [b["blast_id"] for b in case["blasts"]]
+            if not case["blasts"][ids.index(blast)].get("degenerate_reason"):
                 assert cell["x50_m"] is not None, (name, blast)
 
 
@@ -511,20 +512,30 @@ def test_the_scale_free_statement_in_english_is_the_engines_text_and_the_spanish
 def test_the_scale_free_statement_names_the_comparator_the_engine_chose():
     verdict = criteria.evaluate_scale_free({**_scale_free_row(0.187, 0.048, 0.480), "comparator": "xgboost"})
     pair = verdict_texts.render_scale_free(verdict)
-    assert "for xgboost" in pair["en"] and "de xgboost" in pair["es"] and "quantile-boosting" not in pair["en"]
+    assert "for xgboost" in pair["en"] and "de xgboost" in pair["es"]
+    assert "quantile-boosting" not in pair["en"]
 
 
-def test_the_scale_free_verdict_in_the_benchmark_names_its_comparator_and_carries_the_miami_numbers(benchmark):
+def test_the_scale_free_verdict_in_the_benchmark_names_its_comparator_and_carries_the_miami_numbers(
+    benchmark,
+):
     verdict = benchmark["verdict"]["proposed_methods"][SCALE_FREE]
     assert verdict["criterion_id"] == criteria.SCALE_FREE_KILL["id"]
     assert verdict["verdict"] in ("supported", "partial", "refuted")
     comparison = benchmark["extensions"]["scale_free_anchor"]["comparison"]
-    assert verdict["comparator"] == comparison["comparator"], "the verdict names a comparator the comparison does not"
+    assert verdict["comparator"] == comparison["comparator"], (
+        "the verdict names a comparator the comparison does not"
+    )
     assert verdict["difference"] == comparison["difference"]
-    assert comparison["comparator"] in verdict["statement"]["en"], "the English statement does not name the comparator"
-    assert comparison["comparator"] in verdict["statement"]["es"], "the Spanish statement does not name the comparator"
+    assert comparison["comparator"] in verdict["statement"]["en"], (
+        "the English statement does not name the comparator"
+    )
+    assert comparison["comparator"] in verdict["statement"]["es"], (
+        "the Spanish statement does not name the comparator"
+    )
     assert verdict["no_geometry_mae_log"] == comparison["no_geometry_mae_log"]
-    assert set(benchmark["extensions"]["scale_free_anchor"]["full_corpus_fit"]["weights"]) >= {"diameter_free", "block"}
+    weights = benchmark["extensions"]["scale_free_anchor"]["full_corpus_fit"]["weights"]
+    assert set(weights) >= {"diameter_free", "block"}
 
 
 def test_the_scale_free_arm_not_evaluated_reasons_are_in_both_languages():
@@ -593,7 +604,8 @@ def test_the_scale_free_fixture_values_are_the_fitted_arm_predicting_each_site_t
         assert all(p.interval_90_m is not None and p.x50_m is not None for p in together)
 
 
-def test_the_portable_reader_of_the_scale_free_arm_needs_four_site_means_and_declines_with_the_engine_reason():
+def test_the_portable_reader_of_the_scale_free_arm_needs_four_site_means_and_declines_with_the_engine_reason(
+):
     document = _load(DERIVED / "models" / "Murgul.json")["arms"][SCALE_FREE]
     features = list(bf.load_training_corpus())[0].features()
     for wrong in (None, [0.0, 0.0, 0.0]):
@@ -685,15 +697,20 @@ def test_the_imputed_statement_in_english_is_the_engines_text_and_the_spanish_ca
     assert "for xgboost" in verdict_texts.render_imputed(criteria.evaluate_imputed(rows[-1]))["en"]
 
 
-def test_the_imputed_verdict_names_its_comparator_from_the_artifact_and_supersedes_the_scale_free_anchor(benchmark):
+def test_the_imputed_verdict_names_its_comparator_from_the_artifact_and_supersedes_the_scale_free_anchor(
+    benchmark,
+):
     proposed = benchmark["verdict"]["proposed_methods"]
     verdict = proposed[IMPUTED]
     assert verdict["criterion_id"] == criteria.IMPUTED_KILL["id"]
     comparison = benchmark["extensions"]["shrunk_anchor_imputed"]["comparison"]
-    assert verdict["comparator"] == comparison["comparator"] and verdict["difference"] == comparison["difference"]
-    assert comparison["comparator"] in verdict["statement"]["en"] and comparison["comparator"] in verdict["statement"]["es"]
+    assert verdict["comparator"] == comparison["comparator"]
+    assert verdict["difference"] == comparison["difference"]
+    assert comparison["comparator"] in verdict["statement"]["en"]
+    assert comparison["comparator"] in verdict["statement"]["es"]
     assert verdict["n_no_geometry"] == comparison["n_no_geometry"]
-    # In a run holding both arms the scale-free anchor's unchanged rule picks the imputed arm as its comparator.
+    # In a run holding both arms the scale-free anchor's unchanged rule picks the imputed arm as its
+    # comparator.
     assert proposed[SCALE_FREE]["comparator"] == IMPUTED
     assert proposed[SCALE_FREE]["verdict"] == "refuted"
     assert benchmark["extensions"]["shrunk_anchor_imputed"]["full_corpus_fit"]["imputed_diameter_mm"] > 0
@@ -739,7 +756,8 @@ def test_the_imputed_site_means_impute_the_diameter_only_where_a_blast_has_no_ge
     miami = [b for b in corpus if b.site == "Miami"]
     assert not any(bf.has_absolute_geometry(b) for b in miami)
     # the transfer arm's site means have no entry for it, the imputed arm's has one
-    assert "Miami" not in models._anchor_site_means(miami) and "Miami" in models._imputed_site_means(arm, miami)
+    assert "Miami" not in models._anchor_site_means(miami)
+    assert "Miami" in models._imputed_site_means(arm, miami)
 
 
 def test_the_imputed_fixture_values_are_the_fitted_arm_predicting_each_site_together_from_inputs_alone():
@@ -755,7 +773,8 @@ def test_the_imputed_fixture_values_are_the_fitted_arm_predicting_each_site_toge
     assert all(e is not None for e, b in zip(expected, blasts) if b.site == "Miami")
 
 
-def test_the_portable_reader_of_the_imputed_arm_needs_three_site_means_and_says_how_the_imputed_level_enters():
+def test_the_portable_reader_of_the_imputed_arm_needs_three_site_means_and_says_how_the_imputed_level_enters(
+):
     document = _load(DERIVED / "models" / "Murgul.json")["arms"][IMPUTED]
     features = list(bf.load_training_corpus())[0].features()
     for wrong in (None, [0.0, 0.0]):
@@ -782,7 +801,7 @@ def test_the_imputed_fixtures_are_made_from_inputs_alone_a_measured_size_never_r
     assert [p.x50_m for p in predictions] == [p.x50_m for p in models._grouped_predictions(arm, blasts)]
 
 
-def test_the_two_existing_anchors_are_unchanged_and_the_imputed_arm_equals_the_transfer_anchor_where_there_is_geometry(
+def test_the_two_existing_anchors_are_unchanged_and_the_imputed_arm_equals_the_transfer_anchor_where_there_is_geometry(  # noqa: E501
     cases,
 ):
     for path in sorted((DERIVED / "models").glob("*.json")):
