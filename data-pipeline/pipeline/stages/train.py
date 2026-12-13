@@ -27,7 +27,7 @@ LEARNED_FACTORIES: dict[str, Callable[[], bf.Arm]] = {}
 def _factories() -> dict[str, Callable[[], bf.Arm]]:
     if LEARNED_FACTORIES:
         return LEARNED_FACTORIES
-    from blastfrag.anchored import ShrunkAnchor, ShrunkAnchorTransfer
+    from blastfrag.anchored import ShrunkAnchor, ShrunkAnchorImputed, ShrunkAnchorTransfer
     from blastfrag.learned import (
         GaussianProcess,
         GradientBoosting,
@@ -39,6 +39,7 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
     )
     from blastfrag.pooling import PooledRockFactor
     from blastfrag.residual import SiteCentredResidual
+    from blastfrag.scalefree import ScaleFreeAnchor
 
     LEARNED_FACTORIES.update(
         {
@@ -65,6 +66,16 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
             # within-site response, shrunk toward the grand mean. Fitted on the same rows as the arms above.
             "shrunk-anchor": ShrunkAnchor,
             "shrunk-anchor-transfer": ShrunkAnchorTransfer,
+            # Engine 0.7.0. The fourth method the product proposes: the Kuznetsov anchor at a unit hole
+            # diameter (the diameter is a site constant that a constant learned over the training sites
+            # replaces), with the in-situ block size as a second length scale. It needs no geometry, so it
+            # answers every blast, Miami included. Fitted on the same rows as the arms above.
+            "scale-free-anchor": ScaleFreeAnchor,
+            # Engine 0.7.0. The fifth method the product proposes: the transfer arm with the hole diameter of
+            # a site that publishes none imputed by the training mean of the published ones (one number per
+            # site, because the size scales as B^(1/2) at fixed pattern ratios). It needs no geometry, so it
+            # answers every blast, Miami included. Fitted on the same rows as the arms above.
+            "shrunk-anchor-imputed": ShrunkAnchorImputed,
         }
     )
     return LEARNED_FACTORIES

@@ -321,6 +321,54 @@ ENTRIES: tuple[Entry, ...] = (
         "the shrunk anchor needs at least 3 training sites with resolvable geometry and a rock factor, got 2",
     ),
     Entry(
+        "scale-free-unfitted",
+        re.compile(r"the scale-free anchor has not been fitted"),
+        lambda m: "el ancla de Kuznetsov sin escala no se ha ajustado",
+        "the scale-free anchor has not been fitted",
+    ),
+    Entry(
+        "scale-free-too-few-sites",
+        re.compile(
+            r"the scale-free anchor needs at least (?P<need>\d+) training sites with a published rock "
+            r"factor, got (?P<got>\d+)"
+        ),
+        lambda m: (
+            f"el ancla de Kuznetsov sin escala necesita al menos {m['need']} sitios de entrenamiento con "
+            f"un factor de roca publicado y recibió {m['got']}"
+        ),
+        "the scale-free anchor needs at least 3 training sites with a published rock factor, got 2",
+    ),
+    Entry(
+        "imputed-no-diameter-site",
+        re.compile(
+            r"the imputed shrunk anchor needs at least one training site that publishes a hole diameter, "
+            r"got none"
+        ),
+        lambda m: (
+            "el ancla de Kuznetsov contraída con diámetro imputado necesita al menos un sitio de "
+            "entrenamiento que publique un diámetro de barreno y no recibió ninguno"
+        ),
+        "the imputed shrunk anchor needs at least one training site that publishes a hole diameter, got none",
+    ),
+    Entry(
+        "predictive-not-a-distribution",
+        re.compile(r"does not answer every blast with a distribution"),
+        lambda m: "no responde cada voladura con una distribución",
+        "does not answer every blast with a distribution",
+    ),
+    Entry(
+        "predictive-a-method-of-this-package",
+        re.compile(r"a method of this package"),
+        lambda m: "es un método de este paquete",
+        "a method of this package",
+    ),
+    Entry(
+        "predictive-not-held-out",
+        re.compile(r"not fitted on the training rows only, or a control"),
+        lambda m: "no se ajusta solo con las filas de entrenamiento, o es un control",
+        "not fitted on the training rows only, or a control",
+    ),
+    Entry(
         "fit-failure",
         re.compile(r"could not fit on the (?P<protocol>\S+) training rows: (?P<inner>.+)"),
         _fit_failure,

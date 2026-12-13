@@ -1,18 +1,18 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 103170,
+  "bytes": 110574,
   "format": "json",
   "path": "synth-ibsd-capped/case.json"
  },
  "case_id": "synth-ibsd-capped",
  "category": "structural-control",
  "controls": {},
- "digest": "3c815544e545c1a39e90f5274eacd986b0393e91ba6c357f50707884e90aa839",
+ "digest": "ca81042476b574c26f9caffdae160fa63957a137264dfef1f9120537637df929",
  "engine": {
   "package": "blastfrag",
-  "version": "0.06.000"
+  "version": "0.08.000"
  },
  "expected_band": {
   "en": "coarse tail dominated by the block size, not by the powder factor",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 103170,
+  "trace_bytes": 110574,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

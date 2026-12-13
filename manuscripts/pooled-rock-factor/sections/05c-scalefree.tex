@@ -1,0 +1,95 @@
+\section{The scale-free Kuznetsov anchor}\label{sec:scale-free-anchor}
+Every predictor of the previous sections that starts from the Kuznetsov equation abstains on the six Miami blasts, because the Miami record publishes no hole diameter and no other absolute dimension, so the burden, the charge per hole and the rock volume cannot be resolved.
+The predictors that do answer those blasts are the learned ones, and none of them answers them well: under leave-one-site-out their mean absolute log error on Miami lies between 1.24 and 1.70, a size wrong by a factor of 3.4 to 5.4, because the Miami fragments are the finest of the corpus and a learner that has never seen such a site predicts the average of the others.
+A mine that records its designs as ratios, as the source corpus itself does, is the common case rather than the exception, so a method that needs an absolute dimension leaves out exactly the records that are easiest to collect.
+This section shows that the dimension the equation needs enters it only as a constant of the site, which can be learned across sites instead of assumed, and builds on that observation a predictor that answers every blast of the corpus without inventing any dimension.
+
+\subsection{Where the hole diameter enters the equation}
+The Kuznetsov equation with Cunningham's correction \citep{kuznetsov1973,hudaverdi2010} writes the mean size in centimetres as
+\begin{equation}\label{eq:sf-kuz}
+x_{50}=A\,K^{-0.8}\,Q^{1/6}\Bigl(\frac{115}{\mathrm{RWS}}\Bigr)^{19/30},
+\end{equation}
+with $A$ the rock factor, $K$ the powder factor, $Q$ the explosive mass per hole and RWS the relative weight strength of the explosive.
+The charge per hole is the powder factor times the rock volume broken by the hole, $Q=K\,B\,S\,H$, and every length of the pattern is a ratio times the burden, which is itself a ratio times the hole diameter: $S=(S/B)\,B$, $H=(H/B)\,B$ and $B=(B/D)\,D$.
+Substituting gives
+\begin{equation}\label{eq:sf-scaling}
+\ln x_{50}=\ln A+\tfrac12\ln D+s(\mathbf r),\qquad s(\mathbf r)=\ln x_{50}\big|_{A=1,\,D=1\,\mathrm{m}},
+\end{equation}
+where $s$ depends on the ratio vector $\mathbf r=(S/B,\,H/B,\,B/D,\,T/B,\,K)$ only.
+At fixed ratios the predicted size grows as the square root of the hole diameter, and the diameter enters as an additive term $\tfrac12\ln D$ in the logarithm.
+On the 91 blasts with resolvable geometry, $s$ computed from a pattern of unit diameter equals $\ln k_i-\tfrac12\ln D_j$ to within $8.9\times10^{-16}$, where $k_i$ is the Kuznetsov size at a rock factor of one on the reconstructed pattern.
+Since the hole diameter is one number per site record in this corpus, as it is at most mines, the term $\tfrac12\ln D_j$ is a constant of the site.
+A predictor of the level of a site therefore does not need the diameter: it needs the sum $\ln A_j+\tfrac12\ln D_j$, which is a quantity of the same kind as the rock factor, and can be learned in the same way across sites.
+
+\subsection{The model}
+For blast $i$ of site $j$, let $s_i$ be the scale-free term of \eqref{eq:sf-scaling}, $E_j$ the Young modulus of the site and $\mathbf z_i=(\ln X_{B,i},\,\ln (H/B)_i)$.
+Two levels of the site are formed from its planned blasts, a diameter-free Kuznetsov level and a block-size level,
+\begin{equation}\label{eq:sf-levels}
+L^{d}_j=\overline{\alpha+\beta\ln E+s}_{\,j}+c_d,\qquad L^{x}_j=\overline{\ln X_B}_{\,j}+c_x,
+\end{equation}
+where $\alpha+\beta\ln E$ is the line of the published rock factors in the Young modulus fitted over the training sites, as the transfer form of the shrunk anchor fits it; $c_d$ is the mean over training sites of the site mean of $\ln x_{50}-(\alpha+\beta\ln E+s)$, which carries the diameter term of a typical training site; and $c_x$ is the mean over training sites of the site mean of $\ln x_{50}-\ln X_B$, the typical ratio of the mean fragment to the in-situ block.
+The prediction combines the two levels with the grand mean $\bar m$ of the site means of $\ln x_{50}$, and adds the within-site response of the shrunk anchor,
+\begin{equation}\label{eq:sf-model}
+\ln\hat x_{50,i}=w_d L^{d}_j+w_x L^{x}_j+(1-w_d-w_x)\,\bar m+(w_d+w_x)\,\boldsymbol\gamma^{\top}(\mathbf z_i-\bar{\mathbf z}_j),\qquad \hat x_{50,i}=\min\bigl(e^{\ln\hat x_{50,i}},X_{B,i}\bigr).
+\end{equation}
+The slopes $\boldsymbol\gamma$ are the within estimator of \eqref{eq:anchor-gamma} on the site-centred $\ln x_{50}$, and the cap is the in-situ block cap.
+The weights are the only tuned quantities, chosen on the simplex grid $\{(w_d,w_x): w_d,w_x\in\{0,0.1,\dots,1\},\ w_d+w_x\le1\}$ by a leave-one-site-out inside the training sites of each fold,
+\begin{equation}\label{eq:sf-inner}
+(\hat w_d,\hat w_x)=\arg\min_{(w_d,w_x)}\ \frac1N\sum_{h}\sum_{i\in h}\bigl|\ln x_{50,i}-\ln\hat x^{(-h)}_{50,i}(w_d,w_x)\bigr|,
+\end{equation}
+the inner score of the shrunk anchor, with ties kept at the first point of the grid.
+Nothing of the predicted site is read beyond its inputs: the line, the two constants, the grand mean and the slopes come from the training sites, and the site means in \eqref{eq:sf-levels} are means of the planned design.
+A site without a published rock factor, Miami in this corpus, does not enter the line or $c_d$ when it is in training, and does enter $c_x$, $\bar m$ and the slopes.
+
+\subsection{The predictive interval}
+The inner held-out errors at the chosen weights give two variance components, the spread between sites of their mean error, $\tau^2$, and the spread of a blast about its site's mean error, $\sigma^2$,
+\begin{equation}\label{eq:sf-var}
+\tau^2=\frac{1}{J-1}\sum_{j}(\bar e_j-\bar e)^2,\qquad \sigma^2=\frac{1}{N-J}\sum_{j}\sum_{i\in j}(e_i-\bar e_j)^2,
+\end{equation}
+and the central 90 percent interval of a new blast is $\hat x_{50,i}\exp(\pm z_{0.95}\sqrt{\tau^2+\sigma^2})$, centred on the capped point.
+On the whole corpus the fit gives $\tau^2=0.209$ and $\sigma^2=0.050$: the uncertainty of a new mine is dominated by its level, as the variance decomposition of the corpus says it must be, and a few measured blasts would remove most of it, as the calibration of the shrunk anchor shows for the sites with geometry.
+Under leave-one-site-out these intervals cover 0.845 of the 97 held-out blasts at a mean width of 1.65 in logarithms, against 0.711 at 1.31 for the quantile-boosting predictor, which covers none of the six Miami blasts, and 0.912 at 2.15 for the partially pooled rock factor, which answers only the 91 blasts with geometry.
+The interval is slightly narrower than its nominal level, because nine or ten sites estimate $\tau^2$ with few degrees of freedom; it is reported as measured and not tuned.
+
+\subsection{Criterion and results}
+The structure was found on 2026-12-12 by an exploration of nineteen site-level structures on this corpus, all of them reported in the product's records with their scores, and its criterion was written after that exploration and before the method was implemented in the engine.
+Under leave-one-site-out over all blasts the method is supported if its score exceeds by at least 0.05 the score of the best transferable predictor that answers every blast, if the site-resampled 90 percent interval of that difference lies above zero, and if its mean absolute log error on the blasts without absolute geometry is below that predictor's; it is partial if the margin holds and one of the other two clauses fails.
+The comparator is chosen by the run among the predictors fitted on the training rows only, which excludes the oracle, the null, the in-sample published regression and the predictors that read a constant of the held-out site.
+
+\begin{table}[t]
+\centering
+\caption{The scale-free anchor under leave-one-site-out over all 97 blasts, against the best transferable predictor that answers every blast. Score: variance explained about the identity line, metres; interval: site-resampled, 2,000 draws, 90 percent.}\label{tab:scale-free}
+\begin{tabular}{lrrrr}
+\toprule
+Run & Scale-free anchor & Comparator & Difference & Interval \\
+\midrule
+All sites & 0.236 & 0.049 & 0.187 & 0.048 to 0.480 \\
+Reocin twins excluded & 0.043 & $-0.137$ & 0.180 & 0.038 to 0.480 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scale-free} gives the result.
+The comparator chosen by the run is the quantile-boosting predictor, and the scale-free anchor exceeds it by 0.187 with an interval above zero; the margin and the interval hold when each Reocin site is held out together with its twin.
+On the six Miami blasts the mean absolute log error is 0.161, against 1.361 for the comparator and between 1.24 and 1.70 for every learned predictor, which is the clause that the method exists to pass; the in-sample published regression reaches 0.177 there only because it was fitted on those blasts.
+That error is the work of the cap, not of the two levels: the measured mean size of the Miami blasts is on average 0.865 of their in-situ block, the highest ratio of the corpus, every uncapped prediction of the method lies above the block, and all six predictions are the block size itself, so that predicting the block size for every Miami blast gives the same 0.161.
+What the method contributes there is an answer at all, bounded by construction; the learned predictors carry no such bound.
+Against the predictors that existed before it the three clauses hold, and the outcome under the criterion is supported.
+The same release adds the shrunk anchor with an imputed diameter (Section~\ref{sec:imputed-anchor}), which also answers every blast and is not excluded by the rule that chooses the comparator; in the run that holds both, the rule picks that predictor, the unchanged criterion compares 0.236 with 0.420, and the outcome is refuted.
+The criterion was not edited to avoid this: the scale-free anchor is superseded within the release that introduced it.
+On the 91 blasts with geometry the method scores 0.159, below the 0.361 of the transfer form of the shrunk anchor, which reads the published diameter that this method does not: where a diameter is published, the shrunk anchor is the better predictor, and the scale-free anchor is the predictor for the records that publish none.
+The inner selection chose the diameter-free level with weight 0.8 in nine of ten folds, and gave weight to the block level in four, so the result rests mainly on \eqref{eq:sf-scaling} and only secondarily on the block size.
+
+\subsection{A sealed check outside the corpus, and what failed}
+Before the engine implementation, the exploration declared a confirmation on the five blasts of the granite field set \citep{sui2025}, a mine outside the corpus whose Young modulus of 5.6 GPa lies below the corpus range: every predictor fitted on the 97 corpus blasts predicts the five, and the check passes if the scale-free anchor's mean absolute log error is below that of the best learned predictor.
+It failed: the scale-free anchor reached 0.276, predicting sizes 24 percent too fine, against 0.024 for the Gaussian process, while the other six learned predictors ranged from 0.520 to 0.809 and the two Kuznetsov predictors that read the published 250 mm diameter reached 0.105 and 0.107.
+It is one site, with its modulus outside the range of the line, and the declaration said it would not decide the criterion; it is reported because it was declared.
+Several structures failed in the exploration and are recorded with their scores: the block-size level alone ($-0.007$ over all blasts), the diameter-free level without the block level (0.201, interval including zero), both without the within-site response (0.185) or without the cap (0.184), a soft minimum of the level and the block size in place of the cap, and every attempt to move the transfer form of the shrunk anchor to an interval above zero, among them stemming and spacing terms carried to the site level and combinations with learned predictors.
+The transfer form remains partial; the evidence of the exploration is that nine sites of one rock descriptor do not support a better level, and that more sites, not more structure, are what it needs.
+
+\subsection{Limits}
+The method shares the limits of the anchor it extends and adds three of its own.
+First, the diameter-free constant $c_d$ is a mean over training sites of a term that contains $\tfrac12\ln D_j$, so a mine whose hole diameter is far from the corpus's range, 76 to 229 mm, carries a level error of half the logarithm of the ratio, about $0.35$ for a factor of two, which the interval includes only through $\tau^2$.
+Second, the block-size level assumes that the ratio of the mean fragment to the in-situ block of a new mine resembles that of the training mines; the site means of that ratio span 0.13 to 0.87 in the corpus, and the inner selection gives this level little weight for that reason.
+Third, the rock factor line rests on nine published factors, and the sealed check shows how a modulus outside their range moves the level.
+The method claims no physical effect of the diameter beyond the scaling of the equation it starts from, and no within-site response beyond that of the shrunk anchor: its within-site correlation on the blasts with geometry is 0.29, against 0.34 for the transfer form of the shrunk anchor.

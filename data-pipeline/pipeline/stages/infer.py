@@ -30,9 +30,15 @@ DISTRIBUTION_ARMS = ("kuz-ram", "swebrec", "crush-zone")
 
 #: Arms that predict a site's planned blasts together: the site-centred residual centres each input on the
 #: mean design of the site's blasts, so its engine reader takes them as one set (a single blast would be
-#: centred on itself); the two shrunk anchors centre ln XB, ln H/B and the Kuznetsov level the same way.
-#: Every other arm answers one blast at a time.
-GROUPED_ARMS = ("site-centred-residual", "shrunk-anchor", "shrunk-anchor-transfer")
+#: centred on itself); the shrunk anchors, the scale-free anchor and the imputed anchor centre ln XB, ln H/B
+#: and their Kuznetsov level the same way. Every other arm answers one blast at a time.
+GROUPED_ARMS = (
+    "site-centred-residual",
+    "shrunk-anchor",
+    "shrunk-anchor-transfer",
+    "scale-free-anchor",
+    "shrunk-anchor-imputed",
+)
 
 
 def arm_catalogue(

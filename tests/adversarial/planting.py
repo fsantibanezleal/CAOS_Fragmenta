@@ -33,9 +33,13 @@ def guard(repo: Path, script: str, *args: str, ok_marker: str | None = None) -> 
 
 
 def edit(repo: Path, rel: str, old: str, new: str, *, count: int = 1) -> None:
-    """Replace ``old`` by ``new`` in a file of the copy; fails when ``old`` is absent (a plant that plants nothing)."""
+    """Replace ``old`` by ``new`` in a file of the copy; fails when ``old`` is absent (a plant that plants nothing).
+    A Windows checkout has CRLF working files (``core.autocrlf``) while the plants are written with LF: when the file
+    ends its lines in CRLF the plant is translated to match, so the same plant works on either checkout."""
     path = repo / rel
     text = path.read_bytes().decode("utf-8")
+    if "\r\n" in text:
+        old, new = old.replace("\r\n", "\n").replace("\n", "\r\n"), new.replace("\r\n", "\n").replace("\n", "\r\n")
     assert old in text, f"{rel} does not contain {old!r}: the plant would change nothing"
     path.write_bytes(text.replace(old, new, count).encode("utf-8"))
 

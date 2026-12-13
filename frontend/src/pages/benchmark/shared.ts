@@ -36,6 +36,8 @@ export const ORDER = [
   'site-centred-residual',
   'shrunk-anchor',
   'shrunk-anchor-transfer',
+  'scale-free-anchor',
+  'shrunk-anchor-imputed',
   'null',
 ];
 

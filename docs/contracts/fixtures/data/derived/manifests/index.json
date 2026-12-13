@@ -1,19 +1,19 @@
 {
- "app_version": "0.12.000",
+ "app_version": "0.13.000",
  "benchmark": {
-  "bytes": 187303,
-  "digest": "de098767069dd89e0c498d6ac08b5fa7da7151a7ade894d133ea25fa8674a43b",
+  "bytes": 325049,
+  "digest": "4906b815e82be934d1e1904411788d517932eda9b6fe8fea31e9d7eff4f5bc25",
   "path": "benchmark.json",
   "verdict": "The learned tier generalises across sites: quantile-boosting explains 0.049 of the variance and exceeds a constant predictor by 0.266. Apart from arms whose source fitted them on this corpus, no arm has a site-resampled 95 percent interval above zero: with ten sites, none of them is distinguishable from predicting the corpus mean. The null's held-out predictions correlate with the measurements at -0.79: holding out a coarse site lowers the training mean, so any margin over the null under this protocol is larger than the skill it measures."
  },
  "cases": [
   {
    "artifact_path": "fx01-fixture/case.json",
-   "bytes": 68795,
+   "bytes": 73274,
    "case_id": "fx01-fixture",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "cccc25107d84345c4796cc5051c69a5139a9e28025a214e7d694fbac55733564",
+   "digest": "4bb620c547fac39d65ad58af0b571254403f23a54f599d20074e4eb5434cf1dc",
    "lane": "live",
    "manifest_path": "manifests/fx01-fixture.json",
    "real_or_synthetic": "real",
@@ -25,7 +25,7 @@
   }
  ],
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
- "engine_version": "0.06.000",
+ "engine_version": "0.08.000",
  "models": [
   {
    "arms": [
@@ -36,15 +36,17 @@
     "quantile-boosting",
     "random-forest",
     "refitted-regression",
+    "scale-free-anchor",
     "shrunk-anchor",
+    "shrunk-anchor-imputed",
     "shrunk-anchor-transfer",
     "site-centred-residual",
     "stacking",
     "svr-rbf",
     "xgboost"
    ],
-   "bytes": 221074,
-   "digest": "c87e2008e63a99ca83d395fbe11dba9715a8dab0340520306c174de235eb2a2a",
+   "bytes": 224926,
+   "digest": "218d99653f5d947afb0b9b707348e4a3cb8bff7ceb1a6ecb2f03d8c1e42c297e",
    "path": "models/Fixture.json",
    "scope": "Fixture"
   }

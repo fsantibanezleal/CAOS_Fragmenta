@@ -18,6 +18,7 @@
  */
 
 import type { FlatTree, Lang, ModelsFile, PortableModel, Router, Standardise } from '../lib/contract.types';
+import { censoredStudentTInterval, predictiveScaleAndDf } from './studentT';
 
 type Kind<K extends PortableModel['kind']> = Extract<PortableModel, { kind: K }>;
 
@@ -40,7 +41,8 @@ export interface LearnedResult {
   reason: string | null;
   /**
    * The 90 percent interval in the unit of `value` (metres, or the rock factor for the pooled and site-centred arms),
-   * for an arm that returns one (engine 0.5.0); absent for the arms that do not, null when the arm abstains.
+   * for an arm that returns one (engine 0.5.0; the three shrunk anchors from engine 0.8.0); absent for the arms that do
+   * not, null when the arm abstains or, for a shrunk anchor, when its models file carries no `predictive` object.
    */
   interval?: [number, number] | null;
 }
@@ -56,6 +58,18 @@ export interface PredictOptions {
   anchorSiteMean?: number[] | null;
   /** For the published form of the shrunk anchor: the site whose published rock factor anchors the prediction. */
   site?: string | null;
+  /**
+   * For the scale-free anchor (engine 0.7.0): the four site means of the scale-free term (ln of the Kuznetsov size in
+   * metres at a rock factor of one and a hole diameter of one metre), ln E_GPa, ln XB_m and ln H_over_B over ALL the
+   * blasts of the site, geometry or not. The arm needs no hole diameter and no site name.
+   */
+  scaleFreeSiteMean?: number[] | null;
+  /**
+   * For the shrunk anchors (engine 0.8.0): whether the blast is one without a published hole diameter whose ln k1 the
+   * imputed anchor took from the imputed level, so its imputation variance widens the predictive. False (the default)
+   * for a blast with a diameter and for the two anchors that need one (their `imputed_var` is zero anyway).
+   */
+  diameterImputed?: boolean;
 }
 
 const f32 = Math.fround;
@@ -309,6 +323,23 @@ const ANCHOR_SITE_MEAN_REASON = {
   es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna',
 };
 
+/** The same reason for the imputed-diameter form of the shrunk anchor: it also says how its ln k1 enters (the engine's text). */
+const IMPUTED_SITE_MEAN_REASON = {
+  en: 'the shrunk anchor needs site_mean, the site means of ln k1, ln XB and ln H/B of its blasts, and none was given; ln k1 of a blast without a published hole diameter is its scale-free term plus imputed_half_ln_d',
+  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna; ln k1 de un tiro sin diámetro de barreno publicado es su término sin escala más imputed_half_ln_d',
+};
+
+/** The reader abstains on a `predictive` object that leaves no room for a variance estimate (the engine never exports one). */
+const PREDICTIVE_PARAMETERS_REASON = {
+  en: 'the predictive of the shrunk anchor needs more training rows than training sites, at least two sites and positive variances, and the document has none that does',
+  es: 'el predictivo del ancla contraída necesita más filas de entrenamiento que sitios de entrenamiento, al menos dos sitios y varianzas positivas, y el documento no tiene ninguno que lo cumpla',
+};
+
+const SCALE_FREE_SITE_MEAN_REASON = {
+  en: 'the scale-free anchor needs site_mean, the four site means of the scale-free term, ln E, ln XB and ln H/B of its blasts, and none was given',
+  es: 'el ancla de Kuznetsov sin escala necesita site_mean, las cuatro medias del sitio del término sin escala, ln E, ln XB y ln H/B de sus tiros, y no se dio ninguna',
+};
+
 const noRockFactor = (site: string | null | undefined, lang: Lang) =>
   lang === 'es' ? `no hay factor de roca disponible para ${site ?? 'el sitio'}` : `no rock factor is available for ${site ?? 'the site'}`;
 
@@ -358,7 +389,8 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
       // The engine's reader for the shrunk Kuznetsov anchor: a size in metres from the inputs and the site means.
       const siteMean = options.anchorSiteMean;
       if (!siteMean || siteMean.length !== 3 || siteMean.some((v) => !Number.isFinite(v))) {
-        return { value: null, reason: ANCHOR_SITE_MEAN_REASON[lang] };
+        // A null `imputed_half_ln_d` is the shrunk anchor of engine 0.6.0, unchanged; a number is the imputed-diameter form.
+        return { value: null, reason: (model.imputed_half_ln_d == null ? ANCHOR_SITE_MEAN_REASON : IMPUTED_SITE_MEAN_REASON)[lang] };
       }
       const byName = Object.fromEntries(FEATURE_ORDER.map((name, i) => [name, x[i]]));
       let lnA: number;
@@ -374,7 +406,32 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
       let within = 0;
       for (let i = 0; i < model.gamma.length; i += 1) within += model.gamma[i] * (Math.log(byName[model.inputs[i]]) - siteMean[i + 1]);
       const size = Math.min(Math.exp((1 - model.w) * (level + within) + model.w * model.grand_mean_ln_m), byName.XB_m);
-      return plausibleSize(model, size, undefined, lang);
+      // Engine 0.8.0: the censored Student-t predictive of ln x50, centred at the log of the point (so its median is the
+      // point), censored above at ln XB. A document of engine 0.7.0 has no `predictive` object: the point stands, with no interval.
+      const predictive = model.predictive;
+      if (!predictive) return { ...plausibleSize(model, size, undefined, lang), interval: null };
+      const spread = predictiveScaleAndDf(predictive, options.diameterImputed === true);
+      if (spread === null) return { value: null, interval: null, reason: PREDICTIVE_PARAMETERS_REASON[lang] };
+      const [lnLow, lnHigh] = censoredStudentTInterval(Math.log(size), spread.scale, spread.df, Math.log(byName.XB_m), 0.9);
+      return plausibleSize(model, size, [Math.exp(lnLow), Math.exp(lnHigh)], lang);
+    }
+    case 'scale-free-anchor': {
+      // The engine's reader for the scale-free Kuznetsov anchor: a size in metres and its interval from the inputs and
+      // the four site means. No hole diameter, no site name and no geometry: Miami is answered like every other site.
+      const siteMean = options.scaleFreeSiteMean;
+      if (!siteMean || siteMean.length !== 4 || siteMean.some((v) => !Number.isFinite(v))) {
+        return { value: null, interval: null, reason: SCALE_FREE_SITE_MEAN_REASON[lang] };
+      }
+      const byName = Object.fromEntries(FEATURE_ORDER.map((name, i) => [name, x[i]]));
+      const { diameter_free: wD, block: wX } = model.weights;
+      const levelD = model.rock_factor.intercept + model.rock_factor.slope * siteMean[1] + siteMean[0] + model.c_diameter_free;
+      const levelX = siteMean[2] + model.c_block;
+      let within = 0;
+      for (let i = 0; i < model.gamma.length; i += 1) within += model.gamma[i] * (Math.log(byName[model.inputs[i]]) - siteMean[i + 2]);
+      const lp = wD * levelD + wX * levelX + (1 - wD - wX) * model.grand_mean_ln_m + (wD + wX) * within;
+      const size = Math.min(Math.exp(lp), byName.XB_m);
+      const half = model.z90 * model.interval_sd_ln;
+      return plausibleSize(model, size, [size * Math.exp(-half), size * Math.exp(half)], lang);
     }
     case 'gaussian-process': {
       const z = standardised(model.standardise, x);

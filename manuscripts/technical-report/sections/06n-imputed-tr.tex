@@ -1,0 +1,27 @@
+\subsection{The shrunk anchor with an imputed diameter}\label{sec:imputed-anchor-method}
+The scaling \eqref{eq:sf-tr-scaling} says that a record without a hole diameter lacks exactly one number, the term $\tfrac12\ln D_j$ of its site.
+The fifth proposed method takes that literally: where a site publishes its diameter it is the transfer form of the shrunk anchor, unchanged, and where it does not, the missing term is imputed by the mean over the training sites that publish a diameter, each site weighing one,
+\begin{equation}\label{eq:imp-tr-k1}
+\ln k_{1,i}=s(\mathbf r_i)+\frac{1}{2\,|J_D|}\sum_{h\in J_D}\ln D_h ,
+\end{equation}
+after which the blast enters the site anchor and the shrunk prediction of the transfer form like any other blast.
+On the whole corpus nine sites publish a diameter and the imputed value is 124.5 mm.
+The transfer form leaves every training blast without absolute geometry out of its fit and the imputation acts only at prediction, so the fit of every fold is the transfer form's and every prediction on a blast with geometry is the transfer form's; the method adds one quantity, read from the training designs, never from a measured size.
+Where the scale-free anchor replaces the diameter term of every site by a constant fitted to the measured sizes, which costs it 0.2 of explained variance on the blasts with geometry (0.159 against 0.361), this method reads the diameter wherever it exists.
+
+Its criterion was written after a second exploration of site-level structures and before the engine implementation.
+Under leave-one-site-out over all blasts it is supported if it exceeds by at least 0.05 the best transferable predictor that answers every blast and is not a method of this work, if the site-resampled 90 percent interval of the difference lies above zero both in the plain run and with each Reocin site held out with its twin, and if its score is not below the scale-free anchor's.
+The run chose the quantile-boosting predictor as comparator: the method scores 0.420 against 0.049, a difference of 0.370 with interval 0.187 to 0.817, and 0.370 against $-0.137$ with the twins held out together, a difference of 0.508 with interval 0.317 to 0.902.
+Against the scale-free anchor it gains 0.183 (interval $-0.048$ to 0.486) and, with the twins held out together, 0.327 (0.047 to 0.610).
+The outcome is supported, and among the predictors fitted on the training rows only that answer every blast it has the highest score.
+On the six Miami blasts every answer is the in-situ block size, the cap binding as it does for the scale-free anchor, with a mean absolute log error of 0.161; the method's gain is the skill of the transfer form on the 91 blasts with geometry together with a bounded answer on Miami.
+
+No check outside the corpus tests the imputation: the granite field set publishes a 250 mm diameter, so there the method is the transfer form (mean absolute log error 0.107 against 0.024 for the Gaussian process), and no mine with blast-level records and no published diameter has been found.
+The imputed number carries two errors that the method states rather than hides.
+A true diameter $D_j$ different from the imputed $\widehat D$ moves the log prediction before the cap by
+\begin{equation}\label{eq:imp-tr-error}
+\Delta_j=(1-w)\,\tfrac12\ln\bigl(\widehat D/D_j\bigr),
+\end{equation}
+damped by the shrinkage weight ($w=0.2$ on the whole corpus, so a factor of two costs 0.28 in logarithms), and the imputed number is uncertain by $\omega^2=\operatorname{var}(\tfrac12\ln D_h)(1+1/m)$ over the $m$ sites that publish one, 0.22 in standard deviation on the whole corpus, which the predictive distribution of the next subsection adds to the site variance of such a blast.
+The portable document carries the imputed half log diameter as one number, written by the engine from the fitted arm, so the browser reader forms the site mean of $\ln k_1$ with it for every planned blast without a diameter, and a document without it reads as the transfer form.
+Its limits are those of the transfer form plus one: a mine whose holes are far from 124.5 mm carries half the logarithm of the ratio as a level error, about 0.35 for a factor of two, before the cap.

@@ -662,8 +662,14 @@ def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_
         for name, expected in payload["fixtures"]["expected"].items():
             document = _resolve(arms[name], arms)
             for row, value in zip(inputs, expected):
-                if document["kind"] == "shrunk-anchor":
-                    site_mean = payload["fixtures"]["anchor_site_means"].get(row["site"])
+                if document["kind"] == "scale-free-anchor":
+                    site_mean = payload["fixtures"]["scale_free_site_means"].get(row["site"])
+                    got, _ = bf.predict_portable(document, row["features"], site_mean=site_mean)
+                elif document["kind"] == "shrunk-anchor":
+                    # the imputed form takes the site means over every blast of the site (Miami included)
+                    imputed = document.get("imputed_half_ln_d") is not None
+                    means = "imputed_site_means" if imputed else "anchor_site_means"
+                    site_mean = payload["fixtures"][means].get(row["site"])
                     got, _ = bf.predict_portable(
                         document, row["features"], site_mean=site_mean, site=row["site"]
                     )

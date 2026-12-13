@@ -19,6 +19,9 @@ benchmark, and its sources.
 | 15 | [Gaussian process](methods/15_gaussian-process.md) | `gaussian-process` |
 | 16 | [Quantile boosting](methods/16_quantile-boosting.md) | `quantile-boosting` |
 | 17 | [The shrunk Kuznetsov anchor and its calibration by a new mine's first blasts](methods/17_shrunk-anchor.md) | `shrunk-anchor`, `shrunk-anchor-transfer` |
+| 18 | [The scale-free Kuznetsov anchor](methods/18_scale-free-anchor.md) | `scale-free-anchor` |
+| 19 | [The shrunk anchor with an imputed diameter](methods/19_imputed-anchor.md) | `shrunk-anchor-imputed` |
+| 20 | [The censored predictive of the shrunk anchor](methods/20_anchor-predictive.md) | the interval of `shrunk-anchor`, `shrunk-anchor-transfer`, `shrunk-anchor-imputed` |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure

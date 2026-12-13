@@ -237,9 +237,10 @@ artifacts by the scripts beside them, and published on Zenodo under CC BY 4.0:
   and whole-site validation on 97 published blasts*: concept DOI
   [10.5281/zenodo.24945934](https://doi.org/10.5281/zenodo.24945934) (always the latest version; v0.11.000 is
   [10.5281/zenodo.24945935](https://doi.org/10.5281/zenodo.24945935)).
-- *Partial pooling of the rock factor and a site-centred residual learner for blast fragmentation at an unseen mine:
-  nominal interval coverage over blasts, uneven across sites, a k-shot curve and two refuted transfer hypotheses*:
-  concept DOI [10.5281/zenodo.24945943](https://doi.org/10.5281/zenodo.24945943) (v0.01 is
+- *Site-level predictors of blast fragmentation at an unseen mine: a shrunk Kuznetsov anchor with an imputed hole
+  diameter supported, its censored predictive refuted at the noise boundary, and partial pooling of the rock factor
+  refuted*: concept DOI [10.5281/zenodo.24945943](https://doi.org/10.5281/zenodo.24945943) (v0.01, published under
+  its earlier title on partial pooling and a site-centred residual learner, is
   [10.5281/zenodo.24945944](https://doi.org/10.5281/zenodo.24945944)).
 
 ## Licence

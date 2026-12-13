@@ -208,3 +208,18 @@ for (const lang of LANGS) {
     assert.match(block, /href="\/experiments\?topic=transfer"/);
   });
 }
+
+test('the count of proposed methods and the censored predictive block are read from the artifact, and a benchmark without its outcome says five, in both languages', () => {
+  for (const lang of LANGS) {
+    const html = render(lang, 'technical', committed);
+    const v = committed.verdict.proposed_methods!['anchor-predictive'] as { statement: Record<Lang, string> };
+    assert.ok(text(html).includes(text(v.statement[lang])), 'the artifact statement of the predictive');
+    assert.match(html, /data-method="anchor-predictive"/);
+    assert.ok(text(html).includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'), 'six, counted from the artifact');
+    const planted = structuredClone(committed);
+    delete (planted.verdict.proposed_methods as Record<string, unknown>)['anchor-predictive'];
+    const without = render(lang, 'technical', planted);
+    assert.ok(text(without).includes(lang === 'es' ? 'Los cinco métodos que propone este producto' : 'The five methods this product proposes'), 'five when the artifact has five outcomes');
+    assert.ok(!text(without).includes(text(v.statement[lang])), 'the statement is the artifact’s: removed with it');
+  }
+});

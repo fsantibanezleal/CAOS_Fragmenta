@@ -8,9 +8,9 @@ import type { BenchmarkArtifact, GroupedArmBlock, RepeatedArmBlock, Support } fr
 import { isGrouped, isRepeated } from './contract.types';
 
 /** The arms that return a 90 percent interval, in the order the pages list them. */
-export const INTERVAL_ARMS = ['gaussian-process', 'quantile-boosting', 'pooled-rock-factor', 'site-centred-residual'] as const;
-/** The methods this product proposes: the pooled rock factor, the site-centred residual learner and the two shrunk Kuznetsov anchors (the anchors return no interval). */
-export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual', 'shrunk-anchor', 'shrunk-anchor-transfer'] as const;
+export const INTERVAL_ARMS = ['gaussian-process', 'quantile-boosting', 'pooled-rock-factor', 'site-centred-residual', 'scale-free-anchor', 'shrunk-anchor', 'shrunk-anchor-transfer', 'shrunk-anchor-imputed'] as const;
+/** The methods this product proposes: the pooled rock factor, the site-centred residual learner, the two shrunk Kuznetsov anchors, the scale-free anchor and the shrunk anchor with an imputed diameter; from engine 0.8.0 every anchor returns the 90 percent interval of its censored predictive. */
+export const PROPOSED_ARMS = ['pooled-rock-factor', 'site-centred-residual', 'shrunk-anchor', 'shrunk-anchor-transfer', 'scale-free-anchor', 'shrunk-anchor-imputed'] as const;
 /** The two published interval methods. */
 export const PUBLISHED_INTERVAL_ARMS = ['gaussian-process', 'quantile-boosting'] as const;
 /** The arms that need an absolute geometry (the others read the seven ratios): the Kuznetsov size at a factor of one. */

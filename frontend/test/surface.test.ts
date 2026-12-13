@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { answerOnDesign, designOf, type DesignContext } from '../src/engine/design';
+import { answerOnDesign, designOf, scaleFreeTerm, type DesignContext } from '../src/engine/design';
 import { FEATURE_ORDER, fittedArms, predictModel } from '../src/engine/learned';
 import { kuznetsovX50M, patternFromRatios } from '../src/engine/live';
 import { evaluateSurface, isoLines, SURFACE_N, type SurfaceCell } from '../src/engine/surface';
@@ -155,13 +155,34 @@ const anchored: DesignContext = {
   siteDesignIndex: artifact.blasts.findIndex((b) => b.blast_id === blast.blast_id),
 };
 
-test('the shrunk anchors answer on the design as fired exactly as the bake did, in metres and with no interval', () => {
+test('the shrunk anchors answer on the design as fired exactly as the bake did, in metres and with the bake’s 90 percent interval', () => {
   for (const arm of ANCHORS) {
     const answer = answerOnDesign(arm, designOf(blast), holeMm, anchored)!;
     const baked = artifact.predictions[arm]?.[blast.blast_id];
     assert.ok(baked && !baked.abstained && answer.value !== null, `${arm}: an answer (${answer.reason})`);
     assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${arm}: ${answer.value} against ${baked.x50_m}`);
-    assert.equal(answer.interval, undefined, `${arm}: carries no interval`);
+    const band = baked.interval_90_m!;
+    assert.ok(answer.interval, `${arm}: carries the interval of its censored predictive`);
+    assert.ok(Math.abs(answer.interval![0] - band[0]) < 2e-6 && Math.abs(answer.interval![1] - band[1]) < 2e-6, `${arm}: ${answer.interval} against ${band}`);
+    assert.ok(answer.interval![0] <= answer.value && answer.value <= answer.interval![1], `${arm}: the interval holds the point`);
+    assert.ok(answer.interval![1] <= blast.features.XB_m + 1e-12, `${arm}: the interval is capped at the in-situ block`);
+  }
+});
+
+test('adversarial: the interval on the design page is read from the predictive object of the document, and a planted variance moves it without moving the point', () => {
+  for (const arm of ANCHORS) {
+    const fired = answerOnDesign(arm, designOf(blast), holeMm, anchored)!;
+    const planted = structuredClone(models) as ModelsFile;
+    const document = planted.arms[arm] as { predictive?: { sig2: number } | null };
+    assert.ok(document.predictive, `${arm}: the models file carries the predictive object`);
+    document.predictive!.sig2 *= 4;
+    const widened = answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, models: planted })!;
+    assert.equal(widened.value, fired.value, `${arm}: the point does not move`);
+    assert.ok(widened.interval![0] < fired.interval![0] && widened.interval![1] >= fired.interval![1], `${arm}: a larger variance widens the interval`);
+    document.predictive = null;
+    const bare = answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, models: planted })!;
+    assert.equal(bare.value, fired.value, `${arm}: a document without the predictive object still answers its point`);
+    assert.ok(!bare.interval, `${arm}: and invents no interval`);
   }
 });
 
@@ -202,4 +223,111 @@ test('a site with no geometry makes both anchors abstain with the artifact’s o
     }
   }
   for (const arm of ANCHORS) assert.equal(answerOnDesign(arm, designOf(blast), holeMm, { ...anchored, models: null }), undefined);
+});
+
+// ---------------------------------------------------------------------------------------------------- engine 0.7.0: the scale-free anchor on a design
+
+const SCALE_FREE = 'scale-free-anchor';
+
+test('the scale-free anchor answers on the design as fired exactly as the bake did, in metres, with its interval', () => {
+  const answer = answerOnDesign(SCALE_FREE, designOf(blast), holeMm, anchored)!;
+  const baked = artifact.predictions[SCALE_FREE]?.[blast.blast_id];
+  assert.ok(baked && !baked.abstained && answer.value !== null, `an answer (${answer.reason})`);
+  assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${answer.value} against ${baked.x50_m}`);
+  assert.ok(answer.interval && baked.interval_90_m, 'an interval');
+  for (const k of [0, 1] as const) assert.ok(Math.abs(answer.interval[k] - baked.interval_90_m![k]) < 2e-6, `interval end ${k}`);
+});
+
+test('the scale-free anchor answers a design with no hole diameter: the diameter on the page does not move it', () => {
+  const small = answerOnDesign(SCALE_FREE, designOf(blast), 90, anchored)!;
+  const large = answerOnDesign(SCALE_FREE, designOf(blast), 311, anchored)!;
+  assert.ok(small.value !== null);
+  assert.equal(small.value, large.value);
+});
+
+test('adversarial: a changed design moves the scale-free site mean with the changed blast in place, and a planted site mean moves the answer', () => {
+  const fired = answerOnDesign(SCALE_FREE, designOf(blast), holeMm, anchored)!;
+  const moved = { ...designOf(blast), S_over_B: designOf(blast).S_over_B * 1.2 };
+  const changed = answerOnDesign(SCALE_FREE, moved, holeMm, anchored)!;
+  const unreplaced = answerOnDesign(SCALE_FREE, moved, holeMm, { ...anchored, siteDesignIndex: null })!;
+  assert.notEqual(changed.value, fired.value, 'the changed design moves the answer');
+  assert.notEqual(changed.value, unreplaced.value, 'replacing the case’s blast changes the site mean');
+  const planted = answerOnDesign(SCALE_FREE, designOf(blast), holeMm, { ...anchored, siteDesigns: artifact.blasts.map((b) => ({ ...designOf(b), H_over_B: designOf(b).H_over_B * 1.5 })) })!;
+  assert.notEqual(planted.value, fired.value, 'the planted site mean is seen');
+});
+
+test('with no site designs the scale-free anchor centres the design on itself, in the engine reader’s terms', () => {
+  const arms = fittedArms(models);
+  const design = designOf(blast);
+  const answer = answerOnDesign(SCALE_FREE, design, holeMm, { ...anchored, siteDesigns: [], siteDesignIndex: null })!;
+  const own = [scaleFreeTerm(design), Math.log(design.E_GPa), Math.log(design.XB_m), Math.log(design.H_over_B)];
+  const direct = predictModel(arms[SCALE_FREE], FEATURE_ORDER.map((k) => design[k]), 'en', { scaleFreeSiteMean: own });
+  assert.equal(answer.value, direct.value);
+  assert.deepEqual(answer.interval, direct.interval);
+});
+
+test('a site with no geometry is answered by the scale-free anchor, as the bake answers it, in both languages', () => {
+  const miami = read<CaseArtifact>('real-miami/case.json');
+  const miamiModels = read<ModelsFile>(miami.live_models!.path);
+  for (const lang of ['en', 'es'] as const) {
+    miami.blasts.forEach((b, index) => {
+      const baked = miami.predictions[SCALE_FREE][b.blast_id];
+      assert.ok(!baked.abstained && baked.x50_m !== null, `${b.blast_id}: the bake answers`);
+      const reason = miami.predictions['shrunk-anchor'][b.blast_id].reason![lang];
+      const answer = answerOnDesign(SCALE_FREE, designOf(b), 165, { rockFactor: null, models: miamiModels, lang, site: b.site, siteDesigns: miami.blasts.map((x) => designOf(x)), siteDesignIndex: index, noGeometryReason: reason })!;
+      assert.ok(answer.value !== null, `${b.blast_id}: the browser answers (${answer.reason})`);
+      assert.ok(Math.abs(answer.value - baked.x50_m) < 2e-6, `${b.blast_id}: ${answer.value} against ${baked.x50_m}`);
+    });
+  }
+  assert.equal(answerOnDesign(SCALE_FREE, designOf(blast), holeMm, { ...anchored, models: null }), undefined);
+});
+
+// ---------------------------------------------------------------------------------------------------- engine 0.7.0: the shrunk anchor with an imputed diameter on a design
+
+const IMPUTED = 'shrunk-anchor-imputed';
+
+test('the imputed-diameter anchor answers on the design as fired exactly as the bake did, equal to the transfer anchor where there is a diameter', () => {
+  const answer = answerOnDesign(IMPUTED, designOf(blast), holeMm, anchored)!;
+  const baked = artifact.predictions[IMPUTED]?.[blast.blast_id];
+  assert.ok(baked && !baked.abstained && answer.value !== null, `an answer (${answer.reason})`);
+  assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${answer.value} against ${baked.x50_m}`);
+  const band = baked.interval_90_m!;
+  assert.ok(answer.interval && Math.abs(answer.interval[0] - band[0]) < 2e-6 && Math.abs(answer.interval[1] - band[1]) < 2e-6, `the interval ${answer.interval} against ${band}`);
+  const transfer = answerOnDesign('shrunk-anchor-transfer', designOf(blast), holeMm, anchored)!;
+  assert.equal(answer.value, transfer.value, 'a blast with a diameter is resolved as the transfer anchor resolves it');
+});
+
+test('a site with no geometry is answered by the imputed-diameter anchor, as the bake answers it, in both languages, where the transfer anchor refuses', () => {
+  const miami = read<CaseArtifact>('real-miami/case.json');
+  const miamiModels = read<ModelsFile>(miami.live_models!.path);
+  for (const lang of ['en', 'es'] as const) {
+    miami.blasts.forEach((b, index) => {
+      const baked = miami.predictions[IMPUTED][b.blast_id];
+      assert.ok(!baked.abstained && baked.x50_m !== null, `${b.blast_id}: the bake answers`);
+      const reason = miami.predictions['shrunk-anchor'][b.blast_id].reason![lang];
+      const context: DesignContext = { rockFactor: null, models: miamiModels, lang, site: b.site, siteDesigns: miami.blasts.map((x) => designOf(x)), siteHasGeometry: miami.blasts.map((x) => x.has_geometry), siteDesignIndex: index, noGeometryReason: reason };
+      const answer = answerOnDesign(IMPUTED, designOf(b), 165, context)!;
+      assert.ok(answer.value !== null, `${b.blast_id}: the browser answers (${answer.reason})`);
+      assert.ok(Math.abs(answer.value - baked.x50_m) < 2e-6, `${b.blast_id}: ${answer.value} against ${baked.x50_m}`);
+      assert.equal(answer.value, designOf(b).XB_m, `${b.blast_id}: the cap at the in-situ block binds`);
+      const band = baked.interval_90_m!;
+      assert.ok(answer.interval && Math.abs(answer.interval[0] - band[0]) < 2e-6 && Math.abs(answer.interval[1] - band[1]) < 2e-6, `${b.blast_id}: the interval ${answer.interval} against ${band}`);
+      assert.ok(answer.interval![1] <= designOf(b).XB_m + 1e-12, `${b.blast_id}: the upper end is at most the block`);
+      const transfer = answerOnDesign('shrunk-anchor-transfer', designOf(b), 165, context)!;
+      assert.equal(transfer.value, null);
+      assert.equal(transfer.reason, reason);
+    });
+  }
+  assert.equal(answerOnDesign(IMPUTED, designOf(blast), holeMm, { ...anchored, models: null }), undefined);
+});
+
+test('adversarial: a changed design moves the imputed anchor with the changed blast in place, and with no site designs it centres on itself', () => {
+  const fired = answerOnDesign(IMPUTED, designOf(blast), holeMm, anchored)!;
+  const moved = { ...designOf(blast), S_over_B: designOf(blast).S_over_B * 1.2 };
+  const changed = answerOnDesign(IMPUTED, moved, holeMm, anchored)!;
+  const unreplaced = answerOnDesign(IMPUTED, moved, holeMm, { ...anchored, siteDesignIndex: null })!;
+  assert.notEqual(changed.value, fired.value, 'the changed design moves the answer');
+  assert.notEqual(changed.value, unreplaced.value, 'replacing the case’s blast changes the site mean');
+  const alone = answerOnDesign(IMPUTED, designOf(blast), holeMm, { ...anchored, siteDesigns: [], siteDesignIndex: null })!;
+  assert.ok(alone.value !== null);
 });
