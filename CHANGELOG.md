@@ -2,7 +2,7 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
-## [0.13.000] - 2026-12-12
+## [0.13.000] - 2026-12-13
 
 The engine `blastfrag` 0.8.0 and the sixth method this product proposes, the censored Student-t predictive of the three shrunk anchors (`anchor-predictive`): the anchors return a 90 percent interval served live in the browser, and the page states the outcome from the artifact in both languages (refuted: the plain bootstrap interval of the CRPS difference reaches above zero). No point prediction moved (relative 1e-10).
 
@@ -14,6 +14,7 @@ The engine `blastfrag` 0.8.0 and the sixth method this product proposes, the cen
 - Pages: interval tables list the anchors; the proposed-methods page, the Introduction and the story state the outcome and its limits; a methodology topic in both languages. Results pages list the imputed arm and the anchor intervals.
 - Docs: SDD BS-6; feature `engine-0-8` (PI-001 to PI-013 with adversarial checks); method page 20; a step 13 in the notebook `07-learning-at-a-new-mine/04` in both languages; every notebook re-executed on 0.8.0.
 - Closed from the imputed unit: the adversarial web gate run on a free port; the results builder lists the imputed arm; every notebook re-executed.
+- Manuscripts: the scale-free, imputed and predictive anchors in the technical report (sections 6m to 6o) and in the proposed-methods manuscript (sections 5c to 5e, with a per-site table of the predictive); the manuscript title re-derived from the results in `main.tex`, `product.json` and the README.
 
 The engine `blastfrag` 0.7.0 and the fourth method this product proposes, the scale-free Kuznetsov anchor: a mine that publishes no hole diameter is now answered. At fixed pattern ratios the Kuznetsov size scales with the square root of the burden, so the diameter is one constant per mine; the arm learns it across the training mines, adds the in-situ block size as a second level, weights both by a nested leave-one-mine-out, caps the answer at the block and carries a 90 percent interval. Judged by its declared criterion (written after the exploration that found it, which its text says): supported, 0.236 against 0.049 for the best arm that answers every blast, a difference of 0.187 with a 90 percent interval of 0.048 to 0.484, and 0.161 against 1.361 on the six Miami blasts, where the cap does the work (all six predictions are the block size). Where the diameter is known the transfer anchor is better (0.361 against 0.159 on 91 blasts), and a sealed confirmation on a mine outside the corpus failed (0.276 against 0.024 for the Gaussian process); the app states both next to the verdict.
 
