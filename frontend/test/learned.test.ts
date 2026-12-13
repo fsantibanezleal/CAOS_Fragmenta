@@ -509,7 +509,7 @@ test('the three shrunk anchors reproduce the engine interval at every fixture of
   assert.ok(miami > 0, 'the imputed anchor answers Miami with an interval');
 });
 
-test('the imputation variance widens the interval of a blast without a published hole diameter, and only of the imputed form', () => {
+test('adversarial: the imputation variance widens the interval of a blast without a published hole diameter, and only of the imputed form', () => {
   const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
   const arms = fittedArms(corpus);
   const miamiBlast = corpus.fixtures.inputs.find((input) => input.site === 'Miami') as (typeof corpus.fixtures.inputs)[number];
@@ -540,7 +540,7 @@ test('an older models file without a predictive object still answers the point, 
   }
 });
 
-test('a document with as many training rows as sites cannot give an interval: the reader abstains in both languages', () => {
+test('adversarial: a document with as many training rows as sites cannot give an interval: the reader abstains in both languages', () => {
   const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
   const arms = fittedArms(corpus);
   const model = arms['shrunk-anchor-transfer'] as unknown as { predictive: Record<string, number> };

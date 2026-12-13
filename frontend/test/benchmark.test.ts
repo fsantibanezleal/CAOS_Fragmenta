@@ -21,6 +21,7 @@ import { CITATIONS, SECTION_REFS } from '../src/data/citations';
 import { BENCHMARK_REFS } from '../src/data/citations/benchmark';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
 import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
+import { gainSplit, siteCoverage } from '../src/lib/predictive';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
 
@@ -375,6 +376,64 @@ test('adversarial: the imputed-diameter anchor on the mine outside the corpus is
   assert.equal(agreement(planted, 'shrunk-anchor-imputed', 'shrunk-anchor-transfer').same, same.answered - 1);
 });
 
+test('the censored predictive is on the verdicts topic with the artifact statement, the comparator the engine chose, the coverage by number of revealed blasts and by site, and the stated limits, in both languages', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const verdict = benchmark.verdict.proposed_methods?.['anchor-predictive'];
+    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the predictive outcome');
+    const html = topicHtml('verdict', lang).html;
+    const block = html.slice(html.indexOf('data-method="anchor-predictive"'));
+    assert.ok(block.length < html.length, `${lang}: the predictive block is on the page`);
+    const text = textOf(block);
+    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(verdict.verdict_label[lang]), `${lang}: the artifact's label`);
+    assert.ok(block.includes(`data-outcome="${verdict.verdict}"`), `${lang}: the outcome is a data attribute of the block`);
+    assert.ok(block.includes('data-table="predictive-by-k"') && block.includes('data-table="predictive-by-site"'), `${lang}: the two tables`);
+    assert.ok(block.includes('data-limit="interval-score"') && block.includes('data-limit="gain-sits"'), `${lang}: the interval score and where the gain sits`);
+    assert.ok(text.includes(verdict.criterion_digest), `${lang}: the digest of the declaration`);
+  }
+});
+
+test('the coverage by site is computed from the baked intervals and the measured sizes, and agrees with the pooled coverage of the artifact', () => {
+  const ext = benchmark.extensions!.anchor_predictive!;
+  const sites = siteCoverage(benchmark)!;
+  assert.ok(sites.length === Object.keys(benchmark.site_counts).length, 'every site is listed');
+  const inside = sites.reduce((s, c) => s + c.inside, 0);
+  const total = sites.reduce((s, c) => s + c.n, 0);
+  assert.equal(total, ext.n_scored_k0, 'every scored blast is in a site');
+  assert.ok(Math.abs(inside / total - ext.coverage_k0!) < 1e-12, `the sites sum to the pooled coverage ${ext.coverage_k0}`);
+  assert.deepEqual([...sites].sort((a, b) => a.share - b.share).map((s) => s.site), sites.map((s) => s.site), 'ordered from the lowest share');
+  // where the gain sits: the two row sets and the rest add up to the difference of the artifact
+  const split = gainSplit(benchmark, ext)!;
+  assert.ok(Math.abs(split.all.n * split.all.difference - split.geometry.n * split.geometry.difference - split.rest!.n * split.rest!.difference) < 1e-9);
+  assert.ok(Math.abs(split.all.difference - ext.difference!) < 0.02, 'the mean difference over every blast is the artifact comparison');
+});
+
+test('adversarial: a planted supported outcome, comparator and interval change the predictive block, and an outcome that was not evaluated gives its reason', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const real = benchmark.verdict.proposed_methods!['anchor-predictive']!;
+    assert.ok('statement' in real);
+    const planted = structuredClone(benchmark);
+    const v = planted.verdict.proposed_methods!['anchor-predictive'] as typeof real & { statement: Record<Lang, string>; verdict_label: Record<Lang, string> };
+    v.verdict = 'supported';
+    v.verdict_label = { en: 'Supported (planted)', es: 'Respaldado (plantado)' };
+    v.statement = { en: 'A planted sentence in English.', es: 'Una frase plantada en español.' };
+    v.comparator = 'xgboost';
+    v.interval_90 = [-0.3, -0.2];
+    const html = topicHtml('verdict', lang, { b: planted, corpus }).html;
+    const block = textOf(html.slice(html.indexOf('data-method="anchor-predictive"')));
+    assert.ok(block.includes(v.statement[lang]) && block.includes(v.verdict_label[lang]), `${lang}: the planted statement and label are the page's`);
+    assert.ok(!block.includes(real.statement[lang]), `${lang}: the real statement is gone`);
+    assert.ok(html.includes('data-outcome="supported"'), `${lang}: the planted outcome is the block's`);
+    const skipped = structuredClone(benchmark);
+    skipped.verdict.proposed_methods!['anchor-predictive'] = {
+      arm: 'shrunk-anchor-imputed', criterion_digest: real.criterion_digest, criterion_id: 'anchor-predictive',
+      reason: { en: 'a planted reason', es: 'una razón plantada' }, verdict: 'not evaluated', verdict_label: { en: 'not evaluated', es: 'no evaluado' },
+    };
+    const noOutcome = textOf(topicHtml('verdict', lang, { b: skipped, corpus }).html);
+    assert.ok(noOutcome.includes(lang === 'es' ? 'una razón plantada' : 'a planted reason'), `${lang}: the reason is shown`);
+  }
+});
+
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
   const dir = join(FRONTEND, 'src', 'pages');
   const files = [
@@ -403,6 +462,8 @@ test('a criterion digest wraps anywhere so a phone-width page does not scroll si
   assert.equal([...scaleFree.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   const imputed = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ImputedVerdict.tsx'), 'utf8');
   assert.equal([...imputed.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
+  const predictive = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'PredictiveVerdict.tsx'), 'utf8');
+  assert.equal([...predictive.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   assert.equal([...calibration.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
@@ -442,3 +503,4 @@ for (const lang of ['en', 'es'] as const) {
     assert.ok(sfBlock.includes(sf.statement[lang]), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
   });
 }
+
