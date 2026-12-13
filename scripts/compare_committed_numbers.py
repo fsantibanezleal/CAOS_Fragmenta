@@ -16,7 +16,7 @@ release can state, from git alone, which numbers of the previous release moved. 
 - ``moved``: any other path whose value differs (a number of an arm of the previous release that changed).
   Never allowed.
 - ``removed``: a path only ``OLD`` has. Never allowed (an additive change removes nothing); a list that is
-  shorter is a removed index.
+  shorter is a removed index. A null of ``OLD`` that ``NEW`` replaces by a list or an object is an addition.
 
 The exit code is 0 when no path is ``moved`` or ``removed``, 1 otherwise; ``--list`` prints every path of
 every class.
@@ -147,7 +147,10 @@ def classify(
             if path not in left:
                 out["added"].append((where, None, right[path]))
             elif path not in right:
-                out["removed"].append((where, left[path], None))
+                if left[path] is None and any(k.startswith((f"{path}[", f"{path}.")) for k in right):
+                    out["added"].append((where, None, "now a document"))  # a null that became a value
+                else:
+                    out["removed"].append((where, left[path], None))
             elif isinstance(left[path], list) and isinstance(right[path], list):
                 # lists of names: a vanished name is a removal, new names are additions, order is not a number
                 if set(left[path]) - set(right[path]):

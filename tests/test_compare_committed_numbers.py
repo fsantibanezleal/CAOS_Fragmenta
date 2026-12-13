@@ -117,3 +117,9 @@ def test_the_script_exits_one_on_a_move_and_zero_on_an_added_path(tmp_path):
     )
     assert added.returncode == 0, added.stdout + added.stderr
     assert moved.returncode == 1 and "arms.kuznetsov.r2" in moved.stdout, moved.stdout + moved.stderr
+
+
+def test_a_null_that_became_a_list_is_an_addition_not_a_removal():
+    result = compare.classify({"b.json": {"interval_90_m": None}}, {"b.json": {"interval_90_m": [1.0, 2.0]}}, ())
+    assert not result["removed"] and not result["moved"]
+    assert [row[0] for row in result["added"]][0] == "b.json:interval_90_m"
