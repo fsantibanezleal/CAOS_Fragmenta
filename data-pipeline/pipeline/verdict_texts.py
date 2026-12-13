@@ -199,8 +199,8 @@ def render_anchor(v: dict[str, Any]) -> reasons.Reason:
 
 
 def render_scale_free(v: dict[str, Any]) -> reasons.Reason:
-    """The statement of the scale-free anchor's verdict, in both languages. The comparator is the arm the engine
-    chose and wrote into the verdict; it is named from there, never fixed here."""
+    """The statement of the scale-free anchor's verdict, in both languages. The comparator is the arm the
+    engine chose and wrote into the verdict; it is named from there, never fixed here."""
     word = _verdict_pair(v["verdict"])
     low, high = v["interval_90"]
 
@@ -232,9 +232,9 @@ def render_scale_free(v: dict[str, Any]) -> reasons.Reason:
 
 
 def render_imputed(v: dict[str, Any]) -> reasons.Reason:
-    """The statement of the imputed-diameter anchor's verdict, in both languages. The comparator is the arm the
-    engine chose and wrote into the verdict, and the scale-free score is the one it measured on the same blasts;
-    both are read from the verdict, never fixed here."""
+    """The statement of the imputed-diameter anchor's verdict, in both languages. The comparator is the arm
+    the engine chose and wrote into the verdict, and the scale-free score is the one it measured on the same
+    blasts; both are read from the verdict, never fixed here."""
     word = _verdict_pair(v["verdict"])
     low, high = v["interval_90"]
     twin = v.get("twin_interval_90")
@@ -250,9 +250,11 @@ def render_imputed(v: dict[str, Any]) -> reasons.Reason:
         "above zero)."
     ]
     es = [
-        f"El ancla de Kuznetsov contraída con diámetro de barreno imputado queda {_VERDICT_ES_F[v['verdict']]} "
+        "El ancla de Kuznetsov contraída con diámetro de barreno imputado queda "
+        f"{_VERDICT_ES_F[v['verdict']]} "
         f"según su criterio, declarado después de la exploración que la encontró. Sobre las "
-        f"{v['n_blasts_compared']} voladuras obtiene {_es(v['score'])} frente a {_es(v['comparator_score'])} de "
+        f"{v['n_blasts_compared']} voladuras obtiene {_es(v['score'])} frente a {_es(v['comparator_score'])} "
+        "de "
         f"{v['comparator']}, el mejor predictor que responde a todas las voladuras y no es un método de este "
         f"paquete, una diferencia de {_es(v['difference'])} (intervalo de 90 por ciento por remuestreo de "
         f"sitios de {_es(low)} a {_es(high)}; se necesitaba 0,05 y un intervalo sobre cero)."
@@ -273,9 +275,14 @@ def render_imputed(v: dict[str, Any]) -> reasons.Reason:
         )
     if sf is None:
         en.append("The scale-free anchor did not answer the same blasts, so that clause is not evaluated.")
-        es.append("El ancla de Kuznetsov sin escala no respondió a las mismas voladuras, así que esa cláusula no se evalúa.")
+        es.append(
+            "El ancla de Kuznetsov sin escala no respondió a las mismas voladuras, "
+            "así que esa cláusula no se evalúa."
+        )
     else:
-        en.append(f"The scale-free anchor scores {sf:.3f} on the same blasts; this arm needs a score not below it.")
+        en.append(
+            f"The scale-free anchor scores {sf:.3f} on the same blasts; this arm needs a score not below it."
+        )
         es.append(
             f"El ancla de Kuznetsov sin escala obtiene {_es(sf)} sobre las mismas voladuras; este predictor "
             "necesita un puntaje no inferior."
@@ -303,9 +310,9 @@ def render_imputed(v: dict[str, Any]) -> reasons.Reason:
 
 
 def render_predictive(v: dict[str, Any]) -> reasons.Reason:
-    """The statement of the censored predictive's verdict (engine 0.8.0), in both languages. The comparator is the
-    arm the engine chose by its declared rule and wrote into the verdict; every figure is read from the verdict,
-    never fixed here. The English equals the engine's own statement word for word."""
+    """The statement of the censored predictive's verdict (engine 0.8.0), in both languages. The comparator is
+    the arm the engine chose by its declared rule and wrote into the verdict; every figure is read from the
+    verdict, never fixed here. The English equals the engine's own statement word for word."""
     word = _verdict_pair(v["verdict"])
     low, high = v["interval_90"]
     twin = v["twin_interval_90"]
@@ -324,37 +331,46 @@ def render_predictive(v: dict[str, Any]) -> reasons.Reason:
             f"The censored predictive of the shrunk anchor with an imputed hole diameter is {word['en']} by "
             f"its criterion, declared after the exploration that found it. Over all {v['n_blasts_compared']} "
             f"blasts its mean continuous ranked probability score of ln x50 is {v['score']:.3f} against "
-            f"{v['comparator_score']:.3f} for {v['comparator']}, the arm with the lowest such score among those "
-            f"that answer every blast with a distribution and are not methods of this package: a difference of "
+            f"{v['comparator_score']:.3f} for {v['comparator']}, the arm with the lowest such score among "
+            "those "
+            "that answer every blast with a distribution and are not methods of this package: a difference "
+            "of "
             f"{v['difference']:.3f} (90 percent site-resampled interval {low:.3f} to {high:.3f}; needed "
             f"{crps:.2f} lower and an interval below zero). In the "
             f"twin-excluded run the difference is {v['twin_difference']:.3f} (interval {twin[0]:.3f} to "
             f"{twin[1]:.3f}).",
-            f"Its 90 percent intervals cover {at(v['coverage_k0'])} of the blasts at zero revealed blasts and "
+            f"Its 90 percent intervals cover {at(v['coverage_k0'])} of the blasts at zero revealed blasts "
+            "and "
             f"{at(v['coverage_k3'])} at three (needed {cov:.2f} at both).",
             f"On the blasts with resolvable geometry at three revealed blasts its score is "
-            f"{at(v['k3_geometry_score'])} against {at(v['k3_pooled_score'])} for the pooled rock factor under "
+            f"{at(v['k3_geometry_score'])} against {at(v['k3_pooled_score'])} for the pooled rock factor "
+            "under "
             f"the same draws (needed "
             f"{below:.2f} lower).",
         ]
     )
     es = " ".join(
         [
-            f"El predictivo censurado del ancla de Kuznetsov contraída con diámetro de barreno imputado queda "
+            "El predictivo censurado del ancla de Kuznetsov contraída con diámetro de barreno imputado "
+            "queda "
             f"{_VERDICT_ES_M[v['verdict']]} según su criterio, declarado "
             f"después de la exploración que lo encontró. Sobre las {v['n_blasts_compared']} voladuras, su "
             f"puntaje medio de probabilidad ordenada continua de ln x50 es {_es(v['score'])} frente a "
-            f"{_es(v['comparator_score'])} de {v['comparator']}, el predictor con el menor puntaje entre los que "
+            f"{_es(v['comparator_score'])} de {v['comparator']}, el predictor con el menor puntaje entre los "
+            "que "
             f"responden a todas las voladuras con una distribución y no son métodos de este paquete: una "
             f"diferencia de {_es(v['difference'])} (intervalo de 90 por ciento por remuestreo de sitios de "
             f"{_es(low)} a {_es(high)}; se necesitaba {_es(crps, 2)} menos y un intervalo bajo cero). En la "
-            f"corrida sin el gemelo la diferencia es {_es(v['twin_difference'])} (intervalo de {_es(twin[0])} a "
+            f"corrida sin el gemelo la diferencia es {_es(v['twin_difference'])} (intervalo de "
+            f"{_es(twin[0])} a "
             f"{_es(twin[1])}).",
             f"Sus intervalos de 90 por ciento cubren {at(v['coverage_k0'], True)} de las voladuras con cero "
-            f"voladuras reveladas y {at(v['coverage_k3'], True)} con tres (se necesitaba {_es(cov, 2)} en ambos "
+            f"voladuras reveladas y {at(v['coverage_k3'], True)} con tres (se necesitaba {_es(cov, 2)} en "
+            "ambos "
             f"casos).",
             f"Sobre las voladuras con geometría resoluble y tres reveladas, su puntaje es "
-            f"{at(v['k3_geometry_score'], True)} frente a {at(v['k3_pooled_score'], True)} del factor de roca "
+            f"{at(v['k3_geometry_score'], True)} frente a {at(v['k3_pooled_score'], True)} del factor de "
+            "roca "
             f"agrupado con los mismos sorteos (se necesitaba {_es(below, 2)} menos).",
         ]
     )

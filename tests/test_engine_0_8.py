@@ -1,10 +1,10 @@
 """The engine 0.8.0 integration: the censored predictive of the three shrunk anchors.
 
-The structural tests read the committed artifacts and fail on a bake of engine 0.7.0 (no ``predictive`` object, no
-anchor interval, no ``anchor-predictive`` outcome); they are the red run of the unit. The text tests render the
-outcome sentence from the engine's own criterion and require the English to equal the engine's text word for word.
-The product tests prove that the engine changed no point prediction and that the portable reader's interval equals the
-fitted arm's.
+The structural tests read the committed artifacts and fail on a bake of engine 0.7.0 (no ``predictive``
+object, no anchor interval, no ``anchor-predictive`` outcome); they are the red run of the unit. The text
+tests render the outcome sentence from the engine's own criterion and require the English to equal the
+engine's text word for word. The product tests prove that the engine changed no point prediction and that the
+portable reader's interval equals the fitted arm's.
 """
 
 from __future__ import annotations
@@ -109,7 +109,8 @@ def test_the_predictive_not_evaluated_reasons_are_in_both_languages():
     }
     out = verdict_texts.bilingual_verdict(PREDICTIVE, skipped)
     assert out["reason"]["es"] and out["verdict_label"]["es"] == "no evaluado"
-    assert verdict_texts.bilingual_verdict(PREDICTIVE, {**skipped, "reason": "the extensions were not run"})["reason"]["es"]
+    skipped_reason = {**skipped, "reason": "the extensions were not run"}
+    assert verdict_texts.bilingual_verdict(PREDICTIVE, skipped_reason)["reason"]["es"]
     with pytest.raises(reasons.UnknownReason):
         verdict_texts.bilingual_verdict(PREDICTIVE, {**skipped, "reason": "a new reason"})
 
@@ -119,12 +120,15 @@ def test_the_outcome_in_the_benchmark_is_the_engines_and_names_its_comparator_fr
     assert verdict["criterion_id"] == criteria.PREDICTIVE_KILL["id"]
     assert verdict["criterion_digest"] == criteria.digest(criteria.PREDICTIVE_KILL)
     comparison = benchmark["extensions"]["anchor_predictive"]
-    assert verdict["comparator"] == comparison["comparator"] and verdict["difference"] == comparison["difference"]
-    assert verdict["comparator"] in verdict["statement"]["en"] and verdict["comparator"] in verdict["statement"]["es"]
+    assert verdict["comparator"] == comparison["comparator"]
+    assert verdict["difference"] == comparison["difference"]
+    assert verdict["comparator"] in verdict["statement"]["en"]
+    assert verdict["comparator"] in verdict["statement"]["es"]
     plain = {**verdict, "statement": None}
     assert verdict["statement"]["en"] == bf.benchmark._predictive_statement(plain)
     # the declared outcome is read from the artifact: the engine's own rule applied to the stored figures
-    assert verdict["verdict"] == criteria.evaluate_predictive({**comparison, "arm": verdict["arm"]})["verdict"]
+    evaluated = criteria.evaluate_predictive({**comparison, "arm": verdict["arm"]})
+    assert verdict["verdict"] == evaluated["verdict"]
     assert verdict["verdict"] in verdict_texts._VERDICT_ES
 
 
@@ -146,7 +150,9 @@ def test_the_three_anchors_score_a_distribution_in_every_protocol_of_the_benchma
         assert answered and set(row["intervals_90_m"]) == set(answered), arm
 
 
-def test_every_models_file_carries_the_predictive_object_and_the_interval_fixtures_of_the_three_anchors(model_files):
+def test_every_models_file_carries_the_predictive_object_and_the_interval_fixtures_of_the_three_anchors(
+    model_files,
+):
     for scope, payload in model_files.items():
         fixtures = payload["fixtures"]
         n = len(fixtures["inputs"])
@@ -166,8 +172,8 @@ def test_every_models_file_carries_the_predictive_object_and_the_interval_fixtur
 
 
 def test_the_portable_interval_reader_reproduces_every_fixture_interval(model_files):
-    """The reference reader on the committed document and site means gives the committed interval (1e-12 relative:
-    the bake wrote the reader's own value, and a reread through JSON changes no bit)."""
+    """The reference reader on the committed document and site means gives the committed interval (1e-12
+    relative: the bake wrote the reader's own value, and a reread through JSON changes no bit)."""
     for scope, payload in model_files.items():
         fixtures = payload["fixtures"]
         missing = set(fixtures["no_absolute_geometry"])
@@ -182,12 +188,16 @@ def test_the_portable_interval_reader_reproduces_every_fixture_interval(model_fi
                 if want is None:
                     assert got is None
                     continue
-                assert got is not None and all(abs(g - w) <= 1e-12 * abs(w) for g, w in zip(got, want)), (scope, arm)
+                assert got is not None and all(abs(g - w) <= 1e-12 * abs(w) for g, w in zip(got, want)), (
+                    scope,
+                    arm,
+                )
 
 
 def test_the_baked_anchor_intervals_equal_the_fitted_arms_grouped_interval_to_a_relative_1e_9(model_files):
-    """Refit the three anchors on the corpus and compare the fitted arm's own interval, the sites' blasts predicted
-    together with the measured size withheld, with the interval the bake stored (the portable reader's)."""
+    """Refit the three anchors on the corpus and compare the fitted arm's own interval, the sites' blasts
+    predicted together with the measured size withheld, with the interval the bake stored (the portable
+    reader's)."""
     import dataclasses
 
     from pipeline.stages import models
@@ -217,7 +227,7 @@ def test_the_baked_anchor_intervals_equal_the_fitted_arms_grouped_interval_to_a_
     assert checked > 250
 
 
-def test_the_interval_fixture_is_built_by_the_portable_reader_and_a_mismatch_with_the_fitted_arm_stops_the_bake():
+def test_the_interval_fixture_is_built_by_the_portable_reader_and_a_mismatch_with_the_fitted_arm_stops_the_bake():  # noqa: E501
     from pipeline.stages import models
 
     corpus = list(bf.load_training_corpus())
@@ -232,7 +242,8 @@ def test_the_interval_fixture_is_built_by_the_portable_reader_and_a_mismatch_wit
     }
     good = models._predictive_intervals("shrunk-anchor-transfer", document, grouped, blasts, fixtures)
     assert all(g is not None for g in good)
-    wrong = {**document, "predictive": {**document["predictive"], "sig2": document["predictive"]["sig2"] * 2.0}}
+    predictive = document["predictive"]
+    wrong = {**document, "predictive": {**predictive, "sig2": predictive["sig2"] * 2.0}}
     with pytest.raises(AssertionError, match="differs from the fitted arm"):
         models._predictive_intervals("shrunk-anchor-transfer", wrong, grouped, blasts, fixtures)
 
@@ -254,7 +265,9 @@ def test_the_median_of_the_predictive_is_the_point_and_a_measured_size_never_rea
         a, _ = bf.predict_portable_interval(document, blast, site_mean=means, site="Miami")
         import dataclasses
 
-        b, _ = bf.predict_portable_interval(document, dataclasses.replace(blast, x50_m=None), site_mean=means, site="Miami")
+        b, _ = bf.predict_portable_interval(
+            document, dataclasses.replace(blast, x50_m=None), site_mean=means, site="Miami"
+        )
         assert a == b and a is not None
         point, _ = bf.predict_portable(document, blast, site_mean=means, site="Miami")
         low, high = a
@@ -262,9 +275,11 @@ def test_the_median_of_the_predictive_is_the_point_and_a_measured_size_never_rea
         assert math.isclose(high, blast.XB_m, rel_tol=1e-12) or high <= blast.XB_m
 
 
-def test_the_anchor_interval_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_an_interval(monkeypatch):
-    """The arm sees every blast with its measured size withheld, and the portable reader is handed only the feature
-    row of the fixture, never a blast record that could carry a measurement."""
+def test_the_anchor_interval_fixtures_are_made_from_inputs_alone_a_measured_size_never_reaches_an_interval(
+    monkeypatch,
+):
+    """The arm sees every blast with its measured size withheld, and the portable reader is handed only the
+    feature row of the fixture, never a blast record that could carry a measurement."""
     from pipeline.stages import models
 
     seen: list[object] = []
@@ -277,7 +292,9 @@ def test_the_anchor_interval_fixtures_are_made_from_inputs_alone_a_measured_size
     everything = list(bf.load_training_corpus())
     assert any(b.x50_m is not None for b in everything)
     models._grouped_predictions(Recorder(), everything)
-    assert len(seen) == len(everything) and all(size is None for size in seen), "a measured size reached the arm"
+    assert len(seen) == len(everything) and all(size is None for size in seen), (
+        "a measured size reached the arm"
+    )
 
     corpus = everything
     arm = bf.benchmark.default_arms()[IMPUTED]().fit(corpus)
@@ -298,7 +315,9 @@ def test_the_anchor_interval_fixtures_are_made_from_inputs_alone_a_measured_size
     monkeypatch.setattr(bf, "predict_portable_interval", recording)
     models._predictive_intervals(IMPUTED, document, grouped, blasts, fixtures)
     assert len(handed) == len(blasts)
-    assert all(isinstance(h, list) and not isinstance(h, bf.Blast) for h in handed), "a measured size reached an interval"
+    assert all(isinstance(h, list) and not isinstance(h, bf.Blast) for h in handed), (
+        "a measured size reached an interval"
+    )
 
 
 def test_every_case_carries_the_anchor_intervals(cases):
@@ -330,6 +349,12 @@ def test_no_point_prediction_of_any_arm_moved_from_engine_0_7_0_to_a_relative_1e
                 if was is None:
                     assert now[i] is None, (scope, arm, i)
                     continue
-                assert now[i] is not None and abs(now[i] - was) <= 1e-10 * abs(was), (scope, arm, i, now[i], was)
+                assert now[i] is not None and abs(now[i] - was) <= 1e-10 * abs(was), (
+                    scope,
+                    arm,
+                    i,
+                    now[i],
+                    was,
+                )
                 checked += 1
     assert checked > 15000

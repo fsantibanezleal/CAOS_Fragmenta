@@ -71,10 +71,10 @@ def _factories() -> dict[str, Callable[[], bf.Arm]]:
             # replaces), with the in-situ block size as a second length scale. It needs no geometry, so it
             # answers every blast, Miami included. Fitted on the same rows as the arms above.
             "scale-free-anchor": ScaleFreeAnchor,
-            # Engine 0.7.0. The fifth method the product proposes: the transfer arm with the hole diameter of a
-            # site that publishes none imputed by the training mean of the published ones (one number per site,
-            # because the size scales as B^(1/2) at fixed pattern ratios). It needs no geometry, so it answers
-            # every blast, Miami included. Fitted on the same rows as the arms above.
+            # Engine 0.7.0. The fifth method the product proposes: the transfer arm with the hole diameter of
+            # a site that publishes none imputed by the training mean of the published ones (one number per
+            # site, because the size scales as B^(1/2) at fixed pattern ratios). It needs no geometry, so it
+            # answers every blast, Miami included. Fitted on the same rows as the arms above.
             "shrunk-anchor-imputed": ShrunkAnchorImputed,
         }
     )
