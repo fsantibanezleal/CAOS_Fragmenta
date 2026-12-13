@@ -134,7 +134,7 @@ outcome under `verdict["proposed_methods"]["scale-free-anchor"]` with the full-c
 fitted in sample, arms that read a site constant, arms whose router is fitted in sample and arms that abstain on any
 blast are excluded (tested with one decoy of each kind).
 
-The criterion holds on the default run: 0.236 against 0.049, interval above zero, 0.161 against 1.361 on Miami.
+Against `quantile-boosting`, the arm it was written against, the criterion holds: 0.236 against 0.049, interval above zero, 0.161 against 1.361 on Miami. With the [shrunk anchor with an imputed diameter](19_imputed-anchor.md) in the ladder, the rule picks that arm as comparator (it answers every blast and scores 0.420), and the same unchanged criterion reads refuted: the scale-free anchor is superseded by it.
 
 ## 5. A sealed confirmation on a mine outside the corpus, and its failure
 

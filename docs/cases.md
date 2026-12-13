@@ -11,20 +11,20 @@ at a time; Experiments and Benchmark are the pages that summarise across them.
 <!-- facts:cases -->
 | case | category | blasts | learned arms fitted without | answered | abstained | controls |
 |---|---|---|---|---|---|---|
-| `ctrl-degenerate` | negative-control | 6 | nothing (not in the corpus) | 0 | 126 | degenerate negative control: passed |
-| `ctrl-oracle` | positive-control | 8 | nothing (not in the corpus) | 152 | 16 | positive control: passed |
-| `real-akdaglar` | real-campaign | 22 | Akdaglar | 439 | 23 | - |
-| `real-dongri-buzurg` | real-campaign | 9 | Dongri-Buzurg | 180 | 9 | - |
-| `real-enusa` | real-campaign | 12 | Enusa | 240 | 12 | - |
-| `real-granite-ne` | extrapolation-control | 5 | nothing (not in the corpus) | 70 | 35 | extrapolation control: passed |
-| `real-miami` | negative-control | 6 | Miami | 60 | 66 | geometry negative control: passed |
-| `real-mrica` | real-campaign | 11 | Mrica | 220 | 11 | - |
-| `real-murgul` | real-campaign | 7 | Murgul | 136 | 11 | - |
-| `real-ozmert` | real-campaign | 7 | Ozmert | 140 | 7 | - |
-| `real-reocin` | real-campaign | 10 | Reocin | 200 | 10 | - |
-| `real-reocin-ug` | real-campaign | 6 | Reocin-UG | 120 | 6 | - |
-| `real-soma` | real-campaign | 7 | Soma | 140 | 7 | - |
-| `synth-ibsd-capped` | structural-control | 12 | nothing (not in the corpus) | 218 | 34 | - |
-| `synth-sweep-burden` | parameter-sweep | 12 | nothing (not in the corpus) | 228 | 24 | - |
-| `synth-sweep-powder` | parameter-sweep | 12 | nothing (not in the corpus) | 223 | 29 | - |
+| `ctrl-degenerate` | negative-control | 6 | nothing (not in the corpus) | 0 | 132 | degenerate negative control: passed |
+| `ctrl-oracle` | positive-control | 8 | nothing (not in the corpus) | 160 | 16 | positive control: passed |
+| `real-akdaglar` | real-campaign | 22 | Akdaglar | 461 | 23 | - |
+| `real-dongri-buzurg` | real-campaign | 9 | Dongri-Buzurg | 189 | 9 | - |
+| `real-enusa` | real-campaign | 12 | Enusa | 252 | 12 | - |
+| `real-granite-ne` | extrapolation-control | 5 | nothing (not in the corpus) | 75 | 35 | extrapolation control: passed |
+| `real-miami` | negative-control | 6 | Miami | 66 | 66 | geometry negative control: passed |
+| `real-mrica` | real-campaign | 11 | Mrica | 231 | 11 | - |
+| `real-murgul` | real-campaign | 7 | Murgul | 143 | 11 | - |
+| `real-ozmert` | real-campaign | 7 | Ozmert | 147 | 7 | - |
+| `real-reocin` | real-campaign | 10 | Reocin | 210 | 10 | - |
+| `real-reocin-ug` | real-campaign | 6 | Reocin-UG | 126 | 6 | - |
+| `real-soma` | real-campaign | 7 | Soma | 147 | 7 | - |
+| `synth-ibsd-capped` | structural-control | 12 | nothing (not in the corpus) | 230 | 34 | - |
+| `synth-sweep-burden` | parameter-sweep | 12 | nothing (not in the corpus) | 240 | 24 | - |
+| `synth-sweep-powder` | parameter-sweep | 12 | nothing (not in the corpus) | 235 | 29 | - |
 <!-- /facts -->

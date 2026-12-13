@@ -37,15 +37,15 @@
 <text class="mu" x="32.0" y="270.0">100 draws per random protocol, 10 site</text>
 <text class="mu" x="32.0" y="284.0">folds, 2000 site resamples per interval</text>
 <rect class="bx" x="312.0" y="64.0" width="270.0" height="66.0" rx="6"/>
-<text class="hd" x="322.0" y="85.0">16 case artifacts, 1557 kB</text>
+<text class="hd" x="322.0" y="85.0">16 case artifacts, 1609 kB</text>
 <text class="mu" x="322.0" y="104.0">predictions, refusals with reasons,</text>
 <text class="mu" x="322.0" y="118.0">curves</text>
 <rect class="bx" x="312.0" y="140.0" width="270.0" height="66.0" rx="6"/>
-<text class="hd" x="322.0" y="161.0">Benchmark, 837 kB</text>
+<text class="hd" x="322.0" y="161.0">Benchmark, 893 kB</text>
 <text class="mu" x="322.0" y="180.0">spreads, two supports, intervals, per</text>
 <text class="mu" x="322.0" y="194.0">site</text>
 <rect class="bx bx-warn" x="312.0" y="216.0" width="270.0" height="52.0" rx="6"/>
-<text class="hd" x="322.0" y="237.0">11 model files, 5408 kB</text>
+<text class="hd" x="322.0" y="237.0">11 model files, 5460 kB</text>
 <text class="mu" x="322.0" y="256.0">the fitted arms of each training scope</text>
 <rect class="bx bx-good" x="602.0" y="64.0" width="276.0" height="80.0" rx="6"/>
 <text class="hd" x="612.0" y="85.0">Live: closed forms</text>

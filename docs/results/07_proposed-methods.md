@@ -97,5 +97,6 @@ The two parts of one mine are Reocin with Reocin-UG. Held out by site, each is s
 | Kuznetsov mean size, partially pooled rock factor | 0.177 | 0.100 | 0.177 | 0.100 |
 | scale-free Kuznetsov anchor, no hole diameter | 0.236 | 0.043 | 0.159 | -0.055 |
 | shrunk Kuznetsov anchor, site rock factor | 0.481 | 0.452 | 0.481 | 0.452 |
+| shrunk-anchor-imputed | 0.420 | 0.370 | 0.361 | 0.306 |
 | shrunk Kuznetsov anchor, transferred rock factor | 0.361 | 0.306 | 0.361 | 0.306 |
 | pooled rock factor with a site-centred residual | 0.200 | 0.129 | 0.200 | 0.129 |
