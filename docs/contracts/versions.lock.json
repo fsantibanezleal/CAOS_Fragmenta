@@ -20,14 +20,14 @@
     "sha256": "4b0bb793ec7bee4653d7805fa5c7b3342df386c20cf17bbcd20f4a273cff2c1a"
   },
   "models-file": {
-    "version": "1.2.0",
+    "version": "1.3.0",
     "schema": "docs/contracts/schemas/models-file.schema.json",
-    "sha256": "d6c04bbaad08a92bd85614ade8314e80308cc55856a5f17ba0eced54ce9f8afc"
+    "sha256": "84f7c8e52d77c2ae76f91dea52d058b51a4ed15c0acd91dc96bc8af8900e793e"
   },
   "benchmark": {
-    "version": "2.2.0",
+    "version": "2.3.0",
     "schema": "docs/contracts/schemas/benchmark.schema.json",
-    "sha256": "a5003e0865625abc71daea9f021ae69a0597bcf48164942490ae69eea0de8393"
+    "sha256": "97e621c0df18e9ee6c18bad0e28bd13bdc69dd2ba7b4674001c5bf50b33ae744"
   },
   "readiness": {
     "version": "1.0.0",

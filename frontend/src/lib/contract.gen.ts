@@ -342,7 +342,7 @@ export interface components {
         };
         /**
          * ModelsFile
-         * @description Contract 2 (artifact), catalog row models-file 1.2.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
+         * @description Contract 2 (artifact), catalog row models-file 1.3.0: the fitted arms of one training scope in the engine's portable format (blastfrag.portable/v1), written by data-pipeline/pipeline/stages/models.py to data/derived/models/<scope>.json and read by frontend/src/engine/learned.ts. The scope is the withheld site, or corpus. fixtures hold, for every arm, the prediction of the ORIGINAL fitted model at each of the shipped blasts, at full precision, so a port that drifts fails the build. digest is the SHA-256 of the canonical serialisation of the rest of the payload.
          */
         ModelsFile: {
             /** @constant */
@@ -359,7 +359,7 @@ export interface components {
                 version: string;
             };
             app_version: components["schemas"]["version"];
-            /** @description The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual) and, from engine 0.6.0, the two shrunk Kuznetsov anchors (shrunk-anchor, shrunk-anchor-transfer), keyed by the product's arm name (the portable arm field is the engine's own name and can differ). */
+            /** @description The seven fitted arms the live lane runs and, from engine 0.5.0, four more (gaussian-process, quantile-boosting, pooled-rock-factor, site-centred-residual) and, from engine 0.6.0, the two shrunk Kuznetsov anchors (shrunk-anchor, shrunk-anchor-transfer) and, from engine 0.7.0, the scale-free Kuznetsov anchor (scale-free-anchor), keyed by the product's arm name (the portable arm field is the engine's own name and can differ). */
             arms: {
                 "published-neural-net": {
                     /** @constant */
@@ -744,6 +744,7 @@ export interface components {
                 };
                 "shrunk-anchor"?: components["schemas"]["shrunkAnchor"];
                 "shrunk-anchor-transfer"?: components["schemas"]["shrunkAnchor"];
+                "scale-free-anchor"?: components["schemas"]["scaleFreeAnchor"];
             };
             fixtures: {
                 note: string;
@@ -759,7 +760,7 @@ export interface components {
                 site_means?: {
                     [key: string]: number[];
                 };
-                /** @description For the arms that return a size interval (the Gaussian process, quantile boosting): the original fitted arm's 90 percent interval in metres at every shipped blast, null where it abstained. */
+                /** @description For the arms that return a size interval (the Gaussian process, quantile boosting and, from engine 0.7.0, the scale-free anchor, predicted with its site's blasts together): the original fitted arm's 90 percent interval in metres at every shipped blast, null where it abstained. */
                 expected_interval_90_m?: {
                     [key: string]: ([
                         number,
@@ -777,12 +778,16 @@ export interface components {
                 anchor_site_means?: {
                     [key: string]: number[];
                 };
+                /** @description For the scale-free anchor: per site, [mean scale-free term (ln of the Kuznetsov size in metres at a rock factor of one and a hole diameter of one metre), mean ln E_GPa, mean ln XB_m, mean ln H_over_B] over ALL the shipped blasts of the site, geometry or not; the site_mean its reader takes. Every site has an entry, Miami included. */
+                scale_free_site_means?: {
+                    [key: string]: number[];
+                };
             };
             digest: components["schemas"]["sha256"];
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.2.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
+         * @description Contract 2 (artifact), catalog row benchmark 2.3.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
          */
         Benchmark: {
             /** @constant */
@@ -857,12 +862,13 @@ export interface components {
                         median_draw: number;
                     };
                 };
-                /** @description The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0). */
+                /** @description The verdict of each of the methods this product proposes on its own criterion, whatever it says: the pooled rock factor and the site-centred residual (engine 0.5.0), the two shrunk Kuznetsov anchors and the calibration of a new mine by its first blasts (engine 0.6.0), and the scale-free Kuznetsov anchor (engine 0.7.0). */
                 proposed_methods?: {
                     "pooled-rock-factor"?: components["schemas"]["pooledVerdict"];
                     "site-centred-residual"?: components["schemas"]["residualVerdict"];
                     "shrunk-anchor"?: components["schemas"]["anchorVerdict"];
                     "shrunk-anchor-transfer"?: components["schemas"]["anchorVerdict"];
+                    "scale-free-anchor"?: components["schemas"]["scaleFreeVerdict"];
                     "shrunk-anchor-calibration"?: components["schemas"]["calibrationVerdict"];
                 };
             };
@@ -1010,12 +1016,13 @@ export interface components {
                     neural_net?: number | null;
                 };
             }[];
-            /** @description What the proposed methods add beside the arms (engine 0.5.0, and from 0.6.0 the shrunk anchors); absent when the extensions were not run, in which case their verdicts say not evaluated. */
+            /** @description What the proposed methods add beside the arms (engine 0.5.0, from 0.6.0 the shrunk anchors and from 0.7.0 the scale-free anchor); absent when the extensions were not run, in which case their verdicts say not evaluated. */
             extensions?: {
                 pooled_rock_factor?: components["schemas"]["pooledExtension"];
                 site_centred_residual?: components["schemas"]["residualExtension"];
                 twin_excluded?: components["schemas"]["twinExcluded"];
                 shrunk_anchor?: components["schemas"]["anchorExtension"];
+                scale_free_anchor?: components["schemas"]["scaleFreeExtension"];
             };
             /** @description The engine document this one was built from. */
             engine_schema?: string;
@@ -1358,6 +1365,63 @@ export interface components {
             };
             output: string;
         } & unknown;
+        /** @description The scale-free Kuznetsov anchor (engine 0.7.0): a size in metres and a 90 percent interval from the inputs and four site means, with no hole diameter and no site name. L_d = rock_factor.intercept + rock_factor.slope * site_mean[1] + site_mean[0] + c_diameter_free; L_x = site_mean[2] + c_block; ln x50 = w_d L_d + w_x L_x + (1 - w_d - w_x) grand_mean_ln_m + (w_d + w_x) gamma . (ln inputs - site_mean[2:]); size = min(exp(ln x50), XB_m); the interval is the size times exp(-+ z90 interval_sd_ln). The reader needs site_mean, the four site means of the scale-free term (ln of the Kuznetsov size at a rock factor of one and a hole diameter of one metre), ln E_GPa, ln XB_m and ln H_over_B over all the blasts of the site, geometry or not. */
+        scaleFreeAnchor: {
+            /** @constant */
+            schema: "blastfrag.portable/v1";
+            arm: string;
+            /** @description A version in the product format X.XX.XXX. */
+            engine_version: string;
+            features: [
+                "S_over_B",
+                "H_over_B",
+                "B_over_D",
+                "T_over_B",
+                "Pf_kg_m3",
+                "XB_m",
+                "E_GPa"
+            ];
+            plausible_x50_m: [
+                number,
+                number
+            ];
+            provenance: components["schemas"]["armProvenance"];
+            /** @constant */
+            kind: "scale-free-anchor";
+            /** @description w_d and w_x; the grand mean takes 1 - w_d - w_x. */
+            weights: {
+                diameter_free: number;
+                block: number;
+            };
+            /** @description Transfer form: ln A = intercept + slope * ln E. */
+            rock_factor: {
+                intercept: number;
+                slope: number;
+                form: string;
+            };
+            /** @description The constant learned over the training sites that replaces the unknown hole diameter. */
+            c_diameter_free: number;
+            /** @description The constant of the block-size level. */
+            c_block: number;
+            /** @description The mean over training sites of each site's mean ln x50 (metres). */
+            grand_mean_ln_m: number;
+            /** @description The within-site slopes on ln XB_m and ln H_over_B. */
+            gamma: [
+                number,
+                number
+            ];
+            inputs: [
+                string,
+                string
+            ];
+            /** @description sqrt(tau2 + sig2): the standard deviation of ln size the interval is built from. */
+            interval_sd_ln: number;
+            /** @description The normal quantile of a central 90 percent interval. */
+            z90: number;
+            /** @description What the reader takes as site_mean, in words. */
+            site_mean: string;
+            output: string;
+        };
         /** @description The named figures of one score, as the engine writes them. */
         engineScore: {
             n_scored: number;
@@ -1441,7 +1505,7 @@ export interface components {
                 ];
             };
             fit_summaries?: {
-                [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"] | components["schemas"]["anchorFit"];
+                [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"] | components["schemas"]["anchorFit"] | components["schemas"]["scaleFreeFit"];
             };
             selection_counts?: components["schemas"]["selectionCounts"];
         };
@@ -1737,7 +1801,7 @@ export interface components {
                         geometry: components["schemas"]["supportScore"];
                     };
                     fit_summaries?: {
-                        [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"] | components["schemas"]["anchorFit"];
+                        [key: string]: components["schemas"]["pooledFit"] | components["schemas"]["residualFit"] | components["schemas"]["kernelFit"] | components["schemas"]["anchorFit"] | components["schemas"]["scaleFreeFit"];
                     };
                     intervals_90_m?: {
                         [key: string]: [
@@ -2004,6 +2068,113 @@ export interface components {
                     };
                 };
             };
+        };
+        /** @description What the scale-free Kuznetsov anchor fitted on a set of training rows (engine 0.7.0): the weights of its three levels, the learned constants that replace the unknown hole diameter and the block-size level, the within-site slopes, the grand mean and the variance components of its interval. */
+        scaleFreeFit: {
+            /** @description The weights of the three levels (the diameter-free Kuznetsov level, the block-size level and the grand mean), chosen on a 66-point simplex by an inner leave-one-site-out; they sum to one. */
+            weights: {
+                diameter_free: number;
+                block: number;
+                grand_mean: number;
+            };
+            selection: string;
+            inner_scores: {
+                [key: string]: number | null;
+            };
+            selection_metric: string;
+            gamma: [
+                number,
+                number
+            ];
+            rock_factor_line: {
+                intercept: number;
+                slope: number;
+            };
+            c_diameter_free: number;
+            c_block: number;
+            grand_mean_ln_m: number;
+            calibration: {
+                tau2: number;
+                sig2: number;
+            };
+            n_sites: number;
+            n_factor_sites: number;
+        };
+        /** @description What the scale-free Kuznetsov anchor adds beside the arms (engine 0.7.0): its fit on the whole corpus and its comparison with the best arm that answers every blast, on all blasts. */
+        scaleFreeExtension: {
+            full_corpus_fit: components["schemas"]["scaleFreeFit"];
+            comparison: null | {
+                arm: string;
+                comparator: string;
+                row_set: string;
+                /** @description The score of every arm that answered every blast and could be the comparator; the best is the comparator, chosen by the engine run. */
+                candidates: {
+                    [key: string]: number;
+                };
+                n_blasts_compared: number;
+                score: number | null;
+                comparator_score: number | null;
+                difference: number | null;
+                interval_90: [
+                    number,
+                    number
+                ] | null;
+                n_no_geometry: number;
+                no_geometry_mae_log: number | null;
+                comparator_no_geometry_mae_log: number | null;
+                n_boot: number;
+                boot_seed: number;
+            };
+        };
+        /** @description The verdict of the scale-free Kuznetsov anchor on its declared criterion (engine 0.7.0): its score against the comparator the engine chose (the best arm that answers every blast) on all blasts, the difference with its site-resampled 90 percent interval, the mean absolute log error on the blasts without absolute geometry against the comparator's, each clause with its value, and the statement in both languages. */
+        scaleFreeVerdict: {
+            arm: string;
+            comparator: string;
+            candidates: null | {
+                [key: string]: number;
+            };
+            clauses: {
+                score_margin: {
+                    floor: number;
+                    passes: boolean;
+                    value: number;
+                };
+                interval_above_zero: {
+                    low: number;
+                    passes: boolean;
+                };
+                geometry_free: {
+                    value: number | null;
+                    comparator_value: number | null;
+                    n_blasts: number;
+                    passes: boolean;
+                };
+            };
+            comparator_score: number;
+            score: number;
+            difference: number;
+            comparator_no_geometry_mae_log: number | null;
+            no_geometry_mae_log: number | null;
+            n_no_geometry: number;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            interval_90: [
+                number,
+                number
+            ];
+            n_blasts_compared: number | null;
+            statement: components["schemas"]["text"];
+            /** @enum {unknown} */
+            verdict: "supported" | "partial" | "refuted";
+            verdict_label: components["schemas"]["text"];
+        } | {
+            arm: string;
+            criterion_digest: components["schemas"]["sha256"];
+            criterion_id: string;
+            reason: components["schemas"]["text"];
+            /** @constant */
+            verdict: "not evaluated";
+            verdict_label: components["schemas"]["text"];
         };
         entry: {
             /** @description The catalog row id. */
