@@ -167,7 +167,7 @@ it was declared.
 $`\boldsymbol\gamma`$, the interval's $`\sqrt{\tau^2+\sigma^2}`$ and the normal quantile.
 `predict_portable(document, blast, site_mean=[mean s, mean ln E, mean ln X_B, mean ln H/B])` returns the size in
 metres; it reproduces the fitted arm on every site batch of the corpus, Miami included, to a relative $`10^{-12}`$
-(the engine's `tests/test_scalefree.py`), and declines without the four site means.
+(the engine's own scale-free test module), and declines without the four site means.
 
 ## 7. Limits
 
