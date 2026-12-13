@@ -99,17 +99,57 @@ export function capCount(artifact: CaseArtifact, arm: string = FIELD_ARM): { n: 
   return { n, capped };
 }
 
-/** The cap count on Miami, the site that publishes no hole diameter; null while the case loads. */
-export function useMiamiCap(): { n: number; capped: number } | null {
+/** The cap count of an arm on Miami (the scale-free anchor by default), the site that publishes no hole diameter; null while the case loads. */
+export function useMiamiCap(arm: string = FIELD_ARM): { n: number; capped: number } | null {
   const [value, setValue] = useState<{ n: number; capped: number } | null>(null);
   useEffect(() => {
     let live = true;
     loadCase('real-miami')
-      .then((c) => live && setValue(capCount(c)))
+      .then((c) => live && setValue(capCount(c, arm)))
       .catch(() => live && setValue(null));
     return () => {
       live = false;
     };
-  }, []);
+  }, [arm]);
+  return value;
+}
+
+/**
+ * What a baked case says about an arm and the transfer anchor on the same blasts: how many blasts both answered and on how many
+ * the two sizes agree (to the six decimals the artifact keeps). The imputed-diameter anchor equals the transfer anchor wherever
+ * a blast has a hole diameter, so on a mine outside the corpus that publishes one it is no new test of the imputation.
+ */
+export interface Agreement {
+  site: string;
+  nBlasts: number;
+  answered: number;
+  same: number;
+}
+
+export function agreement(artifact: CaseArtifact, arm: string, other: string): Agreement {
+  let answered = 0;
+  let same = 0;
+  for (const blast of artifact.blasts) {
+    const a = artifact.predictions[arm]?.[blast.blast_id]?.x50_m;
+    const b = artifact.predictions[other]?.[blast.blast_id]?.x50_m;
+    if (a === null || a === undefined || b === null || b === undefined) continue;
+    answered += 1;
+    if (Math.abs(a - b) <= 1e-6) same += 1;
+  }
+  return { site: artifact.blasts[0]?.site ?? FIELD_CASE, nBlasts: artifact.blasts.length, answered, same };
+}
+
+/** The agreement of the imputed-diameter anchor with the transfer anchor on the mine outside the corpus, with the confirmation of the imputed arm on it; null while it loads. */
+export function useOutsideCorpus(arm: string, other: string): { agreement: Agreement; confirmation: FieldConfirmation | null } | null {
+  const [value, setValue] = useState<{ agreement: Agreement; confirmation: FieldConfirmation | null } | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadCase(FIELD_CASE)
+      .then((c) => live && setValue({ agreement: agreement(c, arm, other), confirmation: fieldConfirmation(c, arm) }))
+      .catch(() => live && setValue(null));
+    return () => {
+      live = false;
+    };
+  }, [arm, other]);
   return value;
 }

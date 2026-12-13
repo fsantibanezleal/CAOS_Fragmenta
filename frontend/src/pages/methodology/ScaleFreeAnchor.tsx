@@ -14,6 +14,8 @@ import { Part, type PartProps } from './Part';
 import { f } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { exportedArm, type TopicData } from './shared';
+import { PROPOSED_ARMS } from '../../lib/intervals';
+import { label } from '../benchmark/shared';
 import { ScaleFreeVerdict } from '../benchmark/ScaleFreeVerdict';
 
 export default function ScaleFreeAnchor({ b, corpus, embedded, last }: TopicData & PartProps) {
@@ -24,6 +26,7 @@ export default function ScaleFreeAnchor({ b, corpus, embedded, last }: TopicData
   const modulus = b ? Object.values(b.site_meta).flatMap((m) => m.E_GPa) : [];
   const range = modulus.length ? ([Math.min(...modulus), Math.max(...modulus)] as const) : null;
   const verdict = b?.verdict.proposed_methods?.['scale-free-anchor'];
+  const successor = verdict && 'comparator' in verdict && (PROPOSED_ARMS as readonly string[]).includes(verdict.comparator) ? verdict.comparator : null;
   return (
     <Part
       embedded={embedded}
@@ -84,8 +87,8 @@ export default function ScaleFreeAnchor({ b, corpus, embedded, last }: TopicData
       >
         {verdict && 'statement' in verdict
           ? t(
-              `The method is ${verdict.verdict_label.en} on its declared criterion against ${verdict.comparator}, chosen by the engine. It is for records that lack the diameter: with ten sites and nine rock factors the weights are chosen on nine sites at a time and the intervals of the gain are wide. Its constant c_d is a corpus-typical diameter, so a mine whose holes are far from the typical carries that offset in full, and the rock-factor line is extrapolated outside the modulus range of the training sites${range ? ` (${f(range[0], 2)} to ${f(range[1], 2)} GPa)` : ''}. The within-site slopes describe how these mines adapted their designs, not a causal response to a design change, and no within-site claim is made. In the browser the method needs the planned designs of the site, and with none it centres the design on itself.`,
-              `El método queda ${verdict.verdict_label.es} según su criterio declarado frente a ${verdict.comparator}, elegido por el motor. Es para registros que no traen el diámetro: con diez sitios y nueve factores de roca los pesos se eligen sobre nueve sitios a la vez y los intervalos de la ganancia son anchos. Su constante c_d es un diámetro típico del corpus, así que una mina cuyos tiros están lejos de lo típico carga ese desfase completo, y la recta del factor de roca se extrapola fuera del rango de módulo de los sitios de entrenamiento${range ? ` (${f(range[0], 2)} a ${f(range[1], 2)} GPa)` : ''}. Las pendientes dentro del sitio describen cómo estas minas adaptaron sus diseños, no una respuesta causal a un cambio de diseño, y no se hace ninguna afirmación dentro del sitio. En el navegador el método necesita los diseños planificados del sitio, y sin ellos centra el diseño en sí mismo.`,
+              `The method is ${verdict.verdict_label.en} on its declared criterion against ${label(verdict.comparator, 'en')}, chosen by the engine${successor ? `, a method of this product that answers every blast too, so this anchor is superseded by it` : ''}. It is for records that lack the diameter: with ten sites and nine rock factors the weights are chosen on nine sites at a time and the intervals of the gain are wide. Its constant c_d is a corpus-typical diameter, so a mine whose holes are far from the typical carries that offset in full, and the rock-factor line is extrapolated outside the modulus range of the training sites${range ? ` (${f(range[0], 2)} to ${f(range[1], 2)} GPa)` : ''}. The within-site slopes describe how these mines adapted their designs, not a causal response to a design change, and no within-site claim is made. In the browser the method needs the planned designs of the site, and with none it centres the design on itself.`,
+              `El método queda ${verdict.verdict_label.es} según su criterio declarado frente a ${label(verdict.comparator, 'es')}, elegido por el motor${successor ? `, un método de este producto que también responde a todos los tiros, así que esta ancla queda reemplazada por él` : ''}. Es para registros que no traen el diámetro: con diez sitios y nueve factores de roca los pesos se eligen sobre nueve sitios a la vez y los intervalos de la ganancia son anchos. Su constante c_d es un diámetro típico del corpus, así que una mina cuyos tiros están lejos de lo típico carga ese desfase completo, y la recta del factor de roca se extrapola fuera del rango de módulo de los sitios de entrenamiento${range ? ` (${f(range[0], 2)} a ${f(range[1], 2)} GPa)` : ''}. Las pendientes dentro del sitio describen cómo estas minas adaptaron sus diseños, no una respuesta causal a un cambio de diseño, y no se hace ninguna afirmación dentro del sitio. En el navegador el método necesita los diseños planificados del sitio, y sin ellos centra el diseño en sí mismo.`,
             )
           : `${notAvailable()}: ${t('the benchmark carries no verdict for the scale-free anchor', 'el benchmark no trae un veredicto para el ancla sin escala')}.`}
       </Callout>

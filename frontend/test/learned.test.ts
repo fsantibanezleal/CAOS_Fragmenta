@@ -15,7 +15,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { scaleFreeTerm } from '../src/engine/design';
+import { answerOnDesign, imputedSiteMeanOf, scaleFreeTerm } from '../src/engine/design';
 import { FEATURE_ORDER, fittedArms, predictModel } from '../src/engine/learned';
 import type { LiveBlast } from '../src/engine/live';
 import type { CaseArtifact, CaseIndex, ModelsFile } from '../src/lib/contract.types';
@@ -41,7 +41,8 @@ test('the walker reproduces every fitted model at every fixture', () => {
       file.fixtures.inputs.forEach((input, i) => {
         const { value } = predictModel(model, input.features, 'en', {
           siteMean: file.fixtures.site_means?.[input.site],
-          anchorSiteMean: file.fixtures.anchor_site_means?.[input.site],
+          // the imputed-diameter form takes the site means over every blast of the site, the other two over those with geometry
+          anchorSiteMean: (name === 'shrunk-anchor-imputed' ? file.fixtures.imputed_site_means : file.fixtures.anchor_site_means)?.[input.site],
           scaleFreeSiteMean: file.fixtures.scale_free_site_means?.[input.site],
           site: input.site,
         });
@@ -345,3 +346,113 @@ test('adversarial: a planted site mean moves the scale-free answer, and the inte
   assert.ok(a.interval && a.value !== null && a.interval[0] < a.value && a.value < a.interval[1]);
 });
 
+// ---------------------------------------------------------------------------------------------------- engine 0.7.0: the shrunk anchor with an imputed diameter
+
+const IMPUTED = 'shrunk-anchor-imputed';
+const designOf = (features: number[]): LiveBlast => ({ S_over_B: features[0], H_over_B: features[1], B_over_D: features[2], T_over_B: features[3], Pf_kg_m3: features[4], XB_m: features[5], E_GPa: features[6] });
+
+test('the imputed-diameter anchor reproduces the fitted arm at every fixture of every models file, to a relative 1e-12, Miami included', () => {
+  let answered = 0;
+  let miami = 0;
+  for (const file of files) {
+    const model = fittedArms(file)[IMPUTED];
+    assert.ok(model && model.kind === 'shrunk-anchor', `${file.scope}: no ${IMPUTED}`);
+    assert.equal(typeof model.imputed_half_ln_d, 'number', `${file.scope}: no imputed level`);
+    const means = file.fixtures.imputed_site_means;
+    assert.ok(means && 'Miami' in means, `${file.scope}: no imputed site means with Miami`);
+    const expected = file.fixtures.expected[IMPUTED];
+    file.fixtures.inputs.forEach((input, i) => {
+      const got = predictModel(model, input.features, 'en', { anchorSiteMean: means[input.site], site: input.site });
+      const want = expected[i];
+      assert.ok(want !== null && got.value !== null, `${file.scope}/${input.blast_id}: the arm answers (${got.reason})`);
+      assert.ok(Math.abs(got.value - want) <= 1e-12 * Math.abs(want), `${file.scope}/${input.blast_id}: ${got.value} against ${want}`);
+      assert.equal(got.interval, undefined, 'the arm returns no interval, as the transfer anchor');
+      answered += 1;
+      if (input.site === 'Miami') miami += 1;
+    });
+  }
+  assert.ok(answered > 1200, `answered ${answered}`);
+  assert.ok(miami >= 66, `Miami answered ${miami} times`);
+});
+
+test('on Miami every imputed answer is the in-situ block size and the other two shrunk anchors still refuse', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const miami = corpus.fixtures.inputs.filter((input) => input.site === 'Miami');
+  assert.ok(miami.length >= 6);
+  for (const input of miami) {
+    const got = predictModel(arms[IMPUTED], input.features, 'en', { anchorSiteMean: corpus.fixtures.imputed_site_means?.[input.site] });
+    assert.ok(got.value !== null && Math.abs(got.value - input.features[5]) <= 1e-9 * input.features[5], `${input.blast_id}: ${got.value} against the block ${input.features[5]}`);
+    assert.equal(corpus.fixtures.anchor_site_means?.['Miami'], undefined, 'the transfer anchor has no Miami site mean');
+    assert.equal(predictModel(arms['shrunk-anchor-transfer'], input.features, 'en', {}).value, null);
+  }
+});
+
+test('the two existing anchors are unchanged: their documents carry a null imputed level and their fixtures still match', () => {
+  for (const file of files) {
+    for (const name of ['shrunk-anchor', 'shrunk-anchor-transfer']) {
+      assert.ok(file.arms[name].kind === 'shrunk-anchor' && (file.arms[name].imputed_half_ln_d ?? null) === null, `${file.scope}/${name}`);
+    }
+    // the fixture means of the transfer anchor still skip a site without geometry, and the imputed arm has every site
+    assert.ok(Object.keys(file.fixtures.imputed_site_means ?? {}).length > Object.keys(file.fixtures.anchor_site_means ?? {}).length, file.scope);
+  }
+  // a document with a null level behaves as the transfer anchor: same value for the same site means
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const nulled = { ...arms[IMPUTED], imputed_half_ln_d: null } as typeof arms[string];
+  const input = corpus.fixtures.inputs.find((i) => corpus.fixtures.anchor_site_means?.[i.site]) as (typeof corpus.fixtures.inputs)[number];
+  const means = corpus.fixtures.anchor_site_means?.[input.site];
+  assert.equal(predictModel(nulled, input.features, 'en', { anchorSiteMean: means }).value, predictModel(arms[IMPUTED], input.features, 'en', { anchorSiteMean: means }).value);
+  for (const lang of ['en', 'es'] as const) {
+    const refusedNull = predictModel(nulled, input.features, lang, {});
+    assert.match(refusedNull.reason ?? '', lang === 'en' ? /needs site_mean/ : /necesita site_mean/);
+    assert.doesNotMatch(refusedNull.reason ?? '', /imputed_half_ln_d/);
+  }
+});
+
+test('the imputed anchor declines without three finite site means and says how the imputed level enters, in both languages', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const arms = fittedArms(corpus);
+  const first = corpus.fixtures.inputs[0];
+  for (const lang of ['en', 'es'] as const) {
+    for (const bad of [undefined, null, [0, 0], [0, 0, Number.NaN]]) {
+      const refused = predictModel(arms[IMPUTED], first.features, lang, { anchorSiteMean: bad as number[] | null | undefined });
+      assert.equal(refused.value, null);
+      assert.match(refused.reason ?? '', lang === 'en' ? /needs site_mean[\s\S]*imputed_half_ln_d/ : /necesita site_mean[\s\S]*imputed_half_ln_d/);
+    }
+  }
+});
+
+test('the browser builds the imputed site mean of Miami from the inputs alone and the design page answers there, centred on itself without site designs', () => {
+  for (const file of files) {
+    const model = fittedArms(file)[IMPUTED];
+    const half = (model as { imputed_half_ln_d: number }).imputed_half_ln_d;
+    const rows = file.fixtures.inputs.filter((input) => input.site === 'Miami').map((input) => designOf(input.features));
+    const baked = (file.fixtures.imputed_site_means as Record<string, number[]>)['Miami'];
+    const built = imputedSiteMeanOf(rows[0], 165, half, { siteDesigns: rows, siteDesignIndex: 0, noGeometryReason: 'no hole diameter', lang: 'en' });
+    built.forEach((v, k) => assert.ok(Math.abs(v - baked[k]) <= 1e-12 * Math.max(1, Math.abs(baked[k])), `${file.scope}/${k}: ${v} against ${baked[k]}`));
+    // the design page answers on Miami with a size, where the transfer anchor refuses with the case's reason
+    const ctx = { rockFactor: null, models: file, lang: 'en' as const, siteDesigns: rows, siteDesignIndex: 0, noGeometryReason: 'no hole diameter' };
+    const imputed = answerOnDesign(IMPUTED, rows[0], 165, ctx);
+    assert.ok(imputed && imputed.value !== null, `${file.scope}: ${imputed?.reason}`);
+    const transfer = answerOnDesign('shrunk-anchor-transfer', rows[0], 165, ctx);
+    assert.equal(transfer?.value, null);
+    // with no site designs the design is centred on itself and the arm still answers
+    const alone = answerOnDesign(IMPUTED, rows[0], 165, { ...ctx, siteDesigns: null, siteDesignIndex: null });
+    assert.ok(alone && alone.value !== null);
+  }
+});
+
+test('a changed design moves the imputed site mean: the changed blast replaces the case\'s own in the site', () => {
+  const corpus = files.find((f) => f.scope === 'corpus') as ModelsFile;
+  const half = (fittedArms(corpus)[IMPUTED] as { imputed_half_ln_d: number }).imputed_half_ln_d;
+  const rows = corpus.fixtures.inputs.filter((input) => input.site === 'Miami').map((input) => designOf(input.features));
+  const base = { siteDesigns: rows, siteDesignIndex: 1, noGeometryReason: 'x', lang: 'en' as const };
+  const same = imputedSiteMeanOf(rows[1], 165, half, base);
+  const moved = imputedSiteMeanOf({ ...rows[1], XB_m: rows[1].XB_m * 2 }, 165, half, base);
+  assert.ok(moved[1] > same[1] && Math.abs(moved[1] - same[1] - Math.log(2) / rows.length) < 1e-12);
+  // geometry flags: a design with geometry uses the real diameter, so the hole matters there and not on a design without
+  const withGeometry = { ...base, noGeometryReason: null, siteHasGeometry: rows.map(() => true) };
+  assert.notEqual(imputedSiteMeanOf(rows[1], 120, half, withGeometry)[0], imputedSiteMeanOf(rows[1], 200, half, withGeometry)[0]);
+  assert.equal(imputedSiteMeanOf(rows[1], 120, half, base)[0], imputedSiteMeanOf(rows[1], 200, half, base)[0]);
+});

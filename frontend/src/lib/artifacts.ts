@@ -423,6 +423,20 @@ export const ARMS: ArmMeta[] = [
       es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un diámetro de tiro unitario; la constante de diámetro aprendida, el nivel del tamaño de bloque y la contracción anidada son el método de este producto',
     },
   },
+  {
+    id: 'shrunk-anchor-imputed',
+    tier: 'statistical',
+    label: { en: 'Shrunk anchor with an imputed diameter', es: 'Ancla contraída con diámetro imputado' },
+    blurb: {
+      en: 'The modulus-factor shrunk anchor with the one number a blast without a hole diameter lacks put back. With the pattern ratios fixed the Kuznetsov size grows as the square root of the burden, so a missing diameter is exactly one constant per site: the arm replaces it by the mean, over the training sites that publish a diameter, of the log diameter, each site weighing one. A blast with geometry is resolved as before, so wherever the transfer anchor answers this arm gives the same size; a blast without geometry, such as every blast of Miami, is answered too, and there the in-situ block size binds. It needs the planned blasts of the site together and returns no interval.',
+      es: 'El ancla contraída con factor desde módulo con el único número que le falta a un tiro sin diámetro de barreno puesto de vuelta. Con las razones del patrón fijas el tamaño de Kuznetsov crece como la raíz cuadrada del burden, así que un diámetro faltante es exactamente una constante por sitio: el predictor la reemplaza por la media, sobre los sitios de entrenamiento que publican un diámetro, del logaritmo del diámetro, pesando cada sitio uno. Un tiro con geometría se resuelve como antes, así que donde el ancla de transferencia responde este predictor da el mismo tamaño; un tiro sin geometría, como todos los de Miami, también se responde, y ahí manda el tamaño de bloque in situ. Necesita los tiros planificados del sitio en conjunto y no entrega intervalo.',
+    },
+    distribution: false,
+    source: {
+      en: 'Kuznetsov 1973 with Cunningham’s correction (Hudaverdi et al. 2010, Eq. 1) at a rock factor predicted from Young’s modulus, a within-site response shrunk toward the grand mean by an inner leave-one-site-out, and the missing hole diameter imputed by the training mean of the published ones (one number per site, because the size scales as the square root of the burden at fixed pattern ratios); a calibration of this product',
+      es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un factor de roca predicho desde el módulo de Young, una respuesta dentro del sitio contraída hacia la media global por dejar un sitio fuera interno, y el diámetro de barreno faltante imputado por la media de entrenamiento de los publicados (un número por sitio, porque el tamaño escala como la raíz cuadrada del burden con razones de patrón fijas); una calibración de este producto',
+    },
+  },
 ];
 
 export const ARM_BY_ID = new Map(ARMS.map((arm) => [arm.id, arm]));

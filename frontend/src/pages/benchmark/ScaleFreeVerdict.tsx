@@ -13,7 +13,7 @@ import type { BenchmarkArtifact } from '../../lib/contract.types';
 import { isGrouped } from '../../lib/contract.types';
 import { FIELD_ARM, useFieldConfirmation, useMiamiCap } from '../../lib/fieldConfirmation';
 import { f, iv } from '../../lib/facts';
-import { siteIntervalScore } from '../../lib/intervals';
+import { PROPOSED_ARMS, siteIntervalScore } from '../../lib/intervals';
 import { notAvailable } from '../../lib/format';
 import { label, tr } from './shared';
 
@@ -80,6 +80,8 @@ export function ScaleFreeVerdict({ b }: { b: BenchmarkArtifact }) {
   const reader = twinScores(b, GEOMETRY_ARM, 'geometry');
   const cover = siteIntervalScore(b, SCALE_FREE_ID, 'all');
   const geo = v.clauses.geometry_free;
+  // The engine's unchanged rule picked a method of this product as the comparator: the anchor is superseded, said from the artifact.
+  const successor = (PROPOSED_ARMS as readonly string[]).includes(v.comparator) ? v.comparator : null;
   return (
     <div data-method={SCALE_FREE_ID}>
       <h4>{label(SCALE_FREE_ID, lang)}</h4>
@@ -152,6 +154,15 @@ export function ScaleFreeVerdict({ b }: { b: BenchmarkArtifact }) {
             )
           : null}
       </p>
+      {successor ? (
+        <p data-limit="superseded">
+          <b>{t('Superseded.', 'Reemplazada.')}</b>{' '}
+          {t(
+            `The comparator the engine chose for this anchor is ${label(successor, 'en')}, another method of this product that answers every blast too, and the verdict above is computed against it: it scores ${f(v.comparator_score)} to this anchor's ${f(v.score)}. The anchor is kept, measured and stated, but ${label(successor, 'en')} is the method to use.`,
+            `El comparador que eligió el motor para esta ancla es ${label(successor, 'es')}, otro método de este producto que también responde a todos los tiros, y el veredicto de arriba se calcula frente a él: puntúa ${f(v.comparator_score)} frente a ${f(v.score)} de esta ancla. El ancla se conserva, medida y declarada, pero el método que conviene usar es ${label(successor, 'es')}.`,
+          )}
+        </p>
+      ) : null}
       <FieldConfirmationLimit />
       <p className="fr-fine">
         {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code className="fr-digest">{v.criterion_digest}</code>

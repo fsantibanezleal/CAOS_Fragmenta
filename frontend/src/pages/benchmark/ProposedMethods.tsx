@@ -3,7 +3,8 @@
  * rock factor, clause by clause with its measured value and its floor, the site-centred residual learner on both row sets, and
  * the shrunk Kuznetsov anchor in its two forms against the comparator each names, with the site-resampled interval of the
  * difference and the result of the run that removes the twin of each held-out site, and the scale-free Kuznetsov anchor against
- * the comparator the engine chose, with its answer on Miami and the confirmation on a mine outside the corpus that failed. The statements, the readings and the verdict
+ * the comparator the engine chose, with its answer on Miami and the confirmation on a mine outside the corpus that failed, and the
+ * shrunk Kuznetsov anchor with an imputed hole diameter, which supersedes it when the engine's rule picks it as the comparator. The statements, the readings and the verdict
  * labels are the artifact's own, in its two languages; every figure is read from `verdict.proposed_methods` and `extensions`.
  * Where the artifact carries none, the section says so.
  */
@@ -17,6 +18,7 @@ import { notAvailable } from '../../lib/format';
 import { isGrouped } from '../../lib/contract.types';
 import { Calibration } from './Calibration';
 import { label, tr } from './shared';
+import { ImputedVerdict } from './ImputedVerdict';
 import { ScaleFreeVerdict } from './ScaleFreeVerdict';
 
 /** The two forms of the shrunk Kuznetsov anchor, in the order the page lists them (engine 0.6.0). */
@@ -124,8 +126,8 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
     >
       <p>
         {t(
-          'Each method declared its criterion as data, and a test pins the hash of that declaration; the first two were declared before their first scored run, and the shrunk and the scale-free Kuznetsov anchors after the exploration that found each, so their guard is the protocol: the quantities they tune are chosen inside the training sites of each fold. A threshold edited afterward changes the hash and fails the suite. The verdicts below are computed from the measured numbers and written whatever they are: a refuted method is reported as refuted and is not retuned. The first four are measured with the site held out over the blasts whose geometry can be resolved, because they need an absolute geometry; the scale-free anchor needs none and is measured over every blast, Miami included.',
-          'Cada método declaró su criterio como datos, y una prueba fija el resumen criptográfico de esa declaración; los dos primeros se declararon antes de su primera corrida puntuada, y las anclas de Kuznetsov contraída y sin escala después de la exploración que encontró a cada una, así que su resguardo es el protocolo: las cantidades que ajustan se eligen dentro de los sitios de entrenamiento de cada pliegue. Un umbral editado después cambia el resumen y hace fallar el conjunto de pruebas. Los veredictos de abajo se calculan con los números medidos y se escriben sean cuales sean: un método refutado se informa como refutado y no se reajusta. Los cuatro primeros se miden con el sitio excluido sobre los tiros cuya geometría se puede resolver, porque necesitan una geometría absoluta; el ancla sin escala no necesita ninguna y se mide sobre todos los tiros, Miami incluido.',
+          'Each method declared its criterion as data, and a test pins the hash of that declaration; the first two were declared before their first scored run, and the shrunk, the scale-free and the imputed-diameter Kuznetsov anchors after the exploration that found each, so their guard is the protocol: the quantities they tune are chosen inside the training sites of each fold. A threshold edited afterward changes the hash and fails the suite. The verdicts below are computed from the measured numbers and written whatever they are: a refuted method is reported as refuted and is not retuned. The first four are measured with the site held out over the blasts whose geometry can be resolved, because they need an absolute geometry; the scale-free anchor and the anchor with an imputed diameter need none and are measured over every blast, Miami included.',
+          'Cada método declaró su criterio como datos, y una prueba fija el resumen criptográfico de esa declaración; los dos primeros se declararon antes de su primera corrida puntuada, y las anclas de Kuznetsov contraída, sin escala y con diámetro imputado después de la exploración que encontró a cada una, así que su resguardo es el protocolo: las cantidades que ajustan se eligen dentro de los sitios de entrenamiento de cada pliegue. Un umbral editado después cambia el resumen y hace fallar el conjunto de pruebas. Los veredictos de abajo se calculan con los números medidos y se escriben sean cuales sean: un método refutado se informa como refutado y no se reajusta. Los cuatro primeros se miden con el sitio excluido sobre los tiros cuya geometría se puede resolver, porque necesitan una geometría absoluta; el ancla sin escala y el ancla con diámetro imputado no necesitan ninguna y se miden sobre todos los tiros, Miami incluido.',
         )}{' '}
         <Cite id="gelman2006" />
       </p>
@@ -136,6 +138,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
           ))}
           <Calibration b={b} />
           <ScaleFreeVerdict b={b} />
+          <ImputedVerdict b={b} />
           {pooled ? (
             <>
               <h4>{label('pooled-rock-factor', lang)}</h4>
@@ -257,8 +260,8 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
       )}
       <Callout variant="note" title={t('Where the methods abstain', 'Dónde se abstienen los métodos')}>
         {miamiReason
-          ? t(`Miami: ${miamiReason.replace(/\.?$/, '.')} The scale-free Kuznetsov anchor needs no hole diameter and answers there.`, `Miami: ${miamiReason.replace(/\.?$/, '.')} El ancla de Kuznetsov sin escala no necesita el diámetro del tiro y responde allí.`)
-          : t('Every method here but the scale-free anchor answers only where the absolute geometry of the pattern can be resolved; the benchmark gives no reason for an abstention it did not record.', 'Todos los métodos de aquí salvo el ancla sin escala responden solo donde se puede resolver la geometría absoluta del patrón; el benchmark no da razón para una abstención que no registró.')}
+          ? t(`Miami: ${miamiReason.replace(/\.?$/, '.')} The scale-free Kuznetsov anchor and the anchor with an imputed diameter need no hole diameter and answer there.`, `Miami: ${miamiReason.replace(/\.?$/, '.')} El ancla de Kuznetsov sin escala y el ancla con diámetro imputado no necesitan el diámetro del tiro y responden allí.`)
+          : t('Every method here but the scale-free anchor and the anchor with an imputed diameter answers only where the absolute geometry of the pattern can be resolved; the benchmark gives no reason for an abstention it did not record.', 'Todos los métodos de aquí salvo el ancla sin escala y el ancla con diámetro imputado responden solo donde se puede resolver la geometría absoluta del patrón; el benchmark no da razón para una abstención que no registró.')}
       </Callout>
     </DocSection>
   );

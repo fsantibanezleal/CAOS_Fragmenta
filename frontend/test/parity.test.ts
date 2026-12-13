@@ -472,6 +472,8 @@ test('every field in every shipped artifact is named in the generated TypeScript
     // Engine 0.7.0: the maps of the scale-free anchor keyed by a pair of weights or a candidate arm.
     'benchmark.extensions.scale_free_anchor.full_corpus_fit.inner_scores', 'benchmark.extensions.scale_free_anchor.comparison.candidates',
     'benchmark.verdict.proposed_methods.*.candidates',
+    // Engine 0.7.0, the imputed-diameter anchor: the same maps.
+    'benchmark.extensions.shrunk_anchor_imputed.full_corpus_fit.inner_scores', 'benchmark.extensions.shrunk_anchor_imputed.comparison.candidates',
     // Engine 0.6.0: the maps of the shrunk anchors keyed by an arm, a weight, a k or a site.
     'benchmark.extensions.shrunk_anchor.comparison', 'benchmark.extensions.shrunk_anchor.full_corpus_fit',
     'benchmark.extensions.shrunk_anchor.full_corpus_fit.*.inner_scores', 'benchmark.extensions.shrunk_anchor.k_shot',

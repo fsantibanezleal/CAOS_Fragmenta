@@ -20,7 +20,7 @@ import { MemoryRouter } from 'react-router';
 import { CITATIONS, SECTION_REFS } from '../src/data/citations';
 import { BENCHMARK_REFS } from '../src/data/citations/benchmark';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
-import { fieldConfirmation } from '../src/lib/fieldConfirmation';
+import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
 
@@ -365,6 +365,16 @@ test('adversarial: the sealed confirmation on Granite-NE is re-derived from the 
   assert.ok(Math.abs(field.anchor.mae - field.rows.find((r) => r.arm === 'scale-free-anchor')!.mae) === 0);
 });
 
+test('adversarial: the imputed-diameter anchor on the mine outside the corpus is re-derived from the baked case and equals the transfer anchor there, and a planted prediction breaks the agreement', () => {
+  const granite = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'data', 'derived', 'real-granite-ne', 'case.json'), 'utf8'));
+  const same = agreement(granite, 'shrunk-anchor-imputed', 'shrunk-anchor-transfer');
+  assert.equal(same.answered, 5);
+  assert.equal(same.same, same.answered, 'a blast with a diameter is resolved as the transfer anchor resolves it');
+  const planted = structuredClone(granite);
+  planted.predictions['shrunk-anchor-imputed'][planted.blasts[0].blast_id].x50_m *= 1.5;
+  assert.equal(agreement(planted, 'shrunk-anchor-imputed', 'shrunk-anchor-transfer').same, same.answered - 1);
+});
+
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
   const dir = join(FRONTEND, 'src', 'pages');
   const files = [
@@ -391,6 +401,8 @@ test('a criterion digest wraps anywhere so a phone-width page does not scroll si
   const calibration = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'Calibration.tsx'), 'utf8');
   const scaleFree = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ScaleFreeVerdict.tsx'), 'utf8');
   assert.equal([...scaleFree.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
+  const imputed = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ImputedVerdict.tsx'), 'utf8');
+  assert.equal([...imputed.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   assert.equal([...calibration.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
   assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
@@ -411,3 +423,22 @@ for (const lang of ['en', 'es'] as const) {
   });
 }
 
+for (const lang of ['en', 'es'] as const) {
+  test(`the imputed-diameter anchor is on the verdicts topic with its verdict, the comparator the engine chose, the Miami cap, the scale-free supersession and the stated limit, read from the artifacts, in ${lang}`, () => {
+    const verdict = benchmark.verdict.proposed_methods?.['shrunk-anchor-imputed'];
+    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the imputed verdict');
+    const html = topicHtml('verdict', lang).html;
+    const block = html.slice(html.indexOf('data-method="shrunk-anchor-imputed"'));
+    assert.ok(block.length < html.length, `${lang}: the imputed block is on the page`);
+    const text = textOf(block);
+    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(lang === 'es' ? 'Ancla contraída con diámetro imputado' : 'Shrunk anchor with an imputed diameter'));
+    assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="outside-corpus"') && block.includes('data-limit="twin"'), `${lang}: the limits are stated`);
+    // the scale-free anchor says it is superseded exactly when the comparator the artifact names for it is a method of this product
+    const sf = benchmark.verdict.proposed_methods?.['scale-free-anchor'];
+    assert.ok(sf && 'statement' in sf);
+    const sfBlock = textOf(html.slice(html.indexOf('data-method="scale-free-anchor"'), html.indexOf('data-method="shrunk-anchor-imputed"')));
+    assert.equal(sfBlock.includes(lang === 'es' ? 'Reemplazada.' : 'Superseded.'), sf.comparator === 'shrunk-anchor-imputed', `${lang}: the supersession follows the artifact`);
+    assert.ok(sfBlock.includes(sf.statement[lang]), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
+  });
+}

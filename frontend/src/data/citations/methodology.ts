@@ -76,4 +76,5 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-residual': ['friedman2001', 'hudaverdi2010', 'gelman2006'],
   'm-shrunk': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
   'm-scalefree': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
+  'm-imputed': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
 };

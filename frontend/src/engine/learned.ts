@@ -315,6 +315,12 @@ const ANCHOR_SITE_MEAN_REASON = {
   es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna',
 };
 
+/** The same reason for the imputed-diameter form of the shrunk anchor: it also says how its ln k1 enters (the engine's text). */
+const IMPUTED_SITE_MEAN_REASON = {
+  en: 'the shrunk anchor needs site_mean, the site means of ln k1, ln XB and ln H/B of its blasts, and none was given; ln k1 of a blast without a published hole diameter is its scale-free term plus imputed_half_ln_d',
+  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna; ln k1 de un tiro sin diámetro de barreno publicado es su término sin escala más imputed_half_ln_d',
+};
+
 const SCALE_FREE_SITE_MEAN_REASON = {
   en: 'the scale-free anchor needs site_mean, the four site means of the scale-free term, ln E, ln XB and ln H/B of its blasts, and none was given',
   es: 'el ancla de Kuznetsov sin escala necesita site_mean, las cuatro medias del sitio del término sin escala, ln E, ln XB y ln H/B de sus tiros, y no se dio ninguna',
@@ -369,7 +375,8 @@ export function predictModel(model: PortableModel, x: number[], lang: Lang = 'en
       // The engine's reader for the shrunk Kuznetsov anchor: a size in metres from the inputs and the site means.
       const siteMean = options.anchorSiteMean;
       if (!siteMean || siteMean.length !== 3 || siteMean.some((v) => !Number.isFinite(v))) {
-        return { value: null, reason: ANCHOR_SITE_MEAN_REASON[lang] };
+        // A null `imputed_half_ln_d` is the shrunk anchor of engine 0.6.0, unchanged; a number is the imputed-diameter form.
+        return { value: null, reason: (model.imputed_half_ln_d == null ? ANCHOR_SITE_MEAN_REASON : IMPUTED_SITE_MEAN_REASON)[lang] };
       }
       const byName = Object.fromEntries(FEATURE_ORDER.map((name, i) => [name, x[i]]));
       let lnA: number;

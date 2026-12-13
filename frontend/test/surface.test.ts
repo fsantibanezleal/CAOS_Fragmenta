@@ -261,3 +261,48 @@ test('a site with no geometry is answered by the scale-free anchor, as the bake 
   assert.equal(answerOnDesign(SCALE_FREE, designOf(blast), holeMm, { ...anchored, models: null }), undefined);
 });
 
+// ---------------------------------------------------------------------------------------------------- engine 0.7.0: the shrunk anchor with an imputed diameter on a design
+
+const IMPUTED = 'shrunk-anchor-imputed';
+
+test('the imputed-diameter anchor answers on the design as fired exactly as the bake did, equal to the transfer anchor where there is a diameter', () => {
+  const answer = answerOnDesign(IMPUTED, designOf(blast), holeMm, anchored)!;
+  const baked = artifact.predictions[IMPUTED]?.[blast.blast_id];
+  assert.ok(baked && !baked.abstained && answer.value !== null, `an answer (${answer.reason})`);
+  assert.ok(Math.abs(answer.value - baked.x50_m!) < 2e-6, `${answer.value} against ${baked.x50_m}`);
+  assert.equal(answer.interval, undefined, 'it returns no interval');
+  const transfer = answerOnDesign('shrunk-anchor-transfer', designOf(blast), holeMm, anchored)!;
+  assert.equal(answer.value, transfer.value, 'a blast with a diameter is resolved as the transfer anchor resolves it');
+});
+
+test('a site with no geometry is answered by the imputed-diameter anchor, as the bake answers it, in both languages, where the transfer anchor refuses', () => {
+  const miami = read<CaseArtifact>('real-miami/case.json');
+  const miamiModels = read<ModelsFile>(miami.live_models!.path);
+  for (const lang of ['en', 'es'] as const) {
+    miami.blasts.forEach((b, index) => {
+      const baked = miami.predictions[IMPUTED][b.blast_id];
+      assert.ok(!baked.abstained && baked.x50_m !== null, `${b.blast_id}: the bake answers`);
+      const reason = miami.predictions['shrunk-anchor'][b.blast_id].reason![lang];
+      const context: DesignContext = { rockFactor: null, models: miamiModels, lang, site: b.site, siteDesigns: miami.blasts.map((x) => designOf(x)), siteHasGeometry: miami.blasts.map((x) => x.has_geometry), siteDesignIndex: index, noGeometryReason: reason };
+      const answer = answerOnDesign(IMPUTED, designOf(b), 165, context)!;
+      assert.ok(answer.value !== null, `${b.blast_id}: the browser answers (${answer.reason})`);
+      assert.ok(Math.abs(answer.value - baked.x50_m) < 2e-6, `${b.blast_id}: ${answer.value} against ${baked.x50_m}`);
+      assert.equal(answer.value, designOf(b).XB_m, `${b.blast_id}: the cap at the in-situ block binds`);
+      const transfer = answerOnDesign('shrunk-anchor-transfer', designOf(b), 165, context)!;
+      assert.equal(transfer.value, null);
+      assert.equal(transfer.reason, reason);
+    });
+  }
+  assert.equal(answerOnDesign(IMPUTED, designOf(blast), holeMm, { ...anchored, models: null }), undefined);
+});
+
+test('adversarial: a changed design moves the imputed anchor with the changed blast in place, and with no site designs it centres on itself', () => {
+  const fired = answerOnDesign(IMPUTED, designOf(blast), holeMm, anchored)!;
+  const moved = { ...designOf(blast), S_over_B: designOf(blast).S_over_B * 1.2 };
+  const changed = answerOnDesign(IMPUTED, moved, holeMm, anchored)!;
+  const unreplaced = answerOnDesign(IMPUTED, moved, holeMm, { ...anchored, siteDesignIndex: null })!;
+  assert.notEqual(changed.value, fired.value, 'the changed design moves the answer');
+  assert.notEqual(changed.value, unreplaced.value, 'replacing the case’s blast changes the site mean');
+  const alone = answerOnDesign(IMPUTED, designOf(blast), holeMm, { ...anchored, siteDesigns: [], siteDesignIndex: null })!;
+  assert.ok(alone.value !== null);
+});
