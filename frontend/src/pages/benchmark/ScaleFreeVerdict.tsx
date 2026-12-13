@@ -39,7 +39,7 @@ export function FieldConfirmationLimit() {
   if (!field) {
     return (
       <p data-limit="field-confirmation">
-        {notAvailable()}: {t('the baked case of the field confirmation did not load', 'el caso horneado de la confirmación de campo no se cargó')}.
+        {t('The confirmation on a mine outside the corpus is computed from the baked case of that mine, which is loading.', 'La confirmación en una mina fuera del corpus se calcula del caso horneado de esa mina, que se está cargando.')}
       </p>
     );
   }

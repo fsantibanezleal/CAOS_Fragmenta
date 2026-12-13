@@ -2,6 +2,25 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.13.000] - 2026-12-12
+
+The engine `blastfrag` 0.7.0 and the fourth method this product proposes, the scale-free Kuznetsov anchor: a mine that publishes no hole diameter is now answered. At fixed pattern ratios the Kuznetsov size scales with the square root of the burden, so the diameter is one constant per mine; the arm learns it across the training mines, adds the in-situ block size as a second level, weights both by a nested leave-one-mine-out, caps the answer at the block and carries a 90 percent interval. Judged by its declared criterion (written after the exploration that found it, which its text says): supported, 0.236 against 0.049 for the best arm that answers every blast, a difference of 0.187 with a 90 percent interval of 0.048 to 0.484, and 0.161 against 1.361 on the six Miami blasts, where the cap does the work (all six predictions are the block size). Where the diameter is known the transfer anchor is better (0.361 against 0.159 on 91 blasts), and a sealed confirmation on a mine outside the corpus failed (0.276 against 0.024 for the Gaussian process); the app states both next to the verdict.
+
+### Engine and data
+
+- Pinned `blastfrag==0.7.0` in `requirements-precompute.txt` and `notebooks/requirements.txt`; the bake adds `scale-free-anchor` to every protocol, every case and every models file (kind `scale-free-anchor`, a size in metres with a 90 percent interval, with the fixture `scale_free_site_means`), and writes its verdict and comparison under `verdict.proposed_methods` and `extensions.scale_free_anchor`, in English and Spanish. The comparator is the one the engine chose by its rule and is read from the artifact.
+- The reason catalogue knows the engine texts the arm can add; the arm answers Miami in every artifact.
+- Contracts: models-file 1.3.0 and benchmark 2.3.0 (minor), types regenerated.
+
+### App
+
+- The browser reproduces the fitted arm and its interval at every fixture of every models file, Miami included, to a relative 1e-12 (`frontend/src/engine/learned.ts`); on the design page a changed design recomputes the four site means from the site's planned designs with the changed blast in place, or centres the design on itself when there are none, and the page answers a design with no hole diameter.
+- Benchmark: the verdict with its comparator, the Miami comparison, the geometry-rows comparison, the run without the twin and the failed confirmation on Granite-NE (re-derived in the browser from the baked case); the Introduction, the Story, the arm catalogue and the intervals table carry the fourth method; Methodology: a new topic, the scale-free anchor, with its scaling argument, equations and fitted constants read from the corpus models.
+
+### Docs
+
+- SDD: BS-4 in the three tables and its section; the feature `engine-0-7` with its adversarial checks; method page 18; a step in the notebook `07-learning-at-a-new-mine/04` in both languages; every notebook re-executed on 0.7.0.
+
 ## [0.12.000] - 2026-12-08
 
 The engine `blastfrag` 0.6.0 and the third method this product proposes, the shrunk Kuznetsov anchor, in two forms: the equation keeps the level of each mine from its rock factor, and what happens inside a mine is a two-slope response fitted inside mines and shrunk toward the grand mean by a weight chosen inside the training mines of each fold. Judged by its declared criterion (written after the exploration that found it, which its text says), the form that reads the site's published rock factor is supported (0.481 against 0.352 for the capped Kuznetsov equation, difference 0.129, 90 percent interval 0.030 to 0.332) and the form that predicts the factor from Young's modulus is partial (0.361 against 0.298, difference 0.063, interval -0.094 to 0.466); with the twin of the held-out Reocin site removed from training both keep a gain (0.452 against 0.352; 0.306 against 0.284). Calibrating a new mine with its first blasts, an empirical-Bayes shift of the transfer form's site level by the log errors of the revealed blasts, is judged by its own declared criterion on the k-shot protocol of the pooled rock factor and is supported: with three blasts revealed the median held-out site's error is 0.192 against 0.235 for the rock factor back-solved from those blasts and 0.230 for the pooled rock factor. Every number is read from the baked benchmark.
