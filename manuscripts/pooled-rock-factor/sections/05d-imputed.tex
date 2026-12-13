@@ -54,8 +54,8 @@ The comparator rule excludes the methods of this work so that a method is never 
 \toprule
 Run & Imputed anchor & Comparator & Difference & Interval \\
 \midrule
-All sites & 0.420 & 0.049 & 0.370 & 0.187 to 0.817 \\
-Reocin twins excluded & 0.370 & $-0.137$ & 0.508 & 0.317 to 0.902 \\
+All sites & 0.420 & 0.049 & 0.370 & 0.197 to 0.846 \\
+Reocin twins excluded & 0.370 & $-0.137$ & 0.508 & 0.315 to 0.913 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -67,7 +67,7 @@ R^2_{\mathrm{id}}=1-\frac{\sum_i\bigl(x_{50,i}-\hat x_{50,i}\bigr)^2}{\sum_i\big
 which, unlike the squared correlation, charges a predictor for a bias and for a wrong scale, and can be negative.
 Table~\ref{tab:imputed} gives the result.
 The comparator chosen by the run is the quantile-boosting predictor; the imputed anchor exceeds it by 0.370 over all blasts and by 0.508 with the twins held out together, and both intervals lie above zero.
-Against the scale-free anchor it gains 0.183 over all blasts, with an interval from $-0.048$ to 0.486, and 0.327 with the twins held out together, from 0.047 to 0.610; the third clause asks only that it not score below the scale-free anchor, and it does not.
+Against the scale-free anchor it gains 0.183 over all blasts, with an interval from $-0.066$ to 0.519, and 0.327 with the twins held out together, from 0.028 to 0.627; the third clause asks only that it not score below the scale-free anchor, and it does not.
 The three clauses hold, and the outcome under the criterion is supported.
 Among the predictors of this work that are fitted on the training rows only and answer every blast, it has the highest score.
 
@@ -80,7 +80,7 @@ The method is the shrunk anchor made complete, not a new model of the level: its
 The sealed check of the scale-free anchor used the granite field set \citep{sui2025}, whose source publishes a hole diameter of 250 mm; there the imputed anchor is the transfer form of the shrunk anchor and reaches a mean absolute log error of 0.107, against 0.024 for the Gaussian process.
 That check therefore says nothing about the imputation, which acts only on a site without a published diameter, and no mine outside the corpus with blast-level records and no published diameter has been found; the search is recorded as blocked on data.
 On the corpus the only imputed site is Miami, and there the cap decides the answer, so the imputed level itself is not tested by any measured size in this work: what is tested is that imputing it never costs anything on the sites with geometry, because it does not act there, and that the answer it gives on Miami is bounded.
-Calibrating that answer with measured Miami blasts, by the empirical-Bayes shift of the shrunk anchor, does not improve it: over 100 seeded draws of the revealed blasts the mean absolute log error of the other Miami blasts is 0.206 with one blast revealed, 0.186 with two and 0.174 with three, against 0.161 with none, because without revealed blasts the cap already places every answer at the block size, which Miami's measured sizes approach more closely than at any other site, and a shift estimated from one or two blasts moves the level away from it.
+Calibrating that answer with measured Miami blasts, by the empirical-Bayes shift of the shrunk anchor, does not improve it: over 100 seeded draws of the revealed blasts the mean absolute log error of the other Miami blasts is 0.202 with one blast revealed, 0.186 with two and 0.181 with three, against 0.161 with none, because without revealed blasts the cap already places every answer at the block size, which Miami's measured sizes approach more closely than at any other site, and a shift estimated from one or two blasts moves the level away from it.
 Predicting the mean of the revealed blasts instead gives 0.54 at every number of blasts.
 
 \subsection{Limits}
