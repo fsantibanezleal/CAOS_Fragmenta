@@ -54,7 +54,6 @@ select = ["E", "F", "W", "I"]
 "scripts/local/workflow.py" = ["E501", "I001"]
 "tests/test_named_js_gates.py" = ["E501", "I001"]
 "tests/test_run_notebooks.py" = ["E501"]
-"tests/test_spec_guards.py" = ["E501"]
 "tests/contracts/test_contract_codegen.py" = ["E501", "I001"]
 # The planted-defect suite (template 0.08.002, adapted): the plants are one-line strings of the defect they plant, imports follow
 # the template's order so a template fix applies cleanly (E741: the template's domain letters).
