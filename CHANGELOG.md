@@ -10,6 +10,8 @@ The anchor predictive page states that the degrees of freedom decide the outcome
 
 - Benchmark: every verdict table cut its last column at the edge of the content column ("interval above zer"; on 0.13.000 two tables cut by 95 and 161 px at 1280 px, five by 13 to 361 px at 1080 px), because the tables compute `display: block` with `max-width: 100%` and their headers could not wrap, so the cells overflowed the table's own box and the scroller around it had nothing to scroll (#85). The headers of any table not declared wide now wrap. The browser gate measured each table's box against its parent, which always fits, and only on the App's tabs; it now measures the cells against the width their container shows, on the documentation sub-tabs too, and only a table declared wide inside a scroller may reach past the visible edge, as far as scrolling goes.
 
+- The release: a full bake (`data-pipeline/run.py`) now ends by rewriting the readiness document and the results pages generated from the benchmark (`refresh_release_documents`); the 0.13.001 bake left both at 0.13.000 and the develop checks failed on them.
+
 ### Documentation
 
 - The anchor predictive page (EN and ES) and `docs/methods/20_anchor-predictive.md` state that the degrees of freedom decide the first clause of its criterion: the plain-run interval is -0.2310 to -0.0003 with nu = S - 1 (supported) and -0.2323 to +0.0007 with the Welch-Satterthwaite form chosen after the criterion (refuted, the published outcome), as the report v0.13.000 and the manuscript v0.02 already say.
