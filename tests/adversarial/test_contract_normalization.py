@@ -52,8 +52,10 @@ def test_adversarial_cli_refusals_preserve_existing_target(tmp_path) -> None:
     """One normal offline install, positive CLI control, then nine actual pre-write refusals."""
     fixture = tmp_path / "fixture"
     frontend = fixture / "frontend"
+    # Product adaptation: the product's generator imports its TypeScript 5 hook (native TypeScript 7 has no compiler API).
     for name in ("package.json", "package-lock.json", "scripts/gen-contract-types.mjs",
-                 "scripts/normalize-contract-document.mjs", "scripts/codegen-compatibility.mjs"):
+                 "scripts/normalize-contract-document.mjs", "scripts/codegen-compatibility.mjs",
+                 "scripts/openapi-typescript-ts5.mjs"):
         target = frontend / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / "frontend" / name, target)
