@@ -116,8 +116,10 @@ The interval score against `quantile-boosting`, an interval-only arm, is reporte
 of 0.85; at three revealed blasts the score on the geometry blasts is 0.1355 against 0.1932 for the pooled rock factor, a
 gain of 0.058 against the 0.03 needed. The first clause is the one that fails: the point difference of -0.108 is beyond
 the 0.03 needed and the twin-excluded interval lies below zero, but the plain-run interval's upper end is +0.0007, not
-below zero. The text says refuted otherwise, and the criterion was not edited. The upper end sits on the boundary and the
-point estimate does not move; with ten campaigns the difference to the best learned distribution is large and its
+below zero. The text says refuted otherwise, and the criterion was not edited. The degrees of freedom decide this clause: the
+Welch-Satterthwaite form was chosen after the criterion was written, for its calibration once blasts are revealed, and
+with $`\nu=S-1`$ the same interval is -0.2310 to -0.0003, which would read supported (point difference -0.1077). The
+upper end sits on the boundary and the point estimate does not move; with ten campaigns the difference to the best learned distribution is large and its
 interval touches zero. The gain is the mean over all campaigns of per-campaign differences, and it sits at Miami (-0.905
 in CRPS against the comparator), Reocin-UG (-0.370) and Akdaglar (-0.164), while at Mrica the arm is behind (+0.150).
 

@@ -252,7 +252,7 @@
    "passed": true
   }
  },
- "digest": "1cfadc02649e341c709018c9ebeb26254de6e931c2dae4d18abcad9f2f19c495",
+ "digest": "7f860417f9064eda2be9976e3f314eeac4023ebbc3d4e43abb5b193750130914",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1750,7 +1750,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "e9feb77a975c2117559990d7087119d066bbd1d1e9de95ca96afb49d44ee34a8",
+  "digest": "44c4dbfa596ab8fd450a1dfb1f5707ff35e95e85b40ddfa608520e2dafc02c2d",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -3778,7 +3778,7 @@
   }
  },
  "provenance": {
-  "app_version": "0.13.000",
+  "app_version": "0.13.001",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",

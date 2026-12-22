@@ -471,6 +471,14 @@
   white-space: nowrap;
 }
 
+/* A table that is not declared wide fits its column (ADR-0071): its headers wrap, so a long one such as
+ * "site-resampled 90 percent interval of the difference" cannot push the last column past the edge,
+ * where a scroller without a visible bar reads as a cut column (issue #85). */
+.fr-table:not(.fr-table-wide) th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
 .fr-table td {
   font-variant-numeric: tabular-nums;
 }
