@@ -230,22 +230,26 @@ describe('a case or a document the readiness lists as absent', () => {
 });
 
 describe('the build’s copy step accepts an absent file only when a partial row lists it', () => {
-  const copyData = join(repo, 'frontend', 'copy-data.mjs');
+  const scripts = join(repo, 'frontend', 'scripts');
   const scratch = mkdtempSync(join(process.env.CAOS_TEST_TMP?.trim() || tmpdir(), 'fragmenta-copy-'));
   after(() => rmSync(scratch, { recursive: true, force: true }));
 
-  /** A temp copy of the provider tree with its manifest removed, and the readiness document `rows` say. */
-  function tree(name: string, rows: ReadinessEntry[]): { root: string; out: string } {
-    const root = join(scratch, name, 'derived');
+  /** A temp repository holding the copier and its product hook, a copy of the provider tree with its manifest removed, and
+   * the readiness document `rows` say. The copier writes to `frontend/public/data` of the repository it sits in. */
+  function tree(name: string, rows: ReadinessEntry[]): { root: string; out: string; script: string } {
+    const root = join(scratch, name, 'source', 'derived');
+    const script = join(scratch, name, 'frontend', 'scripts', 'copy-data.mjs');
+    mkdirSync(dirname(script), { recursive: true });
+    for (const file of ['copy-data.mjs', 'declared.mjs', 'copy-data.product.mjs']) cpSync(join(scripts, file), join(dirname(script), file));
     mkdirSync(dirname(root), { recursive: true });
     cpSync(join(repo, 'docs', 'contracts', 'fixtures', 'data', 'derived'), root, { recursive: true });
     const index = JSON.parse(readFileSync(join(root, 'manifests', 'index.json'), 'utf8')) as { cases: { manifest_path: string }[] };
     rmSync(join(root, index.cases[0].manifest_path));
     writeFileSync(join(root, 'readiness.json'), JSON.stringify(doc(...rows)));
-    return { root, out: join(scratch, name, 'public-data') };
+    return { root, out: join(scratch, name, 'frontend', 'public', 'data'), script };
   }
-  const run = (t: { root: string; out: string }) =>
-    spawnSync(process.execPath, [copyData], { env: { ...process.env, CAOS_DATA_ROOT: t.root, CAOS_DATA_OUT: t.out }, encoding: 'utf8' });
+  const run = (t: { root: string; script: string }) =>
+    spawnSync(process.execPath, [t.script], { env: { ...process.env, CAOS_DATA_ROOT: t.root }, encoding: 'utf8' });
   const files = (dir: string): string[] =>
     readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name).slice(dir.length + 1).replace(/\\/g, '/'));
 

@@ -91,7 +91,7 @@ status `real`, state `available`, provenance `real`, reason null. What each surf
 | `training` | the result and a note naming the model that answered, and that a newer one is training (or that none is released); Fragmenta has no model slot, so no row takes this state | 200 |
 | `missing` | an explicit not available yet with the reason, never an empty chart | 503 with `{"detail": {"state": "missing", "reason": {...}}}` |
 
-A `partial` bake builds: `frontend/copy-data.mjs` and `scripts/check_artifacts.py` accept an absent
+A `partial` bake builds: `frontend/scripts/copy-data.mjs` and `scripts/check_artifacts.py` accept an absent
 manifest, artifact or models file only when the readiness document lists it in the `missing` of a `partial` row (and the
 readiness is current, `scripts/check_readiness.py`); any other absent file stops them.
 

@@ -1,6 +1,7 @@
 """Helpers of the adversarial tests: run a guard as a subprocess and plant one defect in a copy."""
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -104,3 +105,39 @@ def add_gate_module(dest: Path) -> Path:
     (dest / GATE_MODULE_REL).parent.mkdir(parents=True, exist_ok=True)
     (dest / GATE_MODULE_REL).write_bytes(src.read_bytes())
     return dest
+
+
+# The SDD plant helpers of the base (template 0.15.019), used by the base-owned guard tests.
+SDD = "docs/design/SDD.md"
+
+
+def sdd(repo: Path):
+    """Run the spec guard (check_sdd.py) on a copy."""
+    return guard(repo, "check_sdd.py")
+
+
+def sdd_text(repo: Path) -> str:
+    return (repo / SDD).read_bytes().decode("utf-8")
+
+
+def section(text: str, name: str) -> tuple[int, int]:
+    """A real level-2 section, retaining offsets for LF/CRLF text and optional numbered headings."""
+    # Mask comments without changing positions; match the guard's same-character fence rules.
+    visible = re.sub(r"<!--.*?(?:-->|\Z)", lambda m: re.sub(r"[^\r\n]", " ", m[0]), text, flags=re.S)
+    headings = []
+    fence = None
+    offset = 0
+    for line in visible.splitlines(keepends=True):
+        marker = re.match(r"^\s*(```+|~~~+)", line)
+        if fence is None:
+            if marker:
+                fence = marker[1]
+            elif heading := re.match(r"^## (?:\d+[.)]?\s+)?(?P<title>.+?)\s*$", line):
+                headings.append((offset, heading["title"].casefold()))
+        elif marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not line.strip().lstrip(fence[0]).strip():
+            fence = None
+        offset += len(line)
+    hits = [i for i, (_, title) in enumerate(headings) if title == name.casefold()]
+    assert len(hits) == 1, f"SDD plant needs exactly one visible level-2 section {name!r}; found {len(hits)}"
+    i = hits[0]
+    return headings[i][0], (headings[i + 1][0] if i + 1 < len(headings) else len(text))

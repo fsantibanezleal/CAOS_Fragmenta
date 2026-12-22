@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from planting import edit, guard
-from webtools import NODE, NODE_MODULES, SHELL_INSTALLED, link_node_modules, unlink_node_modules
+from webtools import NODE, NODE_MODULES, SHELL_INSTALLED, copy_node_modules, link_node_modules, unlink_node_modules
 
 EM_DASH = chr(0x2014)
 EMOJI = chr(0x1F600)
@@ -32,6 +32,10 @@ PLANTED_VERSION = ".".join(("9", "99", "999"))  # written in parts: the version 
 needs_web = pytest.mark.skipif(NODE is None or not SHELL_INSTALLED, reason="needs node and `npm ci` in frontend/")
 needs_engine = pytest.mark.skipif(importlib.util.find_spec("numpy") is None or importlib.util.find_spec("blastfrag") is None,
                                   reason="needs numpy and blastfrag (the deploy installs them; CI's guards job does not)")
+# The framework examples also fit scikit-learn and XGBoost models: a venv with the engine but not those
+# (scripts/ci_local.py's .venv-ci, which holds the engine for check_artifacts.py) skips their plant too.
+needs_examples = pytest.mark.skipif(any(importlib.util.find_spec(m) is None for m in ("numpy", "blastfrag", "sklearn", "xgboost")),
+                                    reason="needs numpy, blastfrag, scikit-learn and xgboost (the framework examples fit them)")
 
 
 @pytest.fixture(autouse=True)
@@ -122,7 +126,7 @@ def test_dg002_a_number_changed_in_an_architecture_drawing_is_stale(repo: Path) 
     assert r.returncode == 1 and "out of date" in r.stdout and "04-the-science.svg" in r.stdout, r.stdout
 
 
-@needs_engine
+@needs_examples
 def test_dg003_an_example_that_no_longer_agrees_with_the_engine_fails_the_framework_gate(repo: Path) -> None:
     """(local-only: the examples fit small models on the engine, which the checks job does not install)"""
     refute_pytest(repo, "tests/test_guards.py::test_the_framework_examples_in_the_docs_run_and_agree_with_the_engine",
@@ -314,6 +318,17 @@ def node_run(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return r
 
 
+def node_run_local(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run ``node <args>`` in the copy's frontend on a local copy of the installed packages: the contract-codegen adapter
+    (template 0.15.018) refuses a linked ``node_modules``, so a generator plant gets its own bytes, never the real tree."""
+    frontend = repo / "frontend"
+    if not (frontend / "node_modules" / ".package-lock.json").is_file():
+        copy_node_modules(frontend)
+    r = subprocess.run([NODE, *args], cwd=frontend, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
+    assert isinstance(r.returncode, int)
+    return r
+
+
 def refute_node_test(repo: Path, rel: str, plant, message: str) -> None:
     """A Node test file of the frontend: the clean copy passes, the planted copy fails and the output names ``message``
     (the title of the test that failed, or what it said)."""
@@ -390,14 +405,14 @@ def test_pg002_a_citation_that_is_not_defined_fails_the_citation_test(repo: Path
 @needs_node_tests
 def test_ct003_a_schema_changed_without_regenerating_the_types_fails_the_currency_check(repo: Path) -> None:
     """(local-only: needs node and the installed frontend, which the checks job does not install)"""
-    ok = node_run(repo, "scripts/gen-contract-types.mjs", "--check")
+    ok = node_run_local(repo, "scripts/gen-contract-types.mjs", "--check")
     assert ok.returncode == 0 and "contract types: current" in ok.stdout, ok.stdout + ok.stderr
     schema = repo / "docs" / "contracts" / "schemas" / "case-index.schema.json"
     original = schema.read_bytes()
     doc = json.loads(original.decode("utf-8"))
     doc["properties"]["planted_field"] = {"type": "string"}
     schema.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
-    bad = node_run(repo, "scripts/gen-contract-types.mjs", "--check")
+    bad = node_run_local(repo, "scripts/gen-contract-types.mjs", "--check")
     assert bad.returncode == 1 and "contract.gen.ts is not current" in bad.stdout + bad.stderr, bad.stdout + bad.stderr
     # the other side: the generated file edited by hand to drop a field the schema names is caught by the same check
     schema.write_bytes(original)
@@ -405,7 +420,7 @@ def test_ct003_a_schema_changed_without_regenerating_the_types_fails_the_currenc
     text = gen.read_text(encoding="utf-8")
     assert "corpus_digest" in text
     gen.write_text(text.replace("corpus_digest", "corpus_digest_gone", 1), encoding="utf-8", newline="\n")
-    bad = node_run(repo, "scripts/gen-contract-types.mjs", "--check")
+    bad = node_run_local(repo, "scripts/gen-contract-types.mjs", "--check")
     assert bad.returncode == 1 and "contract.gen.ts is not current" in bad.stdout + bad.stderr, bad.stdout + bad.stderr
 
 
@@ -422,6 +437,7 @@ BROWSERS = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ""))
 GATE_READY = NODE is not None and SHELL_INSTALLED and (NODE_MODULES / "playwright").is_dir() and BROWSERS.is_dir() \
     and any(BROWSERS.glob("chromium*"))
 needs_gate = pytest.mark.skipif(not GATE_READY, reason="needs node, the installed frontend, and a Playwright browser")
+# No --routes: the product's gate wrapper refuses a route list that leaves out a declared route (ADR-0082, --require-focus).
 SHELL_ARGS = ["--sizes", "1280x800", "--themes", "light", "--langs", "en", "--no-wide-font", "--settle-ms", "2000", "--idle-ms", "1000"]
 
 
@@ -429,7 +445,7 @@ def build_site(site: Path) -> None:
     """Build the copy's frontend with vite, with the installed packages linked in (left linked: the caller unlinks)."""
     frontend = site / "frontend"
     link_node_modules(frontend)
-    for args in (["copy-data.mjs"], [str(NODE_MODULES / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"], ["scripts/materialize-routes.mjs"]):
+    for args in (["scripts/copy-data.mjs"], [str(NODE_MODULES / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"], ["scripts/materialize-routes.mjs"]):
         r = subprocess.run([NODE, *args], cwd=frontend, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
     assert (frontend / "dist" / "index.html").is_file()
@@ -454,6 +470,11 @@ def shell_gate(site: Path, *args: str) -> str:
         unlink_node_modules(site / "frontend")
     out = r.stdout + r.stderr
     assert r.returncode == 1 and "FAIL [" in out, out[-2500:]
+    # The gate prints its first findings only ("... and N more in .../gate-report.json"): every finding of the report is added in
+    # the printed form, so a plant's finding is found wherever it falls in the run.
+    for report in sorted(site.rglob("gate-report.json")):
+        for f in json.loads(report.read_text(encoding="utf-8")).get("failures", []):
+            out += f"\nFAIL [{f.get('check')}] {f.get('route')} {f.get('mode')} ({f.get('trail')}): {f.get('message')}"
     return out
 
 
@@ -538,19 +559,19 @@ def _plant_introduction_on_the_technical_view(site: Path) -> None:
 @pytest.fixture(scope="module")
 def app_gate(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     site = planted_site(base_copy, tmp_path_factory, "gate-app", _plant_focus_and_shrink)
-    return shell_gate(site, "--routes", "/app", *SHELL_ARGS)
+    return shell_gate(site, *SHELL_ARGS)
 
 
 @pytest.fixture(scope="module")
 def key_gate(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     site = planted_site(base_copy, tmp_path_factory, "gate-key", _plant_stale_keys)
-    return shell_gate(site, "--routes", "/app", *SHELL_ARGS)
+    return shell_gate(site, *SHELL_ARGS)
 
 
 @pytest.fixture(scope="module")
 def structure_gate(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     site = planted_site(base_copy, tmp_path_factory, "gate-structure", _plant_not_a_workbench, _plant_introduction_on_the_technical_view)
-    return shell_gate(site, "--routes", "/app,/introduction", *SHELL_ARGS)
+    return shell_gate(site, *SHELL_ARGS)
 
 
 @needs_gate
@@ -562,7 +583,7 @@ def test_rt004_an_app_without_its_focus_control_fails_the_shell_gate_run_with_re
 @needs_gate
 def test_wb003_an_instrument_shrunk_below_half_the_viewport_fails_the_shell_gate(app_gate: str) -> None:
     """(local-only: shares the build and the run of the Focus plant)"""
-    assert any("the drawn views cover" in ln and "floor 50% on the App route" in ln for ln in failures(app_gate, "G6")), app_gate[-2500:]
+    assert any("the drawn views cover" in ln and re.search(r"floor \d+% on the App route", ln) for ln in failures(app_gate, "G6")), app_gate[-2500:]
 
 
 @needs_gate
@@ -605,8 +626,8 @@ def browser_gate_run(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) 
     def seventh_topic(site: Path) -> None:
         path = site / "frontend" / "src" / "pages" / "methodology" / "index.ts"
         lines = path.read_bytes().decode("utf-8").split(chr(10))
-        i = next(k for k, ln in enumerate(lines) if "id: 'ensembles'" in ln)
-        lines.insert(i + 1, lines[i].replace("id: 'ensembles'", "id: 'ensembles-again'"))
+        i = next(k for k, ln in enumerate(lines) if ln.lstrip().startswith("{ id: '"))
+        lines.insert(i + 1, re.sub(r"id: '([^']+)'", r"id: '\1-again'", lines[i], count=1))
         path.write_bytes(chr(10).join(lines).encode("utf-8"))
 
     site = planted_site(base_copy, tmp_path_factory, "gate-browser", overflow, overlapping_labels, seventh_topic)
