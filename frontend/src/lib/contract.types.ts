@@ -66,6 +66,13 @@ export type ArmProvenance = Schemas['BenchmarkArmProvenance'];
 export type ImportanceReport = Schemas['importance'];
 export type SiteMeta = Schemas['siteMeta'];
 export type ReproductionBlock = Schemas['reproduction'];
+/** The engine's report of the two published models fitted on sieved blasts (benchmark 2.6.0, optional). */
+export type PublishedSieved = Schemas['sievedReport'];
+export type SievedArm = Schemas['sievedArm'];
+export type SievedArmSite = Schemas['sievedArmSite'];
+export type SievedBlast = Schemas['sievedBlast'];
+export type SievedSite = Schemas['sievedSite'];
+export type SievedFixture = Schemas['sievedFixture'];
 
 type Reproduction = Schemas['Benchmark']['published_reproduction'];
 /**
