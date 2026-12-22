@@ -34,7 +34,7 @@ Three places hold it:
    them). `npm run build` fails when the generated file is not current, and `frontend/src/lib/contract.test.ts`
    reads every committed document against its schema, so a renamed field fails instead of rendering an empty chart.
 3. **The checks**: the release gate (`stages/validate.py`, also run by the deploy through
-   `scripts/check_artifacts.py`) and the build's copy step (`frontend/copy-data.mjs`), which fails if a
+   `scripts/check_artifacts.py`) and the build's copy step (`frontend/scripts/copy-data.mjs`), which fails if a
    case or a models file the index declares did not ship.
 
 ## 3. The catalog and readiness

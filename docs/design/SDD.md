@@ -145,7 +145,7 @@ document, in this order, first match wins:
   the facts say not available yet with the reason, never an empty chart).
 - Partial: a manifest, an artifact or a models file the index lists is absent; the readiness document lists the path,
   the case selector marks that case not available yet, the other cases work, and the API answers 404 for it. A
-  partial bake builds only for the paths the document lists (`frontend/copy-data.mjs`, `scripts/check_artifacts.py`).
+  partial bake builds only for the paths the document lists (`frontend/scripts/copy-data.mjs`, `scripts/check_artifacts.py`).
 - Stale: the index's `app_version` differs from `VERSION`; the views show the version that baked it.
 - Training: Fragmenta has no model slot, so no row takes this state.
 - Ingestion keeps the corpus rule: a row outside a contract bound or missing a column is rejected with its reason and
@@ -182,7 +182,7 @@ where none is recorded it says so.
 | API | pydantic | 2.14.1 | the dormant API's models | none recorded |
 | API | uvicorn | 0.54.0 | the server the dormant API would use, never deployed | none recorded |
 | API | httpx2 | 2.16.0 | the test client of the dormant API (Starlette's `TestClient` runs on it) | httpx 0.28.1, replaced: Starlette deprecates it for its test client |
-| shell | @fasl-work/caos-app-shell | 0.26.4 | the shared app shell, pinned exactly (ADR-0078) | a hand-rolled shell, forbidden by ADR-0078 |
+| shell | @fasl-work/caos-app-shell | 0.26.7 | the shared app shell, pinned exactly (ADR-0078) | a hand-rolled shell, forbidden by ADR-0078 |
 | web | react | 19.3.1 | the UI | none recorded |
 | web | react-dom | 19.3.1 | the UI renderer | none recorded |
 | web | react-router | 8.5.0 | the routes | none recorded |
@@ -198,6 +198,7 @@ where none is recorded it says so.
 | build | openapi-typescript | 7.13.0 | generates `contract.gen.ts` from the OpenAPI document | the former hand-kept mirror of 544 lines, replaced: it drifted from the documents |
 | build | tsx | 4.23.15 | runs the TypeScript tests and scripts under Node | none recorded |
 | build | wait-on | 9.5.1 | waits for the preview server before the browser gate | none recorded |
+| build | minimatch | 11.0.10 | the pattern matcher of the contract generator's Redocly dependency, pinned by an npm override and adapted by `frontend/scripts/codegen-compatibility.mjs` | minimatch 5.1.9, replaced: the base's compatibility adapter admits only 11.0.10 |
 | build | @types/node | 24.19.2 | types of the build scripts | none: matches Node 24, which the product runs |
 | build | @types/react | 19.3.0 | types of React | none recorded |
 | build | @types/react-dom | 19.3.0 | types of React DOM | none recorded |
@@ -359,7 +360,7 @@ Sans), and only then publishes.
 |---|---|---|---|
 | ADR-0057 | two contracts, named stages, no internal package | yes: `data-pipeline/`, the contract catalog, the engine on PyPI | none |
 | ADR-0069 | method vertical with its acceptance criterion | yes, split with the engine | none |
-| ADR-0016, ADR-0017 | routes on the shared shell; documentation depth | yes, on shell 0.26.4 pinned exactly: the landing on the Introduction (executive view first), the App at `/app`, five documentation pages declaring their areas (`features/base-0-08/`) | none |
+| ADR-0016, ADR-0017 | routes on the shared shell; documentation depth | yes, on shell 0.26.7 pinned exactly: the landing on the Introduction (executive view first), the App at `/app`, five documentation pages declaring their areas (`features/base-0-08/`) | none |
 | ADR-0056 | the `docs/` wiki | yes | none |
 | ADR-0058 | architecture modal, five themed bilingual tabs | yes, generated from the artifacts | none |
 | ADR-0070 | Focus mode for the App: the open group in the full viewport, `?focus=1`, Escape or the exit button returns | yes: the App sets the shell's `focus`, an old `/focus/<id>` link forwards, and the shell gate runs with `--require-focus` (`features/base-0-08/`) | none |

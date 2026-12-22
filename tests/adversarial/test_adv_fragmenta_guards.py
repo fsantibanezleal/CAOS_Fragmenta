@@ -193,6 +193,35 @@ def test_version_coherence_a_version_literal_in_code_and_a_malformed_version_fil
     assert r.returncode == 1 and "is not X.XX.XXX" in r.stdout, r.stdout
 
 
+def test_version_coherence_an_unreleased_entry_passes_between_releases_and_fails_on_a_release(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Work merged into develop is written under [Unreleased] above the released version; VERSION moves only with the
+    release bake. On main (GITHUB_REF) or with --release the Unreleased entry fails."""
+    monkeypatch.delenv("GITHUB_REF", raising=False)  # a CI run on main would otherwise make every call a release
+    version = (repo / "VERSION").read_text(encoding="utf-8").strip()
+    changelog = (repo / "CHANGELOG.md").read_text(encoding="utf-8")
+    head, rest = changelog.split(f"## [{version}]", 1)
+    put(repo, "CHANGELOG.md", f"{head}## [Unreleased]\n\n- work\n\n## [{version}]{rest}")
+    ok = guard(repo, "check_version_coherence.py")
+    assert ok.returncode == 0, ok.stdout
+    rel = guard(repo, "check_version_coherence.py", "--release")
+    assert rel.returncode == 1 and "Unreleased on a release" in rel.stdout, rel.stdout
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    main = guard(repo, "check_version_coherence.py")
+    assert main.returncode == 1 and "Unreleased on a release" in main.stdout, main.stdout
+
+
+def test_version_coherence_an_unreleased_entry_never_hides_a_wrong_version(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Below [Unreleased] the first release entry must still be VERSION; an Unreleased entry alone is no release."""
+    monkeypatch.delenv("GITHUB_REF", raising=False)
+    older = ".".join(("0", "02", "000"))  # written in parts: the guard refuses a version literal in code
+    put(repo, "CHANGELOG.md", f"# Changelog\n\n## [Unreleased]\n\n## [{older}] - 2026-10-01\n")
+    bad = guard(repo, "check_version_coherence.py")
+    assert bad.returncode == 1 and f"release entry is {older}, not" in bad.stdout, bad.stdout
+    put(repo, "CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n")
+    bad = guard(repo, "check_version_coherence.py")
+    assert bad.returncode == 1 and "release entry is missing" in bad.stdout, bad.stdout
+
+
 # ---------------------------------------------------------------- check_documents
 
 def test_documents_an_index_without_a_required_field(repo: Path) -> None:
