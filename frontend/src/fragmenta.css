@@ -980,9 +980,21 @@
   margin-bottom: 0.45rem;
 }
 
-/* The case write-up, in the workbench's context slot. */
+/* The case write-up, in the workbench's context slot. Its label and value table is laid out at the width the slot
+ * gives: the shell's tables keep their cells on one line, and on a phone the Spanish labels reached 4 px past the
+ * slot with the fonts of the deploy runner, so the cells wrap, a long word breaks, and the labels take two fifths. */
 .fr-context table {
   margin: 0.4rem 0 0.8rem;
+  table-layout: fixed;
+}
+
+.fr-context .fr-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.fr-context .fr-table td:first-child {
+  width: 40%;
 }
 
 /* The Rock view: the factors drawn beside the tables of the schemes and of what the corpus publishes. */
