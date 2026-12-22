@@ -41,8 +41,10 @@
 //   node scripts/browser-gate.mjs --url http://localhost:4173
 //   node scripts/browser-gate.mjs --url https://fragmenta.fasl-work.com --shots ./out
 //   GATE_FONTS=dejavu node scripts/browser-gate.mjs --url http://localhost:4173   (the runner's fonts)
+//   node scripts/browser-gate.mjs --url http://localhost:4173 --part 1/4   (with 2/4, 3/4 and 4/4 at the same time: the whole gate)
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { gatePart } from './gate-part.mjs';
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -52,6 +54,7 @@ const args = Object.fromEntries(
 );
 const BASE = (args.url || 'https://fragmenta.fasl-work.com').replace(/\/$/, '');
 const SHOTS = args.shots || null;
+const PART = gatePart(args.part);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 // Both forms of every deep route, and the trailing slash is not padding.
@@ -439,6 +442,7 @@ const browser = await chromium.launch(
 for (const [w, h] of VIEWPORTS) {
   for (const theme of ['light', 'dark']) {
     for (const lang of ['en', 'es']) {
+      if (!PART.takes()) continue;
       const context = await browser.newContext({
         viewport: { width: w, height: h },
         colorScheme: theme,
@@ -907,6 +911,7 @@ for (const [w, h] of [
   [768, 1024],
 ]) {
   for (const lang of ['en', 'es']) {
+    if (!PART.takes()) continue;
     const context = await browser.newContext({ viewport: { width: w, height: h }, locale: lang === 'es' ? 'es-CL' : 'en-GB' });
     await context.addInitScript((l) => {
       localStorage.setItem('caos.theme', 'light');
@@ -958,7 +963,7 @@ await browser.close();
 
 console.log('\n' + report.filter((r) => r.startsWith('FAIL')).join('\n'));
 console.log(
-  `\nFRAGMENTA GATE ${failures ? 'FAILED' : 'PASSED'}: ` +
+  `\nFRAGMENTA GATE ${failures ? 'FAILED' : 'PASSED'}${PART.label}: ` +
     `${report.length - failures} checks passed, ${failures} failed, against ${BASE}`,
 );
 process.exit(failures ? 1 : 0);
