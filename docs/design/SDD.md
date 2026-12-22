@@ -197,6 +197,7 @@ where none is recorded it says so.
 | build | zz-typescript5 | 5.9.3 | TypeScript 5 compiler API for the contract generator (`openapi-typescript` needs `ts.factory`), under an npm alias | typescript 7.0.2 for the generator, rejected: it has no compiler API |
 | build | openapi-typescript | 7.13.0 | generates `contract.gen.ts` from the OpenAPI document | the former hand-kept mirror of 544 lines, replaced: it drifted from the documents |
 | build | tsx | 4.23.15 | runs the TypeScript tests and scripts under Node | none recorded |
+| build | vitest | 5.0.3 | runs the one verbatim base test `frontend/src/lib/copy-data-boundary.test.ts`, which the template writes for vitest (template 0.15.018 adoption note) | porting that file to `node:test`, rejected: a verbatim base file stays verbatim |
 | build | wait-on | 9.5.1 | waits for the preview server before the browser gate | none recorded |
 | build | minimatch | 11.0.10 | the pattern matcher of the contract generator's Redocly dependency, pinned by an npm override and adapted by `frontend/scripts/codegen-compatibility.mjs` | minimatch 5.1.9, replaced: the base's compatibility adapter admits only 11.0.10 |
 | build | @types/node | 24.19.2 | types of the build scripts | none: matches Node 24, which the product runs |
