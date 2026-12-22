@@ -69,6 +69,12 @@ export default function AnchorPredictive({ b, corpus, embedded, last }: TopicDat
       />
       <p>
         {t(
+          'This formula was chosen after the criterion below was written, by comparing it with ν = S − 1 (the sites alone) on the corpus: with three revealed blasts S − 1 covers 0.96 of the blasts at the 0.90 level, and this formula 0.93 to 0.94 with narrower intervals and the same score. The choice decides the first clause of the criterion at the declared seed: the upper end of the plain run’s interval is −0.0003 with ν = S − 1, which would read supported, and +0.0007 with this formula, which reads refuted. The formula was kept for its calibration although it turns the outcome against the method.',
+          'Esta fórmula se eligió después de escribir el criterio de más abajo, comparándola con ν = S − 1 (solo los sitios) en el corpus: con tres tiros revelados S − 1 cubre 0,96 de los tiros al nivel 0,90, y esta fórmula de 0,93 a 0,94, con intervalos más angostos y el mismo puntaje. La elección decide la primera cláusula del criterio en la semilla declarada: el extremo superior del intervalo de la corrida simple es −0,0003 con ν = S − 1, que se leería sostenido, y +0,0007 con esta fórmula, que se lee refutado. La fórmula se mantuvo por su calibración aunque vuelve el resultado en contra del método.',
+        )}
+      </p>
+      <p>
+        {t(
           'The median of Y is the log of the point of the anchor, at every number of revealed blasts: the distribution is centred on the point and the censoring only moves the mass above the block into an atom at the block, so the interval and the point cannot disagree, and the page that serves the interval never moves a point. The probability of the atom is the share of the distribution above the block, one half where the point itself is capped. The 90 percent interval is the 5th and the 95th percentile of Y, and its upper end is at most the block size.',
           'La mediana de Y es el logaritmo del punto del ancla, con cualquier número de tiros revelados: la distribución está centrada en el punto y el censurado solo lleva la masa sobre el bloque a un átomo en el bloque, así que el intervalo y el punto no pueden discrepar, y la página que sirve el intervalo nunca mueve un punto. La probabilidad del átomo es la parte de la distribución sobre el bloque, la mitad donde el propio punto está topado. El intervalo de 90 por ciento es el percentil 5 y el 95 de Y, y su extremo superior es a lo sumo el tamaño de bloque.',
         )}

@@ -2,6 +2,14 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.13.001] - 2026-12-21
+
+The anchor predictive page states that the degrees of freedom decide the outcome of its criterion. No method, data source or measured number changed: the bake differs from 0.13.000 only in its version stamps.
+
+### Documentation
+
+- The anchor predictive page (EN and ES) and `docs/methods/20_anchor-predictive.md` state that the degrees of freedom decide the first clause of its criterion: the plain-run interval is -0.2310 to -0.0003 with nu = S - 1 (supported) and -0.2323 to +0.0007 with the Welch-Satterthwaite form chosen after the criterion (refuted, the published outcome), as the report v0.13.000 and the manuscript v0.02 already say.
+
 ## [0.13.000] - 2026-12-13
 
 The engine `blastfrag` 0.8.0 and the sixth method this product proposes, the censored Student-t predictive of the three shrunk anchors (`anchor-predictive`): the anchors return a 90 percent interval served live in the browser, and the page states the outcome from the artifact in both languages (refuted: the plain bootstrap interval of the CRPS difference reaches above zero). No point prediction moved (relative 1e-10).
