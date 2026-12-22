@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 # ADR-0074: cheap checks on committed files. No pipeline test suite, no training stack, no bake: those run locally.
-# The web job builds the site and runs its unit tests (the contract and parity checks are milliseconds).
+# The checks job reuses its web dependencies for the build and unit tests; main deploys that validated build artifact,
+# after the product's browser gate has driven it (once, on main only: the gate takes minutes, develop does not run it).
 # Every step runs under `bash -eo pipefail`, so a failing command inside a pipe fails the step (T9).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,7 +20,7 @@ defaults:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ github.ref == 'refs/heads/main' && 30 || 10 }} # the browser gate runs here on main, once, on the artifact it publishes
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,6 +66,8 @@ jobs:
       - name: An animated SVG carries its reduced-motion block and plays ten seconds at most (shell 0.14.0, reuses the shell's analysis)
         run: python scripts/check_svg_animation.py
       - name: One deploy place
+        env:
+          CAOS_TEMPLATE_WEBSITE_DELIVERY: ${{ vars.CAOS_TEMPLATE_WEBSITE_DELIVERY }}
         run: python scripts/check_deploy_place.py
       - name: The SDD technology table is the pinned dependencies (spec area)
         run: python scripts/check_tech_matrix.py
@@ -80,7 +83,7 @@ jobs:
       - name: The readiness document is current with the catalog and the bake (ADR-0080)
         run: python scripts/check_readiness.py
       - name: Every committed document valid against its schema file (ADR-0080)
-        run: pip install jsonschema==4.26.0 && python scripts/check_documents.py
+        run: python scripts/check_documents.py
       - name: Rows still served by a provider (listed while building; none on main)
         run: |
           set +e
@@ -90,6 +93,50 @@ jobs:
           if [ "$code" -eq 2 ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
             echo "::error::main is a release: every catalog row must be real"; exit 1; fi
           [ "$code" -eq 0 ] || [ "$code" -eq 2 ]
+
+      - name: Set the Pages base path for the release build
+        if: github.ref == 'refs/heads/main' && (github.repository != 'fsantibanezleal/CAOS_PRODUCT_TEMPLATE' || vars.CAOS_TEMPLATE_WEBSITE_DELIVERY == 'true')
+        run: |
+          if [ ! -s frontend/public/CNAME ]; then
+            echo "::error::Pages releases require the product's own-domain CNAME"; exit 1
+          fi
+          echo "VITE_BASE=/" >> "$GITHUB_ENV"
+      - name: Build (copy the declared artifacts, type-check, bundle, materialise the routes)
+        env:
+          CAOS_TEMP_ROOT: ${{ github.workspace }}/../_caos_data/_Temp/template-unit
+        run: cd frontend && npm run build
+      - name: Prepare the explicit external unit-test data root
+        env:
+          CAOS_TEMP_ROOT: ${{ github.workspace }}/../_caos_data/_Temp/template-unit
+        run: mkdir -p "$CAOS_TEMP_ROOT"
+      - name: Unit tests (contract both ways, engine parity, artifact layer)
+        env:
+          CAOS_TEMP_ROOT: ${{ github.workspace }}/../_caos_data/_Temp/template-unit
+          VITE_BASE: /
+        run: cd frontend && npm test
+      - name: Web baseline (tokens, classes, numbers, images, animation loops)
+        env:
+          CAOS_TEMP_ROOT: ${{ github.workspace }}/../_caos_data/_Temp/template-unit
+        run: python scripts/check_web_baseline.py
+      # Publishing a site that does not render is worse than not publishing: it looks deployed (two copies of react-router
+      # once served 200 on every URL over a blank page). The product's browser gate drives the built artifact, served the
+      # way Pages serves it, in a real browser before it may become the site; on Linux the text is set in DejaVu Sans.
+      - name: Pages is this product's one deploy place
+        if: github.ref == 'refs/heads/main' && (github.repository != 'fsantibanezleal/CAOS_PRODUCT_TEMPLATE' || vars.CAOS_TEMPLATE_WEBSITE_DELIVERY == 'true')
+        run: test "$(tr -d '[:space:]' < deploy/TARGET)" = pages
+      - name: The browser gate, on the artifact about to be published
+        if: github.ref == 'refs/heads/main' && (github.repository != 'fsantibanezleal/CAOS_PRODUCT_TEMPLATE' || vars.CAOS_TEMPLATE_WEBSITE_DELIVERY == 'true')
+        run: |
+          cd frontend
+          npx playwright install --with-deps chromium
+          node scripts/serve.mjs --port 4173 &
+          npx wait-on http://localhost:4173 --timeout 60000
+          npm run gate:browser -- --url http://localhost:4173
+      - name: Upload the validated Pages artifact
+        if: github.ref == 'refs/heads/main' && (github.repository != 'fsantibanezleal/CAOS_PRODUCT_TEMPLATE' || vars.CAOS_TEMPLATE_WEBSITE_DELIVERY == 'true')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
 
   # The planted-defect suite tests the guards themselves (minutes, not seconds). It runs on develop only, and only when a push
   # changes a guard, its tests, the template version or a workflow; a manual run always runs it. main never repeats it: main
@@ -137,28 +184,6 @@ jobs:
         if: steps.changed.outputs.guards == 'true'
         run: pip install pytest==9.1.1 && python -m pytest tests/adversarial -q
 
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Install
-        run: cd frontend && npm ci
-      - name: Build (copy the declared artifacts, type-check, bundle, materialise the routes)
-        run: cd frontend && npm run build
-      - name: Unit tests (contract both ways, engine parity, artifact layer)
-        run: cd frontend && npm test
-      - name: Web baseline (tokens, classes, numbers, images, animation loops)
-        run: python scripts/check_web_baseline.py
-
   guards:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -181,3 +206,12 @@ jobs:
         run: python scripts/check_content_standards.py
       - name: CI budget, no training, trunk-only triggers (ADR-0074)
         run: python scripts/check_ci_budget.py
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.repository != 'fsantibanezleal/CAOS_PRODUCT_TEMPLATE' || vars.CAOS_TEMPLATE_WEBSITE_DELIVERY == 'true')
+    needs: [checks, guards]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
