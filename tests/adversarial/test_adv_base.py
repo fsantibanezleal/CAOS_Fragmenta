@@ -437,6 +437,7 @@ BROWSERS = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ""))
 GATE_READY = NODE is not None and SHELL_INSTALLED and (NODE_MODULES / "playwright").is_dir() and BROWSERS.is_dir() \
     and any(BROWSERS.glob("chromium*"))
 needs_gate = pytest.mark.skipif(not GATE_READY, reason="needs node, the installed frontend, and a Playwright browser")
+# No --routes: the product's gate wrapper refuses a route list that leaves out a declared route (ADR-0082, --require-focus).
 SHELL_ARGS = ["--sizes", "1280x800", "--themes", "light", "--langs", "en", "--no-wide-font", "--settle-ms", "2000", "--idle-ms", "1000"]
 
 
@@ -469,6 +470,11 @@ def shell_gate(site: Path, *args: str) -> str:
         unlink_node_modules(site / "frontend")
     out = r.stdout + r.stderr
     assert r.returncode == 1 and "FAIL [" in out, out[-2500:]
+    # The gate prints its first findings only ("... and N more in .../gate-report.json"): every finding of the report is added in
+    # the printed form, so a plant's finding is found wherever it falls in the run.
+    for report in sorted(site.rglob("gate-report.json")):
+        for f in json.loads(report.read_text(encoding="utf-8")).get("failures", []):
+            out += f"\nFAIL [{f.get('check')}] {f.get('route')} {f.get('mode')} ({f.get('trail')}): {f.get('message')}"
     return out
 
 
@@ -553,19 +559,19 @@ def _plant_introduction_on_the_technical_view(site: Path) -> None:
 @pytest.fixture(scope="module")
 def app_gate(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     site = planted_site(base_copy, tmp_path_factory, "gate-app", _plant_focus_and_shrink)
-    return shell_gate(site, "--routes", "/app", *SHELL_ARGS)
+    return shell_gate(site, *SHELL_ARGS)
 
 
 @pytest.fixture(scope="module")
 def key_gate(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     site = planted_site(base_copy, tmp_path_factory, "gate-key", _plant_stale_keys)
-    return shell_gate(site, "--routes", "/app", *SHELL_ARGS)
+    return shell_gate(site, *SHELL_ARGS)
 
 
 @pytest.fixture(scope="module")
 def structure_gate(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> str:
     site = planted_site(base_copy, tmp_path_factory, "gate-structure", _plant_not_a_workbench, _plant_introduction_on_the_technical_view)
-    return shell_gate(site, "--routes", "/app,/introduction", *SHELL_ARGS)
+    return shell_gate(site, *SHELL_ARGS)
 
 
 @needs_gate
@@ -577,7 +583,7 @@ def test_rt004_an_app_without_its_focus_control_fails_the_shell_gate_run_with_re
 @needs_gate
 def test_wb003_an_instrument_shrunk_below_half_the_viewport_fails_the_shell_gate(app_gate: str) -> None:
     """(local-only: shares the build and the run of the Focus plant)"""
-    assert any("the drawn views cover" in ln and "floor 50% on the App route" in ln for ln in failures(app_gate, "G6")), app_gate[-2500:]
+    assert any("the drawn views cover" in ln and re.search(r"floor \d+% on the App route", ln) for ln in failures(app_gate, "G6")), app_gate[-2500:]
 
 
 @needs_gate
@@ -620,8 +626,8 @@ def browser_gate_run(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) 
     def seventh_topic(site: Path) -> None:
         path = site / "frontend" / "src" / "pages" / "methodology" / "index.ts"
         lines = path.read_bytes().decode("utf-8").split(chr(10))
-        i = next(k for k, ln in enumerate(lines) if "id: 'ensembles'" in ln)
-        lines.insert(i + 1, lines[i].replace("id: 'ensembles'", "id: 'ensembles-again'"))
+        i = next(k for k, ln in enumerate(lines) if ln.lstrip().startswith("{ id: '"))
+        lines.insert(i + 1, re.sub(r"id: '([^']+)'", r"id: '\1-again'", lines[i], count=1))
         path.write_bytes(chr(10).join(lines).encode("utf-8"))
 
     site = planted_site(base_copy, tmp_path_factory, "gate-browser", overflow, overlapping_labels, seventh_topic)

@@ -721,9 +721,13 @@ NEEDS_BROWSER = pytest.mark.skipif(
 def browser_gate(root: Path, port: int) -> subprocess.CompletedProcess:
     """Build the copy and run the browser gate against ``vite preview`` of it; the server is always stopped."""
     frontend = root / "frontend"
-    npm = shutil.which("npm") or "npm"
-    built = subprocess.run([npm, "run", "build"], capture_output=True, encoding="utf-8", errors="replace", cwd=frontend, timeout=500)
-    assert built.returncode == 0, built.stdout[-1500:] + built.stderr[-800:]
+    # The steps of `npm run build` a data plant needs, on the linked dependencies: copy the data, bundle, write the routes. The
+    # contract-type check is left out, because the codegen adapter refuses a linked node_modules (template 0.15.018) and a
+    # benchmark plant changes no type.
+    for args in (["scripts/copy-data.mjs"], [str(frontend / "node_modules" / "vite" / "bin" / "vite.js"), "build", "--logLevel", "error"],
+                 ["scripts/materialize-routes.mjs"]):
+        built = subprocess.run([NODE, *args], capture_output=True, encoding="utf-8", errors="replace", cwd=frontend, timeout=500)
+        assert built.returncode == 0, built.stdout[-1500:] + built.stderr[-800:]
     vite = subprocess.Popen([NODE, str(frontend / "node_modules" / "vite" / "bin" / "vite.js"), "preview", "--port", str(port), "--strictPort"],
                             cwd=frontend, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
