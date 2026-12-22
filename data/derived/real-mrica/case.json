@@ -330,7 +330,7 @@
   }
  },
  "controls": {},
- "digest": "18deb4045bb5f4f8a39fd2ee3add6b162410fa093447416c4b76da0810bc7ae6",
+ "digest": "45b90fb0920a39d47ca0f9bc5baf542a17dd668816b63a3ab1163b057cffc9c6",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1853,7 +1853,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "15781689d5178973fcf3327c42ccf2903f6a3b0aa7c97bb387efc9fe8059c5da",
+  "digest": "0112eabf614d7641a2f7ffae7f129d1c8bc1ec326a4675ec674c403ff4119a96",
   "path": "models/Mrica.json",
   "scope": "Mrica"
  },
@@ -4622,11 +4622,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.13.001",
+  "app_version": "0.14.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.08.000"
+   "version": "0.10.000"
   },
   "held_out_site": "Mrica",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Mrica",
