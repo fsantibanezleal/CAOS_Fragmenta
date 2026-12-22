@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run the Fragmenta bake. Invoked by path, never installed: this repo declares no package.
 
-    python data-pipeline/run.py                 bake every case plus the benchmark
+    python data-pipeline/run.py                 bake every case plus the benchmark, then rewrite the readiness
+                                                document and the results pages that move with it
     python data-pipeline/run.py --case real-murgul
     python data-pipeline/run.py --no-benchmark  cases only, for a fast iteration
     python data-pipeline/run.py --validate      re-check what is already on disk
@@ -18,6 +19,7 @@ for _variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_variable] = "1"
 
 import argparse  # noqa: E402
+import subprocess  # noqa: E402
 import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -48,6 +50,20 @@ def readiness_command(argv: list[str]) -> int:
         print(f"  {entry['id']}: {entry['state']}{absent}")
     print(f"readiness: wrote {derived / 'readiness.json'} ({size} bytes), product {doc['product_version']}")
     return 0
+
+
+def refresh_release_documents(*, with_benchmark: bool) -> None:
+    """Rewrite what a full bake moves but does not write itself.
+
+    The readiness document carries the product version of the bake, and the results pages under docs/ are
+    generated from the benchmark it writes. The develop checks fail on either one left stale: on 0.13.001
+    (2026-12-22) both were, after a full bake that passed every local gate, because the bake stopped at its
+    own artifacts.
+    """
+    readiness_command([])
+    if with_benchmark:
+        script = Path(__file__).resolve().parents[1] / "scripts" / "build_docs_results.py"
+        subprocess.run([sys.executable, str(script)], check=True)
 
 
 if len(sys.argv) > 1 and sys.argv[1] == "readiness":
@@ -87,6 +103,7 @@ def main() -> int:
     )
     total = sum(r.bytes_written for r in results)
     print(f"baked {len(results)} of {len(list_cases())} cases, {total} bytes, gate passed")
+    refresh_release_documents(with_benchmark=not args.no_benchmark)
     return 0
 
 

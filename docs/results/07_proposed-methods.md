@@ -2,7 +2,7 @@
 
 # The proposed methods and the interval arms
 
-Benchmark baked with engine `blastfrag` 0.08.000 and application 0.13.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.08.000 and application 0.13.001, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
 Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval (for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are in the calibration table, and the predictive is judged below by the score of its distribution.
 
