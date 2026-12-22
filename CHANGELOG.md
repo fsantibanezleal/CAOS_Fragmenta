@@ -2,6 +2,18 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.14.000] - 2026-12-22
+
+The engine `blastfrag` 0.10.0 and its report of the two published models fitted on sieved blasts (the fan size-energy model of Sanchidrian and Ouchterlony 2023 in three variants, and xP-frag of 2017), scored on five external sites whose fines were counted. The benchmark carries the engine's document with every abstention reason in both languages; no score or point prediction of any other arm moved (relative 1e-10), and the bake differs from 0.13.001 only in its stamps, its digests and the new object.
+
+### Published models for sieved blasts
+
+- Pinned `blastfrag==0.10.0` in `requirements-precompute.txt` and `notebooks/requirements.txt`; every artifact is re-baked on it (engine stamp 0.10.000). The bake still scores `default_arms()`, which engines 0.9.0 and 0.10.0 leave unchanged: the two published models are not arms of the protocols.
+- Benchmark: the optional top-level object `published_sieved` is `bf.sieved_report()` (schema `blastfrag.sieved/v1`): the five sites with their source and licence, the site left out and why, the four arm blocks (corpus coverage of 0 of 97 blasts with the keys the corpus lacks, per-site and per-blast scores, in-fit flags), the corpus-mean null on the same sites and the fixtures a browser port reproduces. The product computes no score of these models itself.
+- Reasons: the catalogue gains the abstentions of the two models (the missing inputs of each, the joint orientation index outside Lilly's range, a curve that is not strictly increasing) and the reason a site is left out, in both languages, the input keys kept verbatim as code; a reason with no entry stops the bake.
+- Contract benchmark 2.6.0 (minor, `published_sieved` optional, every 2.5 field keeps its place), its catalog and history rows, the contract fixture and the generated types.
+- Specification: feature `engine-0-10` (requirements PS-001 to PS-006 with their gates, design, tasks, validation); the pin gate is now `test_the_engine_is_pinned_to_0_10_0_in_the_precompute_and_notebook_requirements`.
+
 ## [0.13.001] - 2026-12-21
 
 The anchor predictive page states that the degrees of freedom decide the outcome of its criterion, and the verdict tables on Benchmark fit their column again (#85). No method, data source or measured number changed: the bake differs from 0.13.000 only in its version stamps.

@@ -269,6 +269,8 @@ def build(
         "protocols": protocols,
         "extensions": _extensions(document),
         "published_reproduction": _published_reproduction(),
+        # The two published models fitted on sieved blasts, scored on five external sites (engine 0.10.0).
+        "published_sieved": _published_sieved(),
         "network_seed_sweep": _network_seed_sweep(corpus, n_seeds=n_seeds),
         # The published widths, reproduced under the source's protocol and held out by site (engine 0.4.0).
         "network_width_sweep": bf.network_width_sweep(corpus, bf.load_holdout(protocol="2012"), seed=seed),
@@ -324,6 +326,36 @@ def _holdout_rows() -> list[dict]:
             }
         )
     return rows
+
+
+def _bilingual_reasons(node):
+    """The engine's document with every ``reason`` text in both languages (null stays null); a text the reason
+    catalogue does not know stops the bake, so no English reaches a Spanish page."""
+    if isinstance(node, dict):
+        return {
+            key: (
+                None
+                if key == "reason" and value is None
+                else reasons.from_engine(value)
+                if key == "reason"
+                else _bilingual_reasons(value)
+            )
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_bilingual_reasons(item) for item in node]
+    return node
+
+
+def _published_sieved() -> dict:
+    """The engine's report of the two published models fitted on sieved blasts (``blastfrag.sieved/v1``).
+
+    The product computes no score of these models itself: it copies the engine's document, whose arms have no
+    fitted state (their parameters are the papers' tables), and writes every reason in both languages. Both
+    models abstain on every blast of the 97-blast corpus, which prints none of their extra inputs; the report
+    scores them on the five external sites whose fines were counted.
+    """
+    return _serialisable(_bilingual_reasons(bf.sieved_report()))
 
 
 def _published_reproduction() -> dict:

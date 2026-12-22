@@ -157,6 +157,13 @@ def _benchmark(source: dict, version: str) -> dict:
     sweep = b["network_seed_sweep"]
     sweep["r2_identity"] = sweep["r2_identity"][:N_BLASTS]
     sweep["per_blast"] = dict(list(sweep["per_blast"].items())[:2])
+    sieved = b.get("published_sieved")
+    if sieved is not None:
+        # Engine 0.10.0: every key stays, so the block validates; the lists are cut like the rest.
+        sieved["fixtures"] = sieved["fixtures"][:2]
+        for arm in sieved["arms"]:
+            for site in arm["sites"]:
+                site["blasts"] = site["blasts"][:N_BLASTS]
     b.pop("digest", None)
     b["digest"] = digest(b)
     return b

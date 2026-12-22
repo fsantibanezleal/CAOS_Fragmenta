@@ -358,7 +358,7 @@
   }
  },
  "controls": {},
- "digest": "35b2df622ba73eef98d71309fa89e01f5f3bc15b3a514b40424f7f55391551a2",
+ "digest": "2bd7f732c94f51d18a5d14ec20e7ef9cf2a9fcb6eaef714d82b672eee7c0c07e",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1881,7 +1881,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "9c4c74ee6c0f8e06cbc7bdfd9522c0c5866367f76b41235acf172ce7cc4a12f7",
+  "digest": "0cbb70e8ed5fcca87967c7de96698e48bb3297036c901dd5e3dd74f36a40d09b",
   "path": "models/Enusa.json",
   "scope": "Enusa"
  },
@@ -4897,11 +4897,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.13.001",
+  "app_version": "0.14.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.08.000"
+   "version": "0.10.000"
   },
   "held_out_site": "Enusa",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Enusa",
