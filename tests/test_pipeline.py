@@ -559,6 +559,29 @@ def test_the_width_sweep_is_baked_beside_the_published_widths(benchmark):
     assert published[0]["supports"]["all"]["r2_identity"] == pytest.approx(network["r2_identity"], abs=1e-9)
 
 
+def test_a_full_bake_rewrites_the_readiness_document_and_the_results_pages(monkeypatch):
+    """0.13.001 (2026-12-22): a full bake left both stale and only the develop checks caught it."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fragmenta_run", ROOT / "data-pipeline" / "run.py")
+    run = importlib.util.module_from_spec(spec)
+    monkeypatch.setattr(sys, "argv", ["run.py"])
+    spec.loader.exec_module(run)
+    calls: list[str] = []
+    monkeypatch.setattr(run, "bake_all", lambda **kw: [])
+    monkeypatch.setattr(run, "readiness_command", lambda argv: calls.append("readiness") or 0)
+    monkeypatch.setattr(run.subprocess, "run", lambda cmd, check: calls.append(Path(cmd[-1]).name))
+    for argv, expected in (([], ["readiness", "build_docs_results.py"]), (["--no-benchmark"], ["readiness"]),
+                           (["--case", "real-murgul"], [])):
+        calls.clear()
+        monkeypatch.setattr(sys, "argv", ["run.py", *argv])
+        if argv[:1] == ["--case"]:
+            monkeypatch.setattr(run, "bake_case", lambda case, seed: type("R", (), {
+                "case_id": "real-murgul", "bytes_written": 0, "lane": "offline"})())
+        assert run.main() == 0
+        assert calls == expected, (argv, calls)
+
+
 def test_the_bake_pins_blas_to_one_thread():
     """Set in run.py before numpy is imported, and in effect: the prefix alone leaves numpy on one thread."""
     import os

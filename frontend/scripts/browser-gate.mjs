@@ -340,11 +340,25 @@ async function inspect(page) {
             el.getAttribute('title') !== el.textContent.trim(),
         )
         .map((el) => el.textContent.trim().slice(0, 48)),
-      // A table wider than its container is cut unless it sits in a declared horizontal scroller.
+      // A table is cut when one of its cells reaches past what its container shows. The cells are measured, not the
+      // table's box: the tables compute display: block with max-width: 100%, so the box always fits while nowrap
+      // headers push the cells out of it, and the scroller around it then has nothing to scroll (issue #85, five
+      // verdict tables cut by 13 to 361 px at 1080 px on 0.13.000). A table declared wide (.fr-table-wide) inside a
+      // declared scroller may reach past the visible edge as long as scrolling reaches its last cell; any other
+      // table must show every cell.
       tablesCut: [...document.querySelectorAll('table.fr-table')]
-        .filter((t) => t.getClientRects().length && !t.closest('.fr-scroll-x'))
-        .filter((t) => t.offsetWidth > t.parentElement.clientWidth + 1)
-        .map((t) => `${t.closest('[class*="fr-"]:not(table)')?.className || 'table'}: ${t.offsetWidth}px in ${t.parentElement.clientWidth}px`),
+        .filter((t) => t.getClientRects().length)
+        .map((t) => {
+          const scroller = t.closest('.fr-scroll-x');
+          const box = scroller || t.parentElement;
+          const left = box.getBoundingClientRect().left;
+          const cells = [...t.querySelectorAll('th, td')].filter((c) => c.getClientRects().length);
+          const reach = cells.length ? Math.max(...cells.map((c) => c.getBoundingClientRect().right)) - left : 0;
+          const shown = t.classList.contains('fr-table-wide') && scroller ? box.scrollWidth : box.clientWidth;
+          return { t, reach, shown };
+        })
+        .filter(({ reach, shown }) => reach > shown + 1)
+        .map(({ t, reach, shown }) => `${t.closest('[class*="fr-"]:not(table)')?.className || 'table'}: cells reach ${Math.round(reach)}px of ${shown}px shown`),
       // Rows with the same scores read as models that agree; arms that share a mean size get no row.
       duplicateArmRows: (() => {
         const seen = new Map();
@@ -618,6 +632,8 @@ for (const [w, h] of VIEWPORTS) {
             const info = await inspect(page);
             if (info.brokenPanels.length) fail(`${where} ${label}`, `panel error boundary fired: ${info.brokenPanels.join(', ')}`);
             if (info.mixedUnits.length) fail(`${where} ${label}`, `a size column mixes units: ${info.mixedUnits.join(' | ')}`);
+            // Issue #85: the documentation pages carry the verdict tables; until 0.13.001 only the App's tabs were measured.
+            if (info.tablesCut.length) fail(`${where} ${label}`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
             // EN-008: the published-reproductions sub-tab carries the network's width sweep, drawn and declared.
             if (route.startsWith('/benchmark') && /published reproductions|reproducciones publicadas/i.test(label)) {
               sweepChecked = true;

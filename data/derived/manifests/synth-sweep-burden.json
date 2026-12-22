@@ -1,5 +1,5 @@
 {
- "app_version": "0.13.000",
+ "app_version": "0.13.001",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 105704,
@@ -9,7 +9,7 @@
  "case_id": "synth-sweep-burden",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "313e6c27cd68772e07783d8014e1ec06598e97c784a3f9f3885d5ef9638ad65e",
+ "digest": "47731287e16f7804fe65394b5f31c15a307c9ca8e8144f9af813e7b0f72a6809",
  "engine": {
   "package": "blastfrag",
   "version": "0.08.000"
