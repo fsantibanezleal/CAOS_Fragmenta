@@ -32,6 +32,10 @@ PLANTED_VERSION = ".".join(("9", "99", "999"))  # written in parts: the version 
 needs_web = pytest.mark.skipif(NODE is None or not SHELL_INSTALLED, reason="needs node and `npm ci` in frontend/")
 needs_engine = pytest.mark.skipif(importlib.util.find_spec("numpy") is None or importlib.util.find_spec("blastfrag") is None,
                                   reason="needs numpy and blastfrag (the deploy installs them; CI's guards job does not)")
+# The framework examples also fit scikit-learn and XGBoost models: a venv with the engine but not those
+# (scripts/ci_local.py's .venv-ci, which holds the engine for check_artifacts.py) skips their plant too.
+needs_examples = pytest.mark.skipif(any(importlib.util.find_spec(m) is None for m in ("numpy", "blastfrag", "sklearn", "xgboost")),
+                                    reason="needs numpy, blastfrag, scikit-learn and xgboost (the framework examples fit them)")
 
 
 @pytest.fixture(autouse=True)
@@ -122,7 +126,7 @@ def test_dg002_a_number_changed_in_an_architecture_drawing_is_stale(repo: Path) 
     assert r.returncode == 1 and "out of date" in r.stdout and "04-the-science.svg" in r.stdout, r.stdout
 
 
-@needs_engine
+@needs_examples
 def test_dg003_an_example_that_no_longer_agrees_with_the_engine_fails_the_framework_gate(repo: Path) -> None:
     """(local-only: the examples fit small models on the engine, which the checks job does not install)"""
     refute_pytest(repo, "tests/test_guards.py::test_the_framework_examples_in_the_docs_run_and_agree_with_the_engine",
