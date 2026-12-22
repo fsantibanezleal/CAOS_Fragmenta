@@ -76,11 +76,9 @@ def _walk(a, b, path, found):
     """Compare the engine's document ``a`` with the baked one ``b``: every key, every string, every number to
     1e-12 relative; a ``reason`` is the engine's text in ``en`` or both null."""
     if isinstance(a, dict):
-        assert isinstance(b, dict) and list(a) == list(b), (
-            path,
-            list(a),
-            list(b) if isinstance(b, dict) else b,
-        )
+        # the baked file sorts its keys: the key set is compared, never the order of a dict
+        shown = sorted(b) if isinstance(b, dict) else b
+        assert isinstance(b, dict) and set(a) == set(b), (path, sorted(a), shown)
         for key in a:
             if key == "reason":
                 if a[key] is None:
@@ -144,7 +142,7 @@ def test_every_artifact_carries_the_engine_stamp_0_10_000(benchmark):
     for path in sorted(DERIVED.glob("*/case.json")):
         assert _load(path)["provenance"]["engine"]["version"] == bf.__version__, path.parent.name
     for path in sorted((DERIVED / "models").glob("*.json")):
-        assert _load(path)["engine_version"] == bf.__version__, path.name
+        assert _load(path)["engine"]["version"] == bf.__version__, path.name
 
 
 # ---------------------------------------------------------------------------------------------

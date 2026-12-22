@@ -92,7 +92,7 @@ def test_pi_002_an_outcome_with_another_criterion_digest_is_found(repo: Path) ->
 
 
 def test_pi_003_an_english_predictive_sentence_that_drifted_from_the_engines_text_is_found(repo: Path) -> None:
-    edit(repo, VERDICTS, "the arm with the lowest such score among those", "the arm with the best such score among those")
+    edit(repo, VERDICTS, "the arm with the lowest such score among ", "the arm with the best such score among ")
     outcomes, out = run_gates(repo, *GATES["PI-003"])
     Run(outcomes, out).must_fail(GATES["PI-003"][0], "lowest such score")
 
@@ -101,8 +101,8 @@ def test_pi_004_a_comparator_fixed_in_the_text_instead_of_read_from_the_outcome_
     edit(
         repo,
         VERDICTS,
-        "f\"{v['comparator_score']:.3f} for {v['comparator']}, the arm with the lowest such score among those \"",
-        "f\"{v['comparator_score']:.3f} for gaussian-process, the arm with the lowest such score among those \"",
+        "f\"{v['comparator_score']:.3f} for {v['comparator']}, the arm with the lowest such score among \"",
+        "f\"{v['comparator_score']:.3f} for gaussian-process, the arm with the lowest such score among \"",
     )
     outcomes, out = run_gates(repo, *GATES["PI-004"])
     Run(outcomes, out).must_fail(GATES["PI-004"][0], "xgboost")
