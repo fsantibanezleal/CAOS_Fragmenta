@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from planting import edit, guard
-from webtools import NODE, NODE_MODULES, SHELL_INSTALLED, link_node_modules, unlink_node_modules
+from webtools import NODE, NODE_MODULES, SHELL_INSTALLED, copy_node_modules, link_node_modules, unlink_node_modules
 
 EM_DASH = chr(0x2014)
 EMOJI = chr(0x1F600)
@@ -314,6 +314,17 @@ def node_run(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return r
 
 
+def node_run_local(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run ``node <args>`` in the copy's frontend on a local copy of the installed packages: the contract-codegen adapter
+    (template 0.15.018) refuses a linked ``node_modules``, so a generator plant gets its own bytes, never the real tree."""
+    frontend = repo / "frontend"
+    if not (frontend / "node_modules" / ".package-lock.json").is_file():
+        copy_node_modules(frontend)
+    r = subprocess.run([NODE, *args], cwd=frontend, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
+    assert isinstance(r.returncode, int)
+    return r
+
+
 def refute_node_test(repo: Path, rel: str, plant, message: str) -> None:
     """A Node test file of the frontend: the clean copy passes, the planted copy fails and the output names ``message``
     (the title of the test that failed, or what it said)."""
@@ -390,14 +401,14 @@ def test_pg002_a_citation_that_is_not_defined_fails_the_citation_test(repo: Path
 @needs_node_tests
 def test_ct003_a_schema_changed_without_regenerating_the_types_fails_the_currency_check(repo: Path) -> None:
     """(local-only: needs node and the installed frontend, which the checks job does not install)"""
-    ok = node_run(repo, "scripts/gen-contract-types.mjs", "--check")
+    ok = node_run_local(repo, "scripts/gen-contract-types.mjs", "--check")
     assert ok.returncode == 0 and "contract types: current" in ok.stdout, ok.stdout + ok.stderr
     schema = repo / "docs" / "contracts" / "schemas" / "case-index.schema.json"
     original = schema.read_bytes()
     doc = json.loads(original.decode("utf-8"))
     doc["properties"]["planted_field"] = {"type": "string"}
     schema.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
-    bad = node_run(repo, "scripts/gen-contract-types.mjs", "--check")
+    bad = node_run_local(repo, "scripts/gen-contract-types.mjs", "--check")
     assert bad.returncode == 1 and "contract.gen.ts is not current" in bad.stdout + bad.stderr, bad.stdout + bad.stderr
     # the other side: the generated file edited by hand to drop a field the schema names is caught by the same check
     schema.write_bytes(original)
@@ -405,7 +416,7 @@ def test_ct003_a_schema_changed_without_regenerating_the_types_fails_the_currenc
     text = gen.read_text(encoding="utf-8")
     assert "corpus_digest" in text
     gen.write_text(text.replace("corpus_digest", "corpus_digest_gone", 1), encoding="utf-8", newline="\n")
-    bad = node_run(repo, "scripts/gen-contract-types.mjs", "--check")
+    bad = node_run_local(repo, "scripts/gen-contract-types.mjs", "--check")
     assert bad.returncode == 1 and "contract.gen.ts is not current" in bad.stdout + bad.stderr, bad.stdout + bad.stderr
 
 

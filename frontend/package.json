@@ -11,7 +11,7 @@
     "contracts:check": "node scripts/gen-contract-types.mjs --check",
     "build": "node scripts/gen-contract-types.mjs --check && tsc --noEmit && vite build && node scripts/materialize-routes.mjs",
     "preview": "node scripts/serve.mjs",
-    "test": "node --test --test-concurrency=1 scripts/codegen-compatibility.test.mjs scripts/normalize-contract-document.test.mjs && node --import tsx --test \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "test": "node --test --test-concurrency=1 scripts/codegen-compatibility.test.mjs scripts/normalize-contract-document.test.mjs && node --import tsx --test \"src/**/!(copy-data-boundary).test.ts\" \"test/**/*.test.ts\" && vitest run src/lib/copy-data-boundary.test.ts",
     "gate:browser": "node scripts/browser-gate.mjs",
     "gate": "node scripts/check_story_mode.mjs && node scripts/gate.mjs",
     "check:story": "node scripts/check_story_mode.mjs"
@@ -38,6 +38,7 @@
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.3.5",
+    "vitest": "5.0.3",
     "wait-on": "9.5.1",
     "zz-typescript5": "npm:typescript@5.9.3"
   },
