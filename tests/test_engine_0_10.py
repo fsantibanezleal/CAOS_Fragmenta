@@ -328,7 +328,9 @@ def test_the_benchmark_contract_is_2_6_0_with_published_sieved_typed_optional_an
 ):
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert SIEVED in schema["properties"] and SIEVED not in schema["required"]
-    assert "benchmark 2.6.0" in schema["description"]
+    # 2.6.0 added the object; the contract has since moved on (2.7.0, engine 0.11.0), so the gate holds the
+    # version that added it, not the current one.
+    assert "published_sieved (2.6.0)" in schema["description"]
     block = schema["$defs"]["sievedReport"]
     assert block["additionalProperties"] is False
     assert set(block["required"]) == {
@@ -343,7 +345,6 @@ def test_the_benchmark_contract_is_2_6_0_with_published_sieved_typed_optional_an
     assert block["properties"]["schema"]["const"] == SCHEMA
     assert schema["$defs"]["sievedBlast"]["properties"]["reason"]["oneOf"][0] == {"$ref": "#/$defs/text"}
     catalog = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8")
-    assert re.search(r"^\| benchmark \| 2\.6\.0 \|", catalog, re.M)
     assert re.search(r"^\| benchmark \| 2\.6\.0 \| 2026-12-22 \|", catalog, re.M)
     types = (ROOT / "frontend" / "src" / "lib" / "contract.gen.ts").read_text(encoding="utf-8")
     assert "published_sieved?:" in types and "sievedReport:" in types
