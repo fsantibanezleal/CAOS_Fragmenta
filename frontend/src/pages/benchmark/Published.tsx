@@ -2,17 +2,21 @@
  * Topic 3, the published reproductions: three published models and a null on the paper's own hold-out, where the classical
  * equation stands beside the learned ones on the same twelve rows (area `comparison`); and how robust the published network is
  * to its seed and to its hidden width (area `robustness`). The width sweep keeps its `data-width-sweep` declaration, which the
- * product browser gate reads on this topic.
+ * product browser gate reads on this topic. Third (area `comparison`), the two published models fitted on sieved blasts:
+ * what the corpus lacks for them, the five external sites, their scores and a parity panel per variant, every number read
+ * from the benchmark's `published_sieved`.
  */
 
 import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/caos-app-shell';
+import { Link } from 'react-router';
 
 import { SECTION_REFS } from '../../data/citations';
+import { inputLabel, MODEL_LABEL, type ModelId } from '../../engine/sieved';
 import { formatSize } from '../../lib/artifacts';
-import type { BenchmarkArtifact, GroupedArmBlock, ReproductionBlock } from '../../lib/contract.types';
+import type { BenchmarkArtifact, GroupedArmBlock, PublishedSieved, ReproductionBlock } from '../../lib/contract.types';
 import { f } from '../../lib/facts';
 import { notAvailable, num } from '../../lib/format';
-import { Lines, type LineSpec } from '../../viz/plots';
+import { Lines, ParityPlot, type LineSpec, type ParityPoint } from '../../viz/plots';
 import { BarsFigure } from '../../viz/figures/benchmark';
 import { tr, type TopicData } from './shared';
 
@@ -86,6 +90,191 @@ function WidthSweep({ es, b }: { es: boolean; b: BenchmarkArtifact }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** A site's name as a reader writes it: the artifact's identifier with its words apart. */
+const siteName = (id: string) => id.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
+
+/** The artifact states how each site was sized in English; its Spanish wording is keyed by that exact text. */
+const SIZING_ES: Record<string, string> = {
+  'whole muckpile sieved': 'todo el material volado tamizado',
+  'a quarter of each pile sieved': 'un cuarto de cada pila tamizado',
+  'in-pit sorting with laboratory sieving of the fines': 'clasificación en el banco y tamizado de laboratorio de los finos',
+  'belt-scale mass balance below 120 mm with image analysis above': 'balance de masa con pesómetro de correa bajo 120 mm y análisis de imágenes sobre ese tamaño',
+  'mobile screen and laboratory sieving below 120 mm with image analysis above': 'harnero móvil y tamizado de laboratorio bajo 120 mm y análisis de imágenes sobre ese tamaño',
+};
+
+type SievedArm = PublishedSieved['arms'][number];
+
+const modelId = (arm: SievedArm) => (arm.variant ?? 'xp-frag') as ModelId;
+
+/** One model's blasts with a prediction, as the points of a parity panel. */
+const parityPoints = (arm: SievedArm): ParityPoint[] =>
+  arm.sites.flatMap((site) =>
+    site.blasts.flatMap((blast) =>
+      blast.x50_predicted_m === null ? [] : [{ blastId: blast.blast_id, site: siteName(site.site), measuredM: blast.x50_measured_m, predictedM: blast.x50_predicted_m }],
+    ),
+  );
+
+/** The two published models fitted on sieved blasts, on the five external sites whose fines were counted. */
+function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
+  const t = tr(es);
+  const lang = es ? 'es' : 'en';
+  const fan = s.arms.filter((a) => a.variant !== null);
+  const xp = s.arms.find((a) => a.variant === null) as SievedArm;
+  const keys = [...new Set(s.arms.flatMap((a) => Object.keys(a.corpus.missing_inputs)))];
+  const missing = (arm: SievedArm, key: string) => {
+    const n = arm.corpus.missing_inputs[key];
+    return n === undefined ? t('not read', 'no la lee') : t(`${n} of ${arm.corpus.n}`, `${n} de ${arm.corpus.n}`);
+  };
+  const fanInFit = fan.every((a) => a.sites.every((x) => x.in_fit));
+  const outOfSample = xp.sites.filter((x) => !x.in_fit && x.mae_log !== null);
+  const nullAt = (site: string) => s.null.sites.find((x) => x.site === site)?.mae_log;
+  const cell = (site: SievedArm['sites'][number]) => {
+    if (!site.predicted || site.mae_log === null) {
+      return (
+        <td key={site.site} style={{ overflowWrap: 'anywhere' }}>
+          {t('abstains', 'se abstiene')}: {site.blasts[0]?.reason?.[lang] ?? notAvailable()}
+        </td>
+      );
+    }
+    return (
+      <td key={site.site}>
+        {f(site.mae_log)}
+        {site.predicted < site.n ? ` (${site.predicted} ${t('of', 'de')} ${site.n})` : null}{' '}
+        {site.in_fit ? <span className="fr-badge">{t('in fit', 'en el ajuste')}</span> : null}
+      </td>
+    );
+  };
+  return (
+    <>
+      <p>
+        {t(
+          `The fan size-energy model and xP-frag read, beside the burden, spacing and bench height, the joint spacing and orientation of the rock, its wave velocity and compressive strength, the delay between holes, the powder factor and the explosive energy. The fan model answers ${fan[0].corpus.predicted} of the ${fan[0].corpus.n} corpus blasts and xP-frag ${xp.corpus.predicted}. The table counts, for each input, the corpus blasts that lack it.`,
+          `El modelo de abanico tamaño-energía y xP-frag leen, además del bordo, el espaciamiento y la altura de banco, el espaciamiento y la orientación de las juntas de la roca, su velocidad de onda y resistencia a la compresión, el retardo entre barrenos, el factor de carga y la energía del explosivo. El modelo de abanico responde ${fan[0].corpus.predicted} de los ${fan[0].corpus.n} tiros del corpus y xP-frag ${xp.corpus.predicted}. La tabla cuenta, por cada entrada, los tiros del corpus que no la tienen.`,
+        )}{' '}
+        <Cite id="sanchidrian2023" />{' '}
+        <Cite id="sanchidrian2017" />
+      </p>
+      <table className="fr-table" data-table="sieved-gaps">
+        <thead>
+          <tr>
+            <th>{t('input the corpus lacks', 'entrada que falta en el corpus')}</th>
+            <th>{t('fan model, three variants', 'modelo de abanico, tres variantes')}</th>
+            <th>xP-frag</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((key) => (
+            <tr key={key}>
+              <td>{inputLabel(key)[lang]}</td>
+              <td>{missing(fan[0], key)}</td>
+              <td>{missing(xp, key)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="fr-fine">
+        {t(
+          'The corpus prints its blast geometry only as ratios (spacing to burden, bench height to burden, burden to hole diameter, stemming to burden), so the burden, spacing and bench height in metres that the two models read count as missing. Beyond Young’s modulus, which the corpus carries, no corpus row holds the joint, wave-velocity, strength, delay or explosive-energy inputs, and the engine does not take the corpus’s powder factor column in place of the powder factor either model reads.',
+          'El corpus imprime la geometría de sus tiros solo como razones (espaciamiento sobre bordo, altura de banco sobre bordo, bordo sobre diámetro del barreno, taco sobre bordo), así que el bordo, el espaciamiento y la altura de banco en metros que leen los dos modelos cuentan como faltantes. Fuera del módulo de Young, que el corpus sí trae, ninguna fila del corpus tiene las entradas de juntas, velocidad de onda, resistencia, retardo o energía del explosivo, y el motor no usa la columna de factor de carga del corpus en lugar del factor de carga que lee cada modelo.',
+        )}
+      </p>
+      <h3>{t('Five sites whose fines were counted', 'Cinco sitios con los finos contados')}</h3>
+      <table className="fr-table" data-table="sieved-sites" data-sieved-sites={s.sites.length}>
+        <thead>
+          <tr>
+            <th>{t('site', 'sitio')}</th>
+            <th>{t('blasts', 'tiros')}</th>
+            <th>{t('how the fragments were sized', 'cómo se midieron los fragmentos')}</th>
+            <th>{t('source and licence', 'fuente y licencia')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {s.sites.map((site) => (
+            <tr key={site.site}>
+              <td>{siteName(site.site)}</td>
+              <td>{site.n}</td>
+              <td>{es ? (SIZING_ES[site.measurement] ?? site.measurement) : site.measurement}</td>
+              <td style={{ overflowWrap: 'anywhere' }}>
+                <a href={`https://doi.org/${site.doi}`} target="_blank" rel="noreferrer">{site.doi}</a>, {site.licence}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>{t('Mean absolute log error of x50', 'Error logarítmico absoluto medio de x50')}</h3>
+      <div className="fr-scroll-x">
+        <table className="fr-table fr-table-wide" data-table="sieved-scores" data-sieved-sites={s.sites.length} data-sieved-models={s.arms.length}>
+          <thead>
+            <tr>
+              <th>{t('model', 'modelo')}</th>
+              {s.sites.map((site) => (
+                <th key={site.site}>{siteName(site.site)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {s.arms.map((arm) => (
+              <tr key={modelId(arm)}>
+                <td>{MODEL_LABEL[modelId(arm)][lang]}</td>
+                {arm.sites.map((site) => cell(site))}
+              </tr>
+            ))}
+            <tr className="fr-row-null">
+              <td>{t('null: the corpus mean size', 'nulo: el tamaño medio del corpus')}</td>
+              {s.null.sites.map((site) => (
+                <td key={site.site}>{f(site.mae_log)}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        {fanInFit
+          ? t(
+              'The fan model was fitted on all five sites, so its errors here show that the engine reproduces the published model, not that it transfers.',
+              'El modelo de abanico se ajustó sobre los cinco sitios, así que sus errores aquí muestran que el motor reproduce el modelo publicado, no que se transfiera.',
+            )
+          : null}{' '}
+        {outOfSample.length
+          ? t(
+              `xP-frag was not fitted on El Aljibe, the only out-of-sample test of a published sieve-fitted model here: it scores ${outOfSample.map((x) => `${f(x.mae_log)} at ${siteName(x.site)}`).join(' and ')}, where the corpus-mean null scores ${outOfSample.map((x) => f(nullAt(x.site))).join(' and ')}.`,
+              `xP-frag no se ajustó sobre El Aljibe, la única prueba fuera de la muestra de un modelo publicado ajustado por tamizado que hay aquí: obtiene ${outOfSample.map((x) => `${f(x.mae_log)} en ${siteName(x.site)}`).join(' y ')}, donde el nulo de la media del corpus obtiene ${outOfSample.map((x) => f(nullAt(x.site))).join(' y ')}.`,
+            )
+          : null}{' '}
+        <Cite id="sanchidrian2023" />
+      </p>
+      <h3>{t('Predicted against measured mean size', 'Tamaño medio predicho contra medido')}</h3>
+      <div data-sieved-parity={s.arms.length} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '0.8rem' }}>
+        {s.arms.map((arm) => {
+          const points = parityPoints(arm);
+          return (
+            <div key={modelId(arm)} data-parity-points={points.length} style={{ minWidth: 0 }}>
+              <p className="fr-fine">{MODEL_LABEL[modelId(arm)][lang]}</p>
+              <ParityPlot points={points} nullMeanM={s.null.x50_m} height={300} />
+            </div>
+          );
+        })}
+      </div>
+      <p className="fr-fine">
+        {t(
+          `One panel per variant: each point is a blast the variant answers, on equal axes with the identity line, and the reference line is the corpus-mean null, ${formatSize(s.null.x50_m)}. A variant answers no blast of a site it abstains on. Points of a site the variant was fitted on are in sample, as the table marks.`,
+          `Un panel por variante: cada punto es un tiro que la variante responde, en ejes iguales con la recta identidad, y la línea de referencia es el nulo de la media del corpus, ${formatSize(s.null.x50_m)}. Una variante no responde ningún tiro de un sitio en el que se abstiene. Los puntos de un sitio sobre el que se ajustó la variante están dentro de la muestra, como marca la tabla.`,
+        )}
+      </p>
+      <p>
+        {t('To run both models on your own inputs, open the ', 'Para correr ambos modelos con sus propias entradas, abra la ')}
+        <Link to="/app">{t('App', 'App')}</Link>
+        {t(', Design group, sub-tab Sieve-fitted models.', ', grupo Diseño, subpestaña Modelos de tamizado.')}
+      </p>
+      <p className="fr-fine">
+        <Cite id="ouchterlony2017" />{' '}
+        <Cite id="segarra2018" />{' '}
+        <Cite id="sanchidrian2022" />
+      </p>
+    </>
   );
 }
 
@@ -270,6 +459,9 @@ export default function Published({ b }: TopicData) {
           )}
         </Callout>
         <WidthSweep es={es} b={b} />
+      </DocSection>
+      <DocSection title={{ en: 'Two published models fitted on sieved blasts', es: 'Dos modelos publicados ajustados sobre voladuras tamizadas' }} area="comparison" refs={SECTION_REFS['b-published-sieved']}>
+        {b.published_sieved ? <SievedBlasts es={es} s={b.published_sieved} /> : <p>{notAvailable()}</p>}
       </DocSection>
     </>
   );

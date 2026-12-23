@@ -1,5 +1,6 @@
 /**
- * Every source this product cites, each with a DOI resolved against Crossref on 2026-10-04.
+ * Every source this product cites, each with a DOI resolved against Crossref on 2026-10-04 (the five sources of the
+ * published sieve-fitted models and their sites on 2026-12-23).
  *
  * Inline `<Cite>` at the point of use plus a per-section `<Refs>` list scoped to that section, never a
  * bibliography dump at the bottom that nobody can connect to a claim.
@@ -32,6 +33,24 @@ const SHARED_CITATIONS: Citation[] = [
       'fragmentation, the cluster and discriminant analysis, the two group regressions, and the per-site ' +
       'prose from which the absolute geometry was recovered.',
     doi: '10.1002/nag.957',
+  },
+  {
+    id: 'sanchidrian2023',
+    label: 'Sanchidrián and Ouchterlony 2023',
+    citation:
+      'Sanchidrián, J. A. and Ouchterlony, F. (2023). Blast-fragmentation prediction derived from the fragment size-energy ' +
+      'fan concept. Rock Mechanics and Rock Engineering 56:8869-8889. Open access, CC BY 4.0. The fan size-energy model ' +
+      'this product runs and reports, with the parameters of its Table 3.',
+    doi: '10.1007/s00603-023-03496-9',
+  },
+  {
+    id: 'sanchidrian2017',
+    label: 'Sanchidrián and Ouchterlony 2017',
+    citation:
+      'Sanchidrián, J. A. and Ouchterlony, F. (2017). A distribution-free description of fragmentation by blasting based ' +
+      'on dimensional analysis. Rock Mechanics and Rock Engineering 50:781-806. Open access, CC BY 4.0. The xP-frag model ' +
+      'this product runs and reports, with the P-functions of its Table 8.',
+    doi: '10.1007/s00603-016-1131-9',
   },
   {
     id: 'kulatilake2012',

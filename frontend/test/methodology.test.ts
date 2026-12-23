@@ -257,7 +257,7 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
   assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {
     assert.equal(FILES[t.id].length, t.refsKeys.length, `${t.id}: one reference list per section file`);
-    FILES[t.id].forEach((file, i) => {
+    FILES[t.id].forEach((file) => {
       const source = readFileSync(join(dir, file), 'utf8');
       const cited = new Set([...source.matchAll(/<Cite id="([^"]+)"/g)].map((m) => m[1]));
       assert.ok(cited.size >= 1 || file === 'GaussianProcess.tsx', `${t.id}/${file}: cites inline`);

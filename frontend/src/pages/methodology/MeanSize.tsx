@@ -1,6 +1,7 @@
 /**
  * Topic 1, classical: the Kuznetsov mean size as the Kuz-Ram family prints it, the two ways to the rock factor it needs,
  * Cunningham's uniformity index, and where the Kuznetsov predictor fails. Every score is read from the committed benchmark.
+ * The two published models fitted on sieved blasts follow it as two more parts of the same section (SieveFitted.tsx).
  */
 
 import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/caos-app-shell';
@@ -11,6 +12,7 @@ import { f, facts } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
 import { ClassicalFlowDiagram } from '../../viz/Diagrams';
 import { geometrySupport, type TopicData } from './shared';
+import { FanEnergyPart, XpFragPart } from './SieveFitted';
 
 export default function MeanSize({ b }: TopicData) {
   const es = useShellLang() === 'es';
@@ -24,9 +26,10 @@ export default function MeanSize({ b }: TopicData) {
     <DocSection
       area="method"
       kind="classical"
-      title={{ en: 'The Kuznetsov and Kuz-Ram mean size', es: 'El tamaño medio de Kuznetsov y Kuz-Ram' }}
-      refs={SECTION_REFS['m-mean-size']}
+      title={{ en: 'Kuz-Ram mean size and the sieve-fitted models', es: 'Tamaño medio Kuz-Ram y modelos ajustados por tamizado' }}
+      refs={[...new Set(['m-mean-size', 'm-fan-2023', 'm-xpfrag-2017'].flatMap((k) => SECTION_REFS[k] ?? []))]}
     >
+      <h3>{es ? 'El tamaño medio de Kuznetsov y Kuz-Ram' : 'The Kuznetsov and Kuz-Ram mean size'}</h3>
       <p>
         {es
           ? 'Kuznetsov publicó en 1973 una relación entre el diámetro medio de los fragmentos, la energía del explosivo y el volumen de roca que rompe cada barreno. Con la corrección de Cunningham por la potencia del explosivo es la base de la familia Kuz-Ram, y las dos fuentes de este producto la imprimen así, con el tamaño en centímetros, el volumen en metros cúbicos y la carga en kilogramos de equivalente TNT:'
@@ -89,6 +92,8 @@ export default function MeanSize({ b }: TopicData) {
           ? 'Sobre el conjunto de validación publicado, el predictor de Kuznetsov de este producto reproduce la columna Kuz-Ram impresa casi exactamente, y eso es circular: los factores de roca se despejaron precisamente de esa columna. La evidencia de que la geometría y la forma de la ecuación son correctas es otra, que el factor recuperado casi no varíe dentro de cada sitio.'
           : 'On the published hold-out, this product’s Kuznetsov predictor reproduces the printed Kuz-Ram column almost exactly, and that is circular: the rock factors were back-solved from that very column. The evidence that the geometry and the form of the equation are right is something else, that the recovered factor barely varies within each site.'}
       </Callout>
+      <FanEnergyPart b={b} es={es} />
+      <XpFragPart b={b} es={es} />
     </DocSection>
   );
 }
