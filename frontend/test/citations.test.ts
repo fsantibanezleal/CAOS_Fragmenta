@@ -91,7 +91,7 @@ test('the six files are the whole directory', () => {
   ]);
 });
 
-test('the sources of the published sieve-fitted models and their sites carry their DOIs', () => {
+test('adversarial: the sources of the published sieve-fitted models and their sites carry their DOIs', () => {
   const DOIS: Record<string, string> = {
     sanchidrian2023: '10.1007/s00603-023-03496-9',
     sanchidrian2017: '10.1007/s00603-016-1131-9',

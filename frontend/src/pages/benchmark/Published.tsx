@@ -11,7 +11,7 @@ import { Callout, Cite, DocSection, Equation, useShellLang } from '@fasl-work/ca
 import { Link } from 'react-router';
 
 import { SECTION_REFS } from '../../data/citations';
-import { inputLabel, MODEL_LABEL, type ModelId } from '../../engine/sieved';
+import { inputLabel, MODEL_LABEL, SIEVED_KEYS, type ModelId } from '../../engine/sieved';
 import { formatSize } from '../../lib/artifacts';
 import type { BenchmarkArtifact, GroupedArmBlock, PublishedSieved, ReproductionBlock } from '../../lib/contract.types';
 import { f } from '../../lib/facts';
@@ -109,6 +109,30 @@ type SievedArm = PublishedSieved['arms'][number];
 
 const modelId = (arm: SievedArm) => (arm.variant ?? 'xp-frag') as ModelId;
 
+/** An input's name inside a sentence: first letter lower case, a name such as P-wave or Young's kept. */
+const inSentence = (label: string) => (/^(P-|Young)/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1));
+
+/**
+ * Why a model abstains on a site, in words: the inputs its blasts' reasons name (their union, keys matched as whole words),
+ * and in full any reason that names no input.
+ */
+function abstention(site: SievedArm['sites'][number], lang: 'en' | 'es'): string {
+  const lacking = new Set<string>();
+  const others = new Set<string>();
+  for (const blast of site.blasts) {
+    const reason = blast.x50_predicted_m === null ? blast.reason?.[lang] : undefined;
+    if (!reason) continue;
+    const named = SIEVED_KEYS.filter((key) => new RegExp(`(?<![A-Za-z0-9_])${key}(?![A-Za-z0-9_])`).test(reason));
+    if (named.length) named.forEach((key) => lacking.add(key));
+    else others.add(reason);
+  }
+  const verb = lang === 'es' ? 'se abstiene' : 'abstains';
+  const names = SIEVED_KEYS.filter((key) => lacking.has(key)).map((key) => inSentence(inputLabel(key)[lang]));
+  const parts = [...(names.length ? [`${lang === 'es' ? 'le falta' : 'lacks'}: ${names.join(', ')}`] : []), ...others];
+  if (!parts.length) return `${verb}: ${notAvailable()}`;
+  return `${verb}${names.length ? ', ' : ': '}${parts.join('. ')}`;
+}
+
 /** One model's blasts with a prediction, as the points of a parity panel. */
 const parityPoints = (arm: SievedArm): ParityPoint[] =>
   arm.sites.flatMap((site) =>
@@ -137,7 +161,7 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
     if (!site.predicted || site.mae_log === null) {
       return (
         <td key={site.site} style={{ overflowWrap: 'anywhere' }}>
-          {t('abstains', 'se abstiene')}: {site.blasts[0]?.reason?.[lang] ?? notAvailable()}
+          {abstention(site, lang)}
         </td>
       );
     }

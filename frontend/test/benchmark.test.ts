@@ -19,6 +19,7 @@ import { MemoryRouter } from 'react-router';
 
 import { CITATIONS, SECTION_REFS } from '../src/data/citations';
 import { BENCHMARK_REFS } from '../src/data/citations/benchmark';
+import { inputLabel, SIEVED_KEYS } from '../src/engine/sieved';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
 import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { gainSplit, siteCoverage } from '../src/lib/predictive';
@@ -136,6 +137,171 @@ const EXPECTED: [string, string[]][] = [
   ['live', ['live']],
   ['provenance', ['provenance', 'provenance']],
 ];
+
+/* --------------------------------------------------------------------------------------------- */
+/* The two published models fitted on sieved blasts (PM-101 to PM-105)                              */
+/* --------------------------------------------------------------------------------------------- */
+
+const sieved = () => benchmark.published_sieved!;
+const siteName = (id: string) => id.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
+const fmt = (v: number, lang: Lang, digits = 3) => (lang === 'es' ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits));
+
+/** The third section of the published topic. */
+const sievedSection = (lang: Lang, data: TopicData = FULL) => sections(topicHtml('published', lang, data).html)[2].html;
+const tableOf = (html: string, name: string) => {
+  const from = html.indexOf(`data-table="${name}"`);
+  assert.ok(from >= 0, `the table ${name}`);
+  return html.slice(from, html.indexOf('</table>', from));
+};
+const rowsOf = (table: string) => [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => textOf(c[1])));
+
+test('the sieve-fitted section reads the corpus gaps, the five sites and every score from the benchmark, in both languages', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const s = sieved();
+    const section = sievedSection(lang);
+    const text = textOf(section);
+    assert.ok(text.includes(lang === 'es' ? 'Dos modelos publicados ajustados sobre voladuras tamizadas' : 'Two published models fitted on sieved blasts'));
+    assert.match(section, /data-sieved-sites="5"/);
+    assert.match(section, /data-sieved-models="4"/);
+    assert.match(text, lang === 'es' ? /solo como razones/ : /only as ratios/);
+    const gaps = rowsOf(tableOf(section, 'sieved-gaps')).slice(1);
+    const keys = new Set(s.arms.flatMap((a) => Object.keys(a.corpus.missing_inputs)));
+    assert.equal(gaps.length, keys.size, 'one row per input some model lacks');
+    for (const arm of [s.arms[0], s.arms[3]]) for (const n of Object.values(arm.corpus.missing_inputs)) assert.ok(gaps.some((r) => r.join(' ').includes(String(n))), 'the count of blasts');
+    const sites = rowsOf(tableOf(section, 'sieved-sites')).slice(1);
+    assert.equal(sites.length, s.sites.length);
+    s.sites.forEach((site, i) => {
+      assert.equal(sites[i][0], siteName(site.site));
+      assert.equal(sites[i][1], String(site.n));
+      assert.ok(sites[i].join(' ').includes(site.doi) && sites[i].join(' ').includes(site.licence), 'source and licence');
+      if (lang === 'es') assert.ok(!sites[i][2].includes(site.measurement), `the measurement of ${site.site} is translated`);
+      else assert.equal(sites[i][2], site.measurement);
+    });
+    const scores = rowsOf(tableOf(section, 'sieved-scores'));
+    assert.deepEqual(scores[0].slice(1), s.sites.map((x) => siteName(x.site)));
+    const body = scores.slice(1);
+    assert.equal(body.length, s.arms.length + 1, 'four variants and the null');
+    s.arms.forEach((arm, i) => arm.sites.forEach((site, j) => {
+      if (site.mae_log !== null) assert.ok(body[i][j + 1].startsWith(fmt(site.mae_log, lang)), `${arm.variant ?? arm.arm}/${site.site}: ${body[i][j + 1]}`);
+    }));
+    s.null.sites.forEach((site, j) => assert.equal(body[s.arms.length][j + 1], fmt(site.mae_log!, lang), `null/${site.site}`));
+  }
+});
+
+test("abstentions name the missing inputs in the reader's language and in-fit cells are marked", () => {
+  for (const lang of ['en', 'es'] as const) {
+    const s = sieved();
+    const section = sievedSection(lang);
+    const body = rowsOf(tableOf(section, 'sieved-scores')).slice(1);
+    const mark = lang === 'es' ? 'en el ajuste' : 'in fit';
+    const lead = lang === 'es' ? 'se abstiene, le falta: ' : 'abstains, lacks: ';
+    let abstentions = 0;
+    s.arms.forEach((arm, i) => arm.sites.forEach((site, j) => {
+      const cell = body[i][j + 1];
+      assert.equal(cell.includes(mark), site.in_fit && site.predicted > 0, `${arm.variant}/${site.site}: the mark`);
+      if (!site.predicted) {
+        abstentions += 1;
+        const reasons = site.blasts.map((b) => b.reason![lang]).join(' ');
+        const words = new Set(reasons.split(/[^A-Za-z0-9_]+/));
+        const names = SIEVED_KEYS.filter((k) => words.has(k)).map((k) => inputLabel(k)[lang]);
+        assert.ok(names.length, `${arm.variant}/${site.site}: the reasons name inputs`);
+        assert.equal(cell.toLowerCase(), `${lead}${names.join(', ')}`.toLowerCase(), `${arm.variant}/${site.site}`);
+      }
+    }));
+    assert.ok(abstentions >= 6);
+    assert.doesNotMatch(textOf(section), /_/, 'no code name on the page');
+  }
+});
+
+test('adversarial: a planted reason that names no input is printed in full', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const planted = structuredClone(benchmark);
+    const reason = { en: 'the curve the model gives is not increasing', es: 'la curva que da el modelo no es creciente' };
+    for (const blast of planted.published_sieved!.arms[0].sites[0].blasts) blast.reason = reason;
+    const body = rowsOf(tableOf(sievedSection(lang, { b: planted, corpus }), 'sieved-scores')).slice(1);
+    assert.equal(body[0][1], `${lang === 'es' ? 'se abstiene' : 'abstains'}: ${reason[lang]}`);
+  }
+});
+
+test('the reading of the five-site table claims reproduction for the in-fit model and gives the out-of-sample scores beside the null', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const s = sieved();
+    const text = textOf(sievedSection(lang));
+    assert.ok(s.arms.slice(0, 3).every((a) => a.sites.every((x) => x.in_fit)), 'the fan model is in fit everywhere');
+    assert.match(text, lang === 'es' ? /no que se transfiera/ : /not that it transfers/);
+    const answered = (data: BenchmarkArtifact) => data.published_sieved!.sites.map((x) => x.site).filter((id) => data.published_sieved!.arms.slice(0, 3).every((a) => a.sites.find((x) => x.site === id)!.predicted > 0)).map(siteName);
+    const named = (names: string[]) => (lang === 'es' ? `responde en ${names.join(' y ')};` : `answers ${names.join(' and ')};`);
+    assert.ok(text.includes(named(answered(benchmark))), 'the sites the fan model answers are named');
+    const planted = structuredClone(benchmark);
+    planted.published_sieved!.arms[0].sites[4].predicted = 0;
+    assert.notDeepEqual(answered(planted), answered(benchmark));
+    assert.ok(textOf(sievedSection(lang, { b: planted, corpus })).includes(named(answered(planted))), 'a planted count changes the sites named');
+    const xp = s.arms[3];
+    for (const site of xp.sites.filter((x) => !x.in_fit)) {
+      assert.ok(text.includes(fmt(site.mae_log!, lang)), site.site);
+      assert.ok(text.includes(fmt(s.null.sites.find((n) => n.site === site.site)!.mae_log!, lang)), `null at ${site.site}`);
+    }
+    assert.doesNotMatch(text, lang === 'es' ? /\bmina\b/i : /\bmine\b/i, 'El Aljibe is a quarry');
+  }
+});
+
+test('a parity panel per variant holds every answered blast and the section links the App', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const s = sieved();
+    const section = sievedSection(lang);
+    assert.match(section, /data-sieved-parity="4"/);
+    const points = (html: string) => [...html.matchAll(/data-parity-points="(\d+)"/g)].map((m) => Number(m[1]));
+    assert.deepEqual(points(section), s.arms.map((a) => a.sites.reduce((n, x) => n + x.predicted, 0)));
+    assert.match(section, /href="\/app"/);
+  }
+});
+
+test('adversarial: without published_sieved the sieve-fitted section says it is unavailable', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const bare = structuredClone(benchmark);
+    delete bare.published_sieved;
+    const { html, errors } = topicHtml('published', lang, { b: bare, corpus });
+    const section = sections(html)[2].html;
+    assert.match(textOf(section), lang === 'es' ? /no disponible/i : /not available/i);
+    assert.doesNotMatch(section, /<table/);
+    assert.deepEqual(errors, []);
+  }
+});
+
+test('adversarial: a planted missing prediction removes its point from the panel', () => {
+  const planted = structuredClone(benchmark);
+  planted.published_sieved!.arms[0].sites[3].blasts[0].x50_predicted_m = null;
+  const first = (data: TopicData, lang: Lang) => Number(/data-parity-points="(\d+)"/.exec(sievedSection(lang, data))![1]);
+  for (const lang of ['en', 'es'] as const) assert.equal(first({ b: planted, corpus }, lang), first(FULL, lang) - 1);
+});
+
+test('adversarial: every abstaining cell names inputs in words, so the table holds no unbreakable code name', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const cells = rowsOf(tableOf(sievedSection(lang), 'sieved-scores')).flat().filter((c) => c.startsWith(lang === 'es' ? 'se abstiene' : 'abstains'));
+    assert.ok(cells.length >= 6);
+    for (const cell of cells) for (const word of cell.split(/\s+/)) assert.ok(!word.includes('_') && word.length <= 20, `${lang}: ${word}`);
+  }
+});
+
+test('adversarial: a planted score moves its cell and no score of the artifact is typed in the page', () => {
+  const planted = structuredClone(benchmark);
+  planted.published_sieved!.arms[0].sites[3].mae_log = 0.123456;
+  for (const lang of ['en', 'es'] as const) {
+    const cell = (data: TopicData) => rowsOf(tableOf(sievedSection(lang, data), 'sieved-scores'))[1][4];
+    assert.ok(cell({ b: planted, corpus }).startsWith(fmt(0.123456, lang)));
+    assert.notEqual(cell({ b: planted, corpus }), cell(FULL));
+  }
+  const source = readFileSync(join(FRONTEND, 'src', 'pages', 'benchmark', 'Published.tsx'), 'utf8');
+  assert.doesNotMatch(source, /\d+[.,]\d{3,}/, 'no score or size typed');
+  for (const n of [...sieved().arms.flatMap((a) => a.sites), ...sieved().null.sites]) if (n.mae_log !== null) assert.ok(!source.includes(n.mae_log.toFixed(2)), `${n.mae_log}`);
+});
+
+test('adversarial: a planted fit flag removes the out-of-sample reading', () => {
+  const planted = structuredClone(benchmark);
+  for (const site of planted.published_sieved!.arms[3].sites) site.in_fit = true;
+  assert.match(textOf(sievedSection('en')), /out-of-sample test/);
+  assert.doesNotMatch(textOf(sievedSection('en', { b: planted, corpus })), /out-of-sample test/);
+});
 
 test('the page has the six topics of the mapping, at most six peers, each with a bilingual label', () => {
   assert.deepEqual(
@@ -503,137 +669,3 @@ for (const lang of ['en', 'es'] as const) {
     assert.ok(sfBlock.includes(sf.statement[lang]), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
   });
 }
-
-
-/* --------------------------------------------------------------------------------------------- */
-/* The two published models fitted on sieved blasts (PM-101 to PM-105)                              */
-/* --------------------------------------------------------------------------------------------- */
-
-const sieved = () => benchmark.published_sieved!;
-const siteName = (id: string) => id.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
-const fmt = (v: number, lang: Lang, digits = 3) => (lang === 'es' ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits));
-
-/** The third section of the published topic. */
-const sievedSection = (lang: Lang, data: TopicData = FULL) => sections(topicHtml('published', lang, data).html)[2].html;
-const tableOf = (html: string, name: string) => {
-  const from = html.indexOf(`data-table="${name}"`);
-  assert.ok(from >= 0, `the table ${name}`);
-  return html.slice(from, html.indexOf('</table>', from));
-};
-const rowsOf = (table: string) => [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => textOf(c[1])));
-
-for (const lang of ['en', 'es'] as const) {
-  test(`the sieve-fitted section reads the corpus gaps, the five sites and every score from the benchmark, in both languages (${lang})`, () => {
-    const s = sieved();
-    const section = sievedSection(lang);
-    const text = textOf(section);
-    assert.ok(text.includes(lang === 'es' ? 'Dos modelos publicados ajustados sobre voladuras tamizadas' : 'Two published models fitted on sieved blasts'));
-    assert.match(section, /data-sieved-sites="5"/);
-    assert.match(section, /data-sieved-models="4"/);
-    assert.match(text, lang === 'es' ? /solo como razones/ : /only as ratios/);
-    const gaps = rowsOf(tableOf(section, 'sieved-gaps')).slice(1);
-    const keys = new Set(s.arms.flatMap((a) => Object.keys(a.corpus.missing_inputs)));
-    assert.equal(gaps.length, keys.size, 'one row per input some model lacks');
-    for (const arm of [s.arms[0], s.arms[3]]) for (const n of Object.values(arm.corpus.missing_inputs)) assert.ok(gaps.some((r) => r.join(' ').includes(String(n))), 'the count of blasts');
-    const sites = rowsOf(tableOf(section, 'sieved-sites')).slice(1);
-    assert.equal(sites.length, s.sites.length);
-    s.sites.forEach((site, i) => {
-      assert.equal(sites[i][0], siteName(site.site));
-      assert.equal(sites[i][1], String(site.n));
-      assert.ok(sites[i].join(' ').includes(site.doi) && sites[i].join(' ').includes(site.licence), 'source and licence');
-      if (lang === 'es') assert.ok(!sites[i][2].includes(site.measurement), `the measurement of ${site.site} is translated`);
-      else assert.equal(sites[i][2], site.measurement);
-    });
-    const scores = rowsOf(tableOf(section, 'sieved-scores'));
-    assert.deepEqual(scores[0].slice(1), s.sites.map((x) => siteName(x.site)));
-    const body = scores.slice(1);
-    assert.equal(body.length, s.arms.length + 1, 'four variants and the null');
-    s.arms.forEach((arm, i) => arm.sites.forEach((site, j) => {
-      if (site.mae_log !== null) assert.ok(body[i][j + 1].startsWith(fmt(site.mae_log, lang)), `${arm.variant ?? arm.arm}/${site.site}: ${body[i][j + 1]}`);
-    }));
-    s.null.sites.forEach((site, j) => assert.equal(body[s.arms.length][j + 1], fmt(site.mae_log!, lang), `null/${site.site}`));
-  });
-
-  test(`abstentions carry the reason in the reader's language and in-fit cells are marked (${lang})`, () => {
-    const s = sieved();
-    const body = rowsOf(tableOf(sievedSection(lang), 'sieved-scores')).slice(1);
-    const mark = lang === 'es' ? 'en el ajuste' : 'in fit';
-    let abstentions = 0;
-    s.arms.forEach((arm, i) => arm.sites.forEach((site, j) => {
-      const cell = body[i][j + 1];
-      assert.equal(cell.includes(mark), site.in_fit && site.predicted > 0, `${arm.variant}/${site.site}: the mark`);
-      if (!site.predicted) {
-        abstentions += 1;
-        const reason = site.blasts[0].reason!;
-        assert.ok(cell.startsWith(lang === 'es' ? 'se abstiene' : 'abstains') && cell.includes(reason[lang]), `${arm.variant}/${site.site}: ${cell}`);
-      }
-    }));
-    assert.ok(abstentions >= 6);
-    if (lang === 'es') {
-      const text = textOf(sievedSection('es'));
-      for (const arm of s.arms) for (const site of arm.sites) for (const blast of site.blasts) if (blast.reason) assert.ok(!text.includes(blast.reason.en), 'no English reason');
-    }
-  });
-
-  test(`the reading of the five-site table claims reproduction for the in-fit model and gives the out-of-sample scores beside the null (${lang})`, () => {
-    const s = sieved();
-    const text = textOf(sievedSection(lang));
-    assert.ok(s.arms.slice(0, 3).every((a) => a.sites.every((x) => x.in_fit)), 'the fan model is in fit everywhere');
-    assert.match(text, lang === 'es' ? /no que se transfiera/ : /not that it transfers/);
-    const answered = (data: BenchmarkArtifact) => data.published_sieved!.sites.map((x) => x.site).filter((id) => data.published_sieved!.arms.slice(0, 3).every((a) => a.sites.find((x) => x.site === id)!.predicted > 0)).map(siteName);
-    const named = (names: string[]) => (lang === 'es' ? `responde en ${names.join(' y ')};` : `answers ${names.join(' and ')};`);
-    assert.ok(text.includes(named(answered(benchmark))), 'the sites the fan model answers are named');
-    const planted = structuredClone(benchmark);
-    planted.published_sieved!.arms[0].sites[4].predicted = 0;
-    assert.notDeepEqual(answered(planted), answered(benchmark));
-    assert.ok(textOf(sievedSection(lang, { b: planted, corpus })).includes(named(answered(planted))), 'a planted count changes the sites named');
-    const xp = s.arms[3];
-    for (const site of xp.sites.filter((x) => !x.in_fit)) {
-      assert.ok(text.includes(fmt(site.mae_log!, lang)), site.site);
-      assert.ok(text.includes(fmt(s.null.sites.find((n) => n.site === site.site)!.mae_log!, lang)), `null at ${site.site}`);
-    }
-    assert.doesNotMatch(text, lang === 'es' ? /\bmina\b/i : /\bmine\b/i, 'El Aljibe is a quarry');
-  });
-
-  test(`a parity panel per variant holds every answered blast and the section links the App (${lang})`, () => {
-    const s = sieved();
-    const section = sievedSection(lang);
-    assert.match(section, /data-sieved-parity="4"/);
-    const points = (html: string) => [...html.matchAll(/data-parity-points="(\d+)"/g)].map((m) => Number(m[1]));
-    assert.deepEqual(points(section), s.arms.map((a) => a.sites.reduce((n, x) => n + x.predicted, 0)));
-    assert.match(section, /href="\/app"/);
-    const planted = structuredClone(benchmark);
-    planted.published_sieved!.arms[0].sites[3].blasts[0].x50_predicted_m = null;
-    assert.equal(points(sievedSection(lang, { b: planted, corpus }))[0], points(section)[0] - 1);
-  });
-
-  test(`without published_sieved the sieve-fitted section says it is unavailable (${lang})`, () => {
-    const bare = structuredClone(benchmark);
-    delete bare.published_sieved;
-    const { html, errors } = topicHtml('published', lang, { b: bare, corpus });
-    const section = sections(html)[2].html;
-    assert.match(textOf(section), lang === 'es' ? /no disponible/i : /not available/i);
-    assert.doesNotMatch(section, /<table/);
-    assert.deepEqual(errors, []);
-  });
-}
-
-test('adversarial: a planted score moves its cell and no score of the artifact is typed in the page', () => {
-  const planted = structuredClone(benchmark);
-  planted.published_sieved!.arms[0].sites[3].mae_log = 0.123456;
-  for (const lang of ['en', 'es'] as const) {
-    const cell = (data: TopicData) => rowsOf(tableOf(sievedSection(lang, data), 'sieved-scores'))[1][4];
-    assert.ok(cell({ b: planted, corpus }).startsWith(fmt(0.123456, lang)));
-    assert.notEqual(cell({ b: planted, corpus }), cell(FULL));
-  }
-  const source = readFileSync(join(FRONTEND, 'src', 'pages', 'benchmark', 'Published.tsx'), 'utf8');
-  assert.doesNotMatch(source, /\d+[.,]\d{3,}/, 'no score or size typed');
-  for (const n of [...sieved().arms.flatMap((a) => a.sites), ...sieved().null.sites]) if (n.mae_log !== null) assert.ok(!source.includes(n.mae_log.toFixed(2)), `${n.mae_log}`);
-});
-
-test('adversarial: a planted fit flag removes the out-of-sample reading', () => {
-  const planted = structuredClone(benchmark);
-  for (const site of planted.published_sieved!.arms[3].sites) site.in_fit = true;
-  assert.match(textOf(sievedSection('en')), /out-of-sample test/);
-  assert.doesNotMatch(textOf(sievedSection('en', { b: planted, corpus })), /out-of-sample test/);
-});
