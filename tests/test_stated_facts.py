@@ -186,3 +186,16 @@ def test_no_document_says_one_blast_moves_the_level_a_little():
         for p in files
         if any(s in p.read_text(encoding="utf-8") for s in phrases)
     ] == []
+
+
+def test_the_controls_page_prints_the_counts_of_the_artifacts():
+    degenerate = json.loads(read("data/derived/ctrl-degenerate/case.json"))
+    cells = [cell for arm in degenerate["predictions"].values() for cell in arm.values()]
+    assert all(cell["abstained"] for cell in cells)
+    designs = degenerate["controls"]["degenerate_negative_control"]["n_degenerate"]
+    field = json.loads(read("data/derived/real-granite-ne/case.json"))
+    stamped = field["controls"]["extrapolation_control"]["n_predictions"]
+    page = read("docs/cases/02_the-controls.md")
+    arms = len(degenerate["predictions"])
+    assert f"all {arms} arms refused all {designs} designs ({len(cells)} of {len(cells)} cells)" in page
+    assert f"| {stamped} predictions, none unstamped |" in page

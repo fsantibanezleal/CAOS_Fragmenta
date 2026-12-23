@@ -103,6 +103,12 @@ def main() -> None:
     m("nDupGroups", str(len(b["duplicate_groups"])))
     m("nCases", str(idx["n_cases"]))
     m("nModelFiles", str(len(idx["models"])))
+    degenerate = A.load("ctrl-degenerate/case.json")
+    refusals = [cell for arm in degenerate["predictions"].values() for cell in arm.values()]
+    m("degenerateArms", str(len(degenerate["predictions"])))
+    m("degenerateDesigns", str(degenerate["controls"]["degenerate_negative_control"]["n_degenerate"]))
+    m("degenerateCells", str(len(refusals)))
+    m("degenerateRefused", str(sum(cell["abstained"] for cell in refusals)))
     m("payloadMB", num(sum(p_.stat().st_size for p_ in A.DERIVED.rglob("*.json")) / 1e6, 1))
     fx_ = [A.load("models/" + f_.name)["fixtures"] for f_ in sorted((A.DERIVED / "models").glob("*.json"))]
     m("nFixtureValues", f"{sum(len(v_) for x_ in fx_ for v_ in x_['expected'].values()):,}".replace(",", "{,}"))
