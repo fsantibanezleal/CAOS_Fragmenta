@@ -880,8 +880,9 @@ for (const [w, h] of VIEWPORTS) {
       }
 
       // PM-003 and PM-004 (features/published-sieved-models): the Design group offers the sieve-fitted models for every blast;
-      // loading the El Aljibe 2018 B1 preset draws four curves and the measured sieved point, and the view fits its slot.
-      {
+      // loading the El Aljibe 2018 B1 preset draws four curves and the measured sieved point, and the view fits its slot. A control
+      // that is not there is a failure of this block and never the end of the walk, which would hide every check after it.
+      try {
         const where = `${w}x${h} ${theme} ${lang} sieved`;
         await groupTabs.nth(TABS.indexOf('design')).click();
         await page.waitForTimeout(700);
@@ -976,20 +977,32 @@ for (const [w, h] of VIEWPORTS) {
             await page.locator('[data-sieved-action="clear"]').click();
             await page.waitForTimeout(300);
             const caseSelect = page.locator('select[data-control="case"]');
-            const first = await caseSelect.inputValue();
-            const other = await caseSelect.evaluate((el, current) => [...el.options].map((o) => o.value).find((v) => v !== current), first);
-            await caseSelect.selectOption(other);
-            await page.waitForTimeout(1500);
-            const switched = await read();
-            if (switched.lines !== 4 || switched.measured !== 1) fail(`${where} case`, `after a change of case the sub-tab draws ${switched.lines} curves, not the preset`);
-            else pass(`${where} case`, 'a change of case goes back to the preset');
-            await caseSelect.selectOption(first);
-            await page.waitForTimeout(1200);
+            if (!(await caseSelect.count())) {
+              fail(`${where} case`, 'there is no case select to change the case with');
+            } else {
+              const first = await caseSelect.inputValue();
+              const other = await caseSelect.evaluate((el, current) => [...el.options].map((o) => o.value).find((v) => v !== current), first);
+              await caseSelect.selectOption(other);
+              await page.waitForTimeout(1500);
+              const switched = await read();
+              if (switched.lines !== 4 || switched.measured !== 1) fail(`${where} case`, `after a change of case the sub-tab draws ${switched.lines} curves, not the preset`);
+              else pass(`${where} case`, 'a change of case goes back to the preset');
+              await caseSelect.selectOption(first);
+              await page.waitForTimeout(1200);
+            }
           }
         }
+      } catch (err) {
+        fail(`${w}x${h} ${theme} ${lang} sieved`, `the walk of the sub-tab stopped: ${String(err?.message ?? err).split('\n')[0]}`);
       }
 
-      // Idle at rest: nothing may redraw while nobody is touching the page.
+      // Idle at rest: nothing may redraw while nobody is touching the page. Measured on the response surface, the App's 2D canvas:
+      // the walk above ends on a sub-tab drawn in SVG, where there is no canvas to count and the check would pass on nothing.
+      await groupTabs.nth(TABS.indexOf('design')).click();
+      await page.waitForTimeout(700);
+      const surfaceTab = page.locator('[data-instrument] [role="tabpanel"] [role="tablist"] [role="tab"]').first();
+      if (await surfaceTab.count()) await surfaceTab.click();
+      await page.waitForTimeout(1200);
       const redraws = await page.evaluate(async () => {
         const canvases = [...document.querySelectorAll('canvas')];
         if (!canvases.length) return -1;
@@ -1009,8 +1022,9 @@ for (const [w, h] of VIEWPORTS) {
       const idleWhere = `${w}x${h} ${theme} ${lang} idle`;
       // The 3D bench animates on a WebGL canvas by design and is not counted here; this counts 2D
       // canvas clears, which should be zero on a page nobody is touching.
-      if (redraws > 2) fail(idleWhere, `${redraws} canvas redraws in 3 idle seconds`);
-      else pass(idleWhere, `${Math.max(redraws, 0)} redraws in 3 idle seconds`);
+      if (redraws < 0) fail(idleWhere, 'the App draws no canvas on its response surface, so its rest was not measured');
+      else if (redraws > 2) fail(idleWhere, `${redraws} canvas redraws in 3 idle seconds`);
+      else pass(idleWhere, `${redraws} redraws in 3 idle seconds`);
 
       await context.close();
     }

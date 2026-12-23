@@ -186,3 +186,67 @@ def test_no_document_says_one_blast_moves_the_level_a_little():
         for p in files
         if any(s in p.read_text(encoding="utf-8") for s in phrases)
     ] == []
+
+
+def test_the_controls_page_prints_the_counts_of_the_artifacts():
+    degenerate = json.loads(read("data/derived/ctrl-degenerate/case.json"))
+    cells = [cell for arm in degenerate["predictions"].values() for cell in arm.values()]
+    assert all(cell["abstained"] for cell in cells)
+    designs = degenerate["controls"]["degenerate_negative_control"]["n_degenerate"]
+    field = json.loads(read("data/derived/real-granite-ne/case.json"))
+    stamped = field["controls"]["extrapolation_control"]["n_predictions"]
+    page = read("docs/cases/02_the-controls.md")
+    arms = len(degenerate["predictions"])
+    assert f"all {arms} arms refused all {designs} designs ({len(cells)} of {len(cells)} cells)" in page
+    assert f"| {stamped} predictions, none unstamped |" in page
+
+
+#: the predictors of the ladder before engine 0.5.0; the notebooks that run "the earlier ladder" run these
+EARLIER = {
+    "null", "oracle", "kuznetsov", "kuznetsov-transfer", "kuznetsov-capped", "group-discriminant",
+    "published-regression", "refitted-regression", "published-neural-net", "svr-rbf", "svr-poly",
+    "random-forest", "xgboost", "stacking",
+}  # fmt: skip
+
+
+def benchmark_arms() -> set[str]:
+    return set(json.loads(read("data/derived/benchmark.json"))["protocols"]["leave-one-site-out"]["arms"])
+
+
+def notebook_cells(kind: str) -> dict[str, str]:
+    return {
+        p.relative_to(ROOT).as_posix(): "\n".join(
+            "".join(c["source"])
+            for c in json.loads(p.read_text(encoding="utf-8"))["cells"]
+            if c["cell_type"] == kind
+        )
+        for p in sorted((ROOT / "notebooks").glob("e[ns]/*/*.ipynb"))
+    }
+
+
+def test_a_notebook_of_the_earlier_ladder_leaves_out_every_newer_predictor():
+    """Their text counts fourteen predictors; an arm added later joined the run without joining the text."""
+    listed = {
+        rel: set(re.findall(r'"([\w-]+)"', m.group(1)))
+        for rel, code in notebook_cells("code").items()
+        if (m := re.search(r"^NEWER = \(([^)]*)\)", code, re.MULTILINE))
+    }
+    assert len(listed) == 8, sorted(listed)
+    newer = benchmark_arms() - EARLIER
+    assert {rel: sorted(newer - names) for rel, names in listed.items() if newer - names} == {}
+
+
+def test_a_notebook_cites_the_engine_version_it_installs():
+    pin = python_pins()["blastfrag"]
+    cited = {
+        rel: re.findall(r"- `blastfrag` ([\d.]+\d), (?:the engine|el motor)", text)
+        for rel, text in notebook_cells("markdown").items()
+    }
+    assert sum(map(len, cited.values())) >= 40, "the pattern no longer finds the engine in the references"
+    assert {rel: versions for rel, versions in cited.items() if set(versions) - {pin}} == {}
+
+
+def test_the_methods_index_counts_the_predictors_of_the_benchmark():
+    predictors = len(benchmark_arms() - {"null", "oracle"})
+    opening = f"# Methods\n\n{WORDS[predictors]} predictors of the mean fragment size"
+    assert read("docs/methods.md").startswith(opening)
