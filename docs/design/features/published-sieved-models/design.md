@@ -6,3 +6,10 @@
 - **The rail.** The section `view-design-sieved` ("Inputs") holds one number field per input of the union of the two models (13 keys), three buttons (fill with El Aljibe 2018 B1 from the benchmark's fixtures, fill from the selected blast, clear), and keeps its values in the workbench state, not in the URL. Values are kept as the text the reader typed, so a half-typed number is not rewritten under the cursor; an edit clears the preset flag.
 - **Missing data.** A benchmark without `published_sieved` leaves the models running and disables the preset button and the in-fit column with the product's unavailable note.
 - **Out of this unit.** The Benchmark area and the methodology sections (unit P2b); the engine method pages, the notebook and the report (unit P3).
+
+## The Benchmark section and the Methodology parts (unit P2b)
+
+- **Benchmark.** A third `DocSection` in `pages/benchmark/Published.tsx`, area `comparison`. Its numbers come from `published_sieved` through `num`; the input labels are those of the port (`inputLabel`); the measurement of each site is English in the artifact, so the page holds a Spanish wording keyed by that exact string (a new string shows in English and fails the test). The wide error table sits in the product's `fr-scroll-x` scroller; abstention reasons break inside their cell.
+- **The figure.** `ParityPlot` draws one series, so the figure is one panel per variant (small multiples on equal axes), each with the null's mean size as reference line. No new chart component.
+- **Methodology.** The `mean-size` topic keeps one `DocSection`; `MeanSize.tsx` holds the first part and `SieveFitted.tsx` the two others. The parameters of the two papers are equation constants, held to `engine/sieved.ts` by a test; the coverage and the fitted blast counts are read from `published_sieved`.
+- **Link.** The App opens no sub-tab from its address, so the link goes to `/app` and the text names the Design group and the sub-tab.
