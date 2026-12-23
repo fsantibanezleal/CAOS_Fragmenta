@@ -3,8 +3,9 @@
 The fragment size-energy fan model of Sanchidrian and Ouchterlony (2023) and xP-frag of the same authors (2017) predict
 the size $`x_P`$ of a blast at any passing $`P`$ from the absolute pattern, the rock, the delay and the energy, with
 parameters fitted on sieved full-scale blasts and used here as printed. The engine `blastfrag` implements them as the arms
-`fan-energy-2023` and `xp-frag-2017` (engine pages `docs/methods/17_fan-energy-model.md` and `18_xp-frag-model.md` of
-[CAOS_BlastFrag](https://github.com/fsantibanezleal/CAOS_BlastFrag)). They are published models, not methods of this
+`fan-energy-2023` and `xp-frag-2017` (the engine's method pages on
+[the fan model](https://github.com/fsantibanezleal/CAOS_BlastFrag/blob/main/docs/methods/17_fan-energy-model.md) and on
+[xP-frag](https://github.com/fsantibanezleal/CAOS_BlastFrag/blob/main/docs/methods/18_xp-frag-model.md)). They are published models, not methods of this
 product, they are not refitted, and they are not arms of the three protocols of this benchmark: neither answers a single
 corpus blast, so they are scored on five external sites whose fines were counted.
 
