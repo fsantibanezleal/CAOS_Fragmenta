@@ -74,17 +74,20 @@ export function SievedRail({ sel, state, onState }: { sel: Selection; state: Sie
           const unit = inputUnit(key);
           return (
             <label key={key} className="fr-sv-field" title={label}>
-              <span>{unit ? `${label}, ${unit}` : label}</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="any"
-                className="fr-sv-input"
-                data-sieved-input={key}
-                aria-label={unit ? `${label}, ${unit}` : label}
-                value={state.text[key]}
-                onChange={(e) => onState(editInput(state, key, e.target.value))}
-              />
+              <span>{label}</span>
+              <span className="fr-sv-entry">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  className="fr-sv-input"
+                  data-sieved-input={key}
+                  aria-label={unit ? `${label}, ${unit}` : label}
+                  value={state.text[key]}
+                  onChange={(e) => onState(editInput(state, key, e.target.value))}
+                />
+                {unit ? <span className="fr-sv-unit">{unit}</span> : null}
+              </span>
             </label>
           );
         })}
@@ -122,7 +125,7 @@ function CurvesCard({ sel, drawn, measuredM, lang }: { sel: Selection; drawn: Re
       dataKey={sel.stateKey}
       note={{
         en: 'Percent passing against size, on a log axis, for each published model whose every input is given in the rail; each is computed in your browser and none is imputed. The red point, shown only for the preset as loaded, is the sieved mean size measured at that blast; any edit removes it, because it belongs to the blast as fired.',
-        es: 'Porcentaje pasante contra tamaño, en eje logarítmico, para cada modelo publicado cuyos datos están todos en el panel; cada uno se calcula en su navegador y ninguno se imputa. El punto rojo, visible solo con la carga previa tal como se cargó, es el tamaño medio tamizado medido en ese tiro; cualquier edición lo quita, porque pertenece al tiro tal como se disparó.',
+        es: 'Porcentaje pasante contra tamaño, en eje logarítmico, para cada modelo publicado cuyos datos están todos en el panel; cada uno se calcula en su navegador y ninguno se imputa. El punto rojo, visible solo mientras los datos de El Aljibe 2018 B1 siguen tal como se llenaron, es el tamaño medio tamizado medido en ese tiro; cualquier edición lo quita, porque pertenece al tiro tal como se disparó.',
       }}
     >
       <Stage label={title}>
