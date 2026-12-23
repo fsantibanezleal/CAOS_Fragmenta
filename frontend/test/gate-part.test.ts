@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const { gatePart } = await import(new URL('../scripts/gate-part.mjs', import.meta.url).href);
-const RUNS = 16; // the gate's contexts: 3 wide viewports x 2 themes x 2 languages, and 2 narrow ones x 2 languages
+const RUNS = 24; // the gate's contexts: 3 wide x 2 themes x 2 languages, 2 narrow App ones x 2 languages, 4 documentation widths x 2 languages
 
 test('the parts of the browser gate take every run exactly once', () => {
   for (const n of [1, 2, 3, 4, 16]) {

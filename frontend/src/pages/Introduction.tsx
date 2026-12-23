@@ -10,6 +10,7 @@
 import { Callout, Cite, DocPage, DocSection, Equation, ExecutiveView, Glossary, Tabs, useShellLang } from '@fasl-work/caos-app-shell';
 import { Link } from 'react-router';
 
+import { nameArms } from '../lib/armNames';
 import executive from '../../../content/executive.json';
 import { SECTION_REFS } from '../data/citations';
 import { manuscripts } from '../data/manuscripts';
@@ -357,7 +358,7 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
   const nMethods = proposedMethodCount(benchmark);
   const statement = (id: 'pooled-rock-factor' | 'site-centred-residual' | 'shrunk-anchor' | 'shrunk-anchor-transfer' | 'shrunk-anchor-calibration' | 'scale-free-anchor' | 'shrunk-anchor-imputed' | typeof PREDICTIVE_ID): string => {
     const v = pm?.[id];
-    return v && 'statement' in v ? v.statement[lang] : notAvailable();
+    return v && 'statement' in v ? nameArms(v.statement[lang], lang) : notAvailable();
   };
   const manuscript = manuscripts().find((m) => m.kind !== 'technical-report');
   const links = (

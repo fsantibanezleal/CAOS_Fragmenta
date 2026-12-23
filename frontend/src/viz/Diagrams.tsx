@@ -25,7 +25,9 @@ import { useShellLang } from '@fasl-work/caos-app-shell';
 import { useId, type ReactNode } from 'react';
 
 import { DISCRIMINANT_BOUNDARY, rosinRammler, sieveGrid, swebrec } from '../engine/live';
+import { splitLines } from '../lib/armNames';
 import { coord, num } from '../lib/format';
+import { ScrollFigure, useDrawnWidth } from './drawing';
 
 const FG = 'var(--color-fg, #222)';
 const MUTED = 'var(--color-fg-subtle, #8892a4)';
@@ -37,7 +39,10 @@ const BAD = 'var(--color-bad, #cc4b4b)';
 const BORDER = 'var(--color-border, rgba(128,128,128,0.3))';
 const SURFACE = 'var(--color-surface-2, transparent)';
 
-/** Every figure is drawn in a 900-unit-wide viewBox and scales to its container. */
+/**
+ * An explanatory drawing is 900 units wide; it keeps that width and scrolls in its own box where the container is narrower
+ * (drawing.tsx). The two curves below are a chart of data and are drawn at the width of their box instead.
+ */
 const W = 900;
 
 type Tone = 'neutral' | 'accent' | 'good' | 'warn' | 'bad';
@@ -234,6 +239,7 @@ function Figure({ label, caption, height, notes = [], children }: FigureProps) {
   const total = lines.length ? bandTop + 12 + lines.length * NOTE_LH + 4 : height + 8;
   return (
     <figure className="fr-figure">
+      <ScrollFigure label={label}>
       <svg viewBox={`0 0 ${W} ${total}`} role="img" aria-label={label} className="fr-svg" data-figure="">
         <defs>
           <marker id={marker} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -252,6 +258,7 @@ function Figure({ label, caption, height, notes = [], children }: FigureProps) {
           </g>
         ) : null}
       </svg>
+      </ScrollFigure>
       <figcaption>{caption}</figcaption>
     </figure>
   );
@@ -463,9 +470,10 @@ export function RockFactorDiagram() {
   );
 }
 
-/** Two distribution shapes around the same mean size, computed with the live engine. */
+/** Two distribution shapes around the same mean size, computed with the live engine, at the width of its box. */
 export function DistributionShapesDiagram() {
   const t = useT();
+  const [ref, W] = useDrawnWidth();
   const x50 = 0.3;
   const n = 1.2;
   const xmax = 4.5;
@@ -473,31 +481,31 @@ export function DistributionShapesDiagram() {
   const rr = rosinRammler(x50, n, grid).passing;
   const sw = swebrec(x50, xmax, 2.0, grid).passing;
   // Plot area
-  const X0 = 70;
-  const X1 = 860;
+  const X0 = 40;
+  const X1 = W - 20;
   const Y0 = 24;
   const Y1 = 236;
   const lx = (v: number) => X0 + ((Math.log10(v) - Math.log10(0.003)) / (Math.log10(4.4) - Math.log10(0.003))) * (X1 - X0);
   const ly = (p: number) => Y1 - p * (Y1 - Y0);
   const path = (values: number[]) => values.map((p, i) => `${i ? 'L' : 'M'}${coord(lx(grid[i]))},${coord(ly(p))}`).join(' ');
   const ticks = [0.01, 0.1, 1];
+  const label = t('Two curves through one mean size', 'Dos curvas por un mismo tamaño medio');
+  // The notes band under the plot, wrapped to the drawn width with a tenth of slack for a wider face.
+  const notes = splitLines(
+    t(
+      'Horizontal axis: mesh size, logarithmic, 3 mm to 4.4 m. Vertical: fraction passing, 0 to 1. No measured passing curve exists for any blast held for this work, so neither shape is validated here.',
+      'Eje horizontal: tamaño de malla, logarítmico, de 3 mm a 4,4 m. Vertical: fracción pasante, de 0 a 1. Ningún tiro disponible para este trabajo tiene una curva pasante medida, así que ninguna de las dos formas se valida aquí.',
+    ),
+    (W - 24) / 1.1,
+    11,
+    8,
+  );
+  const bandTop = 262;
+  const total = bandTop + 16 + notes.length * NOTE_LH;
   return (
-    <Figure
-      height={286}
-      label={t('Two curves through one mean size', 'Dos curvas por un mismo tamaño medio')}
-      caption={t(
-        'Computed in your browser by the same functions the App uses: a two-parameter Rosin-Rammler curve (n = 1.2) and a three-parameter Swebrec curve (upper limit 4.5 m, undulation 2) through the same x50 of 0.30 m. Both pass 50 percent at x50; they disagree in both tails.',
-        'Calculadas en su navegador por las mismas funciones que usa la App: una curva Rosin-Rammler de dos parámetros (n = 1,2) y una Swebrec de tres (límite superior 4,5 m, ondulación 2) por el mismo x50 de 0,30 m. Ambas pasan el 50 por ciento en x50; discrepan en las dos colas.',
-      )}
-      notes={[
-        t(
-          'Horizontal axis: mesh size, logarithmic, 3 mm to 4.4 m. Vertical: fraction passing, 0 to 1. No measured passing curve exists for any blast held for this work, so neither shape is validated here.',
-          'Eje horizontal: tamaño de malla, logarítmico, de 3 mm a 4,4 m. Vertical: fracción pasante, de 0 a 1. Ningún tiro disponible para este trabajo tiene una curva pasante medida, así que ninguna de las dos formas se valida aquí.',
-        ),
-      ]}
-    >
-      {() => (
-        <>
+    <figure className="fr-figure">
+      <div ref={ref} className="fr-drawn">
+        <svg width={W} height={total} viewBox={`0 0 ${W} ${total}`} role="img" aria-label={label} data-figure="">
           <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="none" stroke={BORDER} />
           {[0.25, 0.5, 0.75].map((p) => (
             <line key={p} x1={X0} y1={ly(p)} x2={X1} y2={ly(p)} stroke={BORDER} strokeDasharray="2 4" />
@@ -506,20 +514,34 @@ export function DistributionShapesDiagram() {
           <path d={path(rr)} fill="none" stroke={ACCENT} strokeWidth={2.2} />
           <path d={path(sw)} fill="none" stroke={WARN} strokeWidth={2.2} />
           {ticks.map((v) => (
-            <Label key={v} x={lx(v)} y={Y1 + 16} anchor="middle">{v >= 1 ? `${v} m` : `${v * 100} cm`}</Label>
+            <Label key={v} x={lx(v)} y={Y1 + 16} anchor="middle" size={11}>{v >= 1 ? `${v} m` : `${v * 100} cm`}</Label>
           ))}
-          <Label x={lx(x50)} y={Y1 + 16} anchor="middle" tone="fg">x50</Label>
+          <Label x={lx(x50)} y={Y1 + 16} anchor="middle" tone="fg" size={11}>x50</Label>
           {[0, 0.5, 1].map((p) => (
-            <Label key={p} x={X0 - 8} y={ly(p) + 4} anchor="end">{num(p, 1)}</Label>
+            <Label key={p} x={X0 - 8} y={ly(p) + 4} anchor="end" size={11}>{num(p, 1)}</Label>
           ))}
           {/* Legend in the empty upper-left of the plot, where neither curve goes. */}
-          <rect x={X0 + 12} y={Y0 + 12} width={14} height={4} fill={ACCENT} />
-          <Label x={X0 + 32} y={Y0 + 18} tone="fg">Rosin-Rammler (Kuz-Ram)</Label>
-          <rect x={X0 + 12} y={Y0 + 32} width={14} height={4} fill={WARN} />
-          <Label x={X0 + 32} y={Y0 + 38} tone="fg">Swebrec</Label>
-        </>
-      )}
-    </Figure>
+          <rect x={X0 + 10} y={Y0 + 12} width={14} height={4} fill={ACCENT} />
+          <Label x={X0 + 30} y={Y0 + 18} tone="fg" size={11}>Rosin-Rammler (Kuz-Ram)</Label>
+          <rect x={X0 + 10} y={Y0 + 32} width={14} height={4} fill={WARN} />
+          <Label x={X0 + 30} y={Y0 + 38} tone="fg" size={11}>Swebrec</Label>
+          <g data-figure-notes="">
+            <line x1={12} y1={bandTop - 4} x2={W - 12} y2={bandTop - 4} stroke={BORDER} strokeDasharray="3 4" />
+            {notes.map((line, i) => (
+              <text key={line} x={12} y={bandTop + 12 + i * NOTE_LH} fill={MUTED} fontSize={11}>
+                {line}
+              </text>
+            ))}
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        {t(
+          'Computed in your browser by the same functions the App uses: a two-parameter Rosin-Rammler curve (n = 1.2) and a three-parameter Swebrec curve (upper limit 4.5 m, undulation 2) through the same x50 of 0.30 m. Both pass 50 percent at x50; they disagree in both tails.',
+          'Calculadas en su navegador por las mismas funciones que usa la App: una curva Rosin-Rammler de dos parámetros (n = 1,2) y una Swebrec de tres (límite superior 4,5 m, ondulación 2) por el mismo x50 de 0,30 m. Ambas pasan el 50 por ciento en x50; discrepan en las dos colas.',
+        )}
+      </figcaption>
+    </figure>
   );
 }
 

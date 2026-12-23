@@ -1,5 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="The mine to plant chain with its five roles at their places and four tools, each with its limit, and a thin line of information crossing the gap between the blast and the plant">
+<svg class="frx-situation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="The mine to plant chain with its five roles at their places and four tools, each with its limit, and a thin line of information crossing the gap between the blast and the plant">
 <title>The situation: five roles, four tools and a thin hand-off between the blast and the plant</title>
+<style>
+/* On a phone the scene is about 350 px wide: the labels grow to 11 px on the screen and their chips move as far as they need. */
+@media (max-width: 500px) {
+  .frx-situation text { font-size: 26px; }
+  .situation-c1 { x: 12px; y: 3px; width: 155px; height: 72px; }
+  .situation-t1-1 { transform: translate(25.5px, 2px); }
+  .situation-t1-2 { transform: translate(25.5px, 6px); }
+  .situation-c2 { x: 33px; y: 102px; width: 248px; height: 72px; }
+  .situation-t2-1 { transform: translate(57px, 33px); }
+  .situation-t2-2 { transform: translate(57px, 37px); }
+  .situation-c3 { x: 172px; y: 25px; width: 215px; height: 72px; }
+  .situation-t3-1 { transform: translate(67.5px, 24px); }
+  .situation-t3-2 { transform: translate(67.5px, 28px); }
+  .situation-c4 { x: 392px; y: 3px; width: 170px; height: 72px; }
+  .situation-t4-1 { transform: translate(112px, 2px); }
+  .situation-t4-2 { transform: translate(112px, 6px); }
+  .situation-c5 { x: 332px; y: 119px; width: 261px; height: 40px; }
+  .situation-t5-1 { transform: translate(24.5px, -2px); }
+  .situation-c6 { x: 3px; y: 227px; width: 232px; height: 72px; }
+  .situation-t6-1 { transform: translate(23px, -42px); }
+  .situation-t6-2 { transform: translate(23px, -38px); }
+  .situation-c7 { x: 240px; y: 218px; width: 226px; height: 72px; }
+  .situation-t7-1 { transform: translate(77px, -51px); }
+  .situation-t7-2 { transform: translate(77px, -47px); }
+  .situation-c8 { x: 328px; y: 309px; width: 226px; height: 72px; }
+  .situation-t8-1 { transform: translate(-13px, 0px); }
+  .situation-t8-2 { transform: translate(-13px, 4px); }
+  .situation-c9 { x: 567px; y: 3px; width: 221px; height: 72px; }
+  .situation-t9-1 { transform: translate(129.5px, 2px); }
+  .situation-t9-2 { transform: translate(129.5px, 6px); }
+  .situation-c10 { x: 559px; y: 309px; width: 238px; height: 72px; }
+  .situation-t10-1 { transform: translate(-24px, 174px); }
+  .situation-t10-2 { transform: translate(-24px, 178px); }
+}
+</style>
 <rect x="1" y="1" width="798" height="398" rx="12" fill="var(--color-surface)" stroke="none"/>
 <path d="M 420 244 Q 490 204 540 198 Q 590 192 660 244 Z" fill="var(--color-surface-2)" stroke="var(--color-border)" stroke-width="1.5"/>
 <path d="M 1 240 V 152 H 96 V 170 H 200 V 190 H 300 V 206 H 392 V 240 Z" fill="var(--color-surface-2)" stroke="var(--color-border)" stroke-width="1.5" stroke-linejoin="round"/>
@@ -33,53 +68,53 @@
 <path d="M 110 116 V 190" fill="none" stroke="var(--color-fg-faint)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
 <path d="M 548 60 V 156" fill="none" stroke="var(--color-fg-faint)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
 <path d="M 358 244 L 400 312" fill="none" stroke="var(--color-fg-faint)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
-<rect x="4" y="4" width="120" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="64" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">One site</text>
-<text data-lang="en" x="64" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">only</text>
-<text data-lang="es" x="64" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Un solo</text>
-<text data-lang="es" x="64" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">sitio</text>
-<rect x="6" y="72" width="188" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="100" y="97" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Unproven at</text>
-<text data-lang="en" x="100" y="125" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">a new mine</text>
-<text data-lang="es" x="100" y="97" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Sin validar en</text>
-<text data-lang="es" x="100" y="125" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">otra mina</text>
-<rect x="130" y="4" width="164" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="212" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Varies</text>
-<text data-lang="en" x="212" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">by site</text>
-<text data-lang="es" x="212" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Varía según</text>
-<text data-lang="es" x="212" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">el sitio</text>
-<rect x="300" y="4" width="130" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="365" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Mixed</text>
-<text data-lang="en" x="365" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">accuracy</text>
-<text data-lang="es" x="365" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Precisión</text>
-<text data-lang="es" x="365" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">dispar</text>
-<rect x="340" y="125" width="196" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text data-lang="en" x="438" y="150" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Thin hand-off</text>
-<text data-lang="es" x="438" y="150" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Traspaso débil</text>
-<rect x="8" y="272" width="176" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="96" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Blast</text>
-<text data-lang="en" x="96" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">engineer</text>
-<text data-lang="es" x="96" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Ingeniero de</text>
-<text data-lang="es" x="96" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">voladura</text>
-<rect x="190" y="272" width="172" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="276" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Geology and</text>
-<text data-lang="en" x="276" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">geotechnics</text>
-<text data-lang="es" x="276" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Geología y</text>
-<text data-lang="es" x="276" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">geotecnia</text>
-<rect x="368" y="312" width="172" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="454" y="337" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Mine</text>
-<text data-lang="en" x="454" y="365" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">operations</text>
-<text data-lang="es" x="454" y="337" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Operaciones</text>
-<text data-lang="es" x="454" y="365" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">mina</text>
-<rect x="464" y="4" width="168" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="548" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Site general</text>
-<text data-lang="en" x="548" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">manager</text>
-<text data-lang="es" x="548" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Gerente</text>
-<text data-lang="es" x="548" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">general</text>
-<rect x="612" y="138" width="180" height="62" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="702" y="163" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Concentrator</text>
-<text data-lang="en" x="702" y="191" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">manager</text>
-<text data-lang="es" x="702" y="163" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Gerente de</text>
-<text data-lang="es" x="702" y="191" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">planta</text>
+<rect x="4" y="4" width="120" height="62" rx="8" class="situation-c1" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="64" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t1-1">One site</text>
+<text data-lang="en" x="64" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t1-2">only</text>
+<text data-lang="es" x="64" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t1-1">Un solo</text>
+<text data-lang="es" x="64" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t1-2">sitio</text>
+<rect x="6" y="72" width="188" height="62" rx="8" class="situation-c2" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="100" y="97" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t2-1">Unproven at</text>
+<text data-lang="en" x="100" y="125" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t2-2">a new mine</text>
+<text data-lang="es" x="100" y="97" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t2-1">Sin validar en</text>
+<text data-lang="es" x="100" y="125" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t2-2">otra mina</text>
+<rect x="130" y="4" width="164" height="62" rx="8" class="situation-c3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="212" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t3-1">Varies</text>
+<text data-lang="en" x="212" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t3-2">by site</text>
+<text data-lang="es" x="212" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t3-1">Varía según</text>
+<text data-lang="es" x="212" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t3-2">el sitio</text>
+<rect x="300" y="4" width="130" height="62" rx="8" class="situation-c4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="365" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t4-1">Mixed</text>
+<text data-lang="en" x="365" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t4-2">accuracy</text>
+<text data-lang="es" x="365" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t4-1">Precisión</text>
+<text data-lang="es" x="365" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t4-2">dispar</text>
+<rect x="340" y="125" width="196" height="34" rx="8" class="situation-c5" fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text data-lang="en" x="438" y="150" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t5-1">Thin hand-off</text>
+<text data-lang="es" x="438" y="150" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t5-1">Traspaso débil</text>
+<rect x="8" y="272" width="176" height="62" rx="8" class="situation-c6" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="96" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t6-1">Blast</text>
+<text data-lang="en" x="96" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t6-2">engineer</text>
+<text data-lang="es" x="96" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t6-1">Ingeniero de</text>
+<text data-lang="es" x="96" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t6-2">voladura</text>
+<rect x="190" y="272" width="172" height="62" rx="8" class="situation-c7" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="276" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t7-1">Geology and</text>
+<text data-lang="en" x="276" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t7-2">geotechnics</text>
+<text data-lang="es" x="276" y="297" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t7-1">Geología y</text>
+<text data-lang="es" x="276" y="325" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t7-2">geotecnia</text>
+<rect x="368" y="312" width="172" height="62" rx="8" class="situation-c8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="454" y="337" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t8-1">Mine</text>
+<text data-lang="en" x="454" y="365" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t8-2">operations</text>
+<text data-lang="es" x="454" y="337" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t8-1">Operaciones</text>
+<text data-lang="es" x="454" y="365" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t8-2">mina</text>
+<rect x="464" y="4" width="168" height="62" rx="8" class="situation-c9" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="548" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t9-1">Site general</text>
+<text data-lang="en" x="548" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t9-2">manager</text>
+<text data-lang="es" x="548" y="29" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t9-1">Gerente</text>
+<text data-lang="es" x="548" y="57" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t9-2">general</text>
+<rect x="612" y="138" width="180" height="62" rx="8" class="situation-c10" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="702" y="163" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t10-1">Concentrator</text>
+<text data-lang="en" x="702" y="191" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t10-2">manager</text>
+<text data-lang="es" x="702" y="163" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t10-1">Gerente de</text>
+<text data-lang="es" x="702" y="191" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="situation-t10-2">planta</text>
 <rect x="1" y="1" width="798" height="398" rx="12" fill="none" stroke="var(--color-border)" stroke-width="2"/>
 </svg>

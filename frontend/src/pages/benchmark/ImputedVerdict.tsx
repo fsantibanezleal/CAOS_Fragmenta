@@ -9,6 +9,7 @@
 
 import { useShellLang } from '@fasl-work/caos-app-shell';
 
+import { nameArms } from '../../lib/armNames';
 import type { BenchmarkArtifact } from '../../lib/contract.types';
 import { isGrouped } from '../../lib/contract.types';
 import { useMiamiCap, useOutsideCorpus } from '../../lib/fieldConfirmation';
@@ -66,7 +67,7 @@ export function ImputedVerdict({ b }: { b: BenchmarkArtifact }) {
     <div data-method={IMPUTED_ID}>
       <h4>{label(IMPUTED_ID, lang)}</h4>
       <p>
-        <b>{v.verdict_label[lang]}.</b> {v.statement[lang]}
+        <b>{v.verdict_label[lang]}.</b> {nameArms(v.statement[lang], lang)}
       </p>
       <div className="fr-scroll-x">
         <table className="fr-table">

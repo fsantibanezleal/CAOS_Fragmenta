@@ -2,18 +2,20 @@
  * The figures of the four methods of engine 0.5.0: the k-shot curve, the coverage of the 90 percent intervals, the slice of a
  * fitted model along one input, the pooled rock factor against the modulus, and the partial dependence of the residual
  * learner. Every point is read from the committed benchmark or computed by the browser engine from the shipped models file;
- * nothing is typed. Theme-aware SVG in a viewBox: every tick and axis title sits in a reserved margin, no text sits on a mark, and
+ * nothing is typed. Theme-aware SVG at the measured width of its box: every tick and axis title sits in a reserved margin, no text sits on a mark, and
  * the legend and the readout are HTML under the drawing (the same rules as ../Evidence.tsx and ../Diagrams.tsx, which the
  * browser gate measures).
  */
 
-import { useShellLang } from '@fasl-work/caos-app-shell';
+import { textWidth, useShellLang } from '@fasl-work/caos-app-shell';
 import { useState, type ReactNode } from 'react';
 
 import { fittedArms, predictModel, FEATURE_ORDER } from '../../engine/learned';
 import type { BenchmarkArtifact, ModelsFile } from '../../lib/contract.types';
 import { coord, notAvailable, num } from '../../lib/format';
 import { FEATURE_LABEL } from '../../lib/artifacts';
+import { splitLines } from '../../lib/armNames';
+import { chartHeight, FittedReadout, thinTicks, useDrawnWidth } from '../drawing';
 
 const FG = 'var(--color-fg, #222)';
 const MUTED = 'var(--color-fg-subtle, #8892a4)';
@@ -65,9 +67,6 @@ export interface ChartLine {
   dash?: string;
 }
 
-const W = 900;
-const H = 330;
-const M = { l: 74, r: 22, t: 14, b: 52 };
 
 /** Round tick values spanning [lo, hi]. */
 export function niceTicks(lo: number, hi: number, n = 5): number[] {
@@ -115,6 +114,8 @@ export function LineBandChart({
 }) {
   const es = useShellLang() === 'es';
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, W] = useDrawnWidth();
+  const H = chartHeight(W);
   const fx = (v: number) => (xLog ? Math.log(v) : v);
   const xmin = Math.min(...xs, ...points.map((p) => p.x));
   const xmax = Math.max(...xs, ...points.map((p) => p.x));
@@ -129,10 +130,20 @@ export function LineBandChart({
   const pad = (yhi - ylo) * 0.06 || 0.1;
   const y0 = yDomain ? ylo : ylo - pad;
   const y1 = yDomain ? yhi : yhi + pad;
+  const yTicks = niceTicks(y0, y1, 5);
+  const yText = (t: number) => num(t, Math.abs(t) >= 10 ? 0 : t % 1 === 0 ? 0 : 2);
+  const xText = (t: number) => num(t, xDigits);
+  // The margins hold what they label: the y title, broken where the plot is shorter than it, beside the widest tick.
+  const xLines = splitLines(xLabel, W - 24, 13, 3);
+  const bottom = 38 + 15 * xLines.length;
+  const yLines = splitLines(yLabel, H - 14 - bottom, 13, 3);
+  const tickRoom = Math.max(...yTicks.map((t) => textWidth(yText(t), 11) * 1.1));
+  const M = { l: Math.ceil(tickRoom) + 15 * yLines.length + 18, r: 22, t: 14, b: bottom };
   const sx = (v: number) => M.l + ((fx(v) - fx(xmin)) / (fx(xmax) - fx(xmin) || 1)) * (W - M.l - M.r);
   const sy = (v: number) => H - M.b - ((v - y0) / (y1 - y0 || 1)) * (H - M.t - M.b);
-  const yTicks = niceTicks(y0, y1, 5);
-  const xt = xTicks ?? (xLog ? niceTicks(xmin, xmax, 5) : xs.length <= 8 ? xs : niceTicks(xmin, xmax, 6));
+  const xt = thinTicks(xTicks ?? (xLog ? niceTicks(xmin, xmax, 5) : xs.length <= 8 ? xs : niceTicks(xmin, xmax, 6)), sx, xText, 11);
+  const xTitleHalf = Math.max(...xLines.map((line) => textWidth(line, 12) * 1.1)) / 2;
+  const xTitleAt = Math.min(W - 4 - xTitleHalf, Math.max(4 + xTitleHalf, (M.l + W - M.r) / 2));
   const path = (vals: (number | null)[]) => {
     let d = '';
     let pen = false;
@@ -199,12 +210,13 @@ export function LineBandChart({
           </li>
         ) : null}
       </ul>
-      <svg viewBox={`0 0 ${W} ${H}`} className="fr-svg" role="img" aria-label={ariaLabel} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+      <div ref={ref} className="fr-drawn">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {yTicks.map((t) => (
           <g key={`y${t}`}>
             <line x1={M.l} y1={sy(t)} x2={W - M.r} y2={sy(t)} stroke={BORDER} strokeDasharray="2 4" />
             <text x={M.l - 8} y={sy(t) + 4} fill={MUTED} fontSize={11} textAnchor="end">
-              {num(t, Math.abs(t) >= 10 ? 0 : t % 1 === 0 ? 0 : 2)}
+              {yText(t)}
             </text>
           </g>
         ))}
@@ -212,18 +224,22 @@ export function LineBandChart({
           <g key={`x${t}`}>
             <line x1={sx(t)} y1={H - M.b} x2={sx(t)} y2={H - M.b + 5} stroke={MUTED} />
             <text x={sx(t)} y={H - M.b + 19} fill={MUTED} fontSize={11} textAnchor="middle">
-              {num(t, xDigits)}
+              {xText(t)}
             </text>
           </g>
         ))}
         <line x1={M.l} y1={H - M.b} x2={W - M.r} y2={H - M.b} stroke={FG} strokeWidth={1} />
         <line x1={M.l} y1={M.t} x2={M.l} y2={H - M.b} stroke={FG} strokeWidth={1} />
-        <text x={(M.l + W - M.r) / 2} y={H - 8} fill={MUTED} fontSize={12} textAnchor="middle">
-          {xLabel}
-        </text>
-        <text transform={`translate(15 ${(M.t + H - M.b) / 2}) rotate(-90)`} fill={MUTED} fontSize={12} textAnchor="middle">
-          {yLabel}
-        </text>
+        {xLines.map((line, i) => (
+          <text key={line} x={xTitleAt} y={H - 8 - (xLines.length - 1 - i) * 15} fill={MUTED} fontSize={12} textAnchor="middle">
+            {line}
+          </text>
+        ))}
+        {yLines.map((line, i) => (
+          <text key={line} transform={`translate(${15 + i * 15} ${(M.t + H - M.b) / 2}) rotate(-90)`} fill={MUTED} fontSize={12} textAnchor="middle">
+            {line}
+          </text>
+        ))}
         {bands.map((b) => (
           <path key={b.id} d={bandPath(b)} fill={b.colour} opacity={0.2} stroke="none" />
         ))}
@@ -246,29 +262,30 @@ export function LineBandChart({
         ))}
         {hover !== null ? <line x1={sx(xs[hover])} y1={M.t} x2={sx(xs[hover])} y2={H - M.b} stroke={FG} strokeWidth={1} opacity={0.35} /> : null}
       </svg>
-      <div className="fr-readout" aria-live="polite">
-        {hover === null ? (
-          <span className="fr-fine">{es ? 'Pase el puntero sobre el gráfico para leer los valores.' : 'Point at the chart to read the values.'}</span>
-        ) : (
+      </div>
+      <FittedReadout
+        active={hover}
+        idle={<span className="fr-fine">{es ? 'Pase el puntero sobre el gráfico para leer los valores.' : 'Point at the chart to read the values.'}</span>}
+        contents={xs.map((at, k) => (
           <>
             <b>
-              {xLabel}: {num(xs[hover], xDigits)}
+              {xLabel}: {num(at, xDigits)}
             </b>
             {series.map((s) => (
               <span key={s.id}>
                 {' · '}
-                {s.label}: {v(s.values[hover])}
+                {s.label}: {v(s.values[k])}
               </span>
             ))}
             {bands.map((b) => (
               <span key={b.id}>
                 {' · '}
-                {b.label}: {v(b.lo[hover])} {es ? 'a' : 'to'} {v(b.hi[hover])}
+                {b.label}: {v(b.lo[k])} {es ? 'a' : 'to'} {v(b.hi[k])}
               </span>
             ))}
           </>
-        )}
-      </div>
+        ))}
+      />
     </div>
   );
 }

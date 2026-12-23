@@ -12,6 +12,7 @@
 
 import { Callout, Cite, DocSection, useShellLang } from '@fasl-work/caos-app-shell';
 
+import { nameArms } from '../../lib/armNames';
 import { SECTION_REFS } from '../../data/citations';
 import type { BenchmarkArtifact } from '../../lib/contract.types';
 import { f, iv } from '../../lib/facts';
@@ -59,7 +60,7 @@ function AnchorVerdict({ b, arm }: { b: BenchmarkArtifact; arm: (typeof ANCHORS)
     <div data-method={arm}>
       <h4>{label(arm, lang)}</h4>
       <p>
-        <b>{v.verdict_label[lang]}.</b> {v.statement[lang]}
+        <b>{v.verdict_label[lang]}.</b> {nameArms(v.statement[lang], lang)}
       </p>
       <div className="fr-scroll-x">
         <table className="fr-table">
@@ -150,7 +151,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
               ) : (
                 <>
                   <p>
-                    <b>{pooled.verdict_label[lang]}.</b> {pooled.statement[lang]}
+                    <b>{pooled.verdict_label[lang]}.</b> {nameArms(pooled.statement[lang], lang)}
                   </p>
                   <div className="fr-scroll-x">
                     <table className="fr-table">
@@ -208,7 +209,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
             <>
               <h4>{label('site-centred-residual', lang)}</h4>
               <p>
-                <b>{residual.verdict_label[lang]}.</b> {residual.statement[lang]}
+                <b>{residual.verdict_label[lang]}.</b> {nameArms(residual.statement[lang], lang)}
               </p>
               <div className="fr-scroll-x">
                 <table className="fr-table">
@@ -247,7 +248,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
                   </tbody>
                 </table>
               </div>
-              {residual.supports.all.evaluated ? <p>{residual.supports.all.reading[lang]}</p> : null}
+              {residual.supports.all.evaluated ? <p>{nameArms(residual.supports.all.reading[lang], lang)}</p> : null}
               <p className="fr-fine">
                 {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code className="fr-digest">{residual.criterion_digest}</code>
               </p>

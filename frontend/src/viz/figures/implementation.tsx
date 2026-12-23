@@ -7,6 +7,8 @@
 import { useShellLang } from '@fasl-work/caos-app-shell';
 import { useId } from 'react';
 
+import { ScrollFigure } from '../drawing';
+
 const FG = 'var(--color-fg, #222)';
 const MUTED = 'var(--color-fg-subtle, #8892a4)';
 const ACCENT = 'var(--color-accent, #4f8ef7)';
@@ -48,6 +50,7 @@ export function DeployGateFigure() {
   const label = t(['Any failure in these three stops the publish'], ['Una falla en cualquiera de las tres detiene la publicación'])[0];
   return (
     <figure className="fr-figure">
+      <ScrollFigure label={es ? 'La condición de publicación: artefactos, resúmenes, pruebas y compilación, compuerta de navegador, publicación' : 'The publish condition: artifacts, digests, tests and build, browser gate, publish'}>
       <svg
         viewBox={`0 0 ${W} ${total}`}
         role="img"
@@ -88,6 +91,7 @@ export function DeployGateFigure() {
           {label}
         </text>
       </svg>
+      </ScrollFigure>
       <figcaption>
         {es
           ? 'La condición de publicación del flujo de despliegue como una cadena: cada etapa debe pasar antes de que corra la siguiente, y las tres del medio son las que pueden detener la publicación. Ninguna de ellas entrena, vuelve a hornear ni recalcula un benchmark.'

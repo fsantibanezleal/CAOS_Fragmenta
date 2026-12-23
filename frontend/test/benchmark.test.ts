@@ -25,6 +25,7 @@ import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { gainSplit, siteCoverage } from '../src/lib/predictive';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
+import { nameArms } from '../src/lib/armNames';
 
 // The charts import the uPlot stylesheet, which Node cannot load: the page modules are imported after this hook
 // answers a stylesheet with an empty module (the bundler does the real work in the build).
@@ -442,7 +443,7 @@ test('the verdicts of the two methods are on the verdict topic, in the artifact�
     for (const id of ['pooled-rock-factor', 'site-centred-residual'] as const) {
       const verdict = pm[id];
       assert.ok(verdict && 'statement' in verdict);
-      if (verdict && 'statement' in verdict) assert.ok(text.includes(verdict.statement[lang].slice(0, 60)), `${id} (${lang}): the artifact's statement`);
+      if (verdict && 'statement' in verdict) assert.ok(text.includes(nameArms(verdict.statement[lang], lang).slice(0, 60)), `${id} (${lang}): the artifact's statement`);
     }
     const pooled = pm['pooled-rock-factor'];
     if (pooled && pooled.verdict !== 'not evaluated') {
@@ -492,7 +493,7 @@ for (const lang of ['en', 'es'] as const) {
     const block = html.slice(html.indexOf('data-method="shrunk-anchor-calibration"'));
     assert.ok(block.length < html.length, `${lang}: the calibration block is on the page`);
     const text = textOf(block);
-    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
     assert.ok(text.includes(lang === 'es' ? 'Calibración de una mina nueva con sus primeros tiros' : 'Calibrating a new mine with its first blasts'));
     const table = block.slice(block.indexOf('data-table="calibration-k-shot"'), block.indexOf('</table>', block.indexOf('data-table="calibration-k-shot"')));
     const rows = [...table.matchAll(/<tr><td>(\d+)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
@@ -551,7 +552,7 @@ test('the censored predictive is on the verdicts topic with the artifact stateme
     const block = html.slice(html.indexOf('data-method="anchor-predictive"'));
     assert.ok(block.length < html.length, `${lang}: the predictive block is on the page`);
     const text = textOf(block);
-    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
     assert.ok(text.includes(verdict.verdict_label[lang]), `${lang}: the artifact's label`);
     assert.ok(block.includes(`data-outcome="${verdict.verdict}"`), `${lang}: the outcome is a data attribute of the block`);
     assert.ok(block.includes('data-table="predictive-by-k"') && block.includes('data-table="predictive-by-site"'), `${lang}: the two tables`);
@@ -589,7 +590,7 @@ test('adversarial: a planted supported outcome, comparator and interval change t
     const html = topicHtml('verdict', lang, { b: planted, corpus }).html;
     const block = textOf(html.slice(html.indexOf('data-method="anchor-predictive"')));
     assert.ok(block.includes(v.statement[lang]) && block.includes(v.verdict_label[lang]), `${lang}: the planted statement and label are the page's`);
-    assert.ok(!block.includes(real.statement[lang]), `${lang}: the real statement is gone`);
+    assert.ok(!block.includes(nameArms(real.statement[lang], lang)), `${lang}: the real statement is gone`);
     assert.ok(html.includes('data-outcome="supported"'), `${lang}: the planted outcome is the block's`);
     const skipped = structuredClone(benchmark);
     skipped.verdict.proposed_methods!['anchor-predictive'] = {
@@ -643,8 +644,8 @@ for (const lang of ['en', 'es'] as const) {
     const block = html.slice(html.indexOf('data-method="scale-free-anchor"'));
     assert.ok(block.length < html.length, `${lang}: the scale-free block is on the page`);
     const text = textOf(block);
-    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
-    assert.ok(text.includes(verdict.comparator), `${lang}: the comparator is named from the artifact`);
+    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(nameArms(verdict.comparator, lang)), `${lang}: the comparator is named from the artifact`);
     assert.ok(text.includes(lang === 'es' ? 'Ancla de Kuznetsov sin escala' : 'Scale-free Kuznetsov anchor'));
     assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="geometry-rows"'), `${lang}: the Miami and the geometry-rows limits`);
     assert.ok(block.includes('data-limit="field-confirmation"'), `${lang}: the field confirmation is stated`);
@@ -659,7 +660,7 @@ for (const lang of ['en', 'es'] as const) {
     const block = html.slice(html.indexOf('data-method="shrunk-anchor-imputed"'));
     assert.ok(block.length < html.length, `${lang}: the imputed block is on the page`);
     const text = textOf(block);
-    assert.ok(text.includes(verdict.statement[lang]), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
     assert.ok(text.includes(lang === 'es' ? 'Ancla contraída con diámetro imputado' : 'Shrunk anchor with an imputed diameter'));
     assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="outside-corpus"') && block.includes('data-limit="twin"'), `${lang}: the limits are stated`);
     // the scale-free anchor says it is superseded exactly when the comparator the artifact names for it is a method of this product
@@ -667,6 +668,6 @@ for (const lang of ['en', 'es'] as const) {
     assert.ok(sf && 'statement' in sf);
     const sfBlock = textOf(html.slice(html.indexOf('data-method="scale-free-anchor"'), html.indexOf('data-method="shrunk-anchor-imputed"')));
     assert.equal(sfBlock.includes(lang === 'es' ? 'Reemplazada.' : 'Superseded.'), sf.comparator === 'shrunk-anchor-imputed', `${lang}: the supersession follows the artifact`);
-    assert.ok(sfBlock.includes(sf.statement[lang]), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
+    assert.ok(sfBlock.includes(nameArms(sf.statement[lang], lang)), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
   });
 }
