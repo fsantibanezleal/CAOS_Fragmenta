@@ -461,7 +461,9 @@ Each claim names what the product adds, the evidence that can be re-run (the bak
   0.05 holds, the interval is above zero in both runs and the score is not below the scale-free anchor's; partial if the margin holds and one of the others fails; refuted otherwise.
 - **Measured outcome.** Supported (the numbers in the tables above, read from the benchmark). Every Miami answer is the in-situ block, the cap binds, and the error is that of predicting the block. With the arm in the
   ladder the unchanged criterion of the scale-free anchor picks it as its comparator, and that verdict reads refuted (0.236 against 0.420): the imputed-diameter arm supersedes the scale-free anchor, and the product states it
-  from the artifact. No mine outside the corpus without a published diameter exists to confirm the arm; the search is recorded as blocked on data and the pages state the limit.
+  from the artifact. No mine outside the corpus that publishes no diameter is held to confirm the arm; the search is recorded as blocked on data.
+  At five quarries outside the corpus whose fines were counted, with their printed diameter withheld, the arm uses its imputed one: mean absolute log error 0.166 at Barap and 0.946 to 1.046 at the other four, against 0.335 and 0.812 to 0.912 with the printed one (`external_methods`, `docs/methods/22_external-quarries.md`). Those numbers were seen before this line was written, confirm nothing, and the declared criterion was not evaluated on them; the pages state the limit.
+  The technical report gives the scores of every predictor on those quarries in its own subsection (`manuscripts/technical-report/sections/06q-external-tr.tex`).
 
 ### BS-6, the censored predictive of the shrunk anchors
 

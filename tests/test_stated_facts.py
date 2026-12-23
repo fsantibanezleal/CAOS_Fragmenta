@@ -8,7 +8,9 @@ source and fails with the document that disagrees.
 from __future__ import annotations
 
 import json
+import math
 import re
+import statistics
 from pathlib import Path
 
 import pytest
@@ -250,3 +252,230 @@ def test_the_methods_index_counts_the_predictors_of_the_benchmark():
     predictors = len(benchmark_arms() - {"null", "oracle"})
     opening = f"# Methods\n\n{WORDS[predictors]} predictors of the mean fragment size"
     assert read("docs/methods.md").startswith(opening)
+
+
+# ---------------------------------------------------------- the product's predictors at the external quarries
+QUARRIES = ("Barap", "Vandle", "Langasen", "ElAljibe2018", "ElAljibe2022")
+EXTERNAL_PAGE = "docs/methods/22_external-quarries.md"
+
+
+def external() -> dict:
+    return json.loads(read("data/derived/benchmark.json"))["external_methods"]
+
+
+def external_arm(diameter: str, arm: str) -> list[dict]:
+    """The five quarry blocks of one predictor in one diameter case."""
+    case = next(c for c in external()["cases"] if c["diameter"] == diameter)
+    sites = next(a for a in case["arms"] if a["arm"] == arm)["sites"]
+    assert tuple(s["site"] for s in sites) == QUARRIES
+    return sites
+
+
+def external_calibration(diameter: str) -> list[dict]:
+    case = next(c for c in external()["cases"] if c["diameter"] == diameter)
+    return next(c for c in case["calibration"] if c["arm"] == "shrunk-anchor-imputed")["by_k"]
+
+
+def flat(rel: str) -> str:
+    """The text of a document on one line, so a sentence is found however it is wrapped."""
+    return re.sub(r"\s+", " ", read(rel))
+
+
+def holds(rel: str, *sentences: str) -> None:
+    text = flat(rel)
+    missing = [s for s in sentences if s not in text]
+    assert not missing, f"{rel} does not say, as the artifact does: {missing}"
+
+
+def quarry_factors(diameter: str) -> tuple[list[float], list[float]]:
+    """The factors of the anchor at the quarries where it is too coarse, and where it is too fine."""
+    sites = external_arm(diameter, "shrunk-anchor-imputed")
+    return (
+        [math.exp(s["mean_log_error"]) for s in sites if s["mean_log_error"] > 0],
+        [math.exp(-s["mean_log_error"]) for s in sites if s["mean_log_error"] <= 0],
+    )
+
+
+def test_the_external_page_prints_every_predictor_at_every_quarry():
+    null = " | ".join(f"{s['mae_log']:.3f} ({s['mean_log_error']:+.3f})" for s in external()["null"]["sites"])
+    rows = [f"| null (corpus mean size) | {null} |"]
+    for arm in next(c for c in external()["cases"] if c["diameter"] == "printed")["arms"]:
+        cells = []
+        for s in arm["sites"]:
+            if s["mae_log"] is None:
+                cells.append("-")
+                continue
+            part = f", {s['predicted']} of {s['n']}" if s["predicted"] < s["n"] else ""
+            cells.append(f"{s['mae_log']:.3f} ({s['mean_log_error']:+.3f}){part}")
+        rows.append(f"| `{arm['arm']}` | {' | '.join(cells)} |")
+    assert len(rows) == 21
+    holds(EXTERNAL_PAGE, *rows)
+
+
+def test_the_external_page_prints_the_anchor_in_both_cases_and_its_calibration():
+    rows = []
+    for diameter in ("printed", "withheld"):
+        sites = external_arm(diameter, "shrunk-anchor-imputed")
+        for label, values in (
+            ("mean absolute log error", [f"{s['mae_log']:.3f}" for s in sites]),
+            ("predicted over measured", [f"{math.exp(s['mean_log_error']):.2f}" for s in sites]),
+            ("inside the 90 percent interval", [f"{s['coverage_90']:.2f}" for s in sites]),
+        ):
+            rows.append(f"| {diameter}: {label} | {' | '.join(values)} |")
+    for given, hidden in zip(external_calibration("printed"), external_calibration("withheld")):
+        mean, other = given["mean"], hidden["mean"]
+        revealed = mean["mae_log_revealed_mean"]
+        rows.append(
+            f"| {given['k']} | {mean['mae_log']:.3f} | {mean['coverage_90']:.3f} | {mean['width_90_ln']:.3f} "
+            f"| {other['mae_log']:.3f} | {other['coverage_90']:.3f} | "
+            f"{'-' if revealed is None else f'{revealed:.3f}'} |"
+        )
+    for index, name in enumerate(("Barap", "Vandle", "Langasen", "El Aljibe 2018", "El Aljibe 2022")):
+        cells = []
+        for k in (1, 2, 3):
+            s = external_calibration("printed")[k]["sites"][index]
+            cells.append(f"{s['mae_log']:.3f}, {s['mae_log_revealed_mean']:.3f}, {s['coverage_90']:.2f}")
+        rows.append(f"| {name} | {' | '.join(cells)} |")
+    holds(EXTERNAL_PAGE, *rows)
+
+
+def test_the_external_page_reads_its_tables_as_they_are():
+    coarse, fine = quarry_factors("printed")
+    zero, one = external_calibration("printed")[:2]
+    late = one["sites"][-1]["coverage_90"]
+    spread = {"x50_predicted_m": [], "x50_measured_m": []}
+    for s in external_arm("printed", "shrunk-anchor-imputed"):
+        for key, values in spread.items():
+            values.append(statistics.stdev(math.log(b[key]) for b in s["blasts"]))
+    predicted, measured = spread["x50_predicted_m"], spread["x50_measured_m"]
+    assert len(coarse) == 4 and len(fine) == 1
+    closer = sum(
+        n["mae_log"] < s["mae_log"]
+        for n, s in zip(external()["null"]["sites"], external_arm("printed", "shrunk-anchor-imputed"))
+    )
+    assert closer == 4
+    # the revealed mean is closer than the calibrated anchor at every count and every quarry
+    assert all(
+        s["mae_log_revealed_mean"] < s["mae_log"]
+        for step in external_calibration("printed")[1:]
+        for s in step["sites"]
+    )
+    holds(
+        EXTERNAL_PAGE,
+        f"it is {min(coarse):.1f} to {max(coarse):.1f} times too coarse at four of the five quarries "
+        f"and {fine[0]:.1f} times too fine at Barap",
+        f"from {zero['mean']['mae_log']:.3f} to {one['mean']['mae_log']:.3f}",
+        f"to {one['mean']['coverage_90']:.3f}, except at El Aljibe 2022, where it is {late:.2f}",
+        f"is {min(predicted):.3f} to {max(predicted):.3f} per quarry, against {min(measured):.3f} to "
+        f"{max(measured):.3f}",
+        f"(the corpus mean size, {external()['null']['x50_m']:.4f} m)",
+    )
+
+
+def test_the_limits_of_the_anchor_pages_say_what_the_quarries_gave():
+    coarse, fine = quarry_factors("printed")
+    hidden, _ = quarry_factors("withheld")
+    printed = [f"{s['mae_log']:.3f}" for s in external_arm("printed", "shrunk-anchor-imputed")]
+    withheld = [f"{s['mae_log']:.3f}" for s in external_arm("withheld", "shrunk-anchor-imputed")]
+    zero, one = external_calibration("printed")[:2]
+    holds(
+        "docs/methods/17_shrunk-anchor.md",
+        f"{min(coarse):.1f} to {max(coarse):.1f} times too coarse at four "
+        f"and {fine[0]:.1f} times too fine at Barap",
+        f"from {zero['mean']['mae_log']:.3f} to {one['mean']['mae_log']:.3f}",
+    )
+    scale_free = external_arm("printed", "scale-free-anchor")
+    mae = [f"{s['mae_log']:.3f}" for s in scale_free]
+    cover = [f"{s['coverage_90']:.2f}" for s in scale_free]
+    holds(
+        "docs/methods/18_scale-free-anchor.md",
+        f"is {mae[0]} at Barap, {mae[1]} at Vandle, {mae[2]} at Langasen, "
+        f"{mae[3]} at El Aljibe 2018 and {mae[4]} "
+        "at El Aljibe 2022",
+        f"holds {cover[0]}, {cover[1]}, {cover[2]}, {cover[3]} and {cover[4]} of the blasts",
+    )
+    holds(
+        "docs/methods/19_imputed-anchor.md",
+        f"of {withheld[0]} at Barap, {withheld[1]} at Vandle, {withheld[2]} at Langasen, {withheld[3]} at "
+        f"El Aljibe 2018 and {withheld[4]} at El Aljibe 2022, "
+        f"against {printed[0]}, {printed[1]}, {printed[2]}, "
+        f"{printed[3]} and {printed[4]} with the printed one",
+        f"{min(coarse):.1f} to {max(coarse):.1f} times too coarse at four with the printed diameter and "
+        f"{min(hidden):.1f} to {max(hidden):.1f} times with it withheld",
+    )
+    cover = [f"{s['coverage_90']:.2f}" for s in external_arm("printed", "shrunk-anchor-imputed")]
+    holds(
+        "docs/methods/20_anchor-predictive.md",
+        f"holds {zero['mean']['coverage_90']:.3f} of the blasts (the mean of "
+        f"the quarry shares: {cover[0]} at Barap, "
+        f"{cover[1]}, {cover[2]}, {cover[3]} and {cover[4]} at the others)",
+        f"it holds {one['mean']['coverage_90']:.3f}, "
+        f"and {one['sites'][-1]['coverage_90']:.2f} at El Aljibe 2022",
+    )
+
+
+def test_the_readme_sdd_and_pooled_manuscript_state_the_quarries_as_the_artifact_does():
+    coarse, fine = quarry_factors("printed")
+    printed = [s["mae_log"] for s in external_arm("printed", "shrunk-anchor-imputed")]
+    withheld = [s["mae_log"] for s in external_arm("withheld", "shrunk-anchor-imputed")]
+    zero, one = external_calibration("printed")[:2]
+    holds(
+        "README.md",
+        f"was {min(coarse):.1f} to {max(coarse):.1f} times too coarse at four "
+        f"and {fine[0]:.1f} times too fine at "
+        "the fifth",
+        f"from {zero['mean']['mae_log']:.3f} to {one['mean']['mae_log']:.3f}",
+    )
+    others = (
+        f"{min(withheld[1:]):.3f} to {max(withheld[1:]):.3f} at the other four, against {printed[0]:.3f} and "
+        f"{min(printed[1:]):.3f} to {max(printed[1:]):.3f}"
+    )
+    holds("docs/design/SDD.md", f"{withheld[0]:.3f} at Barap and {others}")
+    holds(
+        "manuscripts/pooled-rock-factor/sections/05d-imputed.tex",
+        f"{withheld[0]:.3f} at Barap and of {others}",
+    )
+
+
+@pytest.mark.parametrize("lang", ("en", "es"))
+def test_the_sieved_notebook_reads_only_numbers_its_cells_printed(lang):
+    """The words under a table quote it: each three-decimal number of a reading is in the output above it."""
+    path = f"notebooks/{lang}/05-learned-arms/05-two-published-models-fitted-on-sieved-blasts.ipynb"
+    cells = {c["id"]: c for c in json.loads(read(path))["cells"]}
+    number = re.compile(r"(?<![\d.,])\d\.\d{3}(?!\d)")
+    for reading, sources in (
+        ("c28", ("c27",)),
+        ("c33", ("c27", "c37")),
+        ("c38", ("c37",)),
+        ("c43", ("c42",)),
+    ):
+        printed = set()
+        for source in sources:
+            for output in cells[source]["outputs"]:
+                data = output.get("data", {})
+                printed |= set(number.findall("".join(output.get("text") or data.get("text/markdown", ""))))
+        quoted = set(
+            number.findall(
+                "".join(cells[reading]["source"]).replace(",", ".")
+                if lang == "es"
+                else "".join(cells[reading]["source"])
+            )
+        )
+        assert quoted and quoted <= printed, f"{path} {reading}: {sorted(quoted - printed)} not in {sources}"
+
+
+@pytest.mark.parametrize("lang", ("en", "es"))
+def test_the_sieved_notebook_reads_its_interval_figure_from_the_artifact(lang):
+    """The shares the words read off the figure are in no printed output, so they are held to the artifact."""
+    path = f"notebooks/{lang}/05-learned-arms/05-two-published-models-fitted-on-sieved-blasts.ipynb"
+    text = "".join(next(c for c in json.loads(read(path))["cells"] if c["id"] == "c40")["source"])
+    steps = external_calibration("printed")
+    late = [f"{step['sites'][-1]['coverage_90']:.2f}" for step in steps[1:]]
+    lowest = min(s["coverage_90"] for s in steps[1]["sites"][:-1])
+    expected = (
+        ("0.83 or more after one blast", f"at {late[0]}, {late[1]} and {late[2]}")
+        if lang == "en"
+        else ("0,83 o más tras una voladura", f"en {late[0]}, {late[1]} y {late[2]}".replace(".", ","))
+    )
+    assert f"{lowest:.2f}" == "0.83"
+    assert all(part in text for part in expected), f"{path} c40 does not say {expected}"

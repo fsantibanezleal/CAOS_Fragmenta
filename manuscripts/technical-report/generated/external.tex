@@ -1,0 +1,28 @@
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Predictor & Barap & Vandle & L{\aa}ng{\aa}sen & El Aljibe 2018 & El Aljibe 2022 \\
+\midrule
+null: corpus mean size & 0.671 & 0.402 & 0.581 & 0.307 & 0.541 \\
+Kuznetsov, site rock factor & abstains & abstains & abstains & abstains & abstains \\
+Kuznetsov, transferred rock factor & 0.292 & 0.971 & 0.837 & 0.896 & 0.969 \\
+Kuznetsov, capped at block & abstains & abstains & abstains & abstains & abstains \\
+group router & abstains & abstains & abstains & abstains & abstains \\
+published regression & 0.503 & 0.407 & 1.093 & 0.212 & 0.488 \\
+refitted regression & 0.438 & 0.464 & 1.255 & 0.073 & 0.520 \\
+published network & 0.526 & 0.931 & 1.322 & 0.738 & 0.998 \\
+SVR, radial kernel & 0.872 & 0.231 & 0.222 & 0.307 & 0.283 \\
+SVR, polynomial kernel & abstains & 0.781 & 1.156 & 0.688 & 1.674$^{*}$ \\
+random forest & 0.125 & 0.850 & 1.207 & 0.577 & 1.184 \\
+gradient boosting & 0.129 & 0.992 & 1.238 & 0.312 & 1.126 \\
+stacking ensemble & 0.129 & 0.995 & 1.239 & 0.305 & 1.124 \\
+Gaussian process & 0.611 & 0.490 & 0.414 & 0.464 & 0.714 \\
+quantile gradient boosting & 0.260 & 0.798 & 0.968 & 0.523 & 0.977 \\
+partially pooled rock factor & 0.771 & 0.551 & 0.435 & 0.452 & 0.525 \\
+site-centred residual learner & 0.755 & 0.552 & 0.438 & 0.464 & 0.493 \\
+shrunk anchor, site rock factor & abstains & abstains & abstains & abstains & abstains \\
+shrunk anchor, transferred rock factor & 0.335 & 0.890 & 0.819 & 0.812 & 0.912 \\
+scale-free anchor & 0.157 & 0.891 & 0.955 & 0.863 & 1.066 \\
+shrunk anchor, imputed diameter & 0.335 & 0.890 & 0.819 & 0.812 & 0.912 \\
+\bottomrule
+\end{tabular}

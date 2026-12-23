@@ -150,5 +150,9 @@ and no interval, and never invents one.
 - Ten campaigns, nine with a diameter: $`\tau^2`$ is estimated from nine or ten campaign means and the imputation variance
   from nine diameters.
 - It is sharper where it is right and no better at a mine unlike the corpus: the sealed confirmation failed.
+- At five quarries outside the corpus whose fines were counted, with no measured blast, the 90 percent interval of the
+  imputed arm with the printed diameter holds 0.609 of the blasts (the mean of the quarry shares: 1.00 at Barap, 0.50,
+  0.50, 0.50 and 0.55 at the others). With one measured blast it holds 0.896, and 0.67 at El Aljibe 2022. See
+  [the external quarries](22_external-quarries.md).
 - The first clause of the criterion is not met at the declared resampling seed (section 3), so the product does not
   present the intervals as a proven improvement: it serves them, states the outcome, and shows where they fail.

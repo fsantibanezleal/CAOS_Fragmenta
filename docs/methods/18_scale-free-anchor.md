@@ -179,3 +179,7 @@ metres; it reproduces the fitted arm on every site batch of the corpus, Miami in
   0.32, but 0.05 without Miami; the Kuznetsov equation scores $`-0.79`$ and every learned arm is negative. No
   within-site claim is made.
 - The rock-factor line extrapolates outside 9.57 to 60 GPa.
+- At five quarries outside the corpus whose fines were counted (description, not a test), its mean absolute log error is
+  0.157 at Barap, 0.891 at Vandle, 0.955 at Langasen, 0.863 at El Aljibe 2018 and 1.066 at El Aljibe 2022, too coarse at
+  the last four, and its 90 percent interval holds 1.00, 0.50, 0.25, 0.33 and 0.27 of the blasts. It reads no hole
+  diameter. See [the external quarries](22_external-quarries.md).

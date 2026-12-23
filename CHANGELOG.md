@@ -9,6 +9,10 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 - The product now states how its own methods did at five quarries whose fines were counted: the benchmark carries the engine's report of every benchmark predictor on their 32 blasts (`external_methods`, contract 2.7.0), with the hole diameter printed and withheld and after one to three of a site's blasts are measured, every abstention reason in English and Spanish.
 - The Benchmark page shows, under "Every arm", every predictor at those five quarries: the scores with the hole diameter printed, the anchor with the diameter known and unknown, and the anchor after one to three measured blasts beside the plain mean of the measured sizes. The imputed-diameter and calibration verdicts, the section of the two published models and the Introduction state the same limits, and the view of every arm on the Design group says how the anchor did at quarries outside the corpus, with a link (#111).
 
+- Documents: method page 22 gives every benchmark predictor at the five quarries with the hole diameter printed and withheld and the anchor's calibration on one to three measured blasts; the limits of pages 17 to 20, the README, the SDD and page 21 say the same from the artifact, held by `tests/test_stated_facts.py`.
+- Notebook 05-05, in both languages, reads the printed diameter on engine 0.11.0, shows the anchor with the diameter withheld and calibrates it on measured blasts of a quarry.
+- Technical report: a subsection on the five quarries with two generated tables and a figure; its sentence that nothing outside the corpus tests the imputed diameter, and the matching passage of the second manuscript, now say what the quarries showed. Nothing is published.
+
 ### Changed
 
 - The engine is `blastfrag` 0.11.0 (stamp 0.11.000), which reads the hole diameter a blast prints where the site registry has none. No score or prediction of an earlier field moved.

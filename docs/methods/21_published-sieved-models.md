@@ -133,6 +133,9 @@ quarry, in Spain, with two series of blasts (2018 and 2022).
 
 A sixth site, Zhenjiang, is left out because its source prints no licence line (https://doi.org/10.11660/slfdxb.20200110).
 
+How the predictors of this product, fitted on the corpus, did on these 32 blasts is on
+[its own page](22_external-quarries.md).
+
 ## 5. Scores
 
 Mean absolute log error of $`x_{50}`$ (in brackets the mean log error, $`\ln(\hat x_{50}/x_{50})`$, positive when too
