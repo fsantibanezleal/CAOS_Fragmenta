@@ -86,7 +86,7 @@ function Scores({ es, em }: { es: boolean; em: ExternalMethods }) {
       {silent.length ? (
         <p className="fr-fine" data-external="silent">
           {t('No answer on any blast of these quarries. ', 'Sin respuesta en ninguna voladura de estas canteras. ')}
-          {silent.map((g) => `${g.names.join(', ')}: ${nameArms(g.reasons, lang)}.`).join(' ')}
+          {silent.map((g) => `${g.names.join('; ')}: ${nameArms(g.reasons, lang)}.`).join(' ')}
         </p>
       ) : null}
     </>
