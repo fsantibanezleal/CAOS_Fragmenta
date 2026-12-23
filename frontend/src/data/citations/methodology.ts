@@ -74,6 +74,8 @@ export const METHODOLOGY_CITATIONS: Citation[] = [
 /** Topic key to the ids its reference list shows, in that order (the keys are `refsKey` of pages/methodology/index.ts). */
 export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-mean-size': ['kuznetsov1973', 'hudaverdi2010', 'amoako2022', 'kulatilake2012'],
+  'm-fan-2023': ['sanchidrian2023'],
+  'm-xpfrag-2017': ['sanchidrian2017'],
   'm-rock-factor': ['hudaverdi2010', 'babaeian2019', 'kulatilake2012', 'sui2025', 'huan2025'],
   'm-distributions': ['amoako2022', 'ouchterlony2005', 'babaeian2019', 'hudaverdi2010'],
   'm-router': ['hudaverdi2010', 'kulatilake2012'],

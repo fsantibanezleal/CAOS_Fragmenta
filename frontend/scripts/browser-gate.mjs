@@ -656,6 +656,10 @@ for (const [w, h] of VIEWPORTS) {
               else if (!sweep.widths || !sweep.drawn)
                 fail(`${where} ${label}`, `the width sweep declares ${sweep.widths} widths and its chart ${sweep.drawn} drawn`);
               else pass(`${where} ${label} width sweep`, `${sweep.widths} widths drawn`);
+              // PM-106: the five-site table of the two published sieve-fitted models declares its sites and models.
+              const sieved = await page.evaluate(() => !!document.querySelector('table[data-sieved-sites="5"][data-sieved-models="4"]'));
+              if (!sieved) fail(`${where} ${label}`, 'the five-site table of the sieve-fitted models does not declare 5 sites and 4 models');
+              else pass(`${where} ${label} sieve-fitted table`, '5 sites, 4 models');
             }
             for (const chart of info.charts) {
               const total = Object.values(chart.declared).reduce((a, b) => a + b, 0);

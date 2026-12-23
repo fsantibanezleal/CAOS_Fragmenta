@@ -1,6 +1,7 @@
 /**
  * The six method topics of the Methodology page, one per method family (ADR-0017 section 2.1; the engine's `docs/methods`).
- * A topic holds one `method` section per method of its family: the learned topic four (the neural network, the kernels and
+ * A topic holds one `method` section per method of its family: the mean-size topic three parts (the Kuznetsov and Kuz-Ram
+ * mean size, the fan size-energy model and xP-frag, the two published models fitted on sieved blasts), the learned topic four (the neural network, the kernels and
  * ensembles, the Gaussian process, the quantile boosting) and the pooling topic six (the pooled rock factor, the site-centred
  * residual, the shrunk anchor, the scale-free anchor, the imputed-diameter anchor, the censored predictive of the anchors). At most six peers (ADR-0071 rule 5).
  */
@@ -27,7 +28,7 @@ export interface Topic {
 }
 
 export const TOPICS: Topic[] = [
-  { id: 'mean-size', kind: 'classical', label: { en: 'Kuz-Ram mean size', es: 'Tamaño medio Kuz-Ram' }, refsKeys: ['m-mean-size'], Body: MeanSize },
+  { id: 'mean-size', kind: 'classical', label: { en: 'Kuz-Ram mean size and the sieve-fitted models', es: 'Tamaño medio Kuz-Ram y modelos ajustados por tamizado' }, refsKeys: ['m-mean-size', 'm-fan-2023', 'm-xpfrag-2017'], Body: MeanSize },
   { id: 'rock-factor', kind: 'classical', label: { en: 'Rock factor', es: 'Factor de roca' }, refsKeys: ['m-rock-factor'], Body: RockFactor },
   { id: 'distributions', kind: 'classical', label: { en: 'Distribution shapes', es: 'Formas de distribución' }, refsKeys: ['m-distributions'], Body: Distributions },
   { id: 'router', kind: 'classical', label: { en: 'Router and regressions', es: 'Enrutador y regresiones' }, refsKeys: ['m-router'], Body: Router },
