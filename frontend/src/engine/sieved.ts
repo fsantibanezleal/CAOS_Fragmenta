@@ -475,12 +475,16 @@ export function editInput(state: SievedState, key: SievedKey, text: string): Sie
   return { text: { ...state.text, [key]: text }, preset: false };
 }
 
-/** The fields the selected blast carries (burden, spacing and bench height of its absolute pattern, its Young's modulus), set; the others stay. */
-export function fromBlast(
-  state: SievedState,
-  blast: { pattern?: { burden_m: number; spacing_m: number; bench_height_m: number } | null; features?: { E_GPa?: number } | null },
-): SievedState {
-  const text = { ...state.text };
+/**
+ * The inputs of the selected blast, starting from empty: burden, spacing and bench height of its absolute pattern and its
+ * Young's modulus, each only where it carries them. Nothing else is kept, so another mine's rock, delay or energy never stand
+ * beside its pattern.
+ */
+export function fromBlast(blast: {
+  pattern?: { burden_m: number; spacing_m: number; bench_height_m: number } | null;
+  features?: { E_GPa?: number } | null;
+}): SievedState {
+  const { text } = emptyState();
   const put = (key: SievedKey, v: number | undefined | null) => {
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) text[key] = String(v);
   };
@@ -514,6 +518,18 @@ export function presetMeasuredM(report: PublishedSieved | null | undefined): num
     if (blast) return blast.x50_measured_m;
   }
   return null;
+}
+
+/** What the sub-tab shows: the reader's inputs, or, while the reader has not touched them (`null`), the preset read from the report; empty without one. */
+export function shownState(edited: SievedState | null, report: PublishedSieved | null | undefined): SievedState {
+  return edited ?? presetState(report) ?? emptyState();
+}
+
+/** The size in metres at a percentage passing, read from a model's own grid (fraction for xP-frag); null off the grid. */
+export function sizeAtM(result: Extract<ModelResult, { ok: true }>, percent: number): number | null {
+  const want = result.id === 'xp-frag' ? Number((percent / 100).toFixed(2)) : percent;
+  const i = result.curve.P.indexOf(want);
+  return i < 0 ? null : result.curve.x_m[i];
 }
 
 /** Whether the model was fitted on El Aljibe 2018, the preset's site; null where the report has no flag for it. */

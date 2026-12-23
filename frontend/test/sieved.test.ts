@@ -26,6 +26,8 @@ import {
   presetMeasuredM,
   presetState,
   runSieved,
+  shownState,
+  sizeAtM,
   SIEVED_KEYS,
   type ModelId,
   type ModelResult,
@@ -205,18 +207,57 @@ test('without published_sieved the preset and the in-fit flags are unavailable a
   assert.ok(MODEL_IDS.every((id) => id === 'xp-frag' || typed[id].ok));
 });
 
-test('the selected blast fills burden, spacing, bench height and the modulus only where it carries them', () => {
+test('the selected blast starts from empty and fills only what the corpus blast carries', () => {
   const blast = { pattern: { burden_m: 3.1, spacing_m: 3.6, bench_height_m: 12 }, features: { E_GPa: 41 } };
-  const filled = fromBlast(emptyState(), blast);
+  const filled = fromBlast(blast);
   assert.equal(filled.text.burden_m, '3.1');
   assert.equal(filled.text.spacing_m, '3.6');
   assert.equal(filled.text.bench_height_m, '12');
   assert.equal(filled.text.youngs_modulus_GPa, '41');
-  assert.equal(filled.text.ucs_MPa, '');
-  const bare = fromBlast({ ...emptyState(), text: { ...emptyState().text, ucs_MPa: '100' } }, { features: { E_GPa: 41 } });
+  const carried = ['burden_m', 'spacing_m', 'bench_height_m', 'youngs_modulus_GPa'];
+  for (const key of SIEVED_KEYS) if (!carried.includes(key)) assert.equal(filled.text[key], '', `${key} is left empty`);
+  assert.equal(filled.preset, false);
+  const bare = fromBlast({ features: { E_GPa: 41 } });
   assert.equal(bare.text.burden_m, '');
-  assert.equal(bare.text.ucs_MPa, '100', 'what the blast does not carry is left as it was');
   assert.equal(bare.text.youngs_modulus_GPa, '41');
+});
+
+test('the sub-tab opens with the El Aljibe 2018 B1 preset, and a change of case goes back to it', () => {
+  const preset = presetState(report) as SievedState;
+  assert.deepEqual(shownState(null, report), preset, 'untouched, the preset is shown');
+  assert.equal(curveSpecs(runSieved(parseInputs(shownState(null, report)))).lines, 4);
+  // A reader's edit or Clear is kept; the case change forgets it (the workbench holds null again).
+  const cleared = shownState(emptyState(), report);
+  assert.equal(cleared.preset, false);
+  assert.ok(SIEVED_KEYS.every((k) => cleared.text[k] === ''), 'Clear empties every field');
+  const workbench = readFileSync(join(process.cwd(), 'src', 'workbench', 'Workbench.tsx'), 'utf8');
+  assert.match(workbench, /setSievedEdit\(null\)/, 'the case change forgets the reader\'s inputs');
+  // Without a report, loading or absent, it opens empty.
+  for (const none of [undefined, null]) assert.ok(SIEVED_KEYS.every((k) => shownState(null, none).text[k] === ''));
+});
+
+test('the size at a percentage passing is read from each model curve', () => {
+  const results = runSieved(EA18[0].meta);
+  const par14 = results['par-14'];
+  assert.ok(par14.ok);
+  if (!par14.ok) return;
+  assert.equal(sizeAtM(par14, 50), par14.x50_m);
+  assert.equal(sizeAtM(par14, 20), par14.curve.x_m[17]);
+  const xp = runSieved(EA18[3].meta)['xp-frag'];
+  assert.ok(xp.ok);
+  if (!xp.ok) return;
+  assert.equal(sizeAtM(xp, 50), xp.x50_m);
+  assert.equal(sizeAtM(xp, 80), xp.curve.x_m[75]);
+});
+
+test('adversarial: From the selected blast after the preset keeps none of El Aljibe’s rock, delay or energy and draws nothing', () => {
+  const filled = fromBlast({ pattern: { burden_m: 3, spacing_m: 3, bench_height_m: 10 }, features: { E_GPa: 40 } });
+  const results = runSieved(parseInputs(filled));
+  assert.equal(curveSpecs(results).lines, 0);
+  for (const id of MODEL_IDS) {
+    const r = results[id];
+    assert.ok(!r.ok && r.missing.includes('ucs_MPa') && r.missing.includes('in_row_delay_ms') && r.missing.includes('explosive_energy_MJ_kg'), `${id} names what the blast lacks`);
+  }
 });
 
 test('the four curves share one size grid and each is drawn only between its own first and last size', () => {

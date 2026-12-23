@@ -14,7 +14,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { applyVariant, DEFAULT_HOLE_MM, designOf } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
-import { emptyState, type SievedState } from '../engine/sieved';
+import { shownState, type SievedState } from '../engine/sieved';
 import { ArtifactUnavailable, CATEGORY_LABEL, loadCase, loadIndex } from '../lib/artifacts';
 import type { CaseArtifact, CaseIndex, Text, VariantDef } from '../lib/contract.types';
 import { useModels } from '../lib/facts';
@@ -22,6 +22,7 @@ import { ReadinessNote, STATE_LABEL } from '../readiness/ReadinessNote';
 import { caseAbsent, WORKBENCH_ROWS } from '../readiness/readiness';
 import { useReadiness } from '../readiness/useReadiness';
 import { DesignGroup } from './design';
+import { useSievedReport } from './sieved';
 import {
   DEFAULT_ARM,
   DEFAULT_CASE,
@@ -126,8 +127,11 @@ export default function Workbench() {
   const [group, setGroup] = useState<string>('predict');
   const [distView, setDistView] = useState<DistributionView>('curves');
   const [designView, setDesignView] = useState<DesignView>('surface');
-  // The inputs of the sieve-fitted models: kept while the group or the sub-tab changes, reset when the case changes, not in the URL.
-  const [sieved, setSieved] = useState<SievedState>(emptyState);
+  // The inputs of the sieve-fitted models: the El Aljibe 2018 B1 preset of the benchmark while the reader has not touched them
+  // (null), then the reader's; kept while the group or the sub-tab changes, back to the preset when the case changes, not in the URL.
+  const [sievedEdit, setSievedEdit] = useState<SievedState | null>(null);
+  const sievedReport = useSievedReport();
+  const sieved = useMemo(() => shownState(sievedEdit, sievedReport), [sievedEdit, sievedReport]);
 
   useEffect(() => {
     loadIndex()
@@ -145,7 +149,7 @@ export default function Workbench() {
         setBlastId(loaded.representative_blast_id);
         setVariantId('base');
         setEdits(null);
-        setSieved(emptyState());
+        setSievedEdit(null);
       })
       .catch((e) => {
         if (!live) return;
@@ -243,7 +247,7 @@ export default function Workbench() {
       <Keyed
         sel={sel}
         render={(s) => (
-          <GroupRail sel={s} group={openGroup} distView={distView} designView={designView} set={set} onDesign={onDesign} onHole={onHole} sieved={sieved} onSieved={setSieved} part={part} />
+          <GroupRail sel={s} group={openGroup} distView={distView} designView={designView} set={set} onDesign={onDesign} onHole={onHole} sieved={sieved} onSieved={setSievedEdit} part={part} />
         )}
       />
     ) : null;

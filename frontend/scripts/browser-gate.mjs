@@ -903,21 +903,18 @@ for (const [w, h] of VIEWPORTS) {
                 inputs: document.querySelectorAll('[data-sieved-input]').length,
               };
             });
-          const before = await read();
-          if (before.lines !== 0 || before.rows !== 4 || before.inputs !== 13)
-            fail(where, `the empty sub-tab declares ${before.lines} curves, ${before.rows} rows and ${before.inputs} inputs, not 0, 4 and 13`);
+          // The sub-tab opens with the preset loaded: four curves, the measured point and the sentence, before any click.
+          const got = await read();
+          if (got.rows !== 4 || got.inputs !== 13) fail(where, `the sub-tab declares ${got.rows} rows and ${got.inputs} inputs, not 4 and 13`);
           const preset = page.locator('[data-sieved-action="preset"]');
           if (!(await preset.count()) || (await preset.isDisabled())) {
             fail(where, 'the El Aljibe 2018 B1 preset button is absent or disabled');
           } else {
-            await preset.click();
-            await page.waitForTimeout(900);
-            const got = await read();
-            if (got.lines !== 4) fail(where, `the preset draws ${got.lines} curves, not 4`);
-            else if (got.measured !== 1 || got.innerMeasured !== 1) fail(where, 'the preset draws no measured sieved point');
-            else if (got.answered !== 4 || got.rows !== 4) fail(where, `the table answers on ${got.answered} of ${got.rows} models after the preset`);
-            else if (!got.sentence) fail(where, 'the in-sample sentence is missing under the table');
-            else pass(where, `${got.lines} curves, the measured point and ${got.answered} answers after the preset`);
+            if (got.lines !== 4) fail(where, `the opened sub-tab draws ${got.lines} curves, not 4`);
+            else if (got.measured !== 1 || got.innerMeasured !== 1) fail(where, 'the opened sub-tab draws no measured sieved point');
+            else if (got.answered !== 4) fail(where, `the table answers on ${got.answered} of 4 models on opening`);
+            else if (!got.sentence) fail(where, 'the sentence that says whose inputs these are is missing under the table');
+            else pass(where, `${got.lines} curves, the measured point and ${got.answered} answers on opening`);
             // The fit of the loaded view, the rail included.
             const info = await inspect(page);
             const drawn = await measureFigures(page, '[data-instrument] svg[data-chart]');
@@ -952,10 +949,38 @@ for (const [w, h] of VIEWPORTS) {
             else if (after.truncated.length) fail(`${where} refusal`, `text cut with no title: ${after.truncated.join(' | ')}`);
             else if (after.railControlsBelowFold > 0) fail(`${where} refusal`, `${after.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
             else pass(`${where} refusal`, 'three mean sizes out of range are refused with their reason, one curve remains');
+            // From the selected blast starts from empty: the corpus blast carries no rock, delay or energy, so no model draws.
+            await page.locator('[data-sieved-action="blast"]').click();
+            await page.waitForTimeout(600);
+            const fromBlast = await read();
+            const lacking = await page.locator('[data-sieved-rows] [data-refusal="missing"]').count();
+            const burdenFilled = await page.locator('[data-sieved-input="burden_m"]').inputValue();
+            const ucsFilled = await page.locator('[data-sieved-input="ucs_MPa"]').inputValue();
+            if (fromBlast.lines !== 0 || lacking !== 4 || burdenFilled === '' || ucsFilled !== '')
+              fail(`${where} from blast`, `${fromBlast.lines} curves, ${lacking} models naming what they lack, burden "${burdenFilled}", strength "${ucsFilled}"`);
+            else pass(`${where} from blast`, 'only the blast’s values are filled and every model names what it lacks');
             await page.locator('[data-sieved-action="clear"]').click();
             await page.waitForTimeout(400);
             const cleared = await read();
             if (cleared.lines !== 0) fail(where, `Clear left ${cleared.lines} curves`);
+            await preset.click();
+            await page.waitForTimeout(600);
+            const again = await read();
+            if (again.lines !== 4 || again.measured !== 1) fail(`${where} preset`, `the preset button draws ${again.lines} curves`);
+            else pass(`${where} preset`, 'the preset button draws four curves again');
+            // A change of case goes back to the preset, whatever the reader left.
+            await page.locator('[data-sieved-action="clear"]').click();
+            await page.waitForTimeout(300);
+            const caseSelect = page.locator('select[data-control="case"]');
+            const first = await caseSelect.inputValue();
+            const other = await caseSelect.evaluate((el, current) => [...el.options].map((o) => o.value).find((v) => v !== current), first);
+            await caseSelect.selectOption(other);
+            await page.waitForTimeout(1500);
+            const switched = await read();
+            if (switched.lines !== 4 || switched.measured !== 1) fail(`${where} case`, `after a change of case the sub-tab draws ${switched.lines} curves, not the preset`);
+            else pass(`${where} case`, 'a change of case goes back to the preset');
+            await caseSelect.selectOption(first);
+            await page.waitForTimeout(1200);
           }
         }
       }

@@ -8,7 +8,7 @@
  */
 
 import { PlotCard, Stage, useShellLang, ViewsRow } from '@fasl-work/caos-app-shell';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   curveSpecs,
@@ -25,12 +25,13 @@ import {
   presetMeasuredM,
   presetState,
   runSieved,
+  sizeAtM,
   SIEVED_KEYS,
   type Bi,
   type SievedState,
 } from '../engine/sieved';
-import type { Lang } from '../lib/contract.types';
-import { useBenchmark } from '../lib/facts';
+import { loadBenchmark } from '../lib/artifacts';
+import type { Lang, PublishedSieved } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
 import { SizeCurves } from '../viz/plots';
 import type { Selection } from './model';
@@ -46,13 +47,28 @@ export const SIEVED_TITLE: Bi = {
 /** The preset's site and blast as a reader names them. */
 const PRESET_NAME = 'El Aljibe 2018 B1';
 
+/** The benchmark's report of the published models: undefined while it loads, null where this build has none. */
+export function useSievedReport(): PublishedSieved | null | undefined {
+  const [report, setReport] = useState<PublishedSieved | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    loadBenchmark()
+      .then((b) => live && setReport(b.published_sieved ?? null))
+      .catch(() => live && setReport(null));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return report;
+}
+
 /* ------------------------------------------------------------------------------------------- */
 /* The rail: the inputs                                                                          */
 /* ------------------------------------------------------------------------------------------- */
 
 export function SievedRail({ sel, state, onState }: { sel: Selection; state: SievedState; onState: (next: SievedState) => void }) {
   const lang = useShellLang();
-  const report = useBenchmark()?.published_sieved;
+  const report = useSievedReport();
   const preset = presetState(report);
   return (
     <div className="fr-sv-rail" data-sieved-rail>
@@ -60,14 +76,14 @@ export function SievedRail({ sel, state, onState }: { sel: Selection; state: Sie
         <button type="button" className="fr-sv-btn" data-sieved-action="preset" disabled={!preset} title={preset ? undefined : notAvailable(lang)} onClick={() => preset && onState(preset)}>
           {t(lang, `Fill with ${PRESET_NAME}`, `Llenar con ${PRESET_NAME}`)}
         </button>
-        <button type="button" className="fr-sv-btn" data-sieved-action="blast" onClick={() => onState(fromBlast(state, sel.blast))}>
+        <button type="button" className="fr-sv-btn" data-sieved-action="blast" onClick={() => onState(fromBlast(sel.blast))}>
           {t(lang, 'From the selected blast', 'Desde el tiro seleccionado')}
         </button>
         <button type="button" className="fr-sv-btn" data-sieved-action="clear" onClick={() => onState(emptyState())}>
           {t(lang, 'Clear', 'Borrar')}
         </button>
       </div>
-      {report ? null : <p className="fr-fine">{`${notAvailable(lang)}: ${t(lang, 'this build has no published-model report in its benchmark', 'este build no trae el informe de los modelos publicados en su benchmark')}`}</p>}
+      {report !== null ? null : <p className="fr-fine">{`${notAvailable(lang)}: ${t(lang, 'this build has no published-model report in its benchmark', 'este build no trae el informe de los modelos publicados en su benchmark')}`}</p>}
       <div className="fr-sv-fields">
         {SIEVED_KEYS.map((key) => {
           const label = inputLabel(key)[lang];
@@ -102,10 +118,26 @@ export function SievedRail({ sel, state, onState }: { sel: Selection; state: Sie
 
 export function SievedView({ sel, state }: { sel: Selection; state: SievedState }) {
   const lang = useShellLang();
-  const report = useBenchmark()?.published_sieved;
+  const report = useSievedReport();
   const results = useMemo(() => runSieved(parseInputs(state)), [state]);
   const drawn = useMemo(() => curveSpecs(results), [results]);
   const measured = state.preset ? presetMeasuredM(report) : null;
+  const empty = SIEVED_KEYS.every((k) => state.text[k] === '');
+  if (empty && report === undefined) {
+    return (
+      <p className="caos-pending" data-state="loading">
+        {t(lang, 'Loading the published-model report', 'Cargando el informe de los modelos publicados')}
+      </p>
+    );
+  }
+  // A build with no report opens empty: an unavailable instrument, said as such, until the reader types the inputs.
+  if (empty && report === null) {
+    return (
+      <p className="caos-pending" data-state="unavailable">
+        {`${notAvailable(lang)}: ${t(lang, 'this build has no published-model report in its benchmark, so the sub-tab opens with no inputs; type them in the rail and the models still run.', 'este build no trae el informe de los modelos publicados en su benchmark, así que la subpestaña se abre sin entradas; escríbalas en el panel y los modelos igual corren.')}`}
+      </p>
+    );
+  }
   return (
     <ViewsRow shares={[3, 2]}>
       <CurvesCard sel={sel} drawn={drawn} measuredM={measured} lang={lang} />
@@ -217,10 +249,50 @@ function TableCard({
         </table>
         {state.preset && hasReport ? (
           <p className="fr-note" data-sieved-sentence>
-            {t(lang, 'A model fitted on a site predicts it in sample; only xP-frag is out of sample at El Aljibe.', 'Un modelo ajustado sobre un sitio lo predice dentro de la muestra; solo xP-frag queda fuera de la muestra en El Aljibe.')}
+            {t(
+              lang,
+              `These are the inputs of ${PRESET_NAME}, a published blast of another mine, not of the open case. A model fitted on a site predicts it in sample; only xP-frag is out of sample at El Aljibe.`,
+              `Estas son las entradas de ${PRESET_NAME}, un tiro publicado de otra mina, no del caso abierto. Un modelo ajustado sobre un sitio lo predice dentro de la muestra; solo xP-frag queda fuera de la muestra en El Aljibe.`,
+            )}
           </p>
         ) : null}
+        <SizesTable results={results} lang={lang} />
       </div>
     </PlotCard>
+  );
+}
+
+/** The percentages passing of the sizes table: each lies on both models' grids. */
+const PERCENTS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+
+/** The size each answering model puts at each percentage passing, read from the same curves as the chart. */
+function SizesTable({ results, lang }: { results: ReturnType<typeof runSieved>; lang: Lang }) {
+  const answered = MODEL_IDS.map((id) => results[id]).filter((r) => r.ok);
+  if (!answered.length) return null;
+  return (
+    <>
+      <p className="fr-fine">{t(lang, 'Size in millimetres at each percent passing', 'Tamaño en milímetros en cada porcentaje pasante')}</p>
+      <table className="fr-table caos-table fr-sv-table fr-sv-sizes" data-sieved-sizes={PERCENTS.length}>
+        <thead>
+          <tr>
+            <th>{t(lang, '% passing', '% pasante')}</th>
+            {answered.map((r) => (
+              <th key={r.id}>{r.id === 'xp-frag' ? 'xP-frag' : r.id}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {PERCENTS.map((percent) => (
+            <tr key={percent}>
+              <td>{num(percent, 0)}</td>
+              {answered.map((r) => {
+                const size = r.ok ? sizeAtM(r, percent) : null;
+                return <td key={r.id}>{size === null ? notAvailable(lang) : num(size * 1000, 1)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }
