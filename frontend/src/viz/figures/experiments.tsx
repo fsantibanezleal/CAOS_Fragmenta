@@ -31,7 +31,7 @@ function Tile({ x, y, id, side, tone }: { x: number; y: number; id: string; side
       <text x={x + 6} y={y + 14} fill={FG} fontSize={11.5} fontWeight={600}>
         {id}
       </text>
-      <text x={x + 6} y={y + 27} fill={MUTED} fontSize={10.5}>
+      <text x={x + 6} y={y + 29} fill={MUTED} fontSize={10.5}>
         {side}
       </text>
     </g>
@@ -105,7 +105,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
           <text x={rightX + 8} y={arrowY + 13} fill={FG} fontSize={11.5} fontWeight={600}>
             {t(`Train: the other nine campaigns, ${num(rest, 0)} rows`, `Entrenamiento: las otras nueve campañas, ${num(rest, 0)} filas`)}
           </text>
-          <text x={rightX + 8} y={arrowY + 26} fill={MUTED} fontSize={10.5}>
+          <text x={rightX + 8} y={arrowY + 28} fill={MUTED} fontSize={10.5}>
             {t('no campaign on both sides of the split', 'ninguna campaña en ambos lados de la partición')}
           </text>
         </g>

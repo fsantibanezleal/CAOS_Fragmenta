@@ -45,9 +45,9 @@ export function chartHeight(width: number): number {
  * The columns of a chart of rows: the labels at the left and the plot after them, or, on a narrow box or with labels that
  * would take over half of it, each label above its row's marks and the plot across the whole width.
  */
-export function rowLayout(width: number, labelWidth: number, rightPad = 12): { above: boolean; left: number; right: number } {
+export function rowLayout(width: number, labelWidth: number, rightPad = 16): { above: boolean; left: number; right: number } {
   const above = width < NARROW_PX || labelWidth + 14 > width * 0.5;
-  return { above, left: above ? 8 : Math.ceil(labelWidth) + 14, right: width - rightPad };
+  return { above, left: above ? 16 : Math.ceil(labelWidth) + 14, right: width - rightPad };
 }
 
 /** The axis ticks whose centred labels do not touch at these positions, the first kept, in order. */
