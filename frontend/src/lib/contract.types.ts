@@ -73,6 +73,13 @@ export type SievedArmSite = Schemas['sievedArmSite'];
 export type SievedBlast = Schemas['sievedBlast'];
 export type SievedSite = Schemas['sievedSite'];
 export type SievedFixture = Schemas['sievedFixture'];
+/** The engine's report of every benchmark predictor on the external sites (benchmark 2.7.0, optional). */
+export type ExternalMethods = Schemas['externalReport'];
+export type ExternalCase = Schemas['externalCase'];
+export type ExternalArm = Schemas['externalArm'];
+export type ExternalArmSite = Schemas['externalArmSite'];
+export type ExternalBlast = Schemas['externalBlast'];
+export type ExternalCalibration = Schemas['externalCalibration'];
 
 type Reproduction = Schemas['Benchmark']['published_reproduction'];
 /**

@@ -133,10 +133,10 @@ def _carries(english: str, spanish: str) -> list[str]:
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "10", "000"))  # the stamp of engine 0.10.0, never a literal
+    assert bf.__version__ == ".".join(("0", "11", "000"))  # the stamp of engine 0.11.0, never a literal
 
 
-def test_every_artifact_carries_the_engine_stamp_0_10_000(benchmark):
+def test_every_artifact_carries_the_engine_stamp_of_the_pinned_engine(benchmark):
     assert benchmark["engine_version"] == bf.__version__
     assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == bf.__version__
     for path in sorted(DERIVED.glob("*/case.json")):

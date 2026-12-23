@@ -2,6 +2,16 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.15.000] - 2026-12-23
+
+### Added
+
+- The product now states how its own methods did at five quarries whose fines were counted: the benchmark carries the engine's report of every benchmark predictor on their 32 blasts (`external_methods`, contract 2.7.0), with the hole diameter printed and withheld and after one to three of a site's blasts are measured, every abstention reason in English and Spanish.
+
+### Changed
+
+- The engine is `blastfrag` 0.11.0 (stamp 0.11.000), which reads the hole diameter a blast prints where the site registry has none. No score or prediction of an earlier field moved.
+
 ## [0.14.000] - 2026-12-23
 
 The engine `blastfrag` 0.10.0 and its report of the two published models fitted on sieved blasts (the fan size-energy model of Sanchidrian and Ouchterlony 2023 in three variants, and xP-frag of 2017), scored on five external sites whose fines were counted. The benchmark carries the engine's document with every abstention reason in both languages; no score or point prediction of any other arm moved (relative 1e-10), and the bake differs from 0.13.001 only in its stamps, its digests and the new object.

@@ -271,6 +271,8 @@ def build(
         "published_reproduction": _published_reproduction(),
         # The two published models fitted on sieved blasts, scored on five external sites (engine 0.10.0).
         "published_sieved": _published_sieved(),
+        # Every benchmark arm on the same five sites, with the diameter printed and withheld (engine 0.11.0).
+        "external_methods": _external_methods(),
         "network_seed_sweep": _network_seed_sweep(corpus, n_seeds=n_seeds),
         # The published widths, reproduced under the source's protocol and held out by site (engine 0.4.0).
         "network_width_sweep": bf.network_width_sweep(corpus, bf.load_holdout(protocol="2012"), seed=seed),
@@ -356,6 +358,15 @@ def _published_sieved() -> dict:
     scores them on the five external sites whose fines were counted.
     """
     return _serialisable(_bilingual_reasons(bf.sieved_report()))
+
+
+def _external_methods() -> dict:
+    """The engine's report of every benchmark arm on the external sites (``blastfrag.external/v1``).
+
+    The product computes none of these scores: it copies the engine's document, fitted on the corpus alone,
+    and writes every reason in both languages. An engine without ``external_report`` fails the bake.
+    """
+    return _serialisable(_bilingual_reasons(bf.external_report()))
 
 
 def _published_reproduction() -> dict:
