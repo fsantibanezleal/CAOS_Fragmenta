@@ -41,7 +41,7 @@ test('every arm has a short label of at most 25 characters, unique in each langu
   }
 });
 
-test('a label is the full one, then two lines, then the short one, never an ellipsis', () => {
+test('adversarial: a label is the full one, then two lines, then the short one, never an ellipsis', () => {
   const full = ARM_BY_ID.get('kuznetsov')!.label.en;
   const wide = armLabelLines('kuznetsov', 'en', 2000, 11.5, 2);
   assert.deepEqual(wide.lines, [full]);

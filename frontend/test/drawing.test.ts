@@ -5,13 +5,16 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { ARMS } from '../src/lib/artifacts';
+import { DrawHistogram } from '../src/viz/Evidence';
+import { ArmPicker } from '../src/workbench/rail';
 import { chartHeight, FittedReadout, NARROW_PX, rowLayout, ScrollFigure, thinTicks } from '../src/viz/drawing';
 
 test('a narrow box puts each row label above its marks and gives the plot the whole width', () => {
@@ -31,7 +34,7 @@ test('a line chart keeps a height that suits its width, never under 240', () => 
   assert.equal(chartHeight(300), 240);
 });
 
-test('axis ticks thin out so that no two tick labels touch', () => {
+test('adversarial: axis ticks thin out so that no two tick labels touch', () => {
   const ticks = [-1, -0.5, 0, 0.5, 1];
   const label = (t: number) => t.toFixed(1);
   const x = (width: number) => (t: number) => 20 + ((t + 1) / 2) * (width - 40);
@@ -41,14 +44,14 @@ test('axis ticks thin out so that no two tick labels touch', () => {
   for (let i = 1; i < few.length; i += 1) assert.ok(x(120)(few[i]) - x(120)(few[i - 1]) >= 24, `${few}`);
 });
 
-test('an explanatory drawing sits in a focusable region named after it', () => {
+test('adversarial: an explanatory drawing sits in a focusable region named after it', () => {
   const html = renderToStaticMarkup(createElement(ScrollFigure, { label: 'The bench', children: createElement('svg') }));
   assert.match(html, /role="region"/);
   assert.match(html, /tabindex="0"/);
   assert.match(html, /aria-label="The bench"/);
 });
 
-test('the fitted readout holds a hidden copy of every content', () => {
+test('adversarial: the fitted readout holds a hidden copy of every content', () => {
   const html = renderToStaticMarkup(createElement(FittedReadout, { contents: ['first row', 'second row'], active: 1, idle: 'point at a row' }));
   for (const s of ['first row', 'second row', 'point at a row']) assert.ok(html.includes(s), s);
   assert.equal(html.match(/aria-hidden="true"/g)?.length, 2);
@@ -70,7 +73,7 @@ function narrowChips(svg: string, name: string): Box[] {
   return [...rule[1].matchAll(/-c\d+ \{ x: ([\d.]+)px; y: ([\d.]+)px; width: ([\d.]+)px; height: ([\d.]+)px; \}/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }));
 }
 
-test('the narrow rule of each executive scene keeps every chip inside the frame and apart', () => {
+test('adversarial: the narrow rule of each executive scene keeps every chip inside the frame and apart', () => {
   for (const name of ['pain', 'situation', 'proposal']) {
     const svg = readFileSync(join(process.cwd(), 'public', 'executive', `${name}.svg`), 'utf8');
     const chips = narrowChips(svg, name);
@@ -83,4 +86,35 @@ test('the narrow rule of each executive scene keeps every chip inside the frame 
       }
     }
   }
+});
+
+/** The font sizes a source declares under 10.5: a 900 drawing is never drawn under 944 px, where 10.5 is 11. */
+const tooSmall = (source: string) => [...source.matchAll(/fontSize[=:]\s*\{?\s*([\d.]+)/g)].map((m) => +m[1]).filter((px) => px < 10.5);
+
+test('adversarial: no drawing declares a text under 11 px of drawn size', () => {
+  assert.deepEqual(tooSmall('<text fontSize={10}>a</text> <text fontSize={9.5}>b</text>'), [10, 9.5]);
+  for (const dir of ['viz', 'viz/figures', 'workbench']) {
+    for (const file of readdirSync(join(process.cwd(), 'src', dir)).filter((f) => f.endsWith('.tsx'))) {
+      assert.deepEqual(tooSmall(readFileSync(join(process.cwd(), 'src', dir, file), 'utf8')), [], `${dir}/${file}`);
+    }
+  }
+});
+
+test('adversarial: the closed model select shows the whole option text of the longest name', () => {
+  const longest = [...ARMS].sort((a, b) => b.label.en.length - a.label.en.length)[0];
+  const artifact = { predictions: Object.fromEntries(ARMS.map((a) => [a.id, {}])) } as unknown as Parameters<typeof ArmPicker>[0]['artifact'];
+  const html = renderToStaticMarkup(createElement(ArmPicker, { artifact, armId: longest.id, onArm: () => {} }));
+  const shown = /<span class="cs-select-text">([^<]*)<\/span>/.exec(html);
+  assert.equal(shown?.[1].replaceAll('&#x27;', "'"), longest.label.en);
+  assert.match(html, /<select data-control="arm" class="cs-select-native"/);
+});
+
+test('adversarial: every value line of the histogram has a hit area and its own readout', () => {
+  const marks = [{ value: 0.2, label: 'planted median', colour: 'good' as const }, { value: 0.2, label: 'planted bound', colour: 'bad' as const }];
+  const html = renderToStaticMarkup(createElement(DrawHistogram, { draws: [0.1, 0.2, 0.3], marks }));
+  const hits = [...html.matchAll(/<line [^>]*data-hit=""[^>]*>/g)].map((m) => m[0]);
+  assert.equal(hits.length, 2);
+  for (const hit of hits) assert.ok(+(/stroke-width="([\d.]+)"/.exec(hit)?.[1] ?? 0) >= 10, hit);
+  const readout = html.slice(html.indexOf('fr-readout-fitted'));
+  for (const m of marks) assert.ok(readout.includes(m.label), m.label);
 });
