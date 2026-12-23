@@ -602,76 +602,6 @@ test('adversarial: a planted supported outcome, comparator and interval change t
   }
 });
 
-test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
-  const dir = join(FRONTEND, 'src', 'pages');
-  const files = [
-    join(dir, 'Benchmark.tsx'),
-    ...readdirSync(join(dir, 'benchmark')).map((f) => join(dir, 'benchmark', f)),
-    join(FRONTEND, 'src', 'viz', 'figures', 'benchmark.tsx'),
-  ];
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8');
-    assert.doesNotMatch(text, /[\u2014\u2192\u2190\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u, `${file}: em-dash, arrow or emoji`);
-    assert.doesNotMatch(text, /\.toFixed\(/, `${file}: raw toFixed`);
-    assert.doesNotMatch(text, /\bBL-\d+|CAOS_MANAGE|[A-Z]:[\\/]/, `${file}: an internal reference`);
-  }
-  for (const lang of ['en', 'es'] as const) {
-    for (const [id] of EXPECTED) {
-      assert.doesNotMatch(textOf(topicHtml(id, lang).html), /[\u2014\u2192\u2190]/u, `${id}: em-dash or arrow in the rendered text`);
-    }
-  }
-});
-
-test('a criterion digest wraps anywhere so a phone-width page does not scroll sideways (gate G5 at 390 px)', () => {
-  const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
-  assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 3);
-  const calibration = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'Calibration.tsx'), 'utf8');
-  const scaleFree = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ScaleFreeVerdict.tsx'), 'utf8');
-  assert.equal([...scaleFree.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
-  const imputed = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ImputedVerdict.tsx'), 'utf8');
-  assert.equal([...imputed.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
-  const predictive = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'PredictiveVerdict.tsx'), 'utf8');
-  assert.equal([...predictive.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
-  assert.equal([...calibration.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
-  assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
-});
-
-for (const lang of ['en', 'es'] as const) {
-  test(`the scale-free anchor is on the verdicts topic with its verdict, the comparator the engine chose, the Miami comparison and the failed confirmation, read from the artifacts, in ${lang}`, () => {
-    const verdict = benchmark.verdict.proposed_methods?.['scale-free-anchor'];
-    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the scale-free verdict');
-    const html = topicHtml('verdict', lang).html;
-    const block = html.slice(html.indexOf('data-method="scale-free-anchor"'));
-    assert.ok(block.length < html.length, `${lang}: the scale-free block is on the page`);
-    const text = textOf(block);
-    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
-    assert.ok(text.includes(nameArms(verdict.comparator, lang)), `${lang}: the comparator is named from the artifact`);
-    assert.ok(text.includes(lang === 'es' ? 'Ancla de Kuznetsov sin escala' : 'Scale-free Kuznetsov anchor'));
-    assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="geometry-rows"'), `${lang}: the Miami and the geometry-rows limits`);
-    assert.ok(block.includes('data-limit="field-confirmation"'), `${lang}: the field confirmation is stated`);
-  });
-}
-
-for (const lang of ['en', 'es'] as const) {
-  test(`the imputed-diameter anchor is on the verdicts topic with its verdict, the comparator the engine chose, the Miami cap, the scale-free supersession and the stated limit, read from the artifacts, in ${lang}`, () => {
-    const verdict = benchmark.verdict.proposed_methods?.['shrunk-anchor-imputed'];
-    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the imputed verdict');
-    const html = topicHtml('verdict', lang).html;
-    const block = html.slice(html.indexOf('data-method="shrunk-anchor-imputed"'));
-    assert.ok(block.length < html.length, `${lang}: the imputed block is on the page`);
-    const text = textOf(block);
-    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
-    assert.ok(text.includes(lang === 'es' ? 'Ancla contraída con diámetro imputado' : 'Shrunk anchor with an imputed diameter'));
-    assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="outside-corpus"') && block.includes('data-limit="twin"'), `${lang}: the limits are stated`);
-    // the scale-free anchor says it is superseded exactly when the comparator the artifact names for it is a method of this product
-    const sf = benchmark.verdict.proposed_methods?.['scale-free-anchor'];
-    assert.ok(sf && 'statement' in sf);
-    const sfBlock = textOf(html.slice(html.indexOf('data-method="scale-free-anchor"'), html.indexOf('data-method="shrunk-anchor-imputed"')));
-    assert.equal(sfBlock.includes(lang === 'es' ? 'Reemplazada.' : 'Superseded.'), sf.comparator === 'shrunk-anchor-imputed', `${lang}: the supersession follows the artifact`);
-    assert.ok(sfBlock.includes(nameArms(sf.statement[lang], lang)), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
-  });
-}
-
 /* --------------------------------------------------------------------------------------------- */
 /* The product's own methods at five quarries whose fines were counted (EQ-002 to EQ-012)          */
 /* --------------------------------------------------------------------------------------------- */
@@ -935,3 +865,73 @@ test('adversarial: no score of the report is typed and no tier word reaches the 
   }
   for (const lang of ['en', 'es'] as const) assert.doesNotMatch(textOf(externalSection(lang)), /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte/i);
 });
+
+test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {
+  const dir = join(FRONTEND, 'src', 'pages');
+  const files = [
+    join(dir, 'Benchmark.tsx'),
+    ...readdirSync(join(dir, 'benchmark')).map((f) => join(dir, 'benchmark', f)),
+    join(FRONTEND, 'src', 'viz', 'figures', 'benchmark.tsx'),
+  ];
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /[\u2014\u2192\u2190\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u, `${file}: em-dash, arrow or emoji`);
+    assert.doesNotMatch(text, /\.toFixed\(/, `${file}: raw toFixed`);
+    assert.doesNotMatch(text, /\bBL-\d+|CAOS_MANAGE|[A-Z]:[\\/]/, `${file}: an internal reference`);
+  }
+  for (const lang of ['en', 'es'] as const) {
+    for (const [id] of EXPECTED) {
+      assert.doesNotMatch(textOf(topicHtml(id, lang).html), /[\u2014\u2192\u2190]/u, `${id}: em-dash or arrow in the rendered text`);
+    }
+  }
+});
+
+test('a criterion digest wraps anywhere so a phone-width page does not scroll sideways (gate G5 at 390 px)', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ProposedMethods.tsx'), 'utf8');
+  assert.equal([...source.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 3);
+  const calibration = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'Calibration.tsx'), 'utf8');
+  const scaleFree = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ScaleFreeVerdict.tsx'), 'utf8');
+  assert.equal([...scaleFree.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
+  const imputed = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'ImputedVerdict.tsx'), 'utf8');
+  assert.equal([...imputed.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
+  const predictive = readFileSync(join(import.meta.dirname, '..', 'src', 'pages', 'benchmark', 'PredictiveVerdict.tsx'), 'utf8');
+  assert.equal([...predictive.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
+  assert.equal([...calibration.matchAll(/<code className="fr-digest">\{\w+\.criterion_digest\}<\/code>/g)].length, 1);
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src', 'fragmenta.css'), 'utf8'), /\.fr-digest\s*\{[^}]*overflow-wrap:\s*anywhere/);
+});
+
+for (const lang of ['en', 'es'] as const) {
+  test(`the scale-free anchor is on the verdicts topic with its verdict, the comparator the engine chose, the Miami comparison and the failed confirmation, read from the artifacts, in ${lang}`, () => {
+    const verdict = benchmark.verdict.proposed_methods?.['scale-free-anchor'];
+    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the scale-free verdict');
+    const html = topicHtml('verdict', lang).html;
+    const block = html.slice(html.indexOf('data-method="scale-free-anchor"'));
+    assert.ok(block.length < html.length, `${lang}: the scale-free block is on the page`);
+    const text = textOf(block);
+    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(nameArms(verdict.comparator, lang)), `${lang}: the comparator is named from the artifact`);
+    assert.ok(text.includes(lang === 'es' ? 'Ancla de Kuznetsov sin escala' : 'Scale-free Kuznetsov anchor'));
+    assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="geometry-rows"'), `${lang}: the Miami and the geometry-rows limits`);
+    assert.ok(block.includes('data-limit="field-confirmation"'), `${lang}: the field confirmation is stated`);
+  });
+}
+
+for (const lang of ['en', 'es'] as const) {
+  test(`the imputed-diameter anchor is on the verdicts topic with its verdict, the comparator the engine chose, the Miami cap, the scale-free supersession and the stated limit, read from the artifacts, in ${lang}`, () => {
+    const verdict = benchmark.verdict.proposed_methods?.['shrunk-anchor-imputed'];
+    assert.ok(verdict && 'statement' in verdict, 'the benchmark carries the imputed verdict');
+    const html = topicHtml('verdict', lang).html;
+    const block = html.slice(html.indexOf('data-method="shrunk-anchor-imputed"'));
+    assert.ok(block.length < html.length, `${lang}: the imputed block is on the page`);
+    const text = textOf(block);
+    assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
+    assert.ok(text.includes(lang === 'es' ? 'Ancla contraída con diámetro imputado' : 'Shrunk anchor with an imputed diameter'));
+    assert.ok(block.includes('data-limit="no-geometry"') && block.includes('data-limit="outside-corpus"') && block.includes('data-limit="twin"'), `${lang}: the limits are stated`);
+    // the scale-free anchor says it is superseded exactly when the comparator the artifact names for it is a method of this product
+    const sf = benchmark.verdict.proposed_methods?.['scale-free-anchor'];
+    assert.ok(sf && 'statement' in sf);
+    const sfBlock = textOf(html.slice(html.indexOf('data-method="scale-free-anchor"'), html.indexOf('data-method="shrunk-anchor-imputed"')));
+    assert.equal(sfBlock.includes(lang === 'es' ? 'Reemplazada.' : 'Superseded.'), sf.comparator === 'shrunk-anchor-imputed', `${lang}: the supersession follows the artifact`);
+    assert.ok(sfBlock.includes(nameArms(sf.statement[lang], lang)), `${lang}: the scale-free statement is the artifact's, whatever its verdict`);
+  });
+}
