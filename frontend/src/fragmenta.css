@@ -810,6 +810,62 @@
   gap: 6px;
 }
 
+/* A chart of data is drawn at the width of this box, which takes its width from the page and never from the drawing. */
+.fr-drawn {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fr-drawn > svg {
+  display: block;
+}
+
+/* An explanatory drawing keeps its design width (900 units, so 10.5 units are 11 px at 944) and scrolls in its own box. */
+.fr-scrollfig {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.fr-scrollfig > svg {
+  min-width: 944px;
+}
+
+.fr-scrollfig[data-more='right'] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+
+.fr-scrollfig[data-more='left'] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+
+.fr-scrollfig[data-more='both'] {
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+.fr-scrollhint {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  color: var(--color-fg-subtle);
+}
+
+/* A documentation readout is as tall as its tallest content; the workbench's keeps its fixed line. */
+.fr-readout.fr-readout-fitted {
+  display: grid;
+  height: auto;
+  overflow: visible;
+}
+
+.fr-readout-fitted > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.fr-readout-fitted > div[data-shown] {
+  visibility: visible;
+}
+
 /* The pointer readout: under the drawing, never on top of it. */
 .fr-readout {
   min-height: 1.6em;

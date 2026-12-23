@@ -8,6 +8,7 @@
 import { useShellLang } from '@fasl-work/caos-app-shell';
 
 import { num } from '../../lib/format';
+import { ScrollFigure } from '../drawing';
 
 const FG = 'var(--color-fg, #222)';
 const MUTED = 'var(--color-fg-subtle, #8892a4)';
@@ -30,7 +31,7 @@ function Tile({ x, y, id, side, tone }: { x: number; y: number; id: string; side
       <text x={x + 6} y={y + 14} fill={FG} fontSize={11.5} fontWeight={600}>
         {id}
       </text>
-      <text x={x + 6} y={y + 27} fill={MUTED} fontSize={10}>
+      <text x={x + 6} y={y + 27} fill={MUTED} fontSize={10.5}>
         {side}
       </text>
     </g>
@@ -68,6 +69,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
   const height = 164;
   return (
     <figure className="fr-figure">
+      <ScrollFigure label={t('A random split leaks duplicated rows; holding out a campaign does not', 'Una partición aleatoria filtra filas repetidas; retener una campaña no')}>
       <svg
         viewBox={`0 0 ${W} ${height}`}
         role="img"
@@ -103,7 +105,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
           <text x={rightX + 8} y={arrowY + 13} fill={FG} fontSize={11.5} fontWeight={600}>
             {t(`Train: the other nine campaigns, ${num(rest, 0)} rows`, `Entrenamiento: las otras nueve campañas, ${num(rest, 0)} filas`)}
           </text>
-          <text x={rightX + 8} y={arrowY + 26} fill={MUTED} fontSize={10}>
+          <text x={rightX + 8} y={arrowY + 26} fill={MUTED} fontSize={10.5}>
             {t('no campaign on both sides of the split', 'ninguna campaña en ambos lados de la partición')}
           </text>
         </g>
@@ -115,6 +117,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
         </text>
         <line x1={W / 2 - 2} y1={12} x2={W / 2 - 2} y2={height - 12} stroke={BORDER} strokeDasharray="3 4" />
       </svg>
+      </ScrollFigure>
       <figcaption>
         {t(
           `The forbidden anti-pattern, drawn on the corpus’s own duplicates. Left: a random split sends one blast of a duplicated vector to test and its twin to training (an illustrative draw), so the test score rewards recognising a row, not predicting a blast; this is how a random split of the same ${num(total, 0)} blasts can report a variance explained of ${num(published, 3)}. Right: the protocol of this page holds out the whole campaign, so no test blast has a twin among the training rows.`,
