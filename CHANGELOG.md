@@ -11,6 +11,7 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 ### Changed
 
 - The engine is `blastfrag` 0.11.0 (stamp 0.11.000), which reads the hole diameter a blast prints where the site registry has none. No score or prediction of an earlier field moved.
+- The notebooks were run again on engine 0.11.0, and every stated engine version in the framework pages, the guide and the notebooks follows the pin. In notebook 05-05 the imputed anchor now uses the hole diameter the external quarries print.
 
 ## [0.14.000] - 2026-12-23
 
