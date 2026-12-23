@@ -1047,3 +1047,101 @@
   overflow-wrap: anywhere;
   word-break: break-all;
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * The Design group's sieve-fitted-models sub-tab (docs/design/features/published-sieved-models/)
+ * ------------------------------------------------------------------------------------------- */
+
+/* The curves' box: the chart takes the height the stage gives it, and a note replaces it where no model answers. */
+.fr-sv-chart {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The table fits its slot: cells wrap, a long word breaks, and the list of lacking inputs reads in the column's width. */
+.fr-sv-tablebox {
+  min-width: 0;
+}
+
+.fr-sv-table td,
+.fr-sv-table th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.fr-sv-lacks {
+  color: var(--color-fg-subtle);
+}
+
+/* The rail: three actions, then one number field per input in two columns, label over field, so the thirteen fit the rail's height
+ * (the rail's controls are never scrolled, ADR-0071 rule 6). */
+.fr-sv-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.fr-sv-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fr-sv-btn {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--color-fg);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+}
+
+.fr-sv-btn:disabled {
+  color: var(--color-fg-faint);
+  cursor: not-allowed;
+}
+
+.fr-sv-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 0.5rem;
+}
+
+.fr-sv-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  color: var(--color-fg-subtle);
+  overflow-wrap: anywhere;
+}
+
+.fr-sv-input {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.fr-sv-input::-webkit-outer-spin-button,
+.fr-sv-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

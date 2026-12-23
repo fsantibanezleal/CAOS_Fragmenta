@@ -14,6 +14,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { applyVariant, DEFAULT_HOLE_MM, designOf } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
+import { emptyState, type SievedState } from '../engine/sieved';
 import { ArtifactUnavailable, CATEGORY_LABEL, loadCase, loadIndex } from '../lib/artifacts';
 import type { CaseArtifact, CaseIndex, Text, VariantDef } from '../lib/contract.types';
 import { useModels } from '../lib/facts';
@@ -125,6 +126,8 @@ export default function Workbench() {
   const [group, setGroup] = useState<string>('predict');
   const [distView, setDistView] = useState<DistributionView>('curves');
   const [designView, setDesignView] = useState<DesignView>('surface');
+  // The inputs of the sieve-fitted models: kept while the group or the sub-tab changes, reset when the case changes, not in the URL.
+  const [sieved, setSieved] = useState<SievedState>(emptyState);
 
   useEffect(() => {
     loadIndex()
@@ -142,6 +145,7 @@ export default function Workbench() {
         setBlastId(loaded.representative_blast_id);
         setVariantId('base');
         setEdits(null);
+        setSieved(emptyState());
       })
       .catch((e) => {
         if (!live) return;
@@ -239,7 +243,7 @@ export default function Workbench() {
       <Keyed
         sel={sel}
         render={(s) => (
-          <GroupRail sel={s} group={openGroup} distView={distView} designView={designView} set={set} onDesign={onDesign} onHole={onHole} part={part} />
+          <GroupRail sel={s} group={openGroup} distView={distView} designView={designView} set={set} onDesign={onDesign} onHole={onHole} sieved={sieved} onSieved={setSieved} part={part} />
         )}
       />
     ) : null;
@@ -261,7 +265,9 @@ export default function Workbench() {
           : openGroup === 'design'
             ? designView === 'bench'
               ? { en: 'Initiation', es: 'Iniciación' }
-              : { en: 'The design', es: 'El diseño' }
+              : designView === 'sieved'
+                ? { en: 'Inputs', es: 'Entradas' }
+                : { en: 'The design', es: 'El diseño' }
             : { en: 'The rock', es: 'La roca' },
       content: scoped(),
     });
@@ -331,7 +337,7 @@ export default function Workbench() {
             label: { en: 'Design', es: 'Diseño' },
             lane: 'live',
             provenance: 'synthetic',
-            content: <Keyed note sel={sel} render={(s) => <DesignGroup sel={s} view={designView} onView={setDesignView} onDesign={onDesign} />} />,
+            content: <Keyed note sel={sel} render={(s) => <DesignGroup sel={s} view={designView} onView={setDesignView} onDesign={onDesign} sieved={sieved} />} />,
           },
           {
             id: 'rock',
