@@ -314,16 +314,16 @@ export function KShotScoreChart({ pooled, capped, transfer }: { pooled: NonNulla
   const xs = rows.map((r) => r.k);
   return (
     <LineBandChart
-      ariaLabel={t('Score of the pooled rock factor against the number of blasts of the new site revealed', 'Puntaje del factor de roca agrupado frente al número de tiros del sitio nuevo revelados')}
+      ariaLabel={t('Score of the pooled rock factor against the number of blasts of the new site revealed', 'Puntaje del factor de roca agrupado frente al número de voladuras del sitio nuevo reveladas')}
       xs={xs}
       xTicks={xs}
       xDigits={0}
-      xLabel={t('blasts of the new site revealed, k', 'tiros del sitio nuevo revelados, k')}
+      xLabel={t('blasts of the new site revealed, k', 'voladuras del sitio nuevo reveladas, k')}
       yLabel={t('variance explained', 'varianza explicada')}
       bands={[{ id: 'p', label: t('pooled, 5th to 95th percentile of the draws', 'agrupado, percentil 5 a 95 de los sorteos'), colour: COLOURS.accent, lo: rows.map((r) => r.pooled.r2_identity_p05), hi: rows.map((r) => r.pooled.r2_identity_p95) }]}
       series={[
         { id: 'pooled', label: t('partially pooled rock factor, median', 'factor de roca parcialmente agrupado, mediana'), colour: COLOURS.accent, values: rows.map((r) => r.pooled.r2_identity), dots: true },
-        { id: 'comp', label: t('factor back-solved from the revealed blasts alone', 'factor despejado solo de los tiros revelados'), colour: COLOURS.warn, dash: '6 3', values: rows.map((r) => r.comparator.r2_identity), dots: true },
+        { id: 'comp', label: t('factor back-solved from the revealed blasts alone', 'factor despejado solo de las voladuras reveladas'), colour: COLOURS.warn, dash: '6 3', values: rows.map((r) => r.comparator.r2_identity), dots: true },
       ]}
       lines={[
         ...(capped !== null ? [{ id: 'cap', label: t('Kuznetsov mean size capped at the in-situ block', 'tamaño medio de Kuznetsov limitado al bloque in situ'), y: capped, colour: COLOURS.good }] : []),
@@ -345,15 +345,15 @@ export function KShotErrorChart({ pooled }: { pooled: NonNullable<Pooled> }) {
   const theory = ks.map((k) => Math.sqrt(2 / Math.PI) * Math.sqrt(sigma ** 2 + (tau ** 2 * sigma ** 2) / (k * tau ** 2 + sigma ** 2)));
   return (
     <LineBandChart
-      ariaLabel={t('Median absolute log error per site against the number of blasts revealed', 'Error logarítmico absoluto mediano por sitio frente al número de tiros revelados')}
+      ariaLabel={t('Median absolute log error per site against the number of blasts revealed', 'Error logarítmico absoluto mediano por sitio frente al número de voladuras reveladas')}
       xs={ks}
       xTicks={ks}
       xDigits={0}
-      xLabel={t('blasts of the new site revealed, k', 'tiros del sitio nuevo revelados, k')}
+      xLabel={t('blasts of the new site revealed, k', 'voladuras del sitio nuevo reveladas, k')}
       yLabel={t('median absolute error in ln size', 'error absoluto mediano en ln del tamaño')}
       series={[
         { id: 'pooled', label: t('partially pooled rock factor', 'factor de roca parcialmente agrupado'), colour: COLOURS.accent, values: ks.map((k) => pooled.k_shot.median_site_mae_log[String(k)]?.pooled ?? null), dots: true },
-        { id: 'comp', label: t('factor back-solved from the revealed blasts alone', 'factor despejado solo de los tiros revelados'), colour: COLOURS.warn, dash: '6 3', values: ks.map((k) => pooled.k_shot.median_site_mae_log[String(k)]?.comparator ?? null), dots: true },
+        { id: 'comp', label: t('factor back-solved from the revealed blasts alone', 'factor despejado solo de las voladuras reveladas'), colour: COLOURS.warn, dash: '6 3', values: ks.map((k) => pooled.k_shot.median_site_mae_log[String(k)]?.comparator ?? null), dots: true },
         { id: 'theory', label: t('the model’s own curve at the posterior spreads', 'la curva del propio modelo con las dispersiones posteriores'), colour: COLOURS.good, dash: '2 4', values: theory },
       ]}
     />
@@ -428,7 +428,7 @@ export function PooledLineChart({ corpus, b }: { corpus: ModelsFile | null; b: B
       xDigits={0}
       xLabel={t('Young’s modulus of the site, GPa (logarithmic axis)', 'módulo de Young del sitio, GPa (eje logarítmico)')}
       yLabel={t('Kuznetsov rock factor', 'factor de roca de Kuznetsov')}
-      bands={[{ id: 'band', label: t('90 percent predictive interval of a blast at a site with no data', 'intervalo predictivo del 90 por ciento de un tiro en un sitio sin datos'), colour: COLOURS.accent, lo: answers.map((a) => a.interval?.[0] ?? null), hi: answers.map((a) => a.interval?.[1] ?? null) }]}
+      bands={[{ id: 'band', label: t('90 percent predictive interval of a blast at a site with no data', 'intervalo predictivo del 90 por ciento de una voladura en un sitio sin datos'), colour: COLOURS.accent, lo: answers.map((a) => a.interval?.[0] ?? null), hi: answers.map((a) => a.interval?.[1] ?? null) }]}
       series={[{ id: 'pt', label: t('median rock factor of a site with no data', 'factor de roca mediano de un sitio sin datos'), colour: COLOURS.accent, values: answers.map((a) => a.value) }]}
       points={sites.map(([site, m]) => ({
         id: site,

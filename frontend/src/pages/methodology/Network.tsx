@@ -75,7 +75,7 @@ export default function Network({ b, corpus, embedded, last }: TopicData & PartP
       />
       <p>
         {es
-          ? `El ancho N se barrió de 6 a 15, el rango que permiten dos heurísticas publicadas, con ocho simulaciones por ancho; los óptimos publicados son 9 unidades en el grupo de módulo alto y 7 en el bajo, y son los que usa este producto, como lo muestra el modelo exportado (${g1 ? f(g1.n_hidden, 0) : notAvailable()} y ${g2 ? f(g2.n_hidden, 0) : notAvailable()} unidades, ${sims === undefined ? notAvailable() : f(sims, 0)} redes por grupo). La arquitectura es generosa respecto de los datos: una red 7-N-1 tiene 9N + 1 parámetros libres, o sea ${params(g1?.n_hidden)} parámetros libres sobre los 35 tiros del grupo de módulo alto y ${params(g2?.n_hidden)} parámetros libres sobre los 62 del bajo.`
+          ? `El ancho N se barrió de 6 a 15, el rango que permiten dos heurísticas publicadas, con ocho simulaciones por ancho; los óptimos publicados son 9 unidades en el grupo de módulo alto y 7 en el bajo, y son los que usa este producto, como lo muestra el modelo exportado (${g1 ? f(g1.n_hidden, 0) : notAvailable()} y ${g2 ? f(g2.n_hidden, 0) : notAvailable()} unidades, ${sims === undefined ? notAvailable() : f(sims, 0)} redes por grupo). La arquitectura es generosa respecto de los datos: una red 7-N-1 tiene 9N + 1 parámetros libres, o sea ${params(g1?.n_hidden)} parámetros libres sobre las 35 voladuras del grupo de módulo alto y ${params(g2?.n_hidden)} parámetros libres sobre los 62 del bajo.`
           : `The width N was swept from 6 to 15, the range two published heuristics allow, with eight simulations at each width; the published optima are 9 units for the high-modulus group and 7 for the low one, and those are the widths this product uses, as the exported model shows (${g1 ? f(g1.n_hidden, 0) : notAvailable()} and ${g2 ? f(g2.n_hidden, 0) : notAvailable()} units, ${sims === undefined ? notAvailable() : f(sims, 0)} networks per group). The architecture is generous relative to the data: a 7-N-1 network has 9N + 1 free parameters, that is ${params(g1?.n_hidden)} free parameters on the 35 blasts of the high-modulus group and ${params(g2?.n_hidden)} free parameters on the 62 of the low one.`}
       </p>
       <p>
@@ -95,7 +95,7 @@ export default function Network({ b, corpus, embedded, last }: TopicData & PartP
       </p>
       <p>
         {es
-          ? `El acotamiento tiene una consecuencia al excluir un sitio: una red entrenada sin una campaña gruesa no puede predecir un tamaño mayor que el del tiro de entrenamiento más grueso. Las dos campañas de Reocin, las más gruesas del corpus, son donde eso pesa. Con cada sitio excluido, la red publicada explica ${f(F?.site('published-neural-net'))} de la varianza.`
+          ? `El acotamiento tiene una consecuencia al excluir un sitio: una red entrenada sin una campaña gruesa no puede predecir un tamaño mayor que el de la voladura de entrenamiento más gruesa. Las dos campañas de Reocin, las más gruesas del corpus, son donde eso pesa. Con cada sitio excluido, la red publicada explica ${f(F?.site('published-neural-net'))} de la varianza.`
           : `The clamp has a consequence when a site is held out: a network trained without a coarse campaign cannot predict a size above the coarsest training blast. The two Reocin campaigns, the coarsest in the corpus, are where that bites. With each site held out, the published network explains ${f(F?.site('published-neural-net'))} of the variance.`}
       </p>
       <NetworkDiagram />

@@ -205,7 +205,7 @@
   "real_or_synthetic": "synthetic",
   "reason": {
    "en": "A design that is not a blast: the stemming exceeds the hole, so there is no charge to detonate. Every arm must refuse it rather than return a plausible-looking number. If any arm answers here, the product is fabricating.",
-   "es": "Un dise\u00f1o que no es un tiro: el taco excede la perforaci\u00f3n, de modo que no hay carga que detonar. Todo modelo debe rechazarlo en vez de devolver un n\u00famero veros\u00edmil. Si alg\u00fan modelo responde aqu\u00ed, el producto est\u00e1 inventando n\u00fameros."
+   "es": "Un dise\u00f1o que no es una voladura: el taco excede la perforaci\u00f3n, de modo que no hay carga que detonar. Todo modelo debe rechazarlo en vez de devolver un n\u00famero veros\u00edmil. Si alg\u00fan modelo responde aqu\u00ed, el producto est\u00e1 inventando n\u00fameros."
   },
   "site": null,
   "title": {
@@ -221,7 +221,7 @@
    "passed": true
   }
  },
- "digest": "a21886d476c041fbd86aeb9252cd0a2ac485bfcc45d8e4f8149d01b508b54838",
+ "digest": "8ba2f3b9744e9059bc8ce6655369c1b65a8cb96c5625a17b637a8a78e6064d86",
  "distributions": {},
  "geometry_report": {},
  "live_models": {

@@ -31,7 +31,7 @@ export default function Router({ b, corpus }: TopicData) {
     >
       <p>
         {es
-          ? 'Hudaverdi y colegas separan los 97 tiros por análisis de conglomerados en dos grupos: 35 de módulo alto, con media de 51,14 GPa, y 62 de módulo bajo, con media de 17,22 GPa. El análisis discriminante de la fuente identifica el módulo como el separador dominante (lambda de Wilks 0,161) y encuentra que la razón espaciamiento sobre bordo no influye en la pertenencia. La función discriminante resultante es:'
+          ? 'Hudaverdi y colegas separan las 97 voladuras por análisis de conglomerados en dos grupos: 35 de módulo alto, con media de 51,14 GPa, y 62 de módulo bajo, con media de 17,22 GPa. El análisis discriminante de la fuente identifica el módulo como el separador dominante (lambda de Wilks 0,161) y encuentra que la razón espaciamiento sobre bordo no influye en la pertenencia. La función discriminante resultante es:'
           : 'Hudaverdi and colleagues separate the 97 blasts by cluster analysis into two groups: 35 high-modulus blasts averaging 51.14 GPa and 62 low-modulus blasts averaging 17.22 GPa. The source’s discriminant analysis identifies the modulus as the dominant separator (Wilks’ lambda 0.161) and finds that the spacing-to-burden ratio has no effect on membership. The resulting discriminant function is:'}{' '}
         <Cite id="hudaverdi2010" />
       </p>
@@ -41,16 +41,16 @@ export default function Router({ b, corpus }: TopicData) {
       />
       <p>
         {es
-          ? 'Reproduce la pertenencia publicada de los 109 tiros etiquetados sin un error, y los grupos no se traslapan: el mayor valor del grupo bajo es 10,318 y el menor del alto, 13,067. Es una compuerta real, así que enruta diseños que no están en el corpus. El enrutador predice un grupo y no un tamaño, así que como predictor de tamaño se abstiene en todos los tiros, con esa razón; está en la escalera porque las regresiones y la red dependen de él y su exactitud acota la de ellas. Cada grupo tiene su ley de potencia, con siete exponentes:'
+          ? 'Reproduce la pertenencia publicada de las 109 voladuras etiquetadas sin un error, y los grupos no se traslapan: el mayor valor del grupo bajo es 10,318 y el menor del alto, 13,067. Es una compuerta real, así que enruta diseños que no están en el corpus. El enrutador predice un grupo y no un tamaño, así que como predictor de tamaño se abstiene en todas las voladuras, con esa razón; está en la escalera porque las regresiones y la red dependen de él y su exactitud acota la de ellas. Cada grupo tiene su ley de potencia, con siete exponentes:'
           : 'It reproduces the published membership of all 109 labelled blasts with no error, and the groups do not overlap: the low group’s maximum is 10.318 and the high group’s minimum 13.067. It is a real gate, so it routes designs that are not in the corpus. The router predicts a group and not a size, so as a size arm it abstains on every blast, with that reason; it is on the ladder because the regressions and the network depend on it and its accuracy bounds theirs. Each group has its power law, with seven exponents:'}
       </p>
       <Equation
         tex={String.raw`x_{50}^{(1)} = 208\left(\tfrac{S}{B}\right)^{2.788}\left(\tfrac{H}{B}\right)^{0.112}\left(\tfrac{B}{D}\right)^{0.027}\left(\tfrac{T}{B}\right)^{-0.321}P_f^{-0.360}X_B^{0.233}E^{-1.802}`}
-        caption={es ? 'Grupo 1, módulo alto, Ec. 9: R² 0,708 sobre 35 tiros, en metros.' : 'Group 1, high modulus, Eq. 9: R² 0.708 on 35 blasts, in metres.'}
+        caption={es ? 'Grupo 1, módulo alto, Ec. 9: R² 0,708 sobre 35 voladuras, en metros.' : 'Group 1, high modulus, Eq. 9: R² 0.708 on 35 blasts, in metres.'}
       />
       <Equation
         tex={String.raw`x_{50}^{(2)} = 0.60\left(\tfrac{S}{B}\right)^{0.547}\left(\tfrac{H}{B}\right)^{0.535}\left(\tfrac{B}{D}\right)^{0.427}\left(\tfrac{T}{B}\right)^{-0.101}P_f^{-0.115}X_B^{0.434}E^{-1.202}`}
-        caption={es ? 'Grupo 2, módulo bajo, Ec. 10: R² 0,739 sobre 62 tiros, en metros.' : 'Group 2, low modulus, Eq. 10: R² 0.739 on 62 blasts, in metres.'}
+        caption={es ? 'Grupo 2, módulo bajo, Ec. 10: R² 0,739 sobre 62 voladuras, en metros.' : 'Group 2, low modulus, Eq. 10: R² 0.739 on 62 blasts, in metres.'}
       />
       <p>
         {es
@@ -59,7 +59,7 @@ export default function Router({ b, corpus }: TopicData) {
       </p>
       <p>
         {es
-          ? `Ambos artículos imprimen estas ecuaciones y además una tabla de predicciones hechas con ellas. Recalcular las ecuaciones y puntuar sobre las mismas filas da más que las tablas: ${f(r2010?.recomputed.r2_identity)} frente a ${f(r2010?.as_published.r2_identity)} sobre los ${r2010?.n_rows ?? notAvailable()} tiros de 2010, y ${f(r2012?.recomputed.r2_identity)} frente a ${f(r2012?.as_published.r2_identity)} sobre los ${r2012?.n_rows ?? notAvailable()} de 2012. Los dos artículos imprimen cifras distintas para cinco filas pese a usar las mismas ecuaciones; el recálculo coincide con la cifra de 2010 en cuatro de ellas y nunca con la de 2012, y la quinta, Ad24, no coincide con ninguna por unos 0,02 m.`
+          ? `Ambos artículos imprimen estas ecuaciones y además una tabla de predicciones hechas con ellas. Recalcular las ecuaciones y puntuar sobre las mismas filas da más que las tablas: ${f(r2010?.recomputed.r2_identity)} frente a ${f(r2010?.as_published.r2_identity)} sobre las ${r2010?.n_rows ?? notAvailable()} voladuras de 2010, y ${f(r2012?.recomputed.r2_identity)} frente a ${f(r2012?.as_published.r2_identity)} sobre los ${r2012?.n_rows ?? notAvailable()} de 2012. Los dos artículos imprimen cifras distintas para cinco filas pese a usar las mismas ecuaciones; el recálculo coincide con la cifra de 2010 en cuatro de ellas y nunca con la de 2012, y la quinta, Ad24, no coincide con ninguna por unos 0,02 m.`
           : `Both papers print these equations and also a table of predictions made with them. Recomputing the equations and scoring on the same rows gives more than the tables: ${f(r2010?.recomputed.r2_identity)} against ${f(r2010?.as_published.r2_identity)} on the ${r2010?.n_rows ?? notAvailable()} blasts of 2010, and ${f(r2012?.recomputed.r2_identity)} against ${f(r2012?.as_published.r2_identity)} on the ${r2012?.n_rows ?? notAvailable()} of 2012. The two papers print different figures for five rows despite using the same equations; the recomputation matches the 2010 figure on four of them and never the 2012 one, and the fifth, Ad24, matches neither by about 0.02 m.`}{' '}
         <Cite id="kulatilake2012" />
       </p>
@@ -75,7 +75,7 @@ export default function Router({ b, corpus }: TopicData) {
       <GroupRouterDiagram />
       <Callout variant="honest" title={es ? 'Dentro de la muestra' : 'In sample'}>
         {es
-          ? `La fuente ajustó el enrutador y las dos regresiones sobre estos mismos 97 tiros, así que ningún protocolo que parta este corpus les oculta un tiro: su ${f(F?.site('published-regression'))} con el sitio excluido es su ajuste dentro de la muestra. La prueba de transferencia de esa forma funcional es la regresión reajustada sin cada sitio, que da ${f(F?.site('refitted-regression'))}, y su evidencia fuera de la muestra son los dos conjuntos de validación publicados, de los mismos sitios.`
+          ? `La fuente ajustó el enrutador y las dos regresiones sobre estas mismas 97 voladuras, así que ningún protocolo que parta este corpus les oculta una voladura: su ${f(F?.site('published-regression'))} con el sitio excluido es su ajuste dentro de la muestra. La prueba de transferencia de esa forma funcional es la regresión reajustada sin cada sitio, que da ${f(F?.site('refitted-regression'))}, y su evidencia fuera de la muestra son los dos conjuntos de validación publicados, de los mismos sitios.`
           : `The source fitted the router and both regressions on these same 97 blasts, so no protocol that splits this corpus hides a blast from them: their ${f(F?.site('published-regression'))} with the site held out is their in-sample fit. The transfer test of that functional form is the regression refitted without each site, which scores ${f(F?.site('refitted-regression'))}, and its out-of-sample evidence is the two published hold-outs, from the same sites.`}
       </Callout>
     </DocSection>

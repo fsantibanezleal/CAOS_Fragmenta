@@ -113,7 +113,7 @@ def _artifact(source: dict, models_digest: str, version: str) -> dict:
         reason={
             "en": f"The provider tree's case: {N_BLASTS} blasts cut from the Murgul campaign, with the "
             "scores of the whole campaign. It stands in for a bake; it is not a result.",
-            "es": f"El caso del árbol de ejemplo: {N_BLASTS} tronaduras recortadas de la campaña de "
+            "es": f"El caso del árbol de ejemplo: {N_BLASTS} voladuras recortadas de la campaña de "
             "Murgul, con los puntajes de la campaña completa. Reemplaza una generación; no es un resultado.",
         },
     )

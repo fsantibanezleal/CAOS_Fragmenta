@@ -293,7 +293,7 @@
   "real_or_synthetic": "real",
   "reason": {
    "en": "The largest burden in the corpus at 6.0 m on 229 mm holes. Its Rc1 blast is the one that sits in both the training table and the published validation set.",
-   "es": "El mayor bordo del conjunto, 6,0 m con perforaci\u00f3n de 229 mm. Su tiro Rc1 es el que aparece tanto en la tabla de entrenamiento como en el conjunto de validaci\u00f3n publicado."
+   "es": "El mayor bordo del conjunto, 6,0 m con perforaci\u00f3n de 229 mm. Su voladura Rc1 es la que aparece tanto en la tabla de entrenamiento como en el conjunto de validaci\u00f3n publicado."
   },
   "site": "Reocin",
   "title": {
@@ -302,7 +302,7 @@
   }
  },
  "controls": {},
- "digest": "071e7d4f80e06f22e5b001f9c8cdb56f937334c99ab0829f5be57deb8749feb5",
+ "digest": "20a269fb81055a3d801f375ebebfd333c652fa70458920d70488b942280af2ca",
  "distributions": {
   "crush-zone": {
    "constants_published": false,

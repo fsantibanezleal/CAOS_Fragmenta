@@ -2,7 +2,7 @@
  "app_version": "0.15.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 80169,
+  "bytes": 80173,
   "format": "json",
   "path": "real-miami/case.json"
  },
@@ -15,7 +15,7 @@
    "passed": true
   }
  },
- "digest": "eb8e51644c59ce4227471950a27f6afb2b065796351d8ea943abc4d658d265fe",
+ "digest": "1883633030f96cdd1ee56e8d80879656e9f21f877d500efd254cd1a3e807fee6",
  "engine": {
   "package": "blastfrag",
   "version": "0.11.000"
@@ -30,7 +30,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 80169,
+  "trace_bytes": 80173,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

@@ -76,7 +76,7 @@ export function ProtocolSensitivity({ es, b }: TopicProps) {
       <p>
         {t(
           `Deduplicating barely moves anything: each arm’s median shifts by what the table shows, and for the trees, the boosting model and the kernels the shift is at most ${f(shiftOfTrees, 3)}. The drop is in the third column: holding out the whole campaign takes between ${f(F?.learnedGapRange[0], 2)} and ${f(F?.learnedGapRange[1], 2)} of variance explained from every learned arm. The Kuznetsov predictor, with fixed coefficients, predicts the same value for a blast under every protocol, which is why its line is nearly flat.`,
-          `Deduplicar casi no mueve nada: la mediana de cada predictor cambia en lo que muestra la tabla, y para los árboles, la potenciación y los núcleos el cambio no pasa de ${f(shiftOfTrees, 3)}. La caída está en la tercera columna: retener la campaña completa le quita a cada predictor aprendido entre ${f(F?.learnedGapRange[0], 2)} y ${f(F?.learnedGapRange[1], 2)} de varianza explicada. El predictor de Kuznetsov, con coeficientes fijos, predice lo mismo para un tiro bajo cualquier protocolo, y por eso su línea es casi horizontal.`,
+          `Deduplicar casi no mueve nada: la mediana de cada predictor cambia en lo que muestra la tabla, y para los árboles, la potenciación y los núcleos el cambio no pasa de ${f(shiftOfTrees, 3)}. La caída está en la tercera columna: retener la campaña completa le quita a cada predictor aprendido entre ${f(F?.learnedGapRange[0], 2)} y ${f(F?.learnedGapRange[1], 2)} de varianza explicada. El predictor de Kuznetsov, con coeficientes fijos, predice lo mismo para una voladura bajo cualquier protocolo, y por eso su línea es casi horizontal.`,
         )}
       </p>
       {F && b ? (

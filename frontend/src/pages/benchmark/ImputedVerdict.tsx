@@ -125,7 +125,7 @@ export function ImputedVerdict({ b }: { b: BenchmarkArtifact }) {
       <p data-limit="no-geometry">
         {t(
           `On the ${v.n_no_geometry} blasts of the sites without absolute geometry (Miami, which publishes no hole diameter) its mean absolute log error is ${f(v.no_geometry_mae_log)}; every arm that reads the diameter abstains there.`,
-          `En los ${v.n_no_geometry} tiros de los sitios sin geometría absoluta (Miami, que no publica el diámetro del tiro) su error logarítmico absoluto medio es ${f(v.no_geometry_mae_log)}; todo predictor que lee el diámetro se abstiene allí.`,
+          `En las ${v.n_no_geometry} voladuras de los sitios sin geometría absoluta (Miami, que no publica el diámetro del barreno) su error logarítmico absoluto medio es ${f(v.no_geometry_mae_log)}; todo predictor que lee el diámetro se abstiene allí.`,
         )}{' '}
         {cap
           ? t(
@@ -138,11 +138,11 @@ export function ImputedVerdict({ b }: { b: BenchmarkArtifact }) {
         {sameOnGeometry
           ? t(
               `On the blasts with a hole diameter it scores ${f(onGeometry.plain)}, the same as ${label(READER_ARM, 'en')}: a blast with geometry is resolved as before and only a blast without it takes the imputed diameter.`,
-              `En los tiros con diámetro de barreno puntúa ${f(onGeometry.plain)}, igual que ${label(READER_ARM, 'es')}; un tiro con geometría se resuelve como antes y solo uno sin ella toma el diámetro imputado.`,
+              `En las voladuras con diámetro de barreno puntúa ${f(onGeometry.plain)}, igual que ${label(READER_ARM, 'es')}; una voladura con geometría se resuelve como antes y solo una sin ella toma el diámetro imputado.`,
             )
           : t(
               `On the blasts with a hole diameter it scores ${f(onGeometry.plain)} against ${f(reader.plain)} for ${label(READER_ARM, 'en')}.`,
-              `En los tiros con diámetro de barreno puntúa ${f(onGeometry.plain)} frente a ${f(reader.plain)} de ${label(READER_ARM, 'es')}.`,
+              `En las voladuras con diámetro de barreno puntúa ${f(onGeometry.plain)} frente a ${f(reader.plain)} de ${label(READER_ARM, 'es')}.`,
             )}{' '}
         {fit && fit.imputed_diameter_mm !== undefined
           ? t(
@@ -155,7 +155,7 @@ export function ImputedVerdict({ b }: { b: BenchmarkArtifact }) {
         {outside
           ? t(
               `No mine outside the corpus has tested it. ${outside.agreement.site}, the mine outside the corpus, publishes a hole diameter, so there this arm gives the same sizes as ${label(READER_ARM, 'en')} (${outside.agreement.same} of ${outside.agreement.answered} blasts)${confirmation ? ` and a mean absolute log error of ${f(confirmation.anchor.mae)} against ${f(confirmation.bestLearned.mae)} for ${label(confirmation.bestLearned.arm, 'en')}` : ''}; the imputation was never used there. The ${v.n_no_geometry} Miami blasts, where it is used, are in the corpus and are the only evidence of it.`,
-              `Ninguna mina fuera del corpus la ha probado. ${outside.agreement.site}, la mina fuera del corpus, publica un diámetro de barreno, así que allí este predictor da los mismos tamaños que el ${label(READER_ARM, 'es')} (${outside.agreement.same} de ${outside.agreement.answered} tiros)${confirmation ? ` y un error logarítmico absoluto medio de ${f(confirmation.anchor.mae)} frente a ${f(confirmation.bestLearned.mae)} de ${label(confirmation.bestLearned.arm, 'es')}` : ''}; la imputación nunca se usó allí. Los ${v.n_no_geometry} tiros de Miami, donde sí se usa, están en el corpus y son la única evidencia de ella.`,
+              `Ninguna mina fuera del corpus la ha probado. ${outside.agreement.site}, la mina fuera del corpus, publica un diámetro de barreno, así que allí este predictor da los mismos tamaños que el ${label(READER_ARM, 'es')} (${outside.agreement.same} de ${outside.agreement.answered} voladuras)${confirmation ? ` y un error logarítmico absoluto medio de ${f(confirmation.anchor.mae)} frente a ${f(confirmation.bestLearned.mae)} de ${label(confirmation.bestLearned.arm, 'es')}` : ''}; la imputación nunca se usó allí. Las ${v.n_no_geometry} voladuras de Miami, donde sí se usa, están en el corpus y son la única evidencia de ella.`,
             )
           : t('The comparison on a mine outside the corpus is computed from the baked case of that mine, which is loading.', 'La comparación en una mina fuera del corpus se calcula del caso horneado de esa mina, que se está cargando.')}
       </p>

@@ -18,7 +18,7 @@ export function Contract({ es, index }: TopicProps) {
       schema: `${CASE_SCHEMA} (${count(index?.n_cases)})`,
       holds: t(
         'The case’s blasts and patterns, every arm’s prediction or abstention with its reason, the scores, the distributions, the variants, the controls, the provenance and the models file it runs live.',
-        'Los tiros y mallas del caso, la predicción o abstención de cada predictor con su razón, los puntajes, las distribuciones, las variantes, los controles, la procedencia y el archivo de modelos que corre en vivo.',
+        'Las voladuras y mallas del caso, la predicción o abstención de cada predictor con su razón, los puntajes, las distribuciones, las variantes, los controles, la procedencia y el archivo de modelos que corre en vivo.',
       ),
       producer: t('the bake: export stage', 'el horneado: etapa de exportación'),
       consumer: t('the App and the replayed pages', 'la App y las páginas que reproducen'),
@@ -38,7 +38,7 @@ export function Contract({ es, index }: TopicProps) {
       schema: `${MODELS_SCHEMA} (${count(index?.models?.length)})`,
       holds: t(
         'The fitted learned arms of one training scope in the engine’s portable form, and fixtures of the original models’ predictions at every shipped blast.',
-        'Los predictores aprendidos ajustados de un alcance de entrenamiento en la forma portátil del motor, y fijaciones de las predicciones de los modelos originales en cada tiro publicado.',
+        'Los predictores aprendidos ajustados de un alcance de entrenamiento en la forma portátil del motor, y fijaciones de las predicciones de los modelos originales en cada voladura publicada.',
       ),
       producer: t('the bake: models stage', 'el horneado: etapa de modelos'),
       consumer: t('the live walker in the browser', 'el recorredor en vivo en el navegador'),

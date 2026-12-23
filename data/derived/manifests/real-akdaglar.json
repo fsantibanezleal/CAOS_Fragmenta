@@ -2,14 +2,14 @@
  "app_version": "0.15.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 175568,
+  "bytes": 175572,
   "format": "json",
   "path": "real-akdaglar/case.json"
  },
  "case_id": "real-akdaglar",
  "category": "real-campaign",
  "controls": {},
- "digest": "85bfb41ccefff459fb1ed2157f83b47c72d167a31d3fba2cdf892aa35ff50496",
+ "digest": "ac2cf7d75d3cf69e047ff6ebe39517436cce48dfe0b2e90b69505bbcf0d3f677",
  "engine": {
   "package": "blastfrag",
   "version": "0.11.000"
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 175568,
+  "trace_bytes": 175572,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

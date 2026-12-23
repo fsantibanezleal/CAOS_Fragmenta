@@ -41,9 +41,9 @@ const HINTS = {
   line: { en: 'Move the pointer across the chart to read values', es: 'Mueva el puntero por el gráfico para leer los valores' },
   curve: { en: 'Move the pointer over the curve to read values', es: 'Mueva el puntero sobre la curva para leer los valores' },
   // One line under the plot, cut with an ellipsis where it does not fit: 62 characters fit the Predict card at 1280 px.
-  parity: { en: 'Point at a blast for its error and site; click to select it.', es: 'Apunte a un tiro: su error y su sitio; clic para elegirlo.' },
+  parity: { en: 'Point at a blast for its error and site; click to select it.', es: 'Apunte a una voladura: su error y su sitio; clic para elegirlo.' },
   // where a click selects nothing (the documentation pages), the hint does not promise it
-  parityRead: { en: 'Point at a blast for its error and site.', es: 'Apunte a un tiro: su error y su sitio.' },
+  parityRead: { en: 'Point at a blast for its error and site.', es: 'Apunte a una voladura: su error y su sitio.' },
 } as const;
 
 const AXES = {
@@ -191,12 +191,12 @@ export function ParityPlot({ points, nullMeanM, height = 320, onSelect, selected
   const outside = points.map((p, i) => (i !== at && p.extrapolated ? cm(p.predictedM) : null));
   const chosen = points.map((p, i) => (i === at ? cm(p.predictedM) : null));
   const series: ChartSeries[] = [
-    { label: { en: 'Blasts', es: 'Tiros' }, values: inside, mode: 'points' },
+    { label: { en: 'Blasts', es: 'Voladuras' }, values: inside, mode: 'points' },
     ...(outside.some((v) => v !== null)
       ? [{ label: { en: 'Outside the training range', es: 'Fuera del rango de entrenamiento' }, values: outside, mode: 'points' as const, color: '--color-warn' as const }]
       : []),
     ...(at >= 0
-      ? [{ label: { en: 'The selected blast', es: 'El tiro elegido' }, values: chosen, mode: 'points' as const, size: 14, color: '--color-magenta' as const }]
+      ? [{ label: { en: 'The selected blast', es: 'La voladura elegida' }, values: chosen, mode: 'points' as const, size: 14, color: '--color-magenta' as const }]
       : []),
   ];
   useEffect(() => {

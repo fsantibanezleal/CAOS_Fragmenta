@@ -148,6 +148,15 @@ def test_spanish_accents_a_decomposed_accent_and_a_decimal_point(repo: Path) -> 
     assert r.returncode == 1 and "a decomposed accent" in out and "'0.311' takes the decimal comma" in out, out
 
 
+def test_spanish_accents_another_word_for_a_blast(repo: Path) -> None:
+    put(repo, "frontend/src/plant.tsx", "export const Plant = () => <p>{lang === 'es' ? 'voladura' : 'blast'} {`${n} TIROS`}</p>;\n")
+    put(repo, "docs/plant.md", "Una tronadura en banco.\n")
+    put(repo, "notebooks/es/plant.ipynb", '{"cells": [{"cell_type": "markdown", "metadata": {}, "source": ["El tiro 3 del banco."]}]}\n')
+    r = guard(track(repo), "check_spanish_accents.py")
+    assert r.returncode == 1 and "frontend/src/plant.tsx:1: 'TIROS'" in r.stdout and "docs/plant.md:1: 'tronadura'" in r.stdout, r.stdout
+    assert "notebooks/es/plant.ipynb:1: 'tiro'" in r.stdout, r.stdout
+
+
 def test_spanish_accents_a_spanish_field_of_a_committed_artifact(repo: Path) -> None:
     path = repo / "data" / "derived" / "benchmark.json"
     data = json.loads(path.read_text(encoding="utf-8"))

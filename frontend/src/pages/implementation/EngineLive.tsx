@@ -27,7 +27,7 @@ export function EngineLive({ es }: TopicProps) {
       <p>
         {t(
           'Two implementations of one equation drift as soon as nobody compares them, and the symptom is a chart that is subtly wrong and entirely plausible. The parity test compares every function against the numbers the Python engine baked, on every blast of every case: the mean size, the regression, the router, both curves across the size grid, the reconstruction and the refusals. It fails the build on a divergence larger than the artifacts’ rounding.',
-          'Dos implementaciones de una ecuación se separan en cuanto nadie las compara, y el síntoma es un gráfico sutilmente equivocado y plausible. La prueba de paridad compara cada función contra los números que horneó el motor de Python, en cada tiro de cada caso: el tamaño medio, la regresión, el enrutador, ambas curvas a lo largo de la malla de tamaños, la reconstrucción y las negativas. Falla la compilación ante una divergencia mayor que el redondeo de los artefactos.',
+          'Dos implementaciones de una ecuación se separan en cuanto nadie las compara, y el síntoma es un gráfico sutilmente equivocado y plausible. La prueba de paridad compara cada función contra los números que horneó el motor de Python, en cada voladura de cada caso: el tamaño medio, la regresión, el enrutador, ambas curvas a lo largo de la malla de tamaños, la reconstrucción y las negativas. Falla la compilación ante una divergencia mayor que el redondeo de los artefactos.',
         )}
       </p>
       <Equation
@@ -45,13 +45,13 @@ export function EngineLive({ es }: TopicProps) {
         <InlineMath tex={String.raw`P(x) = 1 - e^{-\ln 2\,(x/x_{50})^n}`} />
         {t(
           ', on the same logarithmic size grid, so curves overlay without resampling. A design built with the controls of the App has no baked number to compare with; what holds its result is that the same functions passed parity on every baked blast.',
-          ', con el mismo enrejado logarítmico de tamaños, para que las curvas se superpongan sin remuestrear. Un diseño construido con los controles de la App no tiene un número horneado con el cual comparar; lo que respalda su resultado es que las mismas funciones pasaron la paridad en todos los tiros horneados.',
+          ', con el mismo enrejado logarítmico de tamaños, para que las curvas se superpongan sin remuestrear. Un diseño construido con los controles de la App no tiene un número horneado con el cual comparar; lo que respalda su resultado es que las mismas funciones pasaron la paridad en todas las voladuras horneadas.',
         )}
       </p>
       <p>
         {t(
           'One trap is aimed at on purpose. The uniformity index’s leading term takes the burden in metres and the diameter in millimetres. Read as the tabulated burden-to-diameter ratio, which is a thousand times larger, the term becomes about -380 and the index leaves any physical band. The test asserts that the index lands in a physical band on every real blast, and that the degenerate control, which has no charge column, returns exactly zero.',
-          'Una trampa se persigue a propósito. El primer término del índice de uniformidad toma el bordo en metros y el diámetro en milímetros. Leído como la razón tabulada bordo-diámetro, que es mil veces mayor, el término vale cerca de -380 y el índice sale de cualquier banda física. La prueba exige que el índice caiga en una banda física en cada tiro real, y que el control degenerado, que no tiene columna de carga, devuelva exactamente cero.',
+          'Una trampa se persigue a propósito. El primer término del índice de uniformidad toma el bordo en metros y el diámetro en milímetros. Leído como la razón tabulada bordo-diámetro, que es mil veces mayor, el término vale cerca de -380 y el índice sale de cualquier banda física. La prueba exige que el índice caiga en una banda física en cada voladura real, y que el control degenerado, que no tiene columna de carga, devuelva exactamente cero.',
         )}
       </p>
       <Equation
@@ -64,7 +64,7 @@ export function EngineLive({ es }: TopicProps) {
       <Callout variant="note" title={t('Where it works and where it fails', 'Dónde funciona y dónde falla')}>
         {t(
           'Parity holds on the baked designs, to the artifacts’ rounding. A design you build in the App with the controls has no baked number to compare against: what guarantees its result is the engine’s is that the same functions passed parity on every baked blast, not a check on that design. Parity also says nothing about the equations being right for your rock; it says the two implementations agree, and what the benchmark measures about the equation applies to your design too.',
-          'La paridad vale en los diseños horneados, al redondeo de los artefactos. Un diseño que usted construye en la App con los controles no tiene número horneado contra el cual comparar: lo que garantiza que su resultado es el del motor es que las mismas funciones pasaron la paridad en todos los tiros horneados, no una comprobación sobre ese diseño. La paridad tampoco dice que las ecuaciones sean correctas para su roca; dice que las dos implementaciones coinciden, y lo que el benchmark mide de la ecuación también vale para su diseño.',
+          'La paridad vale en los diseños horneados, al redondeo de los artefactos. Un diseño que usted construye en la App con los controles no tiene número horneado contra el cual comparar: lo que garantiza que su resultado es el del motor es que las mismas funciones pasaron la paridad en todas las voladuras horneadas, no una comprobación sobre ese diseño. La paridad tampoco dice que las ecuaciones sean correctas para su roca; dice que las dos implementaciones coinciden, y lo que el benchmark mide de la ecuación también vale para su diseño.',
         )}
       </Callout>
     </DocSection>

@@ -151,7 +151,7 @@ _REAL_SITES: tuple[tuple[str, str, str, str, str, str], ...] = (
     "sits in both the training table and the published validation set."
         ),
         (
-    "El mayor bordo del conjunto, 6,0 m con perforación de 229 mm. Su tiro Rc1 es el que aparece "
+    "El mayor bordo del conjunto, 6,0 m con perforación de 229 mm. Su voladura Rc1 es la que aparece "
     "tanto en la tabla de entrenamiento como en el conjunto de validación publicado."
         ),
         "coarse, 0.44 to 0.96 m measured",
@@ -233,7 +233,7 @@ _REAL_SITES: tuple[tuple[str, str, str, str, str, str], ...] = (
         ),
         (
     "La roca más débil del conjunto, 9,57 GPa, y el menor factor de roca recuperado, 3,68. "
-    "También es donde el modelo de Kuznetsov falla más: en el tiro de validación de este sitio "
+    "También es donde el modelo de Kuznetsov falla más: en la voladura de validación de este sitio "
     "predice 0,08 m frente a 0,35 m medidos."
         ),
         "medium, 0.23 to 0.76 m measured",
@@ -248,7 +248,7 @@ _REAL_SITES: tuple[tuple[str, str, str, str, str, str], ...] = (
     "the highest powder factors in the set."
         ),
         (
-    "El sitio más grande del conjunto, 22 de los 97 tiros, razón por la cual las filas no son "
+    "El sitio más grande del conjunto, 22 de las 97 voladuras, razón por la cual las filas no son "
     "muestras independientes y el benchmark excluye sitios completos. Arenisca de 16,9 GPa con "
     "los mayores factores de carga del conjunto."
         ),
@@ -305,7 +305,7 @@ def _real_cases() -> list[Case]:
             reason_es=(
                 "Nada en la fuente fija la escala absoluta de este sitio: sin diámetro de "
                 "perforación, sin altura de banco, sin bordo. Todo modelo que necesite volumen de "
-                "roca y masa de carga debe ABSTENERSE en estos seis tiros, con una razón. Un número "
+                "roca y masa de carga debe ABSTENERSE en estas seis voladuras, con una razón. Un número "
                 "aquí sería una invención, y este caso existe para que la negativa sea visible."
             ),
             expected_band=_band(
@@ -333,7 +333,7 @@ def _real_cases() -> list[Case]:
                 "reconstruction instead of consuming it."
             ),
             reason_es=(
-                "Cinco tiros de producción medidos por análisis de imagen, y el único conjunto real "
+                "Cinco voladuras de producción medidas por análisis de imagen, y el único conjunto real "
                 "de este producto que queda FUERA de la envolvente ajustada. Su módulo de Young de "
                 "5,6 GPa está bajo el mínimo del corpus, 9,57, en la variable que dos estudios "
                 "independientes califican como la más importante. Toda predicción aquí se marca "
@@ -443,7 +443,7 @@ _SYNTHETIC: tuple[Case, ...] = (
             "any arm answers here, the product is fabricating."
         ),
         reason_es=(
-            "Un diseño que no es un tiro: el taco excede la perforación, de modo que no hay carga "
+            "Un diseño que no es una voladura: el taco excede la perforación, de modo que no hay carga "
             "que detonar. Todo modelo debe rechazarlo en vez de devolver un número verosímil. Si "
             "algún modelo responde aquí, el producto está inventando números."
         ),

@@ -95,11 +95,11 @@ export default function Live({ b, corpus }: TopicData) {
   const n2012 = (b.holdout_rows ?? []).filter((r) => r.set === 'published-2012').length;
   const n2025 = (b.holdout_rows ?? []).filter((r) => r.set === 'field-2025').length;
   return (
-    <DocSection title={{ en: 'Live check on real held-out blasts', es: 'Comprobación en vivo sobre tiros reales retenidos' }} area="live" refs={SECTION_REFS['b-live']}>
+    <DocSection title={{ en: 'Live check on real held-out blasts', es: 'Comprobación en vivo sobre voladuras reales retenidas' }} area="live" refs={SECTION_REFS['b-live']}>
       <p>
         {t(
           `This section reads no baked score: it loads the models fitted on the ${nCorpus} blasts, runs them in your browser on real blasts that are not in the corpus, and scores them on the spot. Two sets: the 2012 hold-out blasts (${n2012}), from the same sites as the training rows, and the 2025 field blasts (${n2025}), in a rock softer than any in the corpus.`,
-          `Esta sección no lee un puntaje horneado: carga los modelos ajustados sobre los ${nCorpus} tiros, los corre en su navegador sobre tiros reales que no están en el corpus, y puntúa ahí mismo. Dos conjuntos: los tiros de validación de 2012 (${n2012}), de los mismos sitios que el entrenamiento, y los tiros de campo de 2025 (${n2025}), en una roca más blanda que cualquiera del corpus.`,
+          `Esta sección no lee un puntaje horneado: carga los modelos ajustados sobre las ${nCorpus} voladuras, los corre en su navegador sobre voladuras reales que no están en el corpus, y puntúa ahí mismo. Dos conjuntos: las voladuras de validación de 2012 (${n2012}), de los mismos sitios que el entrenamiento, y las voladuras de campo de 2025 (${n2025}), en una roca más blanda que cualquiera del corpus.`,
         )}{' '}
         <Cite id="kulatilake2012" />{' '}
         <Cite id="sui2025" />
@@ -130,7 +130,7 @@ export default function Live({ b, corpus }: TopicData) {
                 <th>{t('variance explained, live', 'varianza explicada, en vivo')}</th>
                 <th>RMSE</th>
                 <th>{t('scored', 'puntuadas')}</th>
-                <th title={t('blasts whose measured size is inside the arm’s own 90 percent interval, computed here', 'tiros cuyo tamaño medido queda dentro del intervalo del 90 por ciento del propio predictor, calculado aquí')}>{t('inside its 90 percent interval', 'dentro de su intervalo del 90 por ciento')}</th>
+                <th title={t('blasts whose measured size is inside the arm’s own 90 percent interval, computed here', 'voladuras cuyo tamaño medido queda dentro del intervalo del 90 por ciento del propio predictor, calculado aquí')}>{t('inside its 90 percent interval', 'dentro de su intervalo del 90 por ciento')}</th>
                 <th>{t('equal to the original model', 'iguales al modelo original')}</th>
               </tr>
             </thead>
@@ -153,14 +153,14 @@ export default function Live({ b, corpus }: TopicData) {
           <p>
             {t(
               `The two methods of this product return a rock factor, not a size: the Kuznetsov size at a factor of one needs the absolute geometry of the pattern, which the held-out rows do not carry. They are re-scored here on the ${corpus?.fixtures.inputs.length ?? ''} shipped blasts, each as a blast of a site with no data, and compared with the original fitted arms: the site-centred residual takes the mean design of the planned blasts of the site, which the models file carries per site.`,
-              `Los dos métodos de este producto entregan un factor de roca, no un tamaño: el tamaño de Kuznetsov con factor uno necesita la geometría absoluta del patrón, que las filas retenidas no traen. Aquí se vuelven a puntuar sobre los ${corpus?.fixtures.inputs.length ?? ''} tiros incluidos, cada uno como un tiro de un sitio sin datos, y se comparan con los predictores originales ajustados: el residuo centrado por sitio toma el diseño medio de los tiros planificados del sitio, que el archivo de modelos trae por sitio.`,
+              `Los dos métodos de este producto entregan un factor de roca, no un tamaño: el tamaño de Kuznetsov con factor uno necesita la geometría absoluta del patrón, que las filas retenidas no traen. Aquí se vuelven a puntuar sobre las ${corpus?.fixtures.inputs.length ?? ''} voladuras incluidas, cada una como una voladura de un sitio sin datos, y se comparan con los predictores originales ajustados: el residuo centrado por sitio toma el diseño medio de las voladuras planificadas del sitio, que el archivo de modelos trae por sitio.`,
             )}
           </p>
           <table className="fr-table">
             <thead>
               <tr>
                 <th>{t('arm', 'predictor')}</th>
-                <th>{t('blasts re-scored', 'tiros vueltos a puntuar')}</th>
+                <th>{t('blasts re-scored', 'voladuras vueltas a puntuar')}</th>
                 <th>{t('rock factor equal to the original', 'factor de roca igual al original')}</th>
                 <th>{t('90 percent factor interval equal to the original', 'intervalo del 90 por ciento del factor igual al original')}</th>
               </tr>
@@ -182,12 +182,12 @@ export default function Live({ b, corpus }: TopicData) {
       )}
       <Equation
         tex={String.raw`R^2_{\mathrm{id}} = 1 - \frac{\sum_{i\in H}(y_i - \hat y_i)^2}{\sum_{i\in H}(y_i - \bar y_H)^2}`}
-        caption={t('Computed in the browser over the chosen held-out set H: y_i is the measured mean size of blast i, ŷ_i the live prediction, and ȳ_H the mean of the measurements in H.', 'Calculado en el navegador sobre el conjunto retenido H elegido: y_i es el tamaño medio medido del tiro i, ŷ_i la predicción en vivo y ȳ_H la media de las mediciones en H.')}
+        caption={t('Computed in the browser over the chosen held-out set H: y_i is the measured mean size of blast i, ŷ_i the live prediction, and ȳ_H the mean of the measurements in H.', 'Calculado en el navegador sobre el conjunto retenido H elegido: y_i es el tamaño medio medido de la voladura i, ŷ_i la predicción en vivo y ȳ_H la media de las mediciones en H.')}
       />
       <Callout variant="note" title={t('How to read it', 'Cómo leerlo')}>
         {t(
           `The 2012 blasts (${n2012}) are from the same sites as the training rows, so a learned model should do well, and does: this is the protocol the literature reports. The 2025 blasts (${n2025}) lie outside the envelope on the modulus, the input that weighs most; with the blasts of one site, variance explained is unstable and is read together with the error.`,
-          `Los tiros de 2012 (${n2012}) son de los mismos sitios que el entrenamiento, así que un modelo aprendido debería ir bien, y lo hace: es el protocolo que la literatura reporta. Los de 2025 (${n2025}) están fuera de la envolvente en el módulo, la entrada que más pesa; con los tiros de un solo sitio, la varianza explicada es inestable y se lee junto con el error.`,
+          `Las voladuras de 2012 (${n2012}) son de los mismos sitios que el entrenamiento, así que un modelo aprendido debería ir bien, y lo hace: es el protocolo que la literatura reporta. Los de 2025 (${n2025}) están fuera de la envolvente en el módulo, la entrada que más pesa; con las voladuras de un solo sitio, la varianza explicada es inestable y se lee junto con el error.`,
         )}
       </Callout>
     </DocSection>

@@ -50,7 +50,7 @@ export function ProvenancePanel({ artifact }: { artifact: CaseArtifact }) {
         <dd>
           {artifact.case.real_or_synthetic === 'real'
             ? lang === 'es'
-              ? 'tiros reales medidos'
+              ? 'voladuras reales medidas'
               : 'real measured blasts'
             : lang === 'es'
               ? 'diseño sintético, sin medición'
@@ -150,13 +150,13 @@ export function AbstentionPanel({
       <h3>
         <Ban size={15} aria-hidden="true" />
         {lang === 'es'
-          ? `Se abstiene en ${refusals.length} de ${Object.keys(row).length} tiros`
+          ? `Se abstiene en ${refusals.length} de ${Object.keys(row).length} voladuras`
           : `Abstains on ${refusals.length} of ${Object.keys(row).length} blasts`}
       </h3>
       <ul className="fr-reasons">
         {[...byReason.entries()].map(([reason, ids]) => (
           <li key={reason}>
-            <code>{ids.length === 1 ? ids[0] : `${ids.length} ${lang === 'es' ? 'tiros' : 'blasts'}`}</code>
+            <code>{ids.length === 1 ? ids[0] : `${ids.length} ${lang === 'es' ? 'voladuras' : 'blasts'}`}</code>
             <span>{reason}</span>
           </li>
         ))}
@@ -241,7 +241,7 @@ export function RefusalsPanel({
           <tr>
             <th scope="col">{lang === 'es' ? 'Razón' : 'Reason'}</th>
             <th scope="col">{lang === 'es' ? 'Modelos' : 'Models'}</th>
-            <th scope="col">{lang === 'es' ? 'Tiros' : 'Blasts'}</th>
+            <th scope="col">{lang === 'es' ? 'Voladuras' : 'Blasts'}</th>
           </tr>
         </thead>
         <tbody>
@@ -353,7 +353,7 @@ export function ScorePanel({
           <table className="fr-table fr-table-compact">
             <thead>
               <tr>
-                <th>{lang === 'es' ? 'tiro' : 'blast'}</th>
+                <th>{lang === 'es' ? 'voladura' : 'blast'}</th>
                 <th>{lang === 'es' ? 'medido' : 'measured'}</th>
                 <th>{lang === 'es' ? 'predicho' : 'predicted'}</th>
                 <th>{lang === 'es' ? 'error' : 'error'}</th>

@@ -232,7 +232,7 @@ def tab1(F: dict, es: bool) -> tuple[str, float]:
     t = picker(es)
     left = column(22, 270, 64, 12, [
         (t("The question", "La pregunta"), [t("For this rock and this bench, which pattern delivers the P80 the crusher is specified for, and how far can the prediction be trusted?", "¿Para esta roca y este banco, qué malla entrega el P80 que pide la chancadora, y cuánto se puede confiar en la predicción?")], "accent"),
-        (t("The evidence", "La evidencia"), [t("97 published bench blasts, 10 campaigns in 5 countries", "97 tiros de banco publicados, 10 campañas en 5 países"), t("14-blast published hold-out, 5 field blasts", "14 de validación publicados, 5 de campo"), t("measurement method stated for 3 campaigns", "método de medición declarado en 3 campañas")], "good"),
+        (t("The evidence", "La evidencia"), [t("97 published bench blasts, 10 campaigns in 5 countries", "97 voladuras de banco publicadas, 10 campañas en 5 países"), t("14-blast published hold-out, 5 field blasts", "14 de validación publicadas, 5 de campo"), t("measurement method stated for 3 campaigns", "método de medición declarado en 3 campañas")], "good"),
     ])
     mid = column(312, 270, 64, 12, [
         (t("Ten predictors", "Diez predictores"), [t("the 1973 equation to the 2025 ensemble, plus a null and an oracle", "de la ecuación de 1973 al ensamble de 2025, más un nulo y un oráculo")], "accent"),
@@ -269,7 +269,7 @@ def tab2(F: dict, es: bool) -> tuple[str, float]:
         (t(f"{F['n_models']} model files, {F['model_kb']} kB", f"{F['n_models']} archivos de modelos, {F['model_kb']} kB"), [t("the fitted arms of each training scope", "los predictores ajustados de cada alcance")], "warn"),
     ])
     live = column(602, 276, 64, 10, [
-        (t("Live: closed forms", "Vivo: formas cerradas"), [t("Kuznetsov, curves, router, regression, in TypeScript; parity-tested on every baked blast", "Kuznetsov, curvas, enrutador, regresión, en TypeScript; paridad probada en cada tiro")], "good"),
+        (t("Live: closed forms", "Vivo: formas cerradas"), [t("Kuznetsov, curves, router, regression, in TypeScript; parity-tested on every baked blast", "Kuznetsov, curvas, enrutador, regresión, en TypeScript; paridad probada en cada voladura")], "good"),
         (t("Live: fitted models", "Vivo: modelos ajustados"), [t("network, kernels, trees, stack, refit, transfer line, walked from JSON; exact against the original fit", "red, núcleos, árboles, apilado, reajuste, recta; recorridos desde JSON; exactos frente al ajuste")], "good"),
     ])
     arrows = [arrow(offline[0].bottom(), offline[1].top()), arrow(offline[1].bottom(), offline[2].top())]
@@ -335,7 +335,7 @@ def tab4(F: dict, es: bool) -> tuple[str, float]:
     arrows = [arrow(a[0].bottom(), a[1].top()), arrow(a[1].bottom(), a[2].top()), arrow(a[1].right(), b[0].left()), arrow(b[0].bottom(), b[1].top()), arrow(b[1].right(), c[0].left())]
     notes = [t(
         "The tenth site, Miami, publishes nothing absolute, so its six blasts are not reconstructed and every arm that needs a volume abstains there with a reason; those six blasts are also what the verdict turns on.",
-        "El décimo sitio, Miami, no publica nada absoluto, así que sus seis tiros no se reconstruyen y todo predictor que necesita volumen se abstiene allí con una razón; esos seis tiros son también de los que depende el veredicto.",
+        "El décimo sitio, Miami, no publica nada absoluto, así que sus seis voladuras no se reconstruyen y todo predictor que necesita volumen se abstiene allí con una razón; esas seis voladuras son también de las que depende el veredicto.",
     )]
     return layout(t("The obstacle, and how it was closed", "El obstáculo, y cómo se cerró"), [a, b, c], arrows, notes)
 
@@ -352,7 +352,7 @@ def tab5(F: dict, es: bool) -> tuple[str, float]:
     ])
     gate = column(602, 276, 64, 10, [
         (t("Release gate", "Compuerta de publicación"), [t("re-read and re-hash every file; every predicted cell carries a number or a reason, never neither", "relee y rehashea cada archivo; cada celda predicha lleva un número o una razón, nunca ninguna")], "good"),
-        (t("Model fixtures", "Fijaciones de modelos"), [t("the original models' predictions at 116 blasts; the browser walker must reproduce them", "las predicciones de los modelos originales en 116 tiros; el recorrido del navegador debe reproducirlas")], "good"),
+        (t("Model fixtures", "Fijaciones de modelos"), [t("the original models' predictions at 116 blasts; the browser walker must reproduce them", "las predicciones de los modelos originales en 116 voladuras; el recorrido del navegador debe reproducirlas")], "good"),
     ])
     arrows = [arrow(c1[0].bottom(), c1[1].top()), arrow(c1[1].right(), c2[0].left()), arrow(c2[0].bottom(), c2[1].top()), arrow(c2[0].right(), gate[0].left()), arrow(gate[0].bottom(), gate[1].top())]
     notes = [t(

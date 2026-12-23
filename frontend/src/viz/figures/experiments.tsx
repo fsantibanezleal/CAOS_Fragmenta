@@ -92,7 +92,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
           return <path key={i} d={`M ${xc} ${top + TILE_H} V ${arrowY} H ${xa} V ${top + TILE_H + 2}`} fill="none" stroke={BAD} strokeWidth={1.4} />;
         })}
         <text x={leftX} y={arrowY + 24} fill={MUTED} fontSize={10.5} data-figure-label="">
-          {t('Each test blast has the same seven inputs as a training blast:', 'Cada tiro de prueba repite las siete entradas de uno de entrenamiento:')}
+          {t('Each test blast has the same seven inputs as a training blast:', 'Cada voladura de prueba repite las siete entradas de una de entrenamiento:')}
         </text>
         <text x={leftX} y={arrowY + 39} fill={MUTED} fontSize={10.5} data-figure-label="">
           {t('the model is scored on a row it has already seen.', 'el modelo se puntúa sobre una fila que ya vio.')}
@@ -113,7 +113,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
           {t('A duplicated vector never crosses the split: the duplicates', 'Un vector repetido nunca cruza la partición: los repetidos')}
         </text>
         <text x={rightX} y={arrowY + 59} fill={MUTED} fontSize={10.5} data-figure-label="">
-          {t(`sit in one campaign (${campaign.site}, ${num(campaign.n, 0)} blasts, drawn).`, `están en una campaña (${campaign.site}, ${num(campaign.n, 0)} tiros, dibujada).`)}
+          {t(`sit in one campaign (${campaign.site}, ${num(campaign.n, 0)} blasts, drawn).`, `están en una campaña (${campaign.site}, ${num(campaign.n, 0)} voladuras, dibujada).`)}
         </text>
         <line x1={W / 2 - 2} y1={12} x2={W / 2 - 2} y2={height - 12} stroke={BORDER} strokeDasharray="3 4" />
       </svg>
@@ -121,7 +121,7 @@ export function LeakageSplitFigure({ groups, total, campaign, published }: { gro
       <figcaption>
         {t(
           `The forbidden anti-pattern, drawn on the corpus’s own duplicates. Left: a random split sends one blast of a duplicated vector to test and its twin to training (an illustrative draw), so the test score rewards recognising a row, not predicting a blast; this is how a random split of the same ${num(total, 0)} blasts can report a variance explained of ${num(published, 3)}. Right: the protocol of this page holds out the whole campaign, so no test blast has a twin among the training rows.`,
-          `El antipatrón prohibido, dibujado sobre los repetidos del propio corpus. Izquierda: una partición aleatoria manda un tiro de un vector repetido a prueba y su gemelo a entrenamiento (un sorteo ilustrativo), así que el puntaje de prueba premia reconocer una fila y no predecir un tiro; así una partición aleatoria de los mismos ${num(total, 0)} tiros puede informar una varianza explicada de ${num(published, 3)}. Derecha: el protocolo de esta página retiene la campaña entera, y ningún tiro de prueba tiene un gemelo entre las filas de entrenamiento.`,
+          `El antipatrón prohibido, dibujado sobre los repetidos del propio corpus. Izquierda: una partición aleatoria manda una voladura de un vector repetido a prueba y su gemela a entrenamiento (un sorteo ilustrativo), así que el puntaje de prueba premia reconocer una fila y no predecir una voladura; así una partición aleatoria de las mismas ${num(total, 0)} voladuras puede informar una varianza explicada de ${num(published, 3)}. Derecha: el protocolo de esta página retiene la campaña entera, y ninguna voladura de prueba tiene una gemela entre las filas de entrenamiento.`,
         )}
       </figcaption>
     </figure>

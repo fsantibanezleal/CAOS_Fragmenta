@@ -130,7 +130,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
       <p>
         {t(
           'Each method declared its criterion as data, and a test pins the hash of that declaration; the first two were declared before their first scored run, and the shrunk, the scale-free and the imputed-diameter Kuznetsov anchors after the exploration that found each, so their guard is the protocol: the quantities they tune are chosen inside the training sites of each fold. A threshold edited afterward changes the hash and fails the suite. The verdicts below are computed from the measured numbers and written whatever they are: a refuted method is reported as refuted and is not retuned. The first four are measured with the site held out over the blasts whose geometry can be resolved, because they need an absolute geometry; the scale-free anchor and the anchor with an imputed diameter need none and are measured over every blast, Miami included. The sixth method is not a new predictor but the interval of the three anchors, a Student-t predictive censored at the in-situ block, and it is judged by the score of its distribution, not of its point.',
-          'Cada método declaró su criterio como datos, y una prueba fija el resumen criptográfico de esa declaración; los dos primeros se declararon antes de su primera corrida puntuada, y las anclas de Kuznetsov contraída, sin escala y con diámetro imputado después de la exploración que encontró a cada una, así que su resguardo es el protocolo: las cantidades que ajustan se eligen dentro de los sitios de entrenamiento de cada pliegue. Un umbral editado después cambia el resumen y hace fallar el conjunto de pruebas. Los veredictos de abajo se calculan con los números medidos y se escriben sean cuales sean: un método refutado se informa como refutado y no se reajusta. Los cuatro primeros se miden con el sitio excluido sobre los tiros cuya geometría se puede resolver, porque necesitan una geometría absoluta; el ancla sin escala y el ancla con diámetro imputado no necesitan ninguna y se miden sobre todos los tiros, Miami incluido. El sexto método no es un predictor nuevo sino el intervalo de las tres anclas, un predictivo t de Student censurado en el bloque in situ, y se juzga por la puntuación de su distribución, no por la de su punto.',
+          'Cada método declaró su criterio como datos, y una prueba fija el resumen criptográfico de esa declaración; los dos primeros se declararon antes de su primera corrida puntuada, y las anclas de Kuznetsov contraída, sin escala y con diámetro imputado después de la exploración que encontró a cada una, así que su resguardo es el protocolo: las cantidades que ajustan se eligen dentro de los sitios de entrenamiento de cada pliegue. Un umbral editado después cambia el resumen y hace fallar el conjunto de pruebas. Los veredictos de abajo se calculan con los números medidos y se escriben sean cuales sean: un método refutado se informa como refutado y no se reajusta. Los cuatro primeros se miden con el sitio excluido sobre las voladuras cuya geometría se puede resolver, porque necesitan una geometría absoluta; el ancla sin escala y el ancla con diámetro imputado no necesitan ninguna y se miden sobre todas las voladuras, Miami incluido. El sexto método no es un predictor nuevo sino el intervalo de las tres anclas, un predictivo t de Student censurado en el bloque in situ, y se juzga por la puntuación de su distribución, no por la de su punto.',
         )}{' '}
         <Cite id="gelman2006" />
       </p>
@@ -171,14 +171,14 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
                           <td className={pooled.clauses.coverage_90.passes ? 'fr-ok' : 'fr-bad'}>{yes(pooled.clauses.coverage_90.passes)}</td>
                         </tr>
                         <tr>
-                          <td>{t('score with no blast of the site revealed', 'puntaje sin ningún tiro del sitio revelado')}</td>
+                          <td>{t('score with no blast of the site revealed', 'puntaje sin ninguna voladura del sitio revelada')}</td>
                           <td>{f(pooled.clauses.k0_score.value)}</td>
                           <td>{t('at least', 'al menos')} {f(pooled.clauses.k0_score.floor)}</td>
                           <td className={pooled.clauses.k0_score.passes ? 'fr-ok' : 'fr-bad'}>{yes(pooled.clauses.k0_score.passes)}</td>
                         </tr>
                         <tr>
                           <td>
-                            {t('gain at three revealed blasts, in median site error', 'ganancia con tres tiros revelados, en error mediano por sitio')}
+                            {t('gain at three revealed blasts, in median site error', 'ganancia con tres voladuras reveladas, en error mediano por sitio')}
                             <span className="fr-fine">
                               {' '}
                               ({f(pooled.clauses.k3_gain.k3_median_site_mae_log)} {t('against', 'frente a')} {f(pooled.clauses.k3_gain.transfer_k0_median_site_mae_log)})
@@ -217,7 +217,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
                     <tr>
                       <th>{t('row set', 'conjunto de filas')}</th>
                       <th>{t('its score', 'su puntaje')}</th>
-                      <th>{t('best Kuznetsov arm on the same blasts', 'mejor predictor de Kuznetsov sobre los mismos tiros')}</th>
+                      <th>{t('best Kuznetsov arm on the same blasts', 'mejor predictor de Kuznetsov sobre las mismas voladuras')}</th>
                       <th>{t('difference', 'diferencia')}</th>
                       <th>{t('site-resampled 95 percent interval of the difference', 'intervalo 95 por ciento de la diferencia por remuestreo de sitios')}</th>
                       <th>{t('margin met', 'margen cumplido')}</th>
@@ -228,7 +228,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
                       const s = residual.supports[key];
                       return (
                         <tr key={key}>
-                          <td>{key === 'all' ? t('every blast', 'todos los tiros') : t('blasts with geometry', 'tiros con geometría')}</td>
+                          <td>{key === 'all' ? t('every blast', 'todas las voladuras') : t('blasts with geometry', 'voladuras con geometría')}</td>
                           {s.evaluated ? (
                             <>
                               <td>{f(s.score)}</td>
@@ -264,7 +264,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
       )}
       <Callout variant="note" title={t('Where the methods abstain', 'Dónde se abstienen los métodos')}>
         {miamiReason
-          ? t(`Miami: ${miamiReason.replace(/\.?$/, '.')} The scale-free Kuznetsov anchor and the anchor with an imputed diameter need no hole diameter and answer there.`, `Miami: ${miamiReason.replace(/\.?$/, '.')} El ancla de Kuznetsov sin escala y el ancla con diámetro imputado no necesitan el diámetro del tiro y responden allí.`)
+          ? t(`Miami: ${miamiReason.replace(/\.?$/, '.')} The scale-free Kuznetsov anchor and the anchor with an imputed diameter need no hole diameter and answer there.`, `Miami: ${miamiReason.replace(/\.?$/, '.')} El ancla de Kuznetsov sin escala y el ancla con diámetro imputado no necesitan el diámetro del barreno y responden allí.`)
           : t('Every method here but the scale-free anchor and the anchor with an imputed diameter answers only where the absolute geometry of the pattern can be resolved; the benchmark gives no reason for an abstention it did not record.', 'Todos los métodos de aquí salvo el ancla sin escala y el ancla con diámetro imputado responden solo donde se puede resolver la geometría absoluta del patrón; el benchmark no da razón para una abstención que no registró.')}
       </Callout>
     </DocSection>

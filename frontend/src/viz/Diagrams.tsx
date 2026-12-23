@@ -277,7 +277,7 @@ function useT() {
 export function OverviewDiagram() {
   const t = useT();
   const cy = 90;
-  const data = centred({ x: 12, w: 170, tone: 'good', title: t('97 measured blasts', '97 tiros medidos'), lines: [t('10 campaigns, 5 countries', '10 campañas, 5 países'), t('7 ratios + measured x50', '7 razones + x50 medido')] }, cy);
+  const data = centred({ x: 12, w: 170, tone: 'good', title: t('97 measured blasts', '97 voladuras medidas'), lines: [t('10 campaigns, 5 countries', '10 campañas, 5 países'), t('7 ratios + measured x50', '7 razones + x50 medido')] }, cy);
   const geo = centred({ x: 210, w: 170, title: t('Geometry recovered', 'Geometría recuperada'), lines: ['B = (B/D)·D', 'V = B·S·H', 'Q = Pf·V'] }, cy);
   const models = place({ x: 430, y: 18, w: 200, tone: 'accent', title: t('Ten predictors', 'Diez predictores'), lines: [t('equations to ensembles', 'ecuaciones a ensambles'), t('+ null and oracle', '+ nulo y oráculo')] });
   const protocols = place({ x: 430, y: 18 + models.h + 18, w: 200, tone: 'warn', title: t('Three protocols', 'Tres protocolos'), lines: [t('random, deduplicated,', 'aleatorio, deduplicado,'), t('one site held out', 'un sitio excluido')] });
@@ -295,7 +295,7 @@ export function OverviewDiagram() {
       notes={[
         t(
           'The geometry step is what lets the Kuznetsov equation run at all: the corpus prints ratios, and the hole diameters in the source prose turn them into metres for 91 of the 97 blasts.',
-          'El paso de geometría es lo que permite que la ecuación de Kuznetsov corra: el corpus imprime razones, y los diámetros de perforación de la prosa de la fuente las convierten en metros para 91 de los 97 tiros.',
+          'El paso de geometría es lo que permite que la ecuación de Kuznetsov corra: el corpus imprime razones, y los diámetros de perforación de la prosa de la fuente las convierten en metros para 91 de las 97 voladuras.',
         ),
       ]}
     >
@@ -494,7 +494,7 @@ export function DistributionShapesDiagram() {
   const notes = splitLines(
     t(
       'Horizontal axis: mesh size, logarithmic, 3 mm to 4.4 m. Vertical: fraction passing, 0 to 1. No measured passing curve exists for any blast held for this work, so neither shape is validated here.',
-      'Eje horizontal: tamaño de malla, logarítmico, de 3 mm a 4,4 m. Vertical: fracción pasante, de 0 a 1. Ningún tiro disponible para este trabajo tiene una curva pasante medida, así que ninguna de las dos formas se valida aquí.',
+      'Eje horizontal: tamaño de malla, logarítmico, de 3 mm a 4,4 m. Vertical: fracción pasante, de 0 a 1. Ninguna voladura disponible para este trabajo tiene una curva pasante medida, así que ninguna de las dos formas se valida aquí.',
     ),
     (W - 24) / 1.1,
     11,
@@ -548,8 +548,8 @@ export function DistributionShapesDiagram() {
 export function GroupRouterDiagram() {
   const t = useT();
   const groups = column(560, 210, 14, 26, [
-    { title: t('Group 1, high modulus', 'Grupo 1, módulo alto'), tone: 'good', lines: [t('35 blasts, mean 51.1 GPa', '35 tiros, media 51,1 GPa'), t('lowest L = 13.067', 'menor L = 13,067')] },
-    { title: t('Group 2, low modulus', 'Grupo 2, módulo bajo'), tone: 'good', lines: [t('62 blasts, mean 17.2 GPa', '62 tiros, media 17,2 GPa'), t('highest L = 10.318', 'mayor L = 10,318')] },
+    { title: t('Group 1, high modulus', 'Grupo 1, módulo alto'), tone: 'good', lines: [t('35 blasts, mean 51.1 GPa', '35 voladuras, media 51,1 GPa'), t('lowest L = 13.067', 'menor L = 13,067')] },
+    { title: t('Group 2, low modulus', 'Grupo 2, módulo bajo'), tone: 'good', lines: [t('62 blasts, mean 17.2 GPa', '62 voladuras, media 17,2 GPa'), t('highest L = 10.318', 'mayor L = 10,318')] },
   ]);
   const mid = bottomOf(groups) / 2 + 7;
   const inputs = centred({ x: 12, w: 170, title: t('Seven ratios', 'Siete razones'), lines: ['S/B H/B B/D T/B', 'Pf XB E'] }, mid);
@@ -563,12 +563,12 @@ export function GroupRouterDiagram() {
       label={t('The stiffness router', 'El enrutador por rigidez')}
       caption={t(
         'The published discriminant function decides which group equation applies. It reproduces the published membership of all 109 labelled blasts with zero errors, and the two groups do not overlap.',
-        'La función discriminante publicada decide qué ecuación de grupo se aplica. Reproduce la pertenencia publicada de los 109 tiros etiquetados sin un solo error, y los dos grupos no se traslapan.',
+        'La función discriminante publicada decide qué ecuación de grupo se aplica. Reproduce la pertenencia publicada de las 109 voladuras etiquetadas sin un solo error, y los dos grupos no se traslapan.',
       )}
       notes={[
         t(
           `Rule: a blast goes to Group 1 when L is above ${DISCRIMINANT_BOUNDARY}, the midpoint between the two group centroids measured on the corpus. It is a real gate rather than a label lookup, so it routes designs the corpus never contained; its coefficients, like the regressions', were fitted by the source on all 97 blasts.`,
-          `Regla: un tiro va al Grupo 1 cuando L supera ${DISCRIMINANT_BOUNDARY}, el punto medio entre los centroides de los dos grupos medido en el corpus. Es una compuerta real y no una búsqueda de etiqueta, así que enruta diseños que el corpus no contenía; sus coeficientes, como los de las regresiones, los ajustó la fuente sobre los 97 tiros.`,
+          `Regla: una voladura va al Grupo 1 cuando L supera ${DISCRIMINANT_BOUNDARY}, el punto medio entre los centroides de los dos grupos medido en el corpus. Es una compuerta real y no una búsqueda de etiqueta, así que enruta diseños que el corpus no contenía; sus coeficientes, como los de las regresiones, los ajustó la fuente sobre las 97 voladuras.`,
         ),
       ]}
     >
@@ -606,7 +606,7 @@ export function NetworkDiagram() {
       notes={[
         t(
           'The clamp is part of the published design and has a consequence across sites: a network trained without a coarse campaign cannot predict a size above the coarsest training blast. The two Reocin campaigns, the coarsest in the corpus, are where that bites.',
-          'El acotamiento es parte del diseño publicado y tiene una consecuencia entre sitios: una red entrenada sin una campaña gruesa no puede predecir un tamaño mayor que el del tiro de entrenamiento más grueso. Las dos campañas de Reocin, las más gruesas del corpus, son donde eso pesa.',
+          'El acotamiento es parte del diseño publicado y tiene una consecuencia entre sitios: una red entrenada sin una campaña gruesa no puede predecir un tamaño mayor que el de la voladura de entrenamiento más gruesa. Las dos campañas de Reocin, las más gruesas del corpus, son donde eso pesa.',
         ),
       ]}
     >
@@ -826,7 +826,7 @@ export function PipelineDiagram() {
 
 export function ContractsDiagram() {
   const t = useT();
-  const c1 = place({ x: 12, y: 14, w: 260, tone: 'warn', title: t('Contract 1, what gets in', 'Contrato 1, qué entra'), lines: [t('reject: not a blast', 'rechazar: no es un tiro'), t('flag: outside the envelope', 'marcar: fuera de la envolvente'), t('never clip a value', 'nunca recortar un valor')] });
+  const c1 = place({ x: 12, y: 14, w: 260, tone: 'warn', title: t('Contract 1, what gets in', 'Contrato 1, qué entra'), lines: [t('reject: not a blast', 'rechazar: no es una voladura'), t('flag: outside the envelope', 'marcar: fuera de la envolvente'), t('never clip a value', 'nunca recortar un valor')] });
   const gate = place({ x: 320, y: 14, w: 260, tone: 'good', title: t('Integrity gate', 'Compuerta de integridad'), lines: [t("the paper's own summary", 'la tabla resumen del'), t('table, reproduced', 'propio artículo, reproducida'), t('+ a pinned content digest', '+ un resumen fijado')] });
   const c2 = place({ x: 628, y: 14, w: 260, tone: 'accent', title: t('Contract 2, what goes out', 'Contrato 2, qué sale'), lines: [t('content-addressed files', 'archivos por contenido'), t('typed mirror in the browser', 'espejo tipado en el navegador'), t('fails the build on drift', 'falla la compilación si deriva')] });
   const boxes = [c1, gate, c2];
@@ -877,7 +877,7 @@ export function LeakageDiagram() {
       notes={[
         t(
           'The bake fails if any blast of the case appears in the rows its models were fitted on. A model fitted on a campaign and then shown predicting it would be recalling, not predicting.',
-          'El horneado falla si algún tiro del caso aparece en las filas con que se ajustaron sus modelos. Un modelo ajustado sobre una campaña y luego mostrado prediciéndola estaría recordando, no prediciendo.',
+          'El horneado falla si alguna voladura del caso aparece en las filas con que se ajustaron sus modelos. Un modelo ajustado sobre una campaña y luego mostrado prediciéndola estaría recordando, no prediciendo.',
         ),
       ]}
     >
@@ -904,7 +904,7 @@ export function ReconstructionDiagram() {
   const pattern = centred({ x: 262, w: 200, tone: 'accent', title: t('Pattern in metres', 'Malla en metros'), lines: ['B = (B/D)·D', 'S, H, T from ratios', 'V = B·S·H, Q = Pf·V'] }, bottomOf(inputs) / 2 + 7);
   const checks = column(502, 386, 14, 12, [
     { title: t('Checked against the prose', 'Comprobada contra la prosa'), tone: 'good', lines: [t('15 stated constraints, 9 sites,', '15 restricciones declaradas, 9 sitios,'), t('all satisfied', 'todas satisfechas')] },
-    { title: t('Cannot be reconstructed', 'No reconstruible'), tone: 'bad', lines: [t('Miami: no diameter stated,', 'Miami: sin diámetro declarado,'), t('6 blasts, Kuznetsov predictors abstain', '6 tiros, los predictores de Kuznetsov se abstienen')] },
+    { title: t('Cannot be reconstructed', 'No reconstruible'), tone: 'bad', lines: [t('Miami: no diameter stated,', 'Miami: sin diámetro declarado,'), t('6 blasts, Kuznetsov predictors abstain', '6 voladuras, los predictores de Kuznetsov se abstienen')] },
   ]);
   const boxes = [...inputs, pattern, ...checks];
   return (
@@ -934,7 +934,7 @@ export function PortableModelDiagram() {
   const fitted = place({ x: 12, y: 30, w: 200, title: t('Fitted arm (Python)', 'Predictor ajustado (Python)'), lines: ['numpy, scikit-learn,', 'xgboost'] });
   const json = place({ x: 252, y: 30, w: 240, tone: 'accent', title: t('Portable JSON', 'JSON portátil'), lines: [t('weights, support vectors,', 'pesos, vectores de soporte,'), t('trees as four flat arrays', 'árboles como cuatro arreglos')] });
   const walker = place({ x: 532, y: 30, w: 200, tone: 'good', title: t('Walker (TypeScript)', 'Recorrido (TypeScript)'), lines: [t('inputs rounded to 32 bits', 'entradas redondeadas a 32 bits'), t('boosting summed in 32 bits', 'boosting sumado en 32 bits')] });
-  const fixtures = place({ x: 772, y: 30, w: 116, tone: 'warn', title: t('Fixtures', 'Fijaciones'), lines: [t('116 blasts,', '116 tiros,'), t('every arm', 'todo predictor')] });
+  const fixtures = place({ x: 772, y: 30, w: 116, tone: 'warn', title: t('Fixtures', 'Fijaciones'), lines: [t('116 blasts,', '116 voladuras,'), t('every arm', 'todo predictor')] });
   const boxes = [fitted, json, walker, fixtures];
   return (
     <Figure
@@ -942,7 +942,7 @@ export function PortableModelDiagram() {
       label={t('Running a fitted model in a browser', 'Correr un modelo ajustado en el navegador')}
       caption={t(
         'The fitted learned arms leave Python as plain JSON and are walked in TypeScript. Each model file carries the original model’s predictions at all 116 shipped blasts, and a test holds the walker to them.',
-        'Los predictores aprendidos ajustados salen de Python como JSON plano y se recorren en TypeScript. Cada archivo de modelos lleva las predicciones del modelo original en los 116 tiros publicados, y una prueba ata el recorrido a ellas.',
+        'Los predictores aprendidos ajustados salen de Python como JSON plano y se recorren en TypeScript. Cada archivo de modelos lleva las predicciones del modelo original en las 116 voladuras publicadas, y una prueba ata el recorrido a ellas.',
       )}
       notes={[
         t(
@@ -1009,7 +1009,7 @@ export function SafeProtocolDiagram() {
 export function SupportsDiagram({ all, geometry }: { all?: { n: number; best: number | null; arm: string } | null; geometry?: { n: number; best: number | null; arm: string } | null }) {
   const t = useT();
   const f = (v?: number | null) => (v === undefined || v === null ? '...' : num(v, 3));
-  const a = place({ x: 12, y: 14, w: 420, tone: 'bad', title: t(`All ${all?.n ?? 97} blasts`, `Los ${all?.n ?? 97} tiros`), lines: [t(`best learned: ${all?.arm ?? '...'} ${f(all?.best)}`, `mejor aprendido: ${all?.arm ?? '...'} ${f(all?.best)}`), t('includes Miami: smallest fragments,', 'incluye Miami: fragmentos más finos,'), t('no geometry, Kuznetsov predictors abstain', 'sin geometría, los de Kuznetsov se abstienen')] });
+  const a = place({ x: 12, y: 14, w: 420, tone: 'bad', title: t(`All ${all?.n ?? 97} blasts`, `Las ${all?.n ?? 97} voladuras`), lines: [t(`best learned: ${all?.arm ?? '...'} ${f(all?.best)}`, `mejor aprendido: ${all?.arm ?? '...'} ${f(all?.best)}`), t('includes Miami: smallest fragments,', 'incluye Miami: fragmentos más finos,'), t('no geometry, Kuznetsov predictors abstain', 'sin geometría, los de Kuznetsov se abstienen')] });
   const g = place({ x: 468, y: 14, w: 420, tone: 'good', title: t(`The ${geometry?.n ?? 91} with geometry`, `Los ${geometry?.n ?? 91} con geometría`), lines: [t(`best learned: ${geometry?.arm ?? '...'} ${f(geometry?.best)}`, `mejor aprendido: ${geometry?.arm ?? '...'} ${f(geometry?.best)}`), t('the rows every arm can answer,', 'las filas que todo predictor responde,'), t('so arms are compared like for like', 'así se comparan en igualdad')] });
   const boxes = [a, g];
   return (
@@ -1018,7 +1018,7 @@ export function SupportsDiagram({ all, geometry }: { all?: { n: number; best: nu
       label={t('Two row sets', 'Dos conjuntos de filas')}
       caption={t(
         'The same out-of-fold predictions scored on two row sets. The declared criterion asks for a positive score at least 0.10 above the null; whether the learned tier meets it turns on the six Miami blasts.',
-        'Las mismas predicciones fuera de pliegue puntuadas sobre dos conjuntos de filas. El criterio declarado pide un puntaje positivo y al menos 0,10 sobre el nulo; que el nivel aprendido lo cumpla depende de los seis tiros de Miami.',
+        'Las mismas predicciones fuera de pliegue puntuadas sobre dos conjuntos de filas. El criterio declarado pide un puntaje positivo y al menos 0,10 sobre el nulo; que el nivel aprendido lo cumpla depende de las seis voladuras de Miami.',
       )}
     >
       {() => <>{boxes.map((b, i) => <BoxEl key={i} box={b} />)}</>}

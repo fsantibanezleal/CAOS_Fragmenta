@@ -208,7 +208,7 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
             <th title={t(lang, 'Variance explained about the identity line', 'Varianza explicada respecto de la identidad')}>R²id</th>
             <th title={t(lang, 'Squared correlation, as the source papers report', 'Correlación al cuadrado, como la reportan las fuentes')}>r²</th>
             <th>RMSE</th>
-            <th title={t(lang, 'Blasts on which the model abstains', 'Tiros en que el modelo se abstiene')}>{t(lang, 'abst.', 'abst.')}</th>
+            <th title={t(lang, 'Blasts on which the model abstains', 'Voladuras en que el modelo se abstiene')}>{t(lang, 'abst.', 'abst.')}</th>
           </tr>
         </thead>
         <tbody>
@@ -258,7 +258,7 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
             </button>
             {a.cappedFrom
               ? t(lang, ` equals "${base}" on this case: no prediction here exceeds its in-situ block.`, ` coincide con «${base}» en este caso: ninguna predicción supera aquí su bloque in situ.`)
-              : t(lang, ` equals "${base}" on this case: every blast has a hole diameter, so none is imputed.`, ` coincide con «${base}» en este caso: todo tiro tiene diámetro de barreno, así que ninguno se imputa.`)}
+              : t(lang, ` equals "${base}" on this case: every blast has a hole diameter, so none is imputed.`, ` coincide con «${base}» en este caso: toda voladura tiene diámetro de barreno, así que ninguno se imputa.`)}
           </p>
         );
       })}
@@ -511,7 +511,7 @@ function CurvesView({ sel }: { sel: Selection }) {
       dataKey={sel.stateKey}
       note={{
         en: 'The red point is the measured mean size, shown while the design is the blast as fired; the full measured curve is not published. The vertical line is the in-situ block: under the engine’s declared cap, mass a curve places above it reads as unbroken blocks.',
-        es: 'El punto rojo es el tamaño medio medido, visible mientras el diseño es el tiro tal como se disparó; la curva medida completa no se publica. La línea vertical es el bloque in situ: bajo el límite declarado del motor, la masa que una curva pone por encima se lee como bloques sin romper.',
+        es: 'El punto rojo es el tamaño medio medido, visible mientras el diseño es la voladura tal como se disparó; la curva medida completa no se publica. La línea vertical es el bloque in situ: bajo el límite declarado del motor, la masa que una curva pone por encima se lee como bloques sin romper.',
       }}
     >
       <Stage label={title}>
@@ -561,7 +561,7 @@ function NoCurve({ sel, title }: { sel: Selection; title: BiText }) {
           t(
             lang,
             'This blast has neither an absolute geometry nor a rock factor, so no distribution model can run on it.',
-            'Este tiro no tiene geometría absoluta ni factor de roca, así que ningún modelo de distribución puede correr sobre él.',
+            'Esta voladura no tiene geometría absoluta ni factor de roca, así que ningún modelo de distribución puede correr sobre él.',
           )}
       </p>
     </PlotCard>
@@ -590,7 +590,7 @@ function DecideView({ sel }: { sel: Selection }) {
       dataKey={sel.stateKey}
       note={{
         en: 'The selected model’s mean size on the blast as fired, baked, with the design’s own uniformity. This product does not model the crusher or the mill: fragmentation feeds them and that chain is real, but a specific-energy figure here would be a proxy, not a comminution model. How far to trust the model is on the Benchmark.',
-        es: 'El tamaño medio del modelo seleccionado sobre el tiro tal como se disparó, horneado, con la uniformidad del propio diseño. Este producto no modela la chancadora ni el molino: la fragmentación los alimenta y esa cadena es real, pero una cifra de energía específica aquí sería un sustituto, no un modelo de conminución. Cuánto confiar en el modelo está en el Benchmark.',
+        es: 'El tamaño medio del modelo seleccionado sobre la voladura tal como se disparó, horneada, con la uniformidad del propio diseño. Este producto no modela la chancadora ni el molino: la fragmentación los alimenta y esa cadena es real, pero una cifra de energía específica aquí sería un sustituto, no un modelo de conminución. Cuánto confiar en el modelo está en el Benchmark.',
       }}
     >
       {decided ? (
@@ -646,7 +646,7 @@ function DecideView({ sel }: { sel: Selection }) {
         </Stage>
       ) : (
         <p className="fr-note fr-note-warn">
-          {t(lang, 'The selected model abstains on this blast, so there is nothing to decide on.', 'El modelo seleccionado se abstiene en este tiro, así que no hay nada que decidir.')}
+          {t(lang, 'The selected model abstains on this blast, so there is nothing to decide on.', 'El modelo seleccionado se abstiene en esta voladura, así que no hay nada que decidir.')}
         </p>
       )}
     </PlotCard>
@@ -811,7 +811,7 @@ export function CompareView({ sel, onVariant }: { sel: Selection; onVariant: (id
       dataKey={sel.stateKey}
       note={{
         en: 'The mean predicted size over the case’s blasts for each variant, baked; the grey line is the design as fired. Click a row to load that variant.',
-        es: 'El tamaño medio predicho sobre los tiros del caso para cada variante, horneado; la línea gris es el diseño tal como se disparó. Haga clic en una fila para cargar esa variante.',
+        es: 'El tamaño medio predicho sobre las voladuras del caso para cada variante, horneado; la línea gris es el diseño tal como se disparó. Haga clic en una fila para cargar esa variante.',
       }}
     >
       <Stage label={title}>
@@ -915,7 +915,7 @@ export function ContextView({ sel }: { sel: Selection }) {
             <td>{CATEGORY_LABEL[a.case.category]?.[lang] ?? a.case.category}</td>
           </tr>
           <tr>
-            <td>{t(lang, 'Blasts', 'Tiros')}</td>
+            <td>{t(lang, 'Blasts', 'Voladuras')}</td>
             <td>{a.blasts.length}</td>
           </tr>
           <tr>
@@ -986,7 +986,7 @@ export function ContextView({ sel }: { sel: Selection }) {
         {t(
           lang,
           'Predict plots the selected model against the measured blasts of this case, with the null model’s level, and ranks every model on the same rows. Distribution draws the curves of the design in the rail, and Against a target reads the selected model’s mean size as a P80 against your crusher specification. Design maps the selected model over the burden and spacing plane, with every model on the current design beside it, and the bench reconstructed in 3D. Rock sets the two published rating schemes against the factor recovered from the published predictions. Compare the variants is the baked response to each design variant of the case.',
-          'Predecir grafica el modelo seleccionado contra los tiros medidos de este caso, con el nivel del modelo nulo, y ordena todos los modelos sobre las mismas filas. Distribución dibuja las curvas del diseño del panel, y Contra un objetivo lee el tamaño medio del modelo seleccionado como un P80 frente a su especificación de chancado. Diseño mapea el modelo seleccionado sobre el plano de bordo y espaciamiento, con todos los modelos sobre el diseño actual al lado, y el banco reconstruido en 3D. Roca enfrenta los dos esquemas de calificación publicados con el factor recuperado de las predicciones publicadas. Comparar las variantes es la respuesta horneada a cada variante de diseño del caso.',
+          'Predecir grafica el modelo seleccionado contra las voladuras medidas de este caso, con el nivel del modelo nulo, y ordena todos los modelos sobre las mismas filas. Distribución dibuja las curvas del diseño del panel, y Contra un objetivo lee el tamaño medio del modelo seleccionado como un P80 frente a su especificación de chancado. Diseño mapea el modelo seleccionado sobre el plano de bordo y espaciamiento, con todos los modelos sobre el diseño actual al lado, y el banco reconstruido en 3D. Roca enfrenta los dos esquemas de calificación publicados con el factor recuperado de las predicciones publicadas. Comparar las variantes es la respuesta horneada a cada variante de diseño del caso.',
         )}
       </p>
       <ProvenancePanel artifact={a} />
