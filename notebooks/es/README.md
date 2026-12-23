@@ -5,7 +5,7 @@ baja. La contraparte en inglés de cada notebook está en la misma ruta bajo [`.
 [`../README.md`](../README.md).
 
 Niveles: 1 fundamentos, 2 el método en la práctica, 3 comparación con métodos publicados, 4 evidencia del método propio del producto. Cada notebook lee sus números de los
-artefactos versionados o del motor `blastfrag` 0.10.0 en la ejecución, y termina con sus referencias. El código de las celdas es el mismo que el del
+artefactos versionados o del motor `blastfrag` 0.11.0 en la ejecución, y termina con sus referencias. El código de las celdas es el mismo que el del
 árbol en inglés, y los números que imprimen son los mismos (con el punto decimal de Python); solo la prosa, los comentarios y las etiquetas están en español.
 
 ## Temas

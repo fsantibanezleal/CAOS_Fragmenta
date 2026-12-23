@@ -794,7 +794,7 @@ export interface components {
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.6.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
+         * @description Contract 2 (artifact), catalog row benchmark 2.7.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites.
          */
         Benchmark: {
             /** @constant */
@@ -1039,6 +1039,8 @@ export interface components {
             engine_schema?: string;
             /** @description The two published models fitted on sieved blasts (the fan size-energy model in three variants and xP-frag), scored on five external sites whose fines were counted: the engine's `blastfrag.sieved/v1` document, copied by the bake with every reason in both languages. Optional: a benchmark baked before engine 0.10.0 has none. */
             published_sieved?: components["schemas"]["sievedReport"];
+            /** @description How every benchmark predictor did at five external quarries whose fines were counted: the engine's `blastfrag.external/v1` document, copied by the bake with every reason in both languages. Optional: a benchmark baked before engine 0.11.0 has none. */
+            external_methods?: components["schemas"]["externalReport"];
         };
         /**
          * Readiness
@@ -2578,6 +2580,159 @@ export interface components {
             P: number[];
             /** @description The size at each P, in metres, as long as P and increasing. */
             x_m: number[];
+        };
+        externalSite: {
+            /** @description The site's name in the engine's table. */
+            site: string;
+            /** @description Blasts of the site in the table. */
+            n: number;
+            /** @description DOI of the paper that prints the site's rows. */
+            doi: string;
+            /** @description The licence the rows are shipped under. */
+            licence: string;
+            /** @description How the fragment sizes were measured. */
+            measurement: string;
+            /** @description For each input the paper does not print directly, how it was derived from the paper's tables, keyed by the input. */
+            derived: {
+                /** @description How the Young's modulus of the intact rock was derived from the paper's tables. */
+                E_GPa?: string;
+                /** @description How the bench height was derived from the paper's tables. */
+                H_m?: string;
+                /** @description How the stemming length was derived from the paper's tables. */
+                T_m?: string;
+                /** @description How the in-situ block size was derived from the paper's tables. */
+                XB_m?: string;
+                /** @description How the explosive energy per kilogram was derived from the paper's tables. */
+                explosive_energy_MJ_kg?: string;
+                /** @description How the hole inclination was derived from the paper's tables. */
+                hole_inclination_deg?: string;
+                /** @description How the delay between holes of a row was derived from the paper's tables. */
+                in_row_delay_ms?: string;
+                /** @description How the Lilly's joint orientation index was derived from the paper's tables. */
+                joint_orientation_index?: string;
+                /** @description How the mean joint spacing was derived from the paper's tables. */
+                joint_spacing_m?: string;
+                /** @description How the P-wave velocity was derived from the paper's tables. */
+                p_wave_velocity_m_s?: string;
+                /** @description How the uniaxial compressive strength was derived from the paper's tables. */
+                ucs_MPa?: string;
+            };
+        };
+        externalBlast: {
+            /** @description The blast's id in the engine's table. */
+            blast_id: string;
+            /** @description The counted x50 (median fragment size) of the blast, in metres. */
+            x50_measured_m: number;
+            /** @description The predictor's x50, in metres; null when it abstained. */
+            x50_predicted_m: number | null;
+            /** @description ln(predicted / measured x50): positive means too coarse; null when the predictor abstained. */
+            log_error: number | null;
+            /** @description The predictor's 90 percent interval of x50, [low, high] in metres; null when it gives none or abstained. */
+            interval_90_m: [
+                number,
+                number
+            ] | null;
+            /** @description Why the predictor abstained on the blast, in both languages; null when it answered. */
+            reason: components["schemas"]["text"] | null;
+        };
+        externalArmSite: {
+            /** @description The site's name. */
+            site: string;
+            /** @description Blasts of the site. */
+            n: number;
+            /** @description Blasts of the site the predictor answered. */
+            predicted: number;
+            /** @description Mean of ln(predicted / measured x50) over the answered blasts; null when none was answered. */
+            mean_log_error: number | null;
+            /** @description Mean absolute ln error over the answered blasts; null when none was answered. */
+            mae_log: number | null;
+            /** @description Share of the answered blasts whose measured x50 lies inside the 90 percent interval; null when the predictor gives no interval or answered none. */
+            coverage_90: number | null;
+            /** @description The predictor on each blast of the site, in the table's order. */
+            blasts: components["schemas"]["externalBlast"][];
+        };
+        externalArm: {
+            /** @description The engine's name of the predictor. */
+            arm: string;
+            /** @description The paper or method the predictor transcribes. */
+            source: string;
+            /** @description What the predictor was fitted on; no external blast is used. */
+            fitted_on: string;
+            /** @description The predictor on each external site, in the sites' order. */
+            sites: components["schemas"]["externalArmSite"][];
+        };
+        externalCalibrationSite: {
+            /** @description The site's name. */
+            site: string;
+            /** @description Number of choices of k revealed blasts of the site, every one of which is tried. */
+            choices: number;
+            /** @description Blasts scored over all the choices (a revealed blast is never scored). */
+            scored: number;
+            /** @description Mean absolute ln error over the scored blasts of every choice; null when none was scored. */
+            mae_log: number | null;
+            /** @description Mean ln(predicted / measured x50) over the scored blasts; null when none was scored. */
+            mean_log_error: number | null;
+            /** @description Mean absolute ln error of the simplest use of the same measurements, the geometric mean of the revealed sizes given to every other blast; null when k is 0. */
+            mae_log_revealed_mean: number | null;
+            /** @description Share of the scored blasts inside the 90 percent interval; null when the predictor gives no interval. */
+            coverage_90: number | null;
+            /** @description Mean width ln(high / low) of the 90 percent interval; null when the predictor gives no interval. */
+            width_90_ln: number | null;
+        };
+        /** @description The figures for all sites: each site counts once. */
+        externalCalibrationMean: {
+            /** @description Unweighted mean over the listed sites of the mean absolute ln error. */
+            mae_log: number | null;
+            /** @description Unweighted mean over the listed sites of the error of the mean of the revealed sizes; null when k is 0. */
+            mae_log_revealed_mean: number | null;
+            /** @description Unweighted mean over the listed sites of the share inside the 90 percent interval. */
+            coverage_90: number | null;
+            /** @description Unweighted mean over the listed sites of the mean interval width. */
+            width_90_ln: number | null;
+        };
+        externalCalibrationStep: {
+            /** @description Number of blasts of a site whose measured size is revealed to the predictor. */
+            k: number;
+            /** @description The sites with at least k + 1 blasts. */
+            sites: components["schemas"]["externalCalibrationSite"][];
+            /** @description The sites with fewer than k + 1 blasts, left out of this k. */
+            skipped: string[];
+            mean: components["schemas"]["externalCalibrationMean"];
+        };
+        externalCalibration: {
+            /** @description The engine's name of the predictor. */
+            arm: string;
+            /** @description The calibration for k = 0, 1, 2 and 3 revealed blasts. */
+            by_k: components["schemas"]["externalCalibrationStep"][];
+        };
+        externalCase: {
+            /**
+             * @description printed: each blast as published, with its hole diameter; withheld: the same blasts without it, as for a planner who does not know it.
+             * @enum {unknown}
+             */
+            diameter: "printed" | "withheld";
+            /** @description The predictors in the engine's order; the withheld case lists only those whose answers differ from the printed case. */
+            arms: components["schemas"]["externalArm"][];
+            /** @description The predictors that can use revealed blasts and answer at least one blast in this case. */
+            calibration: components["schemas"]["externalCalibration"][];
+        };
+        /** @description The engine's report (blastfrag.external/v1) of every benchmark predictor, fitted on the corpus alone, on the 32 blasts of five external quarries whose fines were counted, with the diameter printed and withheld and after one to three of a site's blasts are measured. The scores describe what happened at these sites; they test no method. */
+        externalReport: {
+            /** @constant */
+            schema: "blastfrag.external/v1";
+            /** @description Version of the engine that wrote the report. */
+            engine_version: components["schemas"]["version"];
+            /** @description The external sites whose fines were counted, with their source, licence and what was derived from the paper's tables; equal to published_sieved.sites. */
+            sites: components["schemas"]["externalSite"][];
+            /** @description The sites of the study that are not shipped, with the reason; equal to published_sieved.excluded. */
+            excluded: components["schemas"]["sievedExcluded"][];
+            /** @description The corpus geometric-mean constant on the same sites; equal to published_sieved.null. */
+            null: components["schemas"]["sievedNull"];
+            /** @description The two cases, printed then withheld. */
+            cases: [
+                components["schemas"]["externalCase"],
+                components["schemas"]["externalCase"]
+            ];
         };
         entry: {
             /** @description The catalog row id. */

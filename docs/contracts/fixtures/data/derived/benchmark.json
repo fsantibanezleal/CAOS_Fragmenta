@@ -1,5 +1,5 @@
 {
- "app_version": "0.14.000",
+ "app_version": "0.15.000",
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
  "corpus_rows": [
   {
@@ -160,7 +160,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "d3f7dcd57eee87444a5038561648ccbe669115924114da8a488209ddff848599",
+ "digest": "832aba9a27d1db3b8ca3b1caa151fff4550ad8fed5c5116ccc1522fcda995a24",
  "duplicate_groups": [
   [
    "En1",
@@ -168,7 +168,7 @@
   ]
  ],
  "engine_schema": "blastfrag.benchmark/v3.2",
- "engine_version": "0.10.000",
+ "engine_version": "0.11.000",
  "extensions": {
   "anchor_predictive": {
    "arm": "shrunk-anchor-imputed",
@@ -9415,6 +9415,587 @@
    }
   }
  },
+ "external_methods": {
+  "cases": [
+   {
+    "arms": [
+     {
+      "arm": "shrunk-anchor-transfer",
+      "fitted_on": "the training rows of each split: the rock-factor line (one point per site), the within-site slopes, the grand mean, and the shrinkage weight by an inner leave-one-site-out. A training site's anchor comes from the line fitted on the other training sites",
+      "sites": [
+       {
+        "blasts": [
+         {
+          "blast_id": "BA1",
+          "interval_90_m": [
+           0.15530268859383856,
+           0.8363115119750003
+          ],
+          "log_error": -0.2740187177341132,
+          "reason": null,
+          "x50_measured_m": 0.474,
+          "x50_predicted_m": 0.3603906579140139
+         },
+         {
+          "blast_id": "BA2",
+          "interval_90_m": [
+           0.15530268859383856,
+           0.8363115119750003
+          ],
+          "log_error": -0.6200891084240484,
+          "reason": null,
+          "x50_measured_m": 0.67,
+          "x50_predicted_m": 0.3603906579140139
+         },
+         {
+          "blast_id": "BA3",
+          "interval_90_m": [
+           0.13988960039304038,
+           0.7533113835540106
+          ],
+          "log_error": -0.5033319899074118,
+          "reason": null,
+          "x50_measured_m": 0.537,
+          "x50_predicted_m": 0.3246235179664267
+         }
+        ],
+        "coverage_90": 1.0,
+        "mae_log": 0.33475659539964003,
+        "mean_log_error": -0.33475659539964003,
+        "n": 7,
+        "predicted": 7,
+        "site": "Barap"
+       },
+       {
+        "blasts": [
+         {
+          "blast_id": "VA1-L",
+          "interval_90_m": [
+           0.17692536569190037,
+           0.5
+          ],
+          "log_error": 0.9176741147643421,
+          "reason": null,
+          "x50_measured_m": 0.164,
+          "x50_predicted_m": 0.41056757948433337
+         },
+         {
+          "blast_id": "VA1-H",
+          "interval_90_m": [
+           0.1787300345053723,
+           0.5
+          ],
+          "log_error": 1.0860466193486882,
+          "reason": null,
+          "x50_measured_m": 0.14,
+          "x50_predicted_m": 0.41475543860572306
+         },
+         {
+          "blast_id": "VA2-H",
+          "interval_90_m": [
+           0.18356329937273203,
+           0.5
+          ],
+          "log_error": 0.7968767533900882,
+          "reason": null,
+          "x50_measured_m": 0.192,
+          "x50_predicted_m": 0.4259713648797101
+         }
+        ],
+        "coverage_90": 0.5,
+        "mae_log": 0.8903736874329493,
+        "mean_log_error": 0.8903736874329493,
+        "n": 4,
+        "predicted": 4,
+        "site": "Vandle"
+       }
+      ],
+      "source": "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010 Eq. 1) at a rock factor predicted from Young's modulus by a log-linear line over the training sites, entering at the site level, plus a within-site fixed-effect response to ln XB and ln H/B, shrunk toward the grand mean of the site means by a weight chosen by an inner leave-one-site-out; a calibration of this package"
+     }
+    ],
+    "calibration": [
+     {
+      "arm": "shrunk-anchor-transfer",
+      "by_k": [
+       {
+        "k": 0,
+        "mean": {
+         "coverage_90": 0.6090909090909091,
+         "mae_log": 0.7535869447951746,
+         "mae_log_revealed_mean": null,
+         "width_90_ln": 1.5145874775785697
+        },
+        "sites": [
+         {
+          "choices": 1,
+          "coverage_90": 1.0,
+          "mae_log": 0.33475659539964003,
+          "mae_log_revealed_mean": null,
+          "mean_log_error": -0.33475659539964003,
+          "scored": 7,
+          "site": "Barap",
+          "width_90_ln": 1.68362512339415
+         },
+         {
+          "choices": 1,
+          "coverage_90": 0.5,
+          "mae_log": 0.8903736874329493,
+          "mae_log_revealed_mean": null,
+          "mean_log_error": 0.8903736874329493,
+          "scored": 4,
+          "site": "Vandle",
+          "width_90_ln": 1.0402942453017978
+         }
+        ],
+        "skipped": []
+       },
+       {
+        "k": 1,
+        "mean": {
+         "coverage_90": 0.8964502164502164,
+         "mae_log": 0.2791949968964009,
+         "mae_log_revealed_mean": 0.23415642466180717,
+         "width_90_ln": 1.0697544170279714
+        },
+        "sites": [
+         {
+          "choices": 7,
+          "coverage_90": 0.9761904761904762,
+          "mae_log": 0.22916681849628526,
+          "mae_log_revealed_mean": 0.20371125369902046,
+          "mean_log_error": -0.07303270785002344,
+          "scored": 42,
+          "site": "Barap",
+          "width_90_ln": 1.0697544170279716
+         },
+         {
+          "choices": 4,
+          "coverage_90": 1.0,
+          "mae_log": 0.21765663721002862,
+          "mae_log_revealed_mean": 0.1752831845846714,
+          "mean_log_error": 0.19424979906373072,
+          "scored": 12,
+          "site": "Vandle",
+          "width_90_ln": 1.0697544170279714
+         }
+        ],
+        "skipped": []
+       },
+       {
+        "k": 2,
+        "mean": {
+         "coverage_90": 0.9076046176046176,
+         "mae_log": 0.2355365640476601,
+         "mae_log_revealed_mean": 0.20089981314869793,
+         "width_90_ln": 0.9729836487232545
+        },
+        "sites": [
+         {
+          "choices": 21,
+          "coverage_90": 0.9809523809523809,
+          "mae_log": 0.20881112680865344,
+          "mae_log_revealed_mean": 0.1729082330938329,
+          "mean_log_error": -0.040987394108534865,
+          "scored": 105,
+          "site": "Barap",
+          "width_90_ln": 0.9729836487232545
+         },
+         {
+          "choices": 6,
+          "coverage_90": 1.0,
+          "mae_log": 0.15558858671221487,
+          "mae_log_revealed_mean": 0.1445543034714921,
+          "mean_log_error": 0.10901681320756729,
+          "scored": 12,
+          "site": "Vandle",
+          "width_90_ln": 0.9729836487232545
+         }
+        ],
+        "skipped": []
+       },
+       {
+        "k": 3,
+        "mean": {
+         "coverage_90": 0.9237229437229437,
+         "mae_log": 0.21814436352032937,
+         "mae_log_revealed_mean": 0.19195487573241546,
+         "width_90_ln": 0.9332731928960978
+        },
+        "sites": [
+         {
+          "choices": 35,
+          "coverage_90": 0.9928571428571429,
+          "mae_log": 0.20122813710439472,
+          "mae_log_revealed_mean": 0.16216152237991208,
+          "mean_log_error": -0.02848759744544148,
+          "scored": 140,
+          "site": "Barap",
+          "width_90_ln": 0.933273192896098
+         },
+         {
+          "choices": 4,
+          "coverage_90": 1.0,
+          "mae_log": 0.14548642164785386,
+          "mae_log_revealed_mean": 0.13999773622369133,
+          "mean_log_error": 0.07577029857566321,
+          "scored": 4,
+          "site": "Vandle",
+          "width_90_ln": 0.9332731928960979
+         }
+        ],
+        "skipped": []
+       }
+      ]
+     }
+    ],
+    "diameter": "printed"
+   },
+   {
+    "arms": [
+     {
+      "arm": "shrunk-anchor-imputed",
+      "fitted_on": "the training rows of each split: the rock-factor line (one point per site), the within-site slopes, the grand mean, the shrinkage weight by an inner leave-one-site-out, and the mean of the log hole diameter over the training sites that publish one, by which a missing diameter is imputed (one number per site, because the size scales as B^(1/2) at fixed pattern ratios). A training site's anchor comes from the line fitted on the other training sites",
+      "sites": [
+       {
+        "blasts": [
+         {
+          "blast_id": "BA1",
+          "interval_90_m": [
+           0.1893083731047961,
+           1.2314053653017971
+          ],
+          "log_error": 0.018437007660805353,
+          "reason": null,
+          "x50_measured_m": 0.474,
+          "x50_predicted_m": 0.4828202008385735
+         },
+         {
+          "blast_id": "BA2",
+          "interval_90_m": [
+           0.1893083731047961,
+           1.2314053653017971
+          ],
+          "log_error": -0.32763338302913003,
+          "reason": null,
+          "x50_measured_m": 0.67,
+          "x50_predicted_m": 0.4828202008385735
+         },
+         {
+          "blast_id": "BA3",
+          "interval_90_m": [
+           0.1705203747885224,
+           1.1091939620210065
+          ],
+          "log_error": -0.21087626451249317,
+          "reason": null,
+          "x50_measured_m": 0.537,
+          "x50_predicted_m": 0.4349024834569103
+         }
+        ],
+        "coverage_90": 1.0,
+        "mae_log": 0.16643866316288253,
+        "mean_log_error": -0.04230087000472144,
+        "n": 7,
+        "predicted": 7,
+        "site": "Barap"
+       },
+       {
+        "blasts": [
+         {
+          "blast_id": "VA1-L",
+          "interval_90_m": [
+           0.1832920566176518,
+           0.5
+          ],
+          "log_error": 1.047481430849652,
+          "reason": null,
+          "x50_measured_m": 0.164,
+          "x50_predicted_m": 0.4674759290190518
+         },
+         {
+          "blast_id": "VA1-H",
+          "interval_90_m": [
+           0.18516166676112347,
+           0.5
+          ],
+          "log_error": 1.2158539354339983,
+          "reason": null,
+          "x50_measured_m": 0.14,
+          "x50_predicted_m": 0.4722442629820779
+         },
+         {
+          "blast_id": "VA2-H",
+          "interval_90_m": [
+           0.19016885752911614,
+           0.5
+          ],
+          "log_error": 0.9266840694753983,
+          "reason": null,
+          "x50_measured_m": 0.192,
+          "x50_predicted_m": 0.48501481725069945
+         }
+        ],
+        "coverage_90": 0.5,
+        "mae_log": 1.0201810035182595,
+        "mean_log_error": 1.0201810035182595,
+        "n": 4,
+        "predicted": 4,
+        "site": "Vandle"
+       }
+      ],
+      "source": "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010 Eq. 1) at a rock factor predicted from Young's modulus by a log-linear line over the training sites, entering at the site level, plus a within-site fixed-effect response to ln XB and ln H/B, shrunk toward the grand mean of the site means by a weight chosen by an inner leave-one-site-out; where a site publishes no hole diameter the diameter is imputed by the training mean of the published ones, which is one number per site because the size scales as B^(1/2) at fixed pattern ratios; a calibration of this package"
+     }
+    ],
+    "calibration": [
+     {
+      "arm": "shrunk-anchor-imputed",
+      "by_k": [
+       {
+        "k": 0,
+        "mean": {
+         "coverage_90": 0.6090909090909091,
+         "mae_log": 0.8264508033596212,
+         "mae_log_revealed_mean": null,
+         "width_90_ln": 1.6128978526795883
+        },
+        "sites": [
+         {
+          "choices": 1,
+          "coverage_90": 1.0,
+          "mae_log": 0.16643866316288253,
+          "mae_log_revealed_mean": null,
+          "mean_log_error": -0.04230087000472144,
+          "scored": 7,
+          "site": "Barap",
+          "width_90_ln": 1.872534080372891
+         },
+         {
+          "choices": 1,
+          "coverage_90": 0.5,
+          "mae_log": 1.0201810035182595,
+          "mae_log_revealed_mean": null,
+          "mean_log_error": 1.0201810035182595,
+          "scored": 4,
+          "site": "Vandle",
+          "width_90_ln": 1.004941407705858
+         }
+        ],
+        "skipped": []
+       },
+       {
+        "k": 1,
+        "mean": {
+         "coverage_90": 0.9012121212121211,
+         "mae_log": 0.29122659618426683,
+         "mae_log_revealed_mean": 0.23415642466180717,
+         "width_90_ln": 1.0811350871198873
+        },
+        "sites": [
+         {
+          "choices": 7,
+          "coverage_90": 1.0,
+          "mae_log": 0.2235260352686222,
+          "mae_log_revealed_mean": 0.20371125369902046,
+          "mean_log_error": -0.009228636935946003,
+          "scored": 42,
+          "site": "Barap",
+          "width_90_ln": 1.0811350871198873
+         },
+         {
+          "choices": 4,
+          "coverage_90": 1.0,
+          "mae_log": 0.2365363843113245,
+          "mae_log_revealed_mean": 0.1752831845846714,
+          "mean_log_error": 0.22256941971567468,
+          "scored": 12,
+          "site": "Vandle",
+          "width_90_ln": 1.0811350871198873
+         }
+        ],
+        "skipped": []
+       },
+       {
+        "k": 2,
+        "mean": {
+         "coverage_90": 0.907085137085137,
+         "mae_log": 0.2401333267733162,
+         "mae_log_revealed_mean": 0.20089981314869793,
+         "width_90_ln": 0.9767569923275798
+        },
+        "sites": [
+         {
+          "choices": 21,
+          "coverage_90": 0.9904761904761905,
+          "mae_log": 0.20847963967581387,
+          "mae_log_revealed_mean": 0.1729082330938329,
+          "mean_log_error": -0.0051792928170618,
+          "scored": 105,
+          "site": "Barap",
+          "width_90_ln": 0.9767569923275798
+         },
+         {
+          "choices": 6,
+          "coverage_90": 1.0,
+          "mae_log": 0.16128104380021527,
+          "mae_log_revealed_mean": 0.1445543034714921,
+          "mean_log_error": 0.1249103421049087,
+          "scored": 12,
+          "site": "Vandle",
+          "width_90_ln": 0.97675699232758
+         }
+        ],
+        "skipped": []
+       },
+       {
+        "k": 3,
+        "mean": {
+         "coverage_90": 0.9232683982683983,
+         "mae_log": 0.2207400537531238,
+         "mae_log_revealed_mean": 0.19195487573241546,
+         "width_90_ln": 0.9351345492606356
+        },
+        "sites": [
+         {
+          "choices": 35,
+          "coverage_90": 0.9928571428571429,
+          "mae_log": 0.2019531830424025,
+          "mae_log_revealed_mean": 0.16216152237991208,
+          "mean_log_error": -0.0035997801771398765,
+          "scored": 140,
+          "site": "Barap",
+          "width_90_ln": 0.9351345492606356
+         },
+         {
+          "choices": 4,
+          "coverage_90": 1.0,
+          "mae_log": 0.14548642164785394,
+          "mae_log_revealed_mean": 0.13999773622369133,
+          "mean_log_error": 0.0868168279553066,
+          "scored": 4,
+          "site": "Vandle",
+          "width_90_ln": 0.9351345492606358
+         }
+        ],
+        "skipped": []
+       }
+      ]
+     }
+    ],
+    "diameter": "withheld"
+   }
+  ],
+  "engine_version": "0.11.000",
+  "excluded": [
+   {
+    "doi": "10.11660/slfdxb.20200110",
+    "reason": {
+     "en": "its source (Wang and Zhu 2020, five sieved blasts) prints no licence line, so its rows are not shipped",
+     "es": "su fuente (Wang y Zhu 2020, cinco voladuras tamizadas) no imprime ninguna l\u00ednea de licencia, as\u00ed que sus filas no se publican"
+    },
+    "site": "Zhenjiang"
+   }
+  ],
+  "null": {
+   "sites": [
+    {
+     "mae_log": 0.6708901369017486,
+     "mean_log_error": -0.6708901369017486,
+     "site": "Barap"
+    },
+    {
+     "mae_log": 0.40204061535999547,
+     "mean_log_error": 0.40204061535999547,
+     "site": "Vandle"
+    },
+    {
+     "mae_log": 0.5809380102420678,
+     "mean_log_error": 0.5809380102420678,
+     "site": "Langasen"
+    },
+    {
+     "mae_log": 0.30735818144423516,
+     "mean_log_error": 0.30735818144423516,
+     "site": "ElAljibe2018"
+    },
+    {
+     "mae_log": 0.5411907016030537,
+     "mean_log_error": 0.5200563147837971,
+     "site": "ElAljibe2022"
+    }
+   ],
+   "x50_m": 0.2515881292682718
+  },
+  "schema": "blastfrag.external/v1",
+  "sites": [
+   {
+    "derived": {
+     "T_m": "hole depth minus charge length (Table 7)",
+     "XB_m": "mean joint spacing 4.0 m used as the in-situ block size (2017 xP-frag paper Table 3)",
+     "joint_orientation_index": "40 times the printed normalised index jo 0.5 (2017 xP-frag paper Table 3)"
+    },
+    "doi": "10.1007/s00603-016-1094-x",
+    "licence": "CC BY 4.0",
+    "measurement": "whole muckpile sieved",
+    "n": 7,
+    "site": "Barap"
+   },
+   {
+    "derived": {
+     "H_m": "hole depth minus subdrilling (Table 8)",
+     "XB_m": "mean joint spacing 0.5 m used as the in-situ block size (2017 xP-frag paper Table 3)",
+     "hole_inclination_deg": "10 degrees printed for the normal round of the quarry (text of the Vandle section, p762), applied to the four test rounds, which are expanded or shrunken variants of it",
+     "joint_orientation_index": "40 times the printed normalised index jo 0.75 (2017 xP-frag paper Table 3)"
+    },
+    "doi": "10.1007/s00603-016-1094-x",
+    "licence": "CC BY 4.0",
+    "measurement": "a quarter of each pile sieved",
+    "n": 4,
+    "site": "Vandle"
+   },
+   {
+    "derived": {
+     "H_m": "round volume divided by the number of holes times burden times spacing (Table 9)",
+     "T_m": "average uncharged length (Table 9)",
+     "XB_m": "geometric middle of the printed mean joint spacing range 0.75 to 4.5 m, used as the in-situ block size (2017 xP-frag paper Table 3)",
+     "joint_orientation_index": "40 times the printed normalised index jo 0.5 (2017 xP-frag paper Table 3)",
+     "joint_spacing_m": "geometric middle of the printed mean joint spacing range 0.75 to 4.5 m, the square root of 0.75 times 4.5 (2017 xP-frag paper Table 3)"
+    },
+    "doi": "10.1007/s00603-016-1094-x",
+    "licence": "CC BY 4.0",
+    "measurement": "in-pit sorting with laboratory sieving of the fines",
+    "n": 4,
+    "site": "Langasen"
+   },
+   {
+    "derived": {
+     "E_GPa": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)",
+     "T_m": "the uncharged length of 2.5 m stated in the text (Segarra 2018 p2177)",
+     "XB_m": "mean joint spacing 0.79 m used as the in-situ block size, the value of the 2022 El Aljibe blasts",
+     "explosive_energy_MJ_kg": "printed energy powder factor above grade divided by the printed mass powder factor above grade (Table 1), which reproduces the per-blast energy of Sanchidrian 2022 Table 9",
+     "in_row_delay_ms": "25 ms as printed for El Aljibe 2018 in Sanchidrian and Ouchterlony 2023 Table 2 p8877, while the text of Segarra 2018 p2179 prints 17 ms within the rows and 42 ms between rows",
+     "joint_orientation_index": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts), a value rotated 90 degrees from that of the 2022 blasts",
+     "joint_spacing_m": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)",
+     "p_wave_velocity_m_s": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)",
+     "ucs_MPa": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)"
+    },
+    "doi": "10.1007/s00603-018-1470-9",
+    "licence": "CC BY 4.0",
+    "measurement": "belt-scale mass balance below 120 mm with image analysis above",
+    "n": 6,
+    "site": "ElAljibe2018"
+   },
+   {
+    "derived": {
+     "joint_spacing_m": "geometric middle of the 2023 Table 2 range 0.53 to 0.96 m, the square root of 0.53 times 0.96, because the per-blast value is not printed"
+    },
+    "doi": "10.1007/s00603-022-02856-1",
+    "licence": "CC BY 4.0",
+    "measurement": "mobile screen and laboratory sieving below 120 mm with image analysis above",
+    "n": 11,
+    "site": "ElAljibe2022"
+   }
+  ]
+ },
  "holdout_rows": [
   {
    "blast_id": "En13",
@@ -11920,7 +12501,7 @@
     "variant": null
    }
   ],
-  "engine_version": "0.10.000",
+  "engine_version": "0.11.000",
   "excluded": [
    {
     "doi": "10.11660/slfdxb.20200110",

@@ -1,5 +1,5 @@
 {
- "app_version": "0.14.000",
+ "app_version": "0.15.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 93896,
@@ -9,10 +9,10 @@
  "case_id": "real-ozmert",
  "category": "real-campaign",
  "controls": {},
- "digest": "3a0edae7bdeae68b333567fabe7e99a0acbc7c77ea40d765055441db62e9bfba",
+ "digest": "c941bd8acaf6f8f22e5fdf782dc9086bd0a1c8e37e7dd107ecfbe5fcbc93cd8a",
  "engine": {
   "package": "blastfrag",
-  "version": "0.10.000"
+  "version": "0.11.000"
  },
  "expected_band": {
   "en": "fine, 0.12 to 0.30 m measured",
