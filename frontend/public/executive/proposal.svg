@@ -4,26 +4,26 @@
 /* On a phone the scene is about 350 px wide: the labels grow to 11 px on the screen and their chips move as far as they need. */
 @media (max-width: 500px) {
   .frx-proposal text { font-size: 26px; }
-  .proposal-c1 { x: 60px; y: 70px; width: 178px; height: 40px; }
-  .proposal-t1-1 { transform: translate(-6px, 1px); }
-  .proposal-c2 { x: 596px; y: 70px; width: 199px; height: 40px; }
-  .proposal-t2-1 { transform: translate(-1.5px, 1px); }
-  .proposal-c3 { x: 279px; y: 70px; width: 244px; height: 40px; }
-  .proposal-t3-1 { transform: translate(-9px, 1px); }
-  .proposal-c4 { x: 484px; y: 189px; width: 126px; height: 40px; }
-  .proposal-t4-1 { transform: translate(0px, 1px); }
-  .proposal-c5 { x: 658px; y: 208px; width: 139px; height: 40px; }
-  .proposal-t5-1 { transform: translate(-5.5px, 1px); }
-  .proposal-c6 { x: 24px; y: 262px; width: 240px; height: 40px; }
-  .proposal-t6-1 { transform: translate(-4px, 1px); }
-  .proposal-c7 { x: 272px; y: 262px; width: 190px; height: 40px; }
-  .proposal-t7-1 { transform: translate(26px, 1px); }
-  .proposal-c8 { x: 306px; y: 350px; width: 169px; height: 40px; }
-  .proposal-t8-1 { transform: translate(-9.5px, 5px); }
-  .proposal-c9 { x: 482px; y: 326px; width: 181px; height: 40px; }
-  .proposal-t9-1 { transform: translate(-23.5px, -5px); }
-  .proposal-c10 { x: 668px; y: 340px; width: 127px; height: 40px; }
-  .proposal-t10-1 { transform: translate(-6.5px, 9px); }
+  .proposal-c1 { x: 105px; y: 97px; width: 204px; height: 40px; }
+  .proposal-t1-1 { transform: translate(52px, 28px); }
+  .proposal-c2 { x: 546px; y: 45px; width: 229px; height: 40px; }
+  .proposal-t2-1 { transform: translate(-36.5px, -24px); }
+  .proposal-c3 { x: 259px; y: 52px; width: 281px; height: 40px; }
+  .proposal-t3-1 { transform: translate(-10.5px, -17px); }
+  .proposal-c4 { x: 433px; y: 183px; width: 144px; height: 40px; }
+  .proposal-t4-1 { transform: translate(-42px, -5px); }
+  .proposal-c5 { x: 620px; y: 194px; width: 159px; height: 40px; }
+  .proposal-t5-1 { transform: translate(-33.5px, -13px); }
+  .proposal-c6 { x: 8px; y: 206px; width: 277px; height: 40px; }
+  .proposal-t6-1 { transform: translate(-1.5px, -55px); }
+  .proposal-c7 { x: 319px; y: 238px; width: 219px; height: 40px; }
+  .proposal-t7-1 { transform: translate(87.5px, -23px); }
+  .proposal-c8 { x: 336px; y: 357px; width: 194px; height: 40px; }
+  .proposal-t8-1 { transform: translate(33px, 12px); }
+  .proposal-c9 { x: 467px; y: 309px; width: 207px; height: 40px; }
+  .proposal-t9-1 { transform: translate(-25.5px, -22px); }
+  .proposal-c10 { x: 651px; y: 357px; width: 146px; height: 40px; }
+  .proposal-t10-1 { transform: translate(-14px, 26px); }
 }
 </style>
 <rect x="1" y="1" width="798" height="398" rx="12" fill="var(--color-surface)" stroke="none"/>

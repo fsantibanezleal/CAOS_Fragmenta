@@ -4,35 +4,35 @@
 /* On a phone the scene is about 350 px wide: the labels grow to 11 px on the screen and their chips move as far as they need. */
 @media (max-width: 500px) {
   .frx-situation text { font-size: 26px; }
-  .situation-c1 { x: 3px; y: 3px; width: 136px; height: 72px; }
-  .situation-t1-1 { transform: translate(7px, 2px); }
-  .situation-t1-2 { transform: translate(7px, 6px); }
-  .situation-c2 { x: 3px; y: 80px; width: 216px; height: 72px; }
-  .situation-t2-1 { transform: translate(11px, 11px); }
-  .situation-t2-2 { transform: translate(11px, 15px); }
-  .situation-c3 { x: 145px; y: 3px; width: 187px; height: 72px; }
-  .situation-t3-1 { transform: translate(26.5px, 2px); }
-  .situation-t3-2 { transform: translate(26.5px, 6px); }
-  .situation-c4 { x: 338px; y: 3px; width: 149px; height: 72px; }
-  .situation-t4-1 { transform: translate(47.5px, 2px); }
-  .situation-t4-2 { transform: translate(47.5px, 6px); }
-  .situation-c5 { x: 344px; y: 122px; width: 227px; height: 40px; }
-  .situation-t5-1 { transform: translate(19.5px, 1px); }
-  .situation-c6 { x: 3px; y: 268px; width: 202px; height: 72px; }
-  .situation-t6-1 { transform: translate(8px, -1px); }
-  .situation-t6-2 { transform: translate(8px, 3px); }
-  .situation-c7 { x: 209px; y: 268px; width: 197px; height: 72px; }
-  .situation-t7-1 { transform: translate(31.5px, -1px); }
-  .situation-t7-2 { transform: translate(31.5px, 3px); }
-  .situation-c8 { x: 410px; y: 320px; width: 197px; height: 72px; }
-  .situation-t8-1 { transform: translate(54.5px, 11px); }
-  .situation-t8-2 { transform: translate(54.5px, 15px); }
-  .situation-c9 { x: 493px; y: 3px; width: 192px; height: 72px; }
-  .situation-t9-1 { transform: translate(41px, 2px); }
-  .situation-t9-2 { transform: translate(41px, 6px); }
-  .situation-c10 { x: 590px; y: 134px; width: 207px; height: 72px; }
-  .situation-t10-1 { transform: translate(-8.5px, -1px); }
-  .situation-t10-2 { transform: translate(-8.5px, 3px); }
+  .situation-c1 { x: 12px; y: 3px; width: 155px; height: 72px; }
+  .situation-t1-1 { transform: translate(25.5px, 2px); }
+  .situation-t1-2 { transform: translate(25.5px, 6px); }
+  .situation-c2 { x: 33px; y: 102px; width: 248px; height: 72px; }
+  .situation-t2-1 { transform: translate(57px, 33px); }
+  .situation-t2-2 { transform: translate(57px, 37px); }
+  .situation-c3 { x: 172px; y: 25px; width: 215px; height: 72px; }
+  .situation-t3-1 { transform: translate(67.5px, 24px); }
+  .situation-t3-2 { transform: translate(67.5px, 28px); }
+  .situation-c4 { x: 392px; y: 3px; width: 170px; height: 72px; }
+  .situation-t4-1 { transform: translate(112px, 2px); }
+  .situation-t4-2 { transform: translate(112px, 6px); }
+  .situation-c5 { x: 332px; y: 119px; width: 261px; height: 40px; }
+  .situation-t5-1 { transform: translate(24.5px, -2px); }
+  .situation-c6 { x: 3px; y: 227px; width: 232px; height: 72px; }
+  .situation-t6-1 { transform: translate(23px, -42px); }
+  .situation-t6-2 { transform: translate(23px, -38px); }
+  .situation-c7 { x: 240px; y: 218px; width: 226px; height: 72px; }
+  .situation-t7-1 { transform: translate(77px, -51px); }
+  .situation-t7-2 { transform: translate(77px, -47px); }
+  .situation-c8 { x: 328px; y: 309px; width: 226px; height: 72px; }
+  .situation-t8-1 { transform: translate(-13px, 0px); }
+  .situation-t8-2 { transform: translate(-13px, 4px); }
+  .situation-c9 { x: 567px; y: 3px; width: 221px; height: 72px; }
+  .situation-t9-1 { transform: translate(129.5px, 2px); }
+  .situation-t9-2 { transform: translate(129.5px, 6px); }
+  .situation-c10 { x: 559px; y: 309px; width: 238px; height: 72px; }
+  .situation-t10-1 { transform: translate(-24px, 174px); }
+  .situation-t10-2 { transform: translate(-24px, 178px); }
 }
 </style>
 <rect x="1" y="1" width="798" height="398" rx="12" fill="var(--color-surface)" stroke="none"/>

@@ -20,26 +20,26 @@
 /* On a phone the scene is about 350 px wide: the labels grow to 11 px on the screen and their chips move as far as they need. */
 @media (max-width: 500px) {
   .frx-pain text { font-size: 26px; }
-  .pain-c1 { x: 66px; y: 70px; width: 178px; height: 40px; }
-  .pain-t1-1 { transform: translate(0px, 1px); }
-  .pain-c2 { x: 598px; y: 70px; width: 199px; height: 40px; }
-  .pain-t2-1 { transform: translate(0.5px, 1px); }
-  .pain-c3 { x: 328px; y: 70px; width: 165px; height: 40px; }
-  .pain-t3-1 { transform: translate(0.5px, 1px); }
-  .pain-c4 { x: 484px; y: 189px; width: 126px; height: 40px; }
-  .pain-t4-1 { transform: translate(0px, 1px); }
-  .pain-c5 { x: 658px; y: 208px; width: 139px; height: 40px; }
-  .pain-t5-1 { transform: translate(-5.5px, 1px); }
-  .pain-c6 { x: 93px; y: 262px; width: 144px; height: 40px; }
-  .pain-t6-1 { transform: translate(0px, 1px); }
-  .pain-c7 { x: 254px; y: 262px; width: 93px; height: 40px; }
-  .pain-t7-1 { transform: translate(0.5px, 1px); }
-  .pain-c8 { x: 198px; y: 346px; width: 283px; height: 40px; }
-  .pain-t8-1 { transform: translate(-46.5px, 1px); }
-  .pain-c9 { x: 485px; y: 332px; width: 181px; height: 40px; }
-  .pain-t9-1 { transform: translate(-20.5px, 1px); }
-  .pain-c10 { x: 670px; y: 332px; width: 127px; height: 40px; }
-  .pain-t10-1 { transform: translate(-4.5px, 1px); }
+  .pain-c1 { x: 92px; y: 77px; width: 204px; height: 40px; }
+  .pain-t1-1 { transform: translate(39px, 8px); }
+  .pain-c2 { x: 546px; y: 45px; width: 229px; height: 40px; }
+  .pain-t2-1 { transform: translate(-36.5px, -24px); }
+  .pain-c3 { x: 301px; y: 72px; width: 189px; height: 40px; }
+  .pain-t3-1 { transform: translate(-14.5px, 3px); }
+  .pain-c4 { x: 433px; y: 183px; width: 144px; height: 40px; }
+  .pain-t4-1 { transform: translate(-42px, -5px); }
+  .pain-c5 { x: 620px; y: 194px; width: 159px; height: 40px; }
+  .pain-t5-1 { transform: translate(-33.5px, -13px); }
+  .pain-c6 { x: 67px; y: 206px; width: 164px; height: 40px; }
+  .pain-t6-1 { transform: translate(-16px, -55px); }
+  .pain-c7 { x: 294px; y: 238px; width: 105px; height: 40px; }
+  .pain-t7-1 { transform: translate(46.5px, -23px); }
+  .pain-c8 { x: 253px; y: 357px; width: 327px; height: 40px; }
+  .pain-t8-1 { transform: translate(30.5px, 12px); }
+  .pain-c9 { x: 478px; y: 312px; width: 207px; height: 40px; }
+  .pain-t9-1 { transform: translate(-14.5px, -19px); }
+  .pain-c10 { x: 651px; y: 357px; width: 146px; height: 40px; }
+  .pain-t10-1 { transform: translate(-14px, 26px); }
 }
 </style>
 <rect x="1" y="1" width="798" height="398" rx="12" fill="var(--color-surface)" stroke="none"/>
