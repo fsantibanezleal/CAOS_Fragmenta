@@ -7,6 +7,7 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 ### Added
 
 - The product now states how its own methods did at five quarries whose fines were counted: the benchmark carries the engine's report of every benchmark predictor on their 32 blasts (`external_methods`, contract 2.7.0), with the hole diameter printed and withheld and after one to three of a site's blasts are measured, every abstention reason in English and Spanish.
+- The Benchmark page shows, under "Every arm", every predictor at those five quarries: the scores with the hole diameter printed, the anchor with the diameter known and unknown, and the anchor after one to three measured blasts beside the plain mean of the measured sizes. The imputed-diameter and calibration verdicts, the section of the two published models and the Introduction state the same limits, and the view of every arm on the Design group says how the anchor did at quarries outside the corpus, with a link (#111).
 
 ### Changed
 
