@@ -272,7 +272,7 @@ function SizesTable({ results, lang }: { results: ReturnType<typeof runSieved>; 
   return (
     <>
       <p className="fr-fine">{t(lang, 'Size in millimetres at each percent passing', 'Tamaño en milímetros en cada porcentaje pasante')}</p>
-      <table className="fr-table caos-table fr-sv-table fr-sv-sizes" data-sieved-sizes={PERCENTS.length}>
+      <table className="fr-table caos-table fr-sv-table" data-sieved-sizes={PERCENTS.length}>
         <thead>
           <tr>
             <th>{t(lang, '% passing', '% pasante')}</th>
