@@ -28,7 +28,7 @@ function WidthSweep({ es, b }: { es: boolean; b: BenchmarkArtifact }) {
   const pub = ws.leave_one_site_out.find((row) => row.published);
   const nullScore = (b.protocols['leave-one-site-out'].arms.null as GroupedArmBlock).r2_identity;
   const series: LineSpec[] = [
-    { id: 'all', label: t('every blast', 'cada tiro'), values: held.map((row) => row.supports.all.r2_identity) },
+    { id: 'all', label: t('every blast', 'cada voladura'), values: held.map((row) => row.supports.all.r2_identity) },
     { id: 'geometry', label: t('with geometry', 'con geometría'), values: held.map((row) => row.supports.geometry.r2_identity) },
     {
       id: 'published',
@@ -178,7 +178,7 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
       <p>
         {t(
           `The fan size-energy model and xP-frag read, beside the burden, spacing and bench height, the joint spacing and orientation of the rock, its wave velocity and compressive strength, the delay between holes, the powder factor and the explosive energy. The fan model answers ${fan[0].corpus.predicted} of the ${fan[0].corpus.n} corpus blasts and xP-frag ${xp.corpus.predicted}. The table counts, for each input, the corpus blasts that lack it.`,
-          `El modelo de abanico tamaño-energía y xP-frag leen, además del bordo, el espaciamiento y la altura de banco, el espaciamiento y la orientación de las juntas de la roca, su velocidad de onda y resistencia a la compresión, el retardo entre barrenos, el factor de carga y la energía del explosivo. El modelo de abanico responde ${fan[0].corpus.predicted} de los ${fan[0].corpus.n} tiros del corpus y xP-frag ${xp.corpus.predicted}. La tabla cuenta, por cada entrada, los tiros del corpus que no la tienen.`,
+          `El modelo de abanico tamaño-energía y xP-frag leen, además del bordo, el espaciamiento y la altura de banco, el espaciamiento y la orientación de las juntas de la roca, su velocidad de onda y resistencia a la compresión, el retardo entre barrenos, el factor de carga y la energía del explosivo. El modelo de abanico responde ${fan[0].corpus.predicted} de las ${fan[0].corpus.n} voladuras del corpus y xP-frag ${xp.corpus.predicted}. La tabla cuenta, por cada entrada, las voladuras del corpus que no la tienen.`,
         )}{' '}
         <Cite id="sanchidrian2023" />{' '}
         <Cite id="sanchidrian2017" />
@@ -204,7 +204,7 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
       <p className="fr-fine">
         {t(
           'The corpus prints its blast geometry only as ratios (spacing to burden, bench height to burden, burden to hole diameter, stemming to burden), so the burden, spacing and bench height in metres that the two models read count as missing. Beyond Young’s modulus, which the corpus carries, no corpus row holds the joint, wave-velocity, strength, delay or explosive-energy inputs, and the engine does not take the corpus’s powder factor column in place of the powder factor either model reads.',
-          'El corpus imprime la geometría de sus tiros solo como razones (espaciamiento sobre bordo, altura de banco sobre bordo, bordo sobre diámetro del barreno, taco sobre bordo), así que el bordo, el espaciamiento y la altura de banco en metros que leen los dos modelos cuentan como faltantes. Fuera del módulo de Young, que el corpus sí trae, ninguna fila del corpus tiene las entradas de juntas, velocidad de onda, resistencia, retardo o energía del explosivo, y el motor no usa la columna de factor de carga del corpus en lugar del factor de carga que lee cada modelo.',
+          'El corpus imprime la geometría de sus voladuras solo como razones (espaciamiento sobre bordo, altura de banco sobre bordo, bordo sobre diámetro del barreno, taco sobre bordo), así que el bordo, el espaciamiento y la altura de banco en metros que leen los dos modelos cuentan como faltantes. Fuera del módulo de Young, que el corpus sí trae, ninguna fila del corpus tiene las entradas de juntas, velocidad de onda, resistencia, retardo o energía del explosivo, y el motor no usa la columna de factor de carga del corpus en lugar del factor de carga que lee cada modelo.',
         )}
       </p>
       <h3>{t('Five sites whose fines were counted', 'Cinco sitios con los finos contados')}</h3>
@@ -212,7 +212,7 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
         <thead>
           <tr>
             <th>{t('site', 'sitio')}</th>
-            <th>{t('blasts', 'tiros')}</th>
+            <th>{t('blasts', 'voladuras')}</th>
             <th>{t('how the fragments were sized', 'cómo se midieron los fragmentos')}</th>
             <th>{t('source and licence', 'fuente y licencia')}</th>
           </tr>
@@ -287,7 +287,7 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
       <p className="fr-fine">
         {t(
           `One panel per variant: each point is a blast the variant answers, on equal axes with the identity line, and the reference line is the corpus-mean null, ${formatSize(s.null.x50_m)}. A variant answers no blast of a site it abstains on. Points of a site the variant was fitted on are in sample, as the table marks.`,
-          `Un panel por variante: cada punto es un tiro que la variante responde, en ejes iguales con la recta identidad, y la línea de referencia es el nulo de la media del corpus, ${formatSize(s.null.x50_m)}. Una variante no responde ningún tiro de un sitio en el que se abstiene. Los puntos de un sitio sobre el que se ajustó la variante están dentro de la muestra, como marca la tabla.`,
+          `Un panel por variante: cada punto es una voladura que la variante responde, en ejes iguales con la recta identidad, y la línea de referencia es el nulo de la media del corpus, ${formatSize(s.null.x50_m)}. Una variante no responde ninguna voladura de un sitio en el que se abstiene. Los puntos de un sitio sobre el que se ajustó la variante están dentro de la muestra, como marca la tabla.`,
         )}
       </p>
       <p>
@@ -410,7 +410,7 @@ export default function Published({ b }: TopicData) {
         <p>
           {t(
             'Blast Rc1 appears in the 2010 paper’s training table and in the 2012 paper’s hold-out. Removing it barely moves the learned models and adds a great deal to the Kuznetsov one, because it is that model’s second-worst row.',
-            'El tiro Rc1 aparece en la tabla de entrenamiento del artículo de 2010 y en el conjunto de validación del de 2012. Quitarlo apenas mueve los modelos aprendidos y le suma mucho al de Kuznetsov, porque es su segunda peor fila.',
+            'La voladura Rc1 aparece en la tabla de entrenamiento del artículo de 2010 y en el conjunto de validación del de 2012. Quitarlo apenas mueve los modelos aprendidos y le suma mucho al de Kuznetsov, porque es su segunda peor fila.',
           )}{' '}
           <Cite id="hudaverdi2010" />
         </p>
@@ -455,7 +455,7 @@ export default function Published({ b }: TopicData) {
         <table className="fr-table">
           <thead>
             <tr>
-              <th>{t('blast', 'tiro')}</th>
+              <th>{t('blast', 'voladura')}</th>
               <th>{t('measured', 'medido')}</th>
               <th>{t('published', 'publicado')}</th>
               <th>{t('range across seeds', 'rango en las semillas')}</th>

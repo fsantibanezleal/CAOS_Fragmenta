@@ -131,7 +131,19 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/serve.mjs --port 4173 &
           npx wait-on http://localhost:4173 --timeout 60000
-          npm run gate:browser -- --url http://localhost:4173
+          # Three parts at the same time on the runner's four cores: one process took 16 minutes on 0.14.000, before the
+          # documentation walk at four widths was added. Every part must pass.
+          pids=()
+          for part in 1 2 3; do
+            npm run gate:browser -- --url http://localhost:4173 --part "$part/3" > "gate-$part.log" 2>&1 &
+            pids+=("$!")
+          done
+          failed=0
+          for part in 1 2 3; do
+            wait "${pids[$((part - 1))]}" || failed=1
+            cat "gate-$part.log"
+          done
+          exit "$failed"
       - name: Upload the validated Pages artifact
         if: github.ref == 'refs/heads/main' && (github.repository != 'fsantibanezleal/CAOS_PRODUCT_TEMPLATE' || vars.CAOS_TEMPLATE_WEBSITE_DELIVERY == 'true')
         uses: actions/upload-pages-artifact@v3

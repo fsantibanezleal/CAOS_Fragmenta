@@ -49,8 +49,8 @@ export function Intervals({ es, b }: TopicProps) {
   const labels = {
     random: t('random 80/20 draws, median', 'sorteos aleatorios 80/20, mediana'),
     dedup: t('deduplicated draws, median', 'sorteos deduplicados, mediana'),
-    site: t('held out by site, every blast', 'sitio excluido, todos los tiros'),
-    'site-geometry': t('held out by site, blasts with geometry', 'sitio excluido, tiros con geometría'),
+    site: t('held out by site, every blast', 'sitio excluido, todas las voladuras'),
+    'site-geometry': t('held out by site, blasts with geometry', 'sitio excluido, voladuras con geometría'),
   };
   return (
     <DocSection
@@ -61,7 +61,7 @@ export function Intervals({ es, b }: TopicProps) {
       <p>
         {t(
           'Four arms return a 90 percent interval with their point: the Gaussian process, quantile gradient boosting, the partially pooled rock factor and the site-centred residual learner. A point is judged by its error; an interval is judged by two numbers that pull against each other, the share of held-out blasts it contains, which should be near 0.90, and its mean width in log size, which an interval can always buy back by growing. An interval that covers 0.90 by being wide enough to hold any size is calibrated and of little use, so both are shown. The score that combines them, the continuous ranked probability score in log size, is read from the same artifact.',
-          'Cuatro predictores devuelven un intervalo del 90 por ciento junto con su punto: el proceso gaussiano, el potenciado de gradiente por cuantiles, el factor de roca parcialmente agrupado y el aprendiz de residuos centrado en el sitio. Un punto se juzga por su error; un intervalo se juzga por dos números que tiran en sentidos contrarios, la parte de los tiros retenidos que contiene, que debería estar cerca de 0,90, y su ancho medio en tamaño logarítmico, que un intervalo siempre puede comprar creciendo. Un intervalo que cubre 0,90 por ser lo bastante ancho para contener cualquier tamaño está calibrado y sirve poco, así que se muestran ambos. El puntaje que los combina, la puntuación de probabilidad ordenada continua en tamaño logarítmico, se lee del mismo artefacto.',
+          'Cuatro predictores devuelven un intervalo del 90 por ciento junto con su punto: el proceso gaussiano, el potenciado de gradiente por cuantiles, el factor de roca parcialmente agrupado y el aprendiz de residuos centrado en el sitio. Un punto se juzga por su error; un intervalo se juzga por dos números que tiran en sentidos contrarios, la parte de las voladuras retenidas que contiene, que debería estar cerca de 0,90, y su ancho medio en tamaño logarítmico, que un intervalo siempre puede comprar creciendo. Un intervalo que cubre 0,90 por ser lo bastante ancho para contener cualquier tamaño está calibrado y sirve poco, así que se muestran ambos. El puntaje que los combina, la puntuación de probabilidad ordenada continua en tamaño logarítmico, se lee del mismo artefacto.',
         )}{' '}
         <Cite id="gneiting2007" />
       </p>
@@ -69,7 +69,7 @@ export function Intervals({ es, b }: TopicProps) {
         <Figure
           caption={t(
             'The share of held-out blasts inside the 90 percent interval, per arm and protocol; the line is the nominal 0.90. The random draws score rows from campaigns the model trained on, so only the two site marks answer the question of a new mine.',
-            'La parte de los tiros retenidos dentro del intervalo del 90 por ciento, por predictor y protocolo; la línea es el 0,90 nominal. Los sorteos aleatorios puntúan filas de campañas con las que el modelo se entrenó, así que solo las dos marcas de sitio responden la pregunta de una mina nueva.',
+            'La parte de las voladuras retenidas dentro del intervalo del 90 por ciento, por predictor y protocolo; la línea es el 0,90 nominal. Los sorteos aleatorios puntúan filas de campañas con las que el modelo se entrenó, así que solo las dos marcas de sitio responden la pregunta de una mina nueva.',
           )}
         >
           <IntervalChart
@@ -91,9 +91,9 @@ export function Intervals({ es, b }: TopicProps) {
             <thead>
               <tr>
                 <th>{t('arm', 'predictor')}</th>
-                <th>{t('blasts scored', 'tiros puntuados')}</th>
-                <th>{t('coverage, every blast', 'cobertura, todos los tiros')}</th>
-                <th>{t('coverage, blasts with geometry', 'cobertura, tiros con geometría')}</th>
+                <th>{t('blasts scored', 'voladuras puntuadas')}</th>
+                <th>{t('coverage, every blast', 'cobertura, todas las voladuras')}</th>
+                <th>{t('coverage, blasts with geometry', 'cobertura, voladuras con geometría')}</th>
                 <th>{t('mean width in ln size', 'ancho medio en ln del tamaño')}</th>
                 <th>{t('ranked probability score, ln size', 'puntuación de probabilidad ordenada, ln del tamaño')}</th>
               </tr>
@@ -120,7 +120,7 @@ export function Intervals({ es, b }: TopicProps) {
       <p>
         {t(
           `Read the table against the figure. The two methods that need an absolute geometry score ${f(pf?.n_scored, 0)} blasts because the Miami campaign publishes no hole diameter${reason ? `; the artifact’s own reason is: ${reason}` : ''}. The pooled factor and the residual learner share one mean width, ${f(pf?.mean_log_width_90)}, because the residual interval is the pooled factor interval moved so that its median is the point; the interval is wide, about ${f(pf?.mean_log_width_90 === null || pf?.mean_log_width_90 === undefined ? null : Math.exp(pf.mean_log_width_90), 1)} times from its lower to its upper end, and it is that width that buys the coverage.`,
-          `Lea la tabla junto a la figura. Los dos métodos que necesitan una geometría absoluta puntúan ${f(pf?.n_scored, 0)} tiros porque la campaña de Miami no publica el diámetro de perforación${reason ? `; la razón del propio artefacto es: ${reason}` : ''}. El factor agrupado y el aprendiz de residuos comparten un ancho medio, ${f(pf?.mean_log_width_90)}, porque el intervalo del residuo es el del factor agrupado movido para que su mediana sea el punto; el intervalo es ancho, unas ${f(pf?.mean_log_width_90 === null || pf?.mean_log_width_90 === undefined ? null : Math.exp(pf.mean_log_width_90), 1)} veces de su extremo inferior al superior, y es ese ancho el que compra la cobertura.`,
+          `Lea la tabla junto a la figura. Los dos métodos que necesitan una geometría absoluta puntúan ${f(pf?.n_scored, 0)} voladuras porque la campaña de Miami no publica el diámetro de perforación${reason ? `; la razón del propio artefacto es: ${reason}` : ''}. El factor agrupado y el aprendiz de residuos comparten un ancho medio, ${f(pf?.mean_log_width_90)}, porque el intervalo del residuo es el del factor agrupado movido para que su mediana sea el punto; el intervalo es ancho, unas ${f(pf?.mean_log_width_90 === null || pf?.mean_log_width_90 === undefined ? null : Math.exp(pf.mean_log_width_90), 1)} veces de su extremo inferior al superior, y es ese ancho el que compra la cobertura.`,
         )}
       </p>
       <h4>{t('Does the pooled coverage survive a change of prior?', '¿Sobrevive la cobertura agrupada a un cambio de la distribución a priori?')}</h4>
@@ -129,7 +129,7 @@ export function Intervals({ es, b }: TopicProps) {
           <p>
             {t(
               `The pooled factor puts a half-normal prior on the spread between sites. The sweep refits it with the prior scale at ${sweep.map((row) => f(row.s_tau, 2)).join(', ')} and scores it again held out by site; the coverage runs from ${f(Math.min(...cov))} to ${f(Math.max(...cov))} and the score on the blasts with geometry from ${f(Math.min(...geo))} to ${f(Math.max(...geo))}, so the verdict does not hang on the one prior the method uses.`,
-              `El factor agrupado pone una distribución a priori seminormal sobre la dispersión entre sitios. El barrido lo reajusta con la escala a priori en ${sweep.map((row) => f(row.s_tau, 2)).join('; ')} y lo puntúa de nuevo con el sitio excluido; la cobertura va de ${f(Math.min(...cov))} a ${f(Math.max(...cov))} y el puntaje sobre los tiros con geometría de ${f(Math.min(...geo))} a ${f(Math.max(...geo))}, así que el veredicto no depende de la única distribución a priori que usa el método.`,
+              `El factor agrupado pone una distribución a priori seminormal sobre la dispersión entre sitios. El barrido lo reajusta con la escala a priori en ${sweep.map((row) => f(row.s_tau, 2)).join('; ')} y lo puntúa de nuevo con el sitio excluido; la cobertura va de ${f(Math.min(...cov))} a ${f(Math.max(...cov))} y el puntaje sobre las voladuras con geometría de ${f(Math.min(...geo))} a ${f(Math.max(...geo))}, así que el veredicto no depende de la única distribución a priori que usa el método.`,
             )}{' '}
             <Cite id="gelman2006" />
           </p>
@@ -142,8 +142,8 @@ export function Intervals({ es, b }: TopicProps) {
                   <th>{t('posterior mean within-site spread', 'media posterior de la dispersión dentro del sitio')}</th>
                   <th>{t('coverage of the 90 percent interval', 'cobertura del intervalo del 90 por ciento')}</th>
                   <th>{t('ranked probability score, ln size', 'puntuación de probabilidad ordenada, ln del tamaño')}</th>
-                  <th>{t('score, blasts with geometry', 'puntaje, tiros con geometría')}</th>
-                  <th>{t('median site error at three blasts', 'error del sitio mediano con tres tiros')}</th>
+                  <th>{t('score, blasts with geometry', 'puntaje, voladuras con geometría')}</th>
+                  <th>{t('median site error at three blasts', 'error del sitio mediano con tres voladuras')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +174,7 @@ export function Intervals({ es, b }: TopicProps) {
               <thead>
                 <tr>
                   <th>{t('site', 'sitio')}</th>
-                  <th>{t('blasts', 'tiros')}</th>
+                  <th>{t('blasts', 'voladuras')}</th>
                   <th>{t('observed mean deviation', 'desviación media observada')}</th>
                   <th>{t('predictive median', 'mediana predictiva')}</th>
                   <th>{t('90 percent predictive interval', 'intervalo predictivo del 90 por ciento')}</th>
@@ -206,7 +206,7 @@ export function Intervals({ es, b }: TopicProps) {
       <Callout variant="honest" title={t('What coverage does not say', 'Lo que la cobertura no dice')}>
         {t(
           `Coverage is a share of a few dozen blasts from nine or ten campaigns, and the blasts of one campaign are not independent, so a gap of a few hundredths between two arms is not a difference this table can resolve. An interval that covers is not a point that is right: the Gaussian process covers ${f(gp?.coverage_90)} while its score held out by site is ${f(gpScore)}. And the sweep varies the prior of the pooled factor alone; the intervals of the two published methods rest on their own assumptions, which no sweep here reaches.`,
-          `La cobertura es una parte de unas pocas decenas de tiros de nueve o diez campañas, y los tiros de una campaña no son independientes, así que una brecha de unas centésimas entre dos predictores no es una diferencia que esta tabla pueda resolver. Un intervalo que cubre no es un punto que acierta: el proceso gaussiano cubre ${f(gp?.coverage_90)} mientras su puntaje con el sitio excluido es ${f(gpScore)}. Y el barrido varía solo la distribución a priori del factor agrupado; los intervalos de los dos métodos publicados descansan en sus propios supuestos, que ningún barrido aquí alcanza.`,
+          `La cobertura es una parte de unas pocas decenas de voladuras de nueve o diez campañas, y las voladuras de una campaña no son independientes, así que una brecha de unas centésimas entre dos predictores no es una diferencia que esta tabla pueda resolver. Un intervalo que cubre no es un punto que acierta: el proceso gaussiano cubre ${f(gp?.coverage_90)} mientras su puntaje con el sitio excluido es ${f(gpScore)}. Y el barrido varía solo la distribución a priori del factor agrupado; los intervalos de los dos métodos publicados descansan en sus propios supuestos, que ningún barrido aquí alcanza.`,
         )}
       </Callout>
     </DocSection>

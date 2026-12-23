@@ -20,7 +20,7 @@ export function Lanes({ es, index }: TopicProps) {
     [
       t('live: equations', 'vivo: ecuaciones'),
       t('the Kuznetsov equation, the curves, the router, the published regression', 'la ecuación de Kuznetsov, las curvas, el enrutador, la regresión publicada'),
-      t('a parity test against every baked blast', 'una prueba de paridad contra cada tiro horneado'),
+      t('a parity test against every baked blast', 'una prueba de paridad contra cada voladura horneada'),
     ],
     [
       t('live: fitted models', 'vivo: modelos ajustados'),
@@ -63,7 +63,7 @@ export function Lanes({ es, index }: TopicProps) {
       <p>
         {t(
           'What admits a feature to a live lane is a check, not a preference. A closed form goes live when it is rewritten in TypeScript and a parity test holds it to the number the Python engine baked on every blast of every case, so a change to either side that moves the result fails the build. A fitted model goes live when the engine can export it as plain JSON that a small walker evaluates, with fixtures of the original model’s predictions that the walker must reproduce. Anything that needs a training stack, a resampling loop or a search over hyperparameters stays offline, because a browser has neither the libraries nor the time.',
-          'Lo que admite una función en un carril en vivo es una comprobación, no una preferencia. Una forma cerrada pasa a vivo cuando se reescribe en TypeScript y una prueba de paridad la sujeta al número que horneó el motor de Python en cada tiro de cada caso, de modo que un cambio en cualquiera de los dos lados que mueva el resultado hace fallar la compilación. Un modelo ajustado pasa a vivo cuando el motor puede exportarlo como JSON plano que un recorredor pequeño evalúa, con fijaciones de las predicciones del modelo original que el recorredor debe reproducir. Todo lo que necesita una pila de entrenamiento, un bucle de remuestreo o una búsqueda de hiperparámetros se queda sin conexión, porque un navegador no tiene ni las bibliotecas ni el tiempo.',
+          'Lo que admite una función en un carril en vivo es una comprobación, no una preferencia. Una forma cerrada pasa a vivo cuando se reescribe en TypeScript y una prueba de paridad la sujeta al número que horneó el motor de Python en cada voladura de cada caso, de modo que un cambio en cualquiera de los dos lados que mueva el resultado hace fallar la compilación. Un modelo ajustado pasa a vivo cuando el motor puede exportarlo como JSON plano que un recorredor pequeño evalúa, con fijaciones de las predicciones del modelo original que el recorredor debe reproducir. Todo lo que necesita una pila de entrenamiento, un bucle de remuestreo o una búsqueda de hiperparámetros se queda sin conexión, porque un navegador no tiene ni las bibliotecas ni el tiempo.',
         )}
       </p>
       <p>

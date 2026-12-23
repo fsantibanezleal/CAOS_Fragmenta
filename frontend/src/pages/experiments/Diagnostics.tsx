@@ -49,7 +49,7 @@ export function Diagnostics({ es, b }: TopicProps) {
           <table className="fr-table">
             <thead>
               <tr>
-                <th>{t('blast', 'tiro')}</th>
+                <th>{t('blast', 'voladura')}</th>
                 <th>{t('site', 'sitio')}</th>
                 <th>{t('isolation score', 'puntaje de aislamiento')}</th>
               </tr>
@@ -71,7 +71,7 @@ export function Diagnostics({ es, b }: TopicProps) {
       <p>
         {t(
           'Two views of which inputs matter. The first reads the internal importance of a forest and a boosting model fitted on the 97 blasts, to compare it with what the 2025 source publishes. The second asks how much worse each arm does on a campaign it has not seen when one of that campaign’s inputs is replaced by values from the training campaigns.',
-          'Dos vistas de qué entradas pesan. La primera lee la importancia interna de un bosque y de un modelo de potenciación ajustados sobre los 97 tiros, para compararla con la que publica la fuente de 2025. La segunda pregunta cuánto empeora cada predictor en una campaña que no vio cuando una entrada de esa campaña se reemplaza por valores de las de entrenamiento.',
+          'Dos vistas de qué entradas pesan. La primera lee la importancia interna de un bosque y de un modelo de potenciación ajustados sobre las 97 voladuras, para compararla con la que publica la fuente de 2025. La segunda pregunta cuánto empeora cada predictor en una campaña que no vio cuando una entrada de esa campaña se reemplaza por valores de las de entrenamiento.',
         )}{' '}
         <Cite id="breiman2001" />{' '}
         <Cite id="chen2016" />{' '}
@@ -99,7 +99,7 @@ export function Diagnostics({ es, b }: TopicProps) {
       <p>
         {t(
           `The 2025 source publishes ${f(published['random-forest']?.E_GPa, 4)} for the modulus in its forest and ${f(published.xgboost?.E_GPa, 4)} in its boosting model, first in both; here the forest gives it ${f(native['random-forest']?.values.E_GPa)}, with the same ordering. With the site held out, the learned arms lean on the modulus far more than the equations do. In this corpus the modulus is a constant per campaign: every blast of a campaign has the same value and ${distinct || notAvailable()} values cover ${moduli.length || notAvailable()} campaigns. On a random split it identifies the campaign of a test row; when the campaign is held out, ${unique || notAvailable()} of the ${moduli.length || notAvailable()} have a modulus no training blast has.`,
-          `La fuente de 2025 publica ${f(published['random-forest']?.E_GPa, 4)} para el módulo en su bosque y ${f(published.xgboost?.E_GPa, 4)} en su potenciación, ambos primeros; aquí el bosque le da ${f(native['random-forest']?.values.E_GPa)}, con el mismo orden. Con el sitio excluido, los aprendidos se apoyan en el módulo mucho más que las ecuaciones. En este corpus el módulo es una constante por campaña: cada tiro de una campaña tiene el mismo valor y ${distinct || notAvailable()} valores cubren ${moduli.length || notAvailable()} campañas. En una partición aleatoria identifica la campaña de una fila de prueba; al retenerla, ${unique || notAvailable()} de las ${moduli.length || notAvailable()} tienen un módulo que ningún tiro de entrenamiento tiene.`,
+          `La fuente de 2025 publica ${f(published['random-forest']?.E_GPa, 4)} para el módulo en su bosque y ${f(published.xgboost?.E_GPa, 4)} en su potenciación, ambos primeros; aquí el bosque le da ${f(native['random-forest']?.values.E_GPa)}, con el mismo orden. Con el sitio excluido, los aprendidos se apoyan en el módulo mucho más que las ecuaciones. En este corpus el módulo es una constante por campaña: cada voladura de una campaña tiene el mismo valor y ${distinct || notAvailable()} valores cubren ${moduli.length || notAvailable()} campañas. En una partición aleatoria identifica la campaña de una fila de prueba; al retenerla, ${unique || notAvailable()} de las ${moduli.length || notAvailable()} tienen un módulo que ninguna voladura de entrenamiento tiene.`,
         )}
       </p>
       <Callout variant="honest" title={t('A mechanism, not a proof', 'Un mecanismo, no una prueba')}>

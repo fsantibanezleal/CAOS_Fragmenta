@@ -172,7 +172,7 @@ function SurfaceView({ sel, onDesign }: { sel: Selection; onDesign: (design: Liv
       dataKey={sel.stateKey}
       note={{
         en: 'Every cell is the model on that design, computed in your browser; the other ratios and the hole diameter are the design in the rail. Drag the marker, or focus the map and use the arrow keys, to move the design. A hatched cell is not a blast, or its prediction left the plausible range.',
-        es: 'Cada celda es el modelo sobre ese diseño, calculado en su navegador; las demás razones y el diámetro son el diseño del panel. Arrastre el marcador, o enfoque el mapa y use las flechas, para mover el diseño. Una celda rayada no es un tiro, o su predicción salió del rango plausible.',
+        es: 'Cada celda es el modelo sobre ese diseño, calculado en su navegador; las demás razones y el diámetro son el diseño del panel. Arrastre el marcador, o enfoque el mapa y use las flechas, para mover el diseño. Una celda rayada no es una voladura, o su predicción salió del rango plausible.',
       }}
     >
       {surface ? (
@@ -414,7 +414,7 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
       : '';
   const refusalText = (l: Lang) => {
     const r = designRefusal(sel.design, l);
-    return r ? ` ${t(l, 'Not a blast', 'No es un tiro')}: ${r}.` : '';
+    return r ? ` ${t(l, 'Not a blast', 'No es una voladura')}: ${r}.` : '';
   };
   return (
     <PlotCard
@@ -425,7 +425,7 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
       dataKey={sel.stateKey}
       note={{
         en: `Filled: the design in the rail, live. Ring: the blast as fired, baked. The bar through a point is the arm’s 90 percent interval, live; the dashed line under a row is the baked one. A changed design has not been fired, so nothing here is a score.${outsideText('en')}${refusalText('en')}`,
-        es: `Relleno: el diseño del panel, en vivo. Anillo: el tiro tal como se disparó, horneado. La barra que cruza un punto es el intervalo del 90 por ciento del predictor, en vivo; la línea discontinua bajo una fila es el horneado. Un diseño cambiado no se ha disparado, así que nada aquí es un puntaje.${outsideText('es')}${refusalText('es')}`,
+        es: `Relleno: el diseño del panel, en vivo. Anillo: la voladura tal como se disparó, horneada. La barra que cruza un punto es el intervalo del 90 por ciento del predictor, en vivo; la línea discontinua bajo una fila es el horneado. Un diseño cambiado no se ha disparado, así que nada aquí es un puntaje.${outsideText('es')}${refusalText('es')}`,
       }}
     >
       <Stage label={title}>

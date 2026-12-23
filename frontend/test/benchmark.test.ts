@@ -390,7 +390,7 @@ test('the numbers read from the committed documents are on the page, formatted f
   assert.ok(verdictEs.includes(all.replace('.', ',')), 'the same, with a decimal comma');
   const common = (benchmark.protocols['leave-one-site-out'].arms.null as GroupedArmBlock).common;
   assert.ok(textOf(topicHtml('arms', 'en').html).includes(`${common.n_rows} blasts from ${common.n_sites} sites`), "the common rows are the artifact's");
-  assert.ok(textOf(topicHtml('arms', 'es').html).includes(`${common.n_rows} tiros de ${common.n_sites} sitios`), 'the common rows, in Spanish');
+  assert.ok(textOf(topicHtml('arms', 'es').html).includes(`${common.n_rows} voladuras de ${common.n_sites} sitios`), 'the common rows, in Spanish');
   const sweep = benchmark.network_seed_sweep;
   assert.ok(textOf(topicHtml('published', 'en').html).includes(`${sweep.n_seeds} seeds`), "the seed sweep size is the artifact's");
   const published = v.published_random_split_figures.stacking?.published;
@@ -494,7 +494,7 @@ for (const lang of ['en', 'es'] as const) {
     assert.ok(block.length < html.length, `${lang}: the calibration block is on the page`);
     const text = textOf(block);
     assert.ok(text.includes(nameArms(verdict.statement[lang], lang)), `${lang}: the artifact's own statement`);
-    assert.ok(text.includes(lang === 'es' ? 'Calibración de una mina nueva con sus primeros tiros' : 'Calibrating a new mine with its first blasts'));
+    assert.ok(text.includes(lang === 'es' ? 'Calibración de una mina nueva con sus primeras voladuras' : 'Calibrating a new mine with its first blasts'));
     const table = block.slice(block.indexOf('data-table="calibration-k-shot"'), block.indexOf('</table>', block.indexOf('data-table="calibration-k-shot"')));
     const rows = [...table.matchAll(/<tr><td>(\d+)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)];
     assert.deepEqual(rows.map((r) => Number(r[1])), [0, 1, 2, 3, 5]);

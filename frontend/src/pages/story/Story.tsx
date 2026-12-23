@@ -118,7 +118,7 @@ function scrubText(step: StepId, data: StoryData, cursor: number, lang: Lang): {
     const row = orderedArms(data)[cursor];
     return { label: t(lang, 'Model', 'Modelo'), value: armLabel(row.id, lang).split(/[,:(]/)[0].trim() };
   }
-  return { label: t(lang, 'Blast', 'Tiro'), value: data.blasts[cursor].id };
+  return { label: t(lang, 'Blast', 'Voladura'), value: data.blasts[cursor].id };
 }
 
 function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onSelect' | 'onScrub'>) {
@@ -126,7 +126,7 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
     const blast = data.blasts[cursor];
     return (
       <p>
-        {t(lang, 'At the cursor, blast', 'En el cursor, el tiro')} <strong>{blast.id}</strong> {t(lang, 'measured', 'midió')} <strong>{sizeCm(blast.measuredM, lang, 1)} cm</strong>
+        {t(lang, 'At the cursor, blast', 'En el cursor, la voladura')} <strong>{blast.id}</strong> {t(lang, 'measured', 'midió')} <strong>{sizeCm(blast.measuredM, lang, 1)} cm</strong>
         {data.nullMeanM === null ? '.' : t(lang, `; the null model, the training mean of the other sites, would say ${sizeCm(data.nullMeanM, lang, 1)} cm.`, `; el modelo nulo, la media de entrenamiento de los otros sitios, diría ${sizeCm(data.nullMeanM, lang, 1)} cm.`)}
       </p>
     );
@@ -137,12 +137,12 @@ function Narrative({ step, data, selected, cursor, lang }: Omit<PanelProps, 'onS
     return (
       <>
         <p>
-          {t(lang, 'Blast', 'El tiro')} <strong>{blast.id}</strong>: {t(lang, 'measured', 'medido')} <strong>{sizeCm(blast.measuredM, lang, 1)} cm</strong>, {t(lang, 'predicted', 'predicho')}{' '}
+          {t(lang, 'Blast', 'La voladura')} <strong>{blast.id}</strong>: {t(lang, 'measured', 'medido')} <strong>{sizeCm(blast.measuredM, lang, 1)} cm</strong>, {t(lang, 'predicted', 'predicho')}{' '}
           <strong>{blast.predictedM === null ? t(lang, 'no prediction', 'sin predicción') : `${sizeCm(blast.predictedM, lang, 1)} cm`}</strong>
           {error === null ? '.' : `, ${t(lang, 'error', 'error')} ${signed(error, 1, lang)} cm.`}
         </p>
         <p>
-          {t(lang, 'Over the', 'Sobre los')} {data.score?.nScored ?? 0} {t(lang, 'blasts the error is', 'tiros el error es')} <strong>{num((data.score?.rmseM ?? 0) * 100, 1, lang)} cm</strong> {t(lang, '(root mean square) and the variance explained is', '(raíz del error cuadrático medio) y la varianza explicada es')}{' '}
+          {t(lang, 'Over the', 'Sobre los')} {data.score?.nScored ?? 0} {t(lang, 'blasts the error is', 'voladuras el error es')} <strong>{num((data.score?.rmseM ?? 0) * 100, 1, lang)} cm</strong> {t(lang, '(root mean square) and the variance explained is', '(raíz del error cuadrático medio) y la varianza explicada es')}{' '}
           <strong>{score(data.score?.r2 ?? null, lang)}</strong>.
         </p>
       </>
@@ -276,7 +276,7 @@ export default function Story() {
                 ? t(
                     lang,
                     'This case has no measured blast that the Kuznetsov equation predicts, so there is no story to tell on it. The story reads a real campaign.',
-                    'Este caso no tiene un tiro medido que la ecuación de Kuznetsov prediga, así que no hay recorrido que contar. El recorrido lee una campaña real.',
+                    'Este caso no tiene una voladura medida que la ecuación de Kuznetsov prediga, así que no hay recorrido que contar. El recorrido lee una campaña real.',
                   )
                 : (loaded.error ?? '')}
         </p>

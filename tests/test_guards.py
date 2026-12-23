@@ -167,7 +167,7 @@ def test_the_spanish_surface_writes_the_pronoun_el_before_punctuation():
     assert problems_in("x", "ningún modelo puede correr sobre el.")
     assert problems_in("x", "lo que se dice de el, se repite")
     assert not problems_in("x", "ningún modelo puede correr sobre él.")
-    assert not problems_in("x", "el modelo y el tiro")
+    assert not problems_in("x", "el modelo y el banco")
     from check_spanish_accents import spanish_strings
 
     found = [
@@ -197,6 +197,17 @@ def test_the_decimal_comma_guard_reads_a_number_at_the_end_of_a_sentence():
     assert not problems_in("x", "el menor factor de roca recuperado, 3,68. También")
     assert not problems_in("x", "la versión 0.05.001.")
     assert not problems_in("x", "hasta 0.05.000 el gate no leía")
+
+
+def test_the_spanish_surface_names_a_blast_with_one_word():
+    """The product writes "voladura"; "tiro" is a blast in some texts and one charged hole in others."""
+    from check_spanish_accents import term_problems, term_problems_in
+
+    for text in ("los 97 tiros del corpus", "cada Tiro", "VOLADURA Y TRONADURA", "dos\nlíneas y un tiro."):
+        assert len(term_problems_in("x", text)) == 1, text
+    assert term_problems_in("x", "dos\nlíneas y un tiro.")[0].startswith("x:2: 'tiro'")
+    assert not term_problems_in("x", "una voladura, sus barrenos, el retiro y la tirosina")
+    assert term_problems() == []
 
 
 def test_the_spanish_guard_reads_what_the_bake_composed():

@@ -1670,7 +1670,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "d2f7392d7f35883d559a526759f90044c95818e9b3cc3ec19a2a8e54b0058910",
+ "digest": "34bc73e8a461b224ec916ed207fcf2ea8c16b01cdbdeaf5991e879ddd38cf5fb",
  "duplicate_groups": [
   [
    "En1",
@@ -53384,7 +53384,7 @@
     "k3_pooled_median_site_mae_log": 0.22996517154269774,
     "statement": {
      "en": "The calibration of the shrunk anchor by a new mine's first blasts is supported by its criterion, declared after the exploration that found it. With three blasts revealed, the median site's mean absolute log error is 0.192, against 0.235 for the rock factor back-solved from those blasts (needed 0.03 lower) and 0.230 for the pooled rock factor. Gain over the back-solved factor by revealed count: 0.053 at 1, 0.042 at 2, 0.043 at 3, 0.042 at 5.",
-     "es": "La calibraci\u00f3n del ancla contra\u00edda con los primeros tiros de una mina nueva queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Con tres tiros revelados, el error logar\u00edtmico absoluto medio del sitio mediano es 0,192, frente a 0,235 del factor de roca despejado de esos tiros (se necesitaba 0,03 menos) y 0,230 del factor de roca agrupado. Ganancia sobre el factor despejado seg\u00fan los tiros revelados: 0,053 con 1, 0,042 con 2, 0,043 con 3, 0,042 con 5."
+     "es": "La calibraci\u00f3n del ancla contra\u00edda con las primeras voladuras de una mina nueva queda respaldada seg\u00fan su criterio, declarado despu\u00e9s de la exploraci\u00f3n que la encontr\u00f3. Con tres voladuras reveladas, el error logar\u00edtmico absoluto medio del sitio mediano es 0,192, frente a 0,235 del factor de roca despejado de esas voladuras (se necesitaba 0,03 menos) y 0,230 del factor de roca agrupado. Ganancia sobre el factor despejado seg\u00fan las voladuras reveladas: 0,053 con 1, 0,042 con 2, 0,043 con 3, 0,042 con 5."
     },
     "verdict": "supported",
     "verdict_label": {

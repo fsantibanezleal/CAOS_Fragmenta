@@ -50,7 +50,7 @@ export function FieldConfirmationLimit() {
       <b>{field.passes ? t('The confirmation on a mine outside the corpus passed.', 'La confirmación en una mina fuera del corpus se cumplió.') : t('The confirmation on a mine outside the corpus failed.', 'La confirmación en una mina fuera del corpus no se cumplió.')}</b>{' '}
       {t(
         `It was declared in writing before the method was implemented: fitted on every corpus blast, the anchor predicts the ${field.nBlasts} blasts of ${field.site} (a mine outside the corpus, with no published rock factor and a Young's modulus below the corpus range), and it passes if its mean absolute log error is below that of the best learned arm. The anchor's is ${f(field.anchor.mae)} (signed mean ${f(field.anchor.bias)}, an underprediction) against ${f(field.bestLearned.mae)} for ${label(field.bestLearned.arm, 'en')}. Next on the list: ${others.map((r) => `${label(r.arm, 'en')} ${f(r.mae)}`).join(', ')}. The learned diameter constant stands in for a hole larger than the corpus typical and the rock-factor line is extrapolated below the corpus range of the modulus; the anchor is for records that lack the diameter, not a replacement for it. It is one site and does not decide the criterion; it is reported because it was declared.`,
-        `Se declaró por escrito antes de implementar el método: ajustado con todos los tiros del corpus, el ancla predice los ${field.nBlasts} tiros de ${field.site} (una mina fuera del corpus, sin factor de roca publicado y con un módulo de Young bajo el rango del corpus), y se cumple si su error logarítmico absoluto medio es menor que el del mejor predictor aprendido. El del ancla es ${f(field.anchor.mae)} (media con signo ${f(field.anchor.bias)}, una subpredicción) frente a ${f(field.bestLearned.mae)} de ${label(field.bestLearned.arm, 'es')}. Siguen en la lista: ${others.map((r) => `${label(r.arm, 'es')} ${f(r.mae)}`).join(', ')}. La constante de diámetro aprendida hace las veces de un tiro mayor que el típico del corpus y la recta del factor de roca se extrapola bajo el rango del módulo del corpus; el ancla es para registros que no traen el diámetro, no un reemplazo de él. Es un solo sitio y no decide el criterio; se informa porque se declaró.`,
+        `Se declaró por escrito antes de implementar el método: ajustado con todas las voladuras del corpus, el ancla predice las ${field.nBlasts} voladuras de ${field.site} (una mina fuera del corpus, sin factor de roca publicado y con un módulo de Young bajo el rango del corpus), y se cumple si su error logarítmico absoluto medio es menor que el del mejor predictor aprendido. El del ancla es ${f(field.anchor.mae)} (media con signo ${f(field.anchor.bias)}, una subpredicción) frente a ${f(field.bestLearned.mae)} de ${label(field.bestLearned.arm, 'es')}. Siguen en la lista: ${others.map((r) => `${label(r.arm, 'es')} ${f(r.mae)}`).join(', ')}. La constante de diámetro aprendida hace las veces de una voladura mayor que la típica del corpus y la recta del factor de roca se extrapola bajo el rango del módulo del corpus; el ancla es para registros que no traen el diámetro, no un reemplazo de él. Es un solo sitio y no decide el criterio; se informa porque se declaró.`,
       )}
     </p>
   );
@@ -120,7 +120,7 @@ export function ScaleFreeVerdict({ b }: { b: BenchmarkArtifact }) {
       <p data-limit="no-geometry">
         {t(
           `On the ${v.n_no_geometry} blasts of the sites without absolute geometry (Miami, which publishes no hole diameter) its mean absolute log error is ${f(geo.value)} against ${f(geo.comparator_value)} for ${label(v.comparator, 'en')}; every arm that reads the diameter abstains there.`,
-          `En los ${v.n_no_geometry} tiros de los sitios sin geometría absoluta (Miami, que no publica el diámetro del tiro) su error logarítmico absoluto medio es ${f(geo.value)} frente a ${f(geo.comparator_value)} de ${label(v.comparator, 'es')}; todo predictor que lee el diámetro se abstiene allí.`,
+          `En las ${v.n_no_geometry} voladuras de los sitios sin geometría absoluta (Miami, que no publica el diámetro del barreno) su error logarítmico absoluto medio es ${f(geo.value)} frente a ${f(geo.comparator_value)} de ${label(v.comparator, 'es')}; todo predictor que lee el diámetro se abstiene allí.`,
         )}{' '}
         {cap
           ? t(
@@ -132,14 +132,14 @@ export function ScaleFreeVerdict({ b }: { b: BenchmarkArtifact }) {
       <p data-limit="geometry-rows">
         {t(
           `Where the diameter is known it is not the better predictor: on the blasts with resolvable geometry it scores ${f(onGeometry.plain)}, below ${f(reader.plain)} for ${label(GEOMETRY_ARM, 'en')}, which reads the real diameter. Its gain is that it answers every blast.`,
-          `Donde se conoce el diámetro no es el mejor predictor: en los tiros con geometría resoluble puntúa ${f(onGeometry.plain)}, bajo ${f(reader.plain)} de ${label(GEOMETRY_ARM, 'es')}, que lee el diámetro real. Su ganancia es que responde a todos los tiros.`,
+          `Donde se conoce el diámetro no es el mejor predictor: en las voladuras con geometría resoluble puntúa ${f(onGeometry.plain)}, bajo ${f(reader.plain)} de ${label(GEOMETRY_ARM, 'es')}, que lee el diámetro real. Su ganancia es que responde a todas las voladuras.`,
         )}
       </p>
       <p>
         {own.twin !== null
           ? t(
               `With the twin of each held-out site removed from training (Reocin and Reocin-UG are two views of one deposit) it scores ${f(own.twin)} over all blasts, where with the twin kept it scored ${f(own.plain)}${comparator.twin !== null ? `, against ${f(comparator.twin)} for ${label(v.comparator, 'en')}` : ''}.`,
-              `Con el gemelo de cada sitio retenido fuera del entrenamiento (Reocin y Reocin-UG son dos vistas de un mismo yacimiento) puntúa ${f(own.twin)} sobre todos los tiros, donde con el gemelo puntuaba ${f(own.plain)}${comparator.twin !== null ? `, frente a ${f(comparator.twin)} de ${label(v.comparator, 'es')}` : ''}.`,
+              `Con el gemelo de cada sitio retenido fuera del entrenamiento (Reocin y Reocin-UG son dos vistas de un mismo yacimiento) puntúa ${f(own.twin)} sobre todas las voladuras, donde con el gemelo puntuaba ${f(own.plain)}${comparator.twin !== null ? `, frente a ${f(comparator.twin)} de ${label(v.comparator, 'es')}` : ''}.`,
             )
           : t('The run with the twin removed is not in this artifact.', 'La corrida sin el gemelo no está en este artefacto.')}{' '}
         {fit
@@ -160,7 +160,7 @@ export function ScaleFreeVerdict({ b }: { b: BenchmarkArtifact }) {
           <b>{t('Superseded.', 'Reemplazada.')}</b>{' '}
           {t(
             `The comparator the engine chose for this anchor is ${label(successor, 'en')}, another method of this product that answers every blast too, and the verdict above is computed against it: it scores ${f(v.comparator_score)} to this anchor's ${f(v.score)}. The anchor is kept, measured and stated, but ${label(successor, 'en')} is the method to use.`,
-            `El comparador que eligió el motor para esta ancla es ${label(successor, 'es')}, otro método de este producto que también responde a todos los tiros, y el veredicto de arriba se calcula frente a él: puntúa ${f(v.comparator_score)} frente a ${f(v.score)} de esta ancla. El ancla se conserva, medida y declarada, pero el método que conviene usar es ${label(successor, 'es')}.`,
+            `El comparador que eligió el motor para esta ancla es ${label(successor, 'es')}, otro método de este producto que también responde a todas las voladuras, y el veredicto de arriba se calcula frente a él: puntúa ${f(v.comparator_score)} frente a ${f(v.score)} de esta ancla. El ancla se conserva, medida y declarada, pero el método que conviene usar es ${label(successor, 'es')}.`,
           )}
         </p>
       ) : null}

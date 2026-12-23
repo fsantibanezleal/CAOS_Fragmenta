@@ -102,13 +102,13 @@ export function PredictiveVerdict({ b }: { b: BenchmarkArtifact }) {
               <td className={crps.passes ? 'fr-ok' : 'fr-bad'}>{yes(crps.passes)}</td>
             </tr>
             <tr>
-              <td>{t('coverage of the 90 percent interval, with no blast revealed and with three', 'cobertura del intervalo de 90 por ciento, sin ningún tiro revelado y con tres')}</td>
+              <td>{t('coverage of the 90 percent interval, with no blast revealed and with three', 'cobertura del intervalo de 90 por ciento, sin ninguna voladura revelada y con tres')}</td>
               <td>{f(cov.k0)} {t('and', 'y')} {f(cov.k3)}</td>
               <td>{t('at least', 'al menos')} {f(cov.floor, 2)} {t('at both', 'en ambos')}</td>
               <td className={cov.passes ? 'fr-ok' : 'fr-bad'}>{yes(cov.passes)}</td>
             </tr>
             <tr>
-              <td>{t('score against the pooled rock factor at three revealed blasts, blasts with a hole diameter', 'puntaje frente al factor de roca agrupado con tres tiros revelados, tiros con diámetro')}</td>
+              <td>{t('score against the pooled rock factor at three revealed blasts, blasts with a hole diameter', 'puntaje frente al factor de roca agrupado con tres voladuras reveladas, voladuras con diámetro')}</td>
               <td>{f(v.k3_geometry_score, 4)} {t('against', 'frente a')} {f(v.k3_pooled_score, 4)}</td>
               <td>{t('at least', 'al menos')} {f(below.floor, 2)} {t('lower', 'menor')}</td>
               <td className={below.passes ? 'fr-ok' : 'fr-bad'}>{yes(below.passes)}</td>
@@ -119,14 +119,14 @@ export function PredictiveVerdict({ b }: { b: BenchmarkArtifact }) {
       {rows.length ? (
         <div className="fr-scroll-x" data-table="predictive-by-k">
           <table className="fr-table">
-            <caption>{t('The 90 percent intervals by number of revealed blasts of the new mine (median over the seeded draws)', 'Los intervalos de 90 por ciento según el número de tiros revelados de la mina nueva (mediana sobre los sorteos con semilla)')}</caption>
+            <caption>{t('The 90 percent intervals by number of revealed blasts of the new mine (median over the seeded draws)', 'Los intervalos de 90 por ciento según el número de voladuras reveladas de la mina nueva (mediana sobre los sorteos con semilla)')}</caption>
             <thead>
               <tr>
-                <th>{t('revealed blasts', 'tiros revelados')}</th>
-                <th>{t('coverage, every blast', 'cobertura, todos los tiros')}</th>
-                <th>{t('mean log width, every blast', 'ancho logarítmico medio, todos los tiros')}</th>
-                <th>{t('CRPS, every blast', 'CRPS, todos los tiros')}</th>
-                <th>{t('CRPS, blasts with a hole diameter', 'CRPS, tiros con diámetro')}</th>
+                <th>{t('revealed blasts', 'voladuras reveladas')}</th>
+                <th>{t('coverage, every blast', 'cobertura, todas las voladuras')}</th>
+                <th>{t('mean log width, every blast', 'ancho logarítmico medio, todas las voladuras')}</th>
+                <th>{t('CRPS, every blast', 'CRPS, todas las voladuras')}</th>
+                <th>{t('CRPS, blasts with a hole diameter', 'CRPS, voladuras con diámetro')}</th>
               </tr>
             </thead>
             <tbody>
@@ -163,7 +163,7 @@ export function PredictiveVerdict({ b }: { b: BenchmarkArtifact }) {
             <thead>
               <tr>
                 <th>{t('site', 'sitio')}</th>
-                <th>{t('blasts', 'tiros')}</th>
+                <th>{t('blasts', 'voladuras')}</th>
                 <th>{t('inside the interval', 'dentro del intervalo')}</th>
                 <th>{t('share', 'proporción')}</th>
               </tr>
@@ -193,7 +193,7 @@ export function PredictiveVerdict({ b }: { b: BenchmarkArtifact }) {
         <p data-limit="gain-sits">
           {t(
             `The gain over ${label(split.comparator, 'en')} is not spread evenly: it is ${f(split.all.difference, 4)} over the ${split.all.n} blasts, ${f(split.geometry.difference, 4)} over the ${split.geometry.n} blasts with a hole diameter, and ${f(split.rest.difference, 3)} over the ${split.rest.n} blasts without one, where the imputed diameter and the cap at the in-situ block decide the answer.`,
-            `La ganancia sobre ${label(split.comparator, 'es')} no se reparte parejo: es ${f(split.all.difference, 4)} sobre los ${split.all.n} tiros, ${f(split.geometry.difference, 4)} sobre los ${split.geometry.n} tiros con diámetro de barreno y ${f(split.rest.difference, 3)} sobre los ${split.rest.n} sin él, donde el diámetro imputado y el tope en el bloque in situ deciden la respuesta.`,
+            `La ganancia sobre ${label(split.comparator, 'es')} no se reparte parejo: es ${f(split.all.difference, 4)} sobre las ${split.all.n} voladuras, ${f(split.geometry.difference, 4)} sobre las ${split.geometry.n} voladuras con diámetro de barreno y ${f(split.rest.difference, 3)} sobre las ${split.rest.n} sin él, donde el diámetro imputado y el tope en el bloque in situ deciden la respuesta.`,
           )}
         </p>
       ) : null}

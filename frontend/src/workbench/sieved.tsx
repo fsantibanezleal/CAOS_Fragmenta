@@ -77,7 +77,7 @@ export function SievedRail({ sel, state, onState }: { sel: Selection; state: Sie
           {t(lang, `Fill with ${PRESET_NAME}`, `Llenar con ${PRESET_NAME}`)}
         </button>
         <button type="button" className="fr-sv-btn" data-sieved-action="blast" onClick={() => onState(fromBlast(sel.blast))}>
-          {t(lang, 'From the selected blast', 'Desde el tiro seleccionado')}
+          {t(lang, 'From the selected blast', 'Desde la voladura seleccionada')}
         </button>
         <button type="button" className="fr-sv-btn" data-sieved-action="clear" onClick={() => onState(emptyState())}>
           {t(lang, 'Clear', 'Borrar')}
@@ -157,7 +157,7 @@ function CurvesCard({ sel, drawn, measuredM, lang }: { sel: Selection; drawn: Re
       dataKey={sel.stateKey}
       note={{
         en: 'Percent passing against size, on a log axis, for each published model whose every input is given in the rail; each is computed in your browser and none is imputed. The red point, shown only for the preset as loaded, is the sieved mean size measured at that blast; any edit removes it, because it belongs to the blast as fired.',
-        es: 'Porcentaje pasante contra tamaño, en eje logarítmico, para cada modelo publicado cuyos datos están todos en el panel; cada uno se calcula en su navegador y ninguno se imputa. El punto rojo, visible solo mientras los datos de El Aljibe 2018 B1 siguen tal como se llenaron, es el tamaño medio tamizado medido en ese tiro; cualquier edición lo quita, porque pertenece al tiro tal como se disparó.',
+        es: 'Porcentaje pasante contra tamaño, en eje logarítmico, para cada modelo publicado cuyos datos están todos en el panel; cada uno se calcula en su navegador y ninguno se imputa. El punto rojo, visible solo mientras los datos de El Aljibe 2018 B1 siguen tal como se llenaron, es el tamaño medio tamizado medido en esa voladura; cualquier edición lo quita, porque pertenece a la voladura tal como se disparó.',
       }}
     >
       <Stage label={title}>
@@ -215,7 +215,7 @@ function TableCard({
       dataKey={sel.stateKey}
       note={{
         en: 'x50 in millimetres where the model answers, and where it does not the inputs it still lacks or why it refuses. Fitted on the site: whether the published parameters were fitted on the blasts of El Aljibe 2018, read from the benchmark.',
-        es: 'x50 en milímetros donde el modelo responde, y donde no, los datos que aún le faltan o por qué se niega. Ajustado en el sitio: si los parámetros publicados se ajustaron sobre los tiros de El Aljibe 2018, leído del benchmark.',
+        es: 'x50 en milímetros donde el modelo responde, y donde no, los datos que aún le faltan o por qué se niega. Ajustado en el sitio: si los parámetros publicados se ajustaron sobre las voladuras de El Aljibe 2018, leído del benchmark.',
       }}
     >
       <div className="fr-scrolly fr-sv-tablebox">
@@ -252,7 +252,7 @@ function TableCard({
             {t(
               lang,
               `These are the inputs of ${PRESET_NAME}, a published quarry blast, not of the open case. A model fitted on a site predicts it in sample; only xP-frag is out of sample at El Aljibe.`,
-              `Estas son las entradas de ${PRESET_NAME}, un tiro publicado de una cantera, no del caso abierto. Un modelo ajustado sobre un sitio lo predice dentro de la muestra; solo xP-frag queda fuera de la muestra en El Aljibe.`,
+              `Estas son las entradas de ${PRESET_NAME}, una voladura publicada de una cantera, no del caso abierto. Un modelo ajustado sobre un sitio lo predice dentro de la muestra; solo xP-frag queda fuera de la muestra en El Aljibe.`,
             )}
           </p>
         ) : null}

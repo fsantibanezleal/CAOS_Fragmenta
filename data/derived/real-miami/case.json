@@ -145,7 +145,7 @@
   "real_or_synthetic": "real",
   "reason": {
    "en": "Nothing in the source fixes this site's absolute scale: no hole diameter, no bench height, no burden. Every model that needs a rock volume and a charge mass must ABSTAIN on these six blasts, with a reason. A number here would be an invention, and this case exists so that refusal is visible rather than assumed.",
-   "es": "Nada en la fuente fija la escala absoluta de este sitio: sin di\u00e1metro de perforaci\u00f3n, sin altura de banco, sin bordo. Todo modelo que necesite volumen de roca y masa de carga debe ABSTENERSE en estos seis tiros, con una raz\u00f3n. Un n\u00famero aqu\u00ed ser\u00eda una invenci\u00f3n, y este caso existe para que la negativa sea visible."
+   "es": "Nada en la fuente fija la escala absoluta de este sitio: sin di\u00e1metro de perforaci\u00f3n, sin altura de banco, sin bordo. Todo modelo que necesite volumen de roca y masa de carga debe ABSTENERSE en estas seis voladuras, con una raz\u00f3n. Un n\u00famero aqu\u00ed ser\u00eda una invenci\u00f3n, y este caso existe para que la negativa sea visible."
   },
   "site": "Miami",
   "title": {
@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "eb8e51644c59ce4227471950a27f6afb2b065796351d8ea943abc4d658d265fe",
+ "digest": "1883633030f96cdd1ee56e8d80879656e9f21f877d500efd254cd1a3e807fee6",
  "distributions": {},
  "geometry_report": {
   "Miami": {

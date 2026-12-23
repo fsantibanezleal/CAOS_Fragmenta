@@ -95,7 +95,7 @@ export function Datasets({ es, b, index }: TopicProps) {
               <td>{t('live: the 2010 regression reproduction', 'vivo: la reproducción de la regresión de 2010')}</td>
             </tr>
             <tr>
-              <td>{t('field blasts, 2025', 'tiros de campo, 2025')}</td>
+              <td>{t('field blasts, 2025', 'voladuras de campo, 2025')}</td>
               <td>{b ? field.length : notAvailable()}</td>
               <td>Sui et al. 2025, CC BY <Cite id="sui2025" /></td>
               <td>{t('open licence: values with citation and licence', 'licencia abierta: valores con cita y licencia')}</td>
@@ -121,7 +121,7 @@ export function Datasets({ es, b, index }: TopicProps) {
       <p>
         {t(
           `The corpus is ${nCorpus ?? notAvailable()} bench blasts in ${sites.length || notAvailable()} campaigns across five countries, from the source’s Tables I and II, dimensionless by design so that blasts at very different scales sit in one table, and every blast used ANFO. Rows are not independent: ${duplicated ?? notAvailable()} rows duplicate another row’s input vector, and the rows of a campaign share a rock, a rig, an explosive supply and a measurement method. Image analysis carries its own scatter, which bounds how much variance any model can explain on this table, and the table of campaigns shows the scale of each.`,
-          `El corpus son ${nCorpus ?? notAvailable()} tiros de banco en ${sites.length || notAvailable()} campañas de cinco países, tomados de las Tablas I y II de la fuente, sin dimensiones por diseño para que tiros de escalas muy distintas convivan en una tabla, y todos los tiros usaron ANFO. Las filas no son independientes: ${duplicated ?? notAvailable()} filas repiten el vector de entrada de otra, y las filas de una campaña comparten roca, equipo, suministro de explosivo y método de medición. El análisis de imágenes trae su propia dispersión, que acota cuánta varianza puede explicar cualquier modelo sobre esta tabla, y la tabla de campañas muestra la escala de cada una.`,
+          `El corpus son ${nCorpus ?? notAvailable()} voladuras de banco en ${sites.length || notAvailable()} campañas de cinco países, tomadas de las Tablas I y II de la fuente, sin dimensiones por diseño para que voladuras de escalas muy distintas convivan en una tabla, y todas las voladuras usaron ANFO. Las filas no son independientes: ${duplicated ?? notAvailable()} filas repiten el vector de entrada de otra, y las filas de una campaña comparten roca, equipo, suministro de explosivo y método de medición. El análisis de imágenes trae su propia dispersión, que acota cuánta varianza puede explicar cualquier modelo sobre esta tabla, y la tabla de campañas muestra la escala de cada una.`,
         )}{' '}
         <Cite id="hudaverdi2010" />
       </p>
@@ -131,7 +131,7 @@ export function Datasets({ es, b, index }: TopicProps) {
             <thead>
               <tr>
                 <th>{t('campaign', 'campaña')}</th>
-                <th>{t('blasts', 'tiros')}</th>
+                <th>{t('blasts', 'voladuras')}</th>
                 <th>{t('E, GPa', 'E, GPa')}</th>
                 <th>{t('hole diameter, mm', 'diámetro, mm')}</th>
                 <th>{t('mean measured x50, m', 'x50 medio medido, m')}</th>
@@ -159,7 +159,7 @@ export function Datasets({ es, b, index }: TopicProps) {
       <p>
         {t(
           `Two published validation sets come from the same sites as the corpus, so a score on them measures how a model does on new blasts at known sites, a weaker question than a new mine. One of those blasts, Rc1, is also a training blast, with the same measured size of 0.46 m, and the 2012 paper states that another, En13, has the same seven inputs as the training blast En4; fixed hold-out numbers are not moved by this, but anything computed from a random split is. The five field blasts, from a granite mine in north-east China, have a Young modulus of ${f(fieldE, 1)} GPa against a corpus minimum of ${f(minE, 2)} GPa, so every prediction on them is an extrapolation and carries the stamp.`,
-          `Dos conjuntos de validación publicados vienen de los mismos sitios que el corpus, así que un puntaje sobre ellos mide cómo le va a un modelo con tiros nuevos de sitios conocidos, una pregunta más débil que una mina nueva. Uno de esos tiros, Rc1, es también un tiro de entrenamiento, con el mismo tamaño medido de 0,46 m, y el artículo de 2012 afirma que otro, En13, tiene las mismas siete entradas que el tiro de entrenamiento En4; los números fijos de la validación no se mueven por esto, pero todo lo calculado desde una partición aleatoria sí. Los cinco tiros de campo, de una mina de granito del noreste de China, tienen un módulo de Young de ${f(fieldE, 1)} GPa frente a un mínimo del corpus de ${f(minE, 2)} GPa, así que toda predicción sobre ellos es una extrapolación y lleva el sello.`,
+          `Dos conjuntos de validación publicados vienen de los mismos sitios que el corpus, así que un puntaje sobre ellos mide cómo le va a un modelo con voladuras nuevas de sitios conocidos, una pregunta más débil que una mina nueva. Una de esas voladuras, Rc1, es también una voladura de entrenamiento, con el mismo tamaño medido de 0,46 m, y el artículo de 2012 afirma que otra, En13, tiene las mismas siete entradas que la voladura de entrenamiento En4; los números fijos de la validación no se mueven por esto, pero todo lo calculado desde una partición aleatoria sí. Las cinco voladuras de campo, de una mina de granito del noreste de China, tienen un módulo de Young de ${f(fieldE, 1)} GPa frente a un mínimo del corpus de ${f(minE, 2)} GPa, así que toda predicción sobre ellas es una extrapolación y lleva el sello.`,
         )}{' '}
         <Cite id="kulatilake2012" />{' '}
         <Cite id="sui2025" />
@@ -197,9 +197,9 @@ export function Datasets({ es, b, index }: TopicProps) {
         </table>
       </div>
       <ul className="fr-list">
-        <li><b>{t('Geometry negative', 'Negativo de geometría')}</b>{t(': six blasts whose scale no source publishes; every arm that needs a volume abstains with the reason, and a test checks that none answered.', ': seis tiros cuya escala no publica ninguna fuente; todo predictor que necesita volumen se abstiene con la razón, y una prueba verifica que ninguno respondió.')}</li>
+        <li><b>{t('Geometry negative', 'Negativo de geometría')}</b>{t(': six blasts whose scale no source publishes; every arm that needs a volume abstains with the reason, and a test checks that none answered.', ': seis voladuras cuya escala no publica ninguna fuente; todo predictor que necesita volumen se abstiene con la razón, y una prueba verifica que ninguno respondió.')}</li>
         <li><b>{t('Degenerate negative', 'Negativo degenerado')}</b>{t(': designs where the stemming exceeds the bench; every arm refuses, including the ratio-only ones, because the guard sits at the design level.', ': diseños donde el taco excede el banco; todo predictor se niega, incluidos los que solo ven razones, porque la guarda está a nivel del diseño.')}</li>
-        <li><b>{t('Extrapolation', 'Extrapolación')}</b>{t(`: five field blasts at ${f(fieldE, 1)} GPa, below the corpus minimum; every prediction carries the stamp.`, `: cinco tiros de campo con módulo de ${f(fieldE, 1)} GPa, bajo el mínimo del corpus; cada predicción lleva el sello.`)}</li>
+        <li><b>{t('Extrapolation', 'Extrapolación')}</b>{t(`: five field blasts at ${f(fieldE, 1)} GPa, below the corpus minimum; every prediction carries the stamp.`, `: cinco voladuras de campo con módulo de ${f(fieldE, 1)} GPa, bajo el mínimo del corpus; cada predicción lleva el sello.`)}</li>
         <li><b>{t('Positive', 'Positivo')}</b>{t(': a truth generated by a known model, which that model recovers at zero error; it tests the harness, not the science.', ': una verdad generada por un modelo conocido, que ese modelo recupera con error cero; prueba el andamiaje, no la ciencia.')}</li>
       </ul>
       <p>
@@ -213,7 +213,7 @@ export function Datasets({ es, b, index }: TopicProps) {
         <table className="fr-table">
           <thead>
             <tr>
-              <th>{t('blast', 'tiro')}</th>
+              <th>{t('blast', 'voladura')}</th>
               <th>{t('column', 'columna')}</th>
               <th>{t('published', 'publicado')}</th>
               <th>{t('as found', 'como se encontró')}</th>
@@ -236,7 +236,7 @@ export function Datasets({ es, b, index }: TopicProps) {
       <Callout variant="honest" title={t('What the gate cannot see', 'Lo que la compuerta no puede ver')}>
         {t(
           'The integrity gate compares the file with the paper, so it cannot catch an error that is already in the paper. Two such cases are known and carried with their published inputs: the two papers print different predictions for the same blasts on five regression rows and ten Kuznetsov rows, and the sizes themselves come from image analysis whose scatter no gate can remove. The redistribution class is a statement about what this repository may publish, not a claim that the values are error free.',
-          'La compuerta de integridad compara el archivo con el artículo, así que no puede detectar un error que ya está en el artículo. Se conocen dos casos así y se llevan con sus entradas publicadas: los dos artículos imprimen predicciones distintas para los mismos tiros en cinco filas de la regresión y diez filas del modelo de Kuznetsov, y los tamaños mismos vienen de un análisis de imágenes cuya dispersión ninguna compuerta puede quitar. La clase de redistribución es una afirmación sobre lo que este repositorio puede publicar, no una afirmación de que los valores estén libres de error.',
+          'La compuerta de integridad compara el archivo con el artículo, así que no puede detectar un error que ya está en el artículo. Se conocen dos casos así y se llevan con sus entradas publicadas: los dos artículos imprimen predicciones distintas para las mismas voladuras en cinco filas de la regresión y diez filas del modelo de Kuznetsov, y los tamaños mismos vienen de un análisis de imágenes cuya dispersión ninguna compuerta puede quitar. La clase de redistribución es una afirmación sobre lo que este repositorio puede publicar, no una afirmación de que los valores estén libres de error.',
         )}
       </Callout>
     </DocSection>

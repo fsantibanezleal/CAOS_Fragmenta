@@ -264,7 +264,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
     const cursorBlast = data.blasts[at];
     const every = data.blasts.length > 12 ? 2 : 1;
     return frame(
-      t(lang, `Measured mean size of the ${data.blasts.length} blasts of ${data.site}, in centimetres, one dot per blast. Select a blast to read it.`, `Tamaño medio medido de los ${data.blasts.length} tiros de ${data.site}, en centímetros, un punto por tiro. Elija un tiro para leerlo.`),
+      t(lang, `Measured mean size of the ${data.blasts.length} blasts of ${data.site}, in centimetres, one dot per blast. Select a blast to read it.`, `Tamaño medio medido de las ${data.blasts.length} voladuras de ${data.site}, en centímetros, un punto por voladura. Elija una voladura para leerla.`),
       <>
         <Ticks ticks={ticks} axis="y" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 0, lang)} />
         <line className="fr-story-base" x1={plot.x0} x2={plot.x1} y1={plot.y1} y2={plot.y1} />
@@ -303,7 +303,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         <AxisTitle plot={plot} rotate>
           {t(lang, 'Mean fragment size (cm)', 'Tamaño medio de fragmento (cm)')}
         </AxisTitle>
-        <AxisTitle plot={plot}>{t(lang, 'Blast', 'Tiro')}</AxisTitle>
+        <AxisTitle plot={plot}>{t(lang, 'Blast', 'Voladura')}</AxisTitle>
       </>,
     );
   }
@@ -317,7 +317,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
     const cp = objects[cursorBlast.id];
     const nullY = data.nullMeanM === null ? null : yOf(cm(data.nullMeanM));
     return frame(
-      t(lang, `Kuznetsov predicted mean size against the measured one for the ${data.blasts.length} blasts of ${data.site}, in centimetres. The diagonal is a perfect prediction.`, `Tamaño medio predicho por Kuznetsov contra el medido en los ${data.blasts.length} tiros de ${data.site}, en centímetros. La diagonal es una predicción perfecta.`),
+      t(lang, `Kuznetsov predicted mean size against the measured one for the ${data.blasts.length} blasts of ${data.site}, in centimetres. The diagonal is a perfect prediction.`, `Tamaño medio predicho por Kuznetsov contra el medido en las ${data.blasts.length} voladuras de ${data.site}, en centímetros. La diagonal es una predicción perfecta.`),
       <>
         <Ticks ticks={ticks} axis="y" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 0, lang)} />
         <Ticks ticks={ticks} axis="x" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 0, lang)} />
@@ -332,7 +332,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
         ) : null}
         {data.blasts.some((b) => Math.abs(objects[b.id].x - xOf(cm(b.measuredM))) > 0.5) ? (
           <text className="fr-story-note" x={plot.x1} y={plot.y0 - 8} textAnchor="end" aria-hidden="true">
-            {t(lang, 'Blasts with the same sizes are drawn a few pixels apart', 'Los tiros con los mismos tamaños se dibujan algo separados')}
+            {t(lang, 'Blasts with the same sizes are drawn a few pixels apart', 'Las voladuras con los mismos tamaños se dibujan algo separados')}
           </text>
         ) : null}
         <g {...marker(at)} aria-hidden="true">
@@ -376,7 +376,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
     const path = (c: (typeof data.curves)[number]) => c.sizesM.map((s, k) => `${k === 0 ? 'M' : 'L'}${pt(xOf(s * 1000))} ${pt(yOf(c.passing[k] * 100))}`).join('');
     const spots = data.curves.map((c) => layout.anchors[`${c.id}:cursor`]);
     return frame(
-      t(lang, `Cumulative size distribution of blast ${data.repBlastId}: the percent of the muckpile passing each size, in millimetres on a log axis, for three curve shapes.`, `Distribución acumulada de tamaños del tiro ${data.repBlastId}: el porcentaje del material que pasa cada tamaño, en milímetros en eje logarítmico, para tres formas de curva.`),
+      t(lang, `Cumulative size distribution of blast ${data.repBlastId}: the percent of the muckpile passing each size, in millimetres on a log axis, for three curve shapes.`, `Distribución acumulada de tamaños de la voladura ${data.repBlastId}: el porcentaje del material que pasa cada tamaño, en milímetros en eje logarítmico, para tres formas de curva.`),
       <>
         <Ticks ticks={yTicks} axis="y" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 0, lang)} />
         <Ticks ticks={LOG_TICKS_MM} axis="x" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, v < 1 ? 1 : 0, lang)} />
@@ -418,7 +418,7 @@ export function StoryScene({ step, data, selected, cursor, size, lang, onSelect 
   const labelW = plot.x0 - 10;
   const short = (id: string) => armLabel(id, lang).split(/[,:(]/)[0].trim();
   return frame(
-    t(lang, `Variance explained by each learned model and by the methods this product proposes, in their own colour: a random split of blasts, and the whole site held out. The null model is the dashed line.`, `Varianza explicada por cada modelo aprendido y por los métodos que propone este producto, en su propio color: una partición al azar de tiros, y el sitio completo retenido. El modelo nulo es la línea discontinua.`),
+    t(lang, `Variance explained by each learned model and by the methods this product proposes, in their own colour: a random split of blasts, and the whole site held out. The null model is the dashed line.`, `Varianza explicada por cada modelo aprendido y por los métodos que propone este producto, en su propio color: una partición al azar de voladuras, y el sitio completo retenido. El modelo nulo es la línea discontinua.`),
     <>
       <Ticks ticks={ticks} axis="x" plot={plot} xOf={xOf} yOf={yOf} fmt={(v) => num(v, 1, lang)} />
       <line className="fr-story-zero" x1={xOf(0)} x2={xOf(0)} y1={plot.y0} y2={plot.y1} aria-hidden="true" />

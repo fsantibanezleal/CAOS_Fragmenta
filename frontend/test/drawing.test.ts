@@ -109,6 +109,13 @@ test('adversarial: the closed model select shows the whole option text of the lo
   assert.match(html, /<select data-control="arm" class="cs-select-native"/);
 });
 
+test('adversarial: every select of a documentation page is the one that shows its option whole', () => {
+  const pages = readdirSync(new URL('../src/pages/', import.meta.url), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
+  const sources = pages.map((f) => [f, readFileSync(new URL(`../src/pages/${f.replaceAll('\\', '/')}`, import.meta.url), 'utf8')] as const);
+  assert.deepEqual(sources.filter(([, s]) => /<select\b/.test(s)).map(([f]) => f), []);
+  assert.ok(sources.filter(([, s]) => s.includes('<WholeSelect')).length >= 2);
+});
+
 test('adversarial: every value line of the histogram has a hit area and its own readout', () => {
   const marks = [{ value: 0.2, label: 'planted median', colour: 'good' as const }, { value: 0.2, label: 'planted bound', colour: 'bad' as const }];
   const html = renderToStaticMarkup(createElement(DrawHistogram, { draws: [0.1, 0.2, 0.3], marks }));

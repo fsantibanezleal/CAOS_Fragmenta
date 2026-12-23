@@ -27,7 +27,7 @@ export function Metrics({ es, b }: TopicProps) {
       <p>
         {t(
           `Every arm, in every case and protocol, is scored by the same engine functions, and the statistic this product quotes as variance explained is the one about the identity line, which penalises a bias and a wrong scale. The squared correlation the literature reports as R2 is carried beside it, because it does not penalise either. On the ${classical?.n_scored ?? notAvailable()} published hold-out blasts, the Kuz-Ram column has a squared correlation of ${f(classical?.pearson_r2)} and a variance explained of ${f(classical?.r2_identity)}: the same predictions read as fairly good or as barely better than a constant, depending on which statistic is called R2.`,
-          `Cada predictor, en cada caso y protocolo, se puntúa con las mismas funciones del motor, y el estadístico que este producto cita como varianza explicada es el respecto de la línea de identidad, que penaliza un sesgo y una escala equivocada. La correlación al cuadrado que la literatura reporta como R2 se lleva al lado, porque no penaliza ninguno de los dos. Sobre los ${classical?.n_scored ?? notAvailable()} tiros de validación publicados, la columna Kuz-Ram tiene una correlación al cuadrado de ${f(classical?.pearson_r2)} y una varianza explicada de ${f(classical?.r2_identity)}: las mismas predicciones parecen bastante buenas o apenas mejores que una constante, según cuál estadístico se llame R2.`,
+          `Cada predictor, en cada caso y protocolo, se puntúa con las mismas funciones del motor, y el estadístico que este producto cita como varianza explicada es el respecto de la línea de identidad, que penaliza un sesgo y una escala equivocada. La correlación al cuadrado que la literatura reporta como R2 se lleva al lado, porque no penaliza ninguno de los dos. Sobre las ${classical?.n_scored ?? notAvailable()} voladuras de validación publicadas, la columna Kuz-Ram tiene una correlación al cuadrado de ${f(classical?.pearson_r2)} y una varianza explicada de ${f(classical?.r2_identity)}: las mismas predicciones parecen bastante buenas o apenas mejores que una constante, según cuál estadístico se llame R2.`,
         )}{' '}
         <Cite id="kulatilake2012" />
       </p>
@@ -61,13 +61,13 @@ export function Metrics({ es, b }: TopicProps) {
         tex={String.raw`\hat y_i^{\,\mathrm{null}} = \frac{1}{|\mathcal T|}\sum_{j\in\mathcal T} y_j,\qquad \hat y_i^{\,\mathrm{oracle}} = y_i`}
         caption={t(
           'The two controls: the null predicts the mean measured size of the training rows T of the split; the oracle returns the measurement of blast i and scores exactly 1.',
-          'Los dos controles: el nulo predice el tamaño medido medio de las filas de entrenamiento T de la partición; el oráculo devuelve la medición del tiro i y puntúa exactamente 1.',
+          'Los dos controles: el nulo predice el tamaño medido medio de las filas de entrenamiento T de la partición; el oráculo devuelve la medición de la voladura i y puntúa exactamente 1.',
         )}
       />
       <p>
         {t(
           'A repeated protocol is never pooled, because a row lands in several test sets: each draw is scored on its own test rows and the protocol is reported by the median of its draws and their 5th and 95th percentiles, with the quantile interpolated between neighbouring order statistics. Pooling is reserved for the leave-one-site-out protocol, where every blast is predicted exactly once.',
-          'Un protocolo repetido nunca se agrupa, porque una fila cae en varios conjuntos de prueba: cada sorteo se puntúa sobre sus propias filas de prueba y el protocolo se informa por la mediana de sus sorteos y sus percentiles 5 y 95, con el cuantil interpolado entre estadísticos de orden vecinos. Agrupar se reserva para el protocolo de dejar un sitio fuera, donde cada tiro se predice exactamente una vez.',
+          'Un protocolo repetido nunca se agrupa, porque una fila cae en varios conjuntos de prueba: cada sorteo se puntúa sobre sus propias filas de prueba y el protocolo se informa por la mediana de sus sorteos y sus percentiles 5 y 95, con el cuantil interpolado entre estadísticos de orden vecinos. Agrupar se reserva para el protocolo de dejar un sitio fuera, donde cada voladura se predice exactamente una vez.',
         )}
       </p>
       <Equation
@@ -80,20 +80,20 @@ export function Metrics({ es, b }: TopicProps) {
       <p>
         {t(
           'Each blast is predicted once, by an arm fitted on the other nine sites, and the pooled out-of-fold predictions are scored together. Averaging per-fold scores instead would weight a six-blast site like the 22-blast quarry, and a per-fold score on six rows of one campaign mostly measures how little that campaign varies. Everything that is fitted is fitted on the training rows of the fold: the input standardisation, the weights, the trees, the meta-learner and the transfer rock-factor line.',
-          'Cada tiro se predice una vez, con un predictor ajustado sobre los otros nueve sitios, y las predicciones fuera de pliegue agrupadas se puntúan juntas. Promediar en cambio los puntajes por pliegue le daría a un sitio de seis tiros el mismo peso que a la cantera de 22, y un puntaje por pliegue sobre seis filas de una campaña mide sobre todo cuán poco varía esa campaña. Todo lo que se ajusta se ajusta con las filas de entrenamiento del pliegue: la estandarización de las entradas, los pesos, los árboles, el metaaprendiz y la recta del factor de roca de transferencia.',
+          'Cada voladura se predice una vez, con un predictor ajustado sobre los otros nueve sitios, y las predicciones fuera de pliegue agrupadas se puntúan juntas. Promediar en cambio los puntajes por pliegue le daría a un sitio de seis voladuras el mismo peso que a la cantera de 22, y un puntaje por pliegue sobre seis filas de una campaña mide sobre todo cuán poco varía esa campaña. Todo lo que se ajusta se ajusta con las filas de entrenamiento del pliegue: la estandarización de las entradas, los pesos, los árboles, el metaaprendiz y la recta del factor de roca de transferencia.',
         )}
       </p>
       <Equation
         tex={String.raw`R^2_{\mathrm{LOSO}} = 1 - \frac{\sum_{i} \left(y_i - \hat y_i^{(-s(i))}\right)^2}{\sum_i (y_i - \bar y)^2}`}
         caption={t(
           'The pooled leave-one-site-out score: ŷ with superscript −s(i) is the prediction of a model fitted without the site s(i) of blast i, and the sums run over every scored blast once.',
-          'El puntaje agrupado de dejar un sitio fuera: ŷ con el superíndice −s(i) es la predicción de un modelo ajustado sin el sitio s(i) del tiro i, y las sumas recorren una vez cada tiro puntuado.',
+          'El puntaje agrupado de dejar un sitio fuera: ŷ con el superíndice −s(i) es la predicción de un modelo ajustado sin el sitio s(i) de la voladura i, y las sumas recorren una vez cada voladura puntuada.',
         )}
       />
       <p>
         {t(
           `The interval of a pooled score resamples campaigns and not blasts: ten sites are drawn with replacement, every blast of each drawn site is kept, the pooled score is recomputed from the out-of-fold predictions already made, and the 2.5th and 97.5th percentiles of the ${b?.n_boot ?? notAvailable()} repetitions are the interval. Resampling blasts would treat the ${largest ?? notAvailable()} blasts of the largest quarry as ${largest ?? notAvailable()} independent observations of how a model transfers to a new mine; they are one observation, repeated. It is a cluster bootstrap, the appropriate one when the rows of a campaign are not independent.`,
-          `El intervalo de un puntaje agrupado remuestrea campañas y no tiros: se sortean diez sitios con reposición, se conservan todos los tiros de cada sitio sorteado, el puntaje agrupado se recalcula con las predicciones fuera de pliegue ya hechas, y los percentiles 2,5 y 97,5 de las ${b?.n_boot ?? notAvailable()} repeticiones son el intervalo. Remuestrear tiros trataría los ${largest ?? notAvailable()} tiros de la mayor cantera como ${largest ?? notAvailable()} observaciones independientes de cómo un modelo llega a una mina nueva; son una observación repetida. Es un bootstrap por conglomerados, el adecuado cuando las filas de una campaña no son independientes.`,
+          `El intervalo de un puntaje agrupado remuestrea campañas y no voladuras: se sortean diez sitios con reposición, se conservan todas las voladuras de cada sitio sorteado, el puntaje agrupado se recalcula con las predicciones fuera de pliegue ya hechas, y los percentiles 2,5 y 97,5 de las ${b?.n_boot ?? notAvailable()} repeticiones son el intervalo. Remuestrear voladuras trataría las ${largest ?? notAvailable()} voladuras de la mayor cantera como ${largest ?? notAvailable()} observaciones independientes de cómo un modelo llega a una mina nueva; son una observación repetida. Es un bootstrap por conglomerados, el adecuado cuando las filas de una campaña no son independientes.`,
         )}{' '}
         <Cite id="efron1979" />{' '}
         <Cite id="field2007" />
@@ -108,7 +108,7 @@ export function Metrics({ es, b }: TopicProps) {
       <p>
         {t(
           `The criterion turns these scores into one decision. The learned tier counts as generalising across sites only if the best learned arm’s pooled score is both positive and at least 0.10 above the null model’s; both halves are required, because a margin over a null that is itself deeply negative is two models failing by different amounts. The pooled null is ${f(v?.supports.all.null_r2_identity)} over every blast and correlates with the measurements at ${f(v?.supports.all.null_pearson_r, 2)}.`,
-          `El criterio convierte esos puntajes en una decisión. El nivel aprendido cuenta como generalizando entre sitios solo si el puntaje agrupado del mejor predictor aprendido es positivo y está al menos 0,10 sobre el del modelo nulo; se exigen las dos mitades, porque un margen sobre un nulo que es en sí mismo muy negativo son dos modelos que fallan por cantidades distintas. El nulo agrupado es ${f(v?.supports.all.null_r2_identity)} sobre todos los tiros y se correlaciona con las mediciones en ${f(v?.supports.all.null_pearson_r, 2)}.`,
+          `El criterio convierte esos puntajes en una decisión. El nivel aprendido cuenta como generalizando entre sitios solo si el puntaje agrupado del mejor predictor aprendido es positivo y está al menos 0,10 sobre el del modelo nulo; se exigen las dos mitades, porque un margen sobre un nulo que es en sí mismo muy negativo son dos modelos que fallan por cantidades distintas. El nulo agrupado es ${f(v?.supports.all.null_r2_identity)} sobre todas las voladuras y se correlaciona con las mediciones en ${f(v?.supports.all.null_pearson_r, 2)}.`,
         )}
       </p>
       <Equation

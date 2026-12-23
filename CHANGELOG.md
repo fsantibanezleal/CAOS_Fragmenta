@@ -12,11 +12,13 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 
 - The engine is `blastfrag` 0.11.0 (stamp 0.11.000), which reads the hole diameter a blast prints where the site registry has none. No score or prediction of an earlier field moved.
 - The notebooks were run again on engine 0.11.0, and every stated engine version in the framework pages, the guide and the notebooks follows the pin. In notebook 05-05 the imputed anchor now uses the hole diameter the external quarries print.
+- Spanish: a blast is "voladura" and a hole is "barreno" everywhere, in the app, the texts of the bake, the drawings and the 26 notebooks. They said "tiro", which is also one charged hole, and in places "tronadura". The Spanish guard refuses both words in every file a reader can reach (#114).
+- The deploy runs the browser gate in three parts at the same time.
 
 ### Fixed
 
 - Every chart label is drawn at 11 px or more at 390, 768, 1024 and 1280 px: the charts of data are laid out at the measured width of their box (on a narrow box the row label sits above its marks), the explanatory drawings keep their design width and scroll inside their own focusable box, and the executive scenes have a phone rule.
-- A model name is never cut: each of the 25 arms has a short label, used with the full one as its title where the full one does not fit, and the closed model select shows the whole name on as many lines as it needs.
+- A model name is never cut: each of the 25 arms has a short label, used with the full one as its title where the full one does not fit, and the closed selects of the App, Robustness and By site show the whole name on as many lines as they need.
 - No internal arm id is printed: the statements and comparators of the benchmark name the method, in both languages.
 - The readouts of the documentation charts show every value without moving the page, and the value lines of the draws histogram can be pointed at.
 - The browser gate fails on a chart text under 11 px, a printed arm id, a readout that hides a value and a value line with no readout, and walks every documentation route at four widths in both languages (specification: feature `legible-drawings`, LD-001 to LD-009).

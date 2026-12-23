@@ -83,16 +83,16 @@ export default function Provenance({ b }: TopicData) {
             id: s,
             label: s,
             value: b.site_meta[s].n_blasts,
-            text: t(`${b.site_meta[s].n_blasts} blasts, mean ${num(b.site_meta[s].mean_x50_m * 100, 1)} cm`, `${b.site_meta[s].n_blasts} tiros, media ${num(b.site_meta[s].mean_x50_m * 100, 1)} cm`),
+            text: t(`${b.site_meta[s].n_blasts} blasts, mean ${num(b.site_meta[s].mean_x50_m * 100, 1)} cm`, `${b.site_meta[s].n_blasts} voladuras, media ${num(b.site_meta[s].mean_x50_m * 100, 1)} cm`),
           }))}
           domain={[0, Math.ceil(maxBlasts / 5) * 5]}
           ticks={Array.from({ length: Math.ceil(maxBlasts / 5) + 1 }, (_, i) => i * 5)}
           tickText={(v) => num(v, 0)}
-          axisLabel={t('blasts in the corpus', 'tiros en el corpus')}
-          ariaLabel={t('Blasts of each campaign and the mean measured size', 'Tiros de cada campaña y tamaño medio medido')}
+          axisLabel={t('blasts in the corpus', 'voladuras en el corpus')}
+          ariaLabel={t('Blasts of each campaign and the mean measured size', 'Voladuras de cada campaña y tamaño medio medido')}
           caption={t(
             `The ${sites.length} campaigns of the corpus: the bar is the number of blasts, the readout the mean measured size of the campaign. ${top} supplies ${num((b.site_meta[top].n_blasts / rowsInCorpus) * 100, 0)} percent of the rows, and the campaign means span a factor of ${num(span, 1)}, which is why the benchmark holds out whole campaigns.`,
-            `Las ${sites.length} campañas del corpus: la barra es el número de tiros, la lectura el tamaño medio medido de la campaña. ${top} aporta el ${num((b.site_meta[top].n_blasts / rowsInCorpus) * 100, 0)} por ciento de las filas y las medias de las campañas abarcan un factor de ${num(span, 1)}, y por eso el benchmark retiene campañas completas.`,
+            `Las ${sites.length} campañas del corpus: la barra es el número de voladuras, la lectura el tamaño medio medido de la campaña. ${top} aporta el ${num((b.site_meta[top].n_blasts / rowsInCorpus) * 100, 0)} por ciento de las filas y las medias de las campañas abarcan un factor de ${num(span, 1)}, y por eso el benchmark retiene campañas completas.`,
           )}
         />
         <div className="fr-scroll-x">
@@ -134,7 +134,7 @@ export default function Provenance({ b }: TopicData) {
                 <td className="fr-fine">{freeUse}</td>
               </tr>
               <tr>
-                <td>{t('2025 field blasts', 'tiros de campo 2025')} ({n('field-2025')})</td>
+                <td>{t('2025 field blasts', 'voladuras de campo 2025')} ({n('field-2025')})</td>
                 <td className="fr-fine">Sui et al. 2025, {t('a granite mine in north-east China', 'una mina de granito en el noreste de China')}</td>
                 <td className="fr-fine">
                   {t(
@@ -152,7 +152,7 @@ export default function Provenance({ b }: TopicData) {
         <p>
           {t(
             'Withholding rows is not enough for every arm, so each arm declares what it was fitted on. An arm whose coefficients its source fitted on these 97 blasts is in sample under every protocol; an arm that fits its own parameters per split but chooses the stiffness group with the published router has that router in sample; an arm that reads a constant derived from the held-out campaign itself says so. The verdict lists the in-sample and the site-constant arms by name and excludes the in-sample ones from the line on intervals above zero, so a source’s own fit is never read as transfer.',
-            'Retener filas no basta para todos los predictores, así que cada predictor declara con qué se ajustó. Un predictor cuyos coeficientes su fuente ajustó sobre estos 97 tiros está dentro de la muestra bajo todo protocolo; un predictor que ajusta sus propios parámetros por partición pero elige el grupo de rigidez con el enrutador publicado tiene ese enrutador en muestra; un predictor que lee una constante derivada de la propia campaña retenida lo declara. El veredicto nombra los predictores dentro de la muestra y los de constante del sitio, y excluye a los primeros de la línea de intervalos sobre cero, de modo que el ajuste propio de una fuente nunca se lee como transferencia.',
+            'Retener filas no basta para todos los predictores, así que cada predictor declara con qué se ajustó. Un predictor cuyos coeficientes su fuente ajustó sobre estas 97 voladuras está dentro de la muestra bajo todo protocolo; un predictor que ajusta sus propios parámetros por partición pero elige el grupo de rigidez con el enrutador publicado tiene ese enrutador en muestra; un predictor que lee una constante derivada de la propia campaña retenida lo declara. El veredicto nombra los predictores dentro de la muestra y los de constante del sitio, y excluye a los primeros de la línea de intervalos sobre cero, de modo que el ajuste propio de una fuente nunca se lee como transferencia.',
           )}{' '}
           <Cite id="kuznetsov1973" />
         </p>

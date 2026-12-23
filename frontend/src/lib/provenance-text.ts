@@ -21,7 +21,7 @@ export function leakageText(note: string, lang: Lang): string | null {
   const site = /^every learned arm on this case was trained WITHOUT any blast from (.+)$/.exec(note)?.[1];
   if (site) {
     return lang === 'es'
-      ? `cada predictor aprendido de este caso se entrenó sin ningún tiro de ${site}`
+      ? `cada predictor aprendido de este caso se entrenó sin ninguna voladura de ${site}`
       : `every learned predictor of this case was trained without any blast from ${site}`;
   }
   if (note === 'this case is not in the training corpus, so nothing was withheld') {

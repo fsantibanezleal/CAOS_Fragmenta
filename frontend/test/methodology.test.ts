@@ -147,7 +147,7 @@ test('the two sieve-fitted parts read the corpus coverage from the benchmark and
     const text = textOf(full);
     for (const arm of [s.arms[0], s.arms[3]]) {
       const n = arm.corpus.n;
-      const sentence = lang === 'es' ? `responde ${arm.corpus.predicted} de los ${n} tiros del corpus` : `answers ${arm.corpus.predicted} of the ${n} corpus blasts`;
+      const sentence = lang === 'es' ? `responde ${arm.corpus.predicted} de las ${n} voladuras del corpus` : `answers ${arm.corpus.predicted} of the ${n} corpus blasts`;
       assert.ok(text.includes(sentence), `${lang}: ${sentence}`);
       assert.ok(text.includes(arm.fitted_on.split(' ')[0]), 'the fitted blast count');
     }
@@ -195,7 +195,7 @@ test('a topic with several methods is one method section with one headed part ea
     },
     pooling: {
       en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors'],
-      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeros tiros', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas'],
+      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas'],
     },
   };
   for (const lang of ['en', 'es'] as const) {
@@ -301,7 +301,7 @@ test('the calibration by the first blasts states the weight the fit gives it, in
   const en = topicHtml('pooling', 'en').html;
   const es = topicHtml('pooling', 'es').html;
   assert.ok(en.includes(`already ${weight(1)} with one blast revealed, and ${weight(5)} with five`));
-  assert.ok(es.includes(`ya es ${weight(1).replace('.', ',')} con un tiro revelado, y ${weight(5).replace('.', ',')} con cinco`));
+  assert.ok(es.includes(`ya es ${weight(1).replace('.', ',')} con una voladura revelada, y ${weight(5).replace('.', ',')} con cinco`));
 });
 
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {

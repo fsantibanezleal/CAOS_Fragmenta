@@ -97,7 +97,7 @@
   "real_or_synthetic": "real",
   "reason": {
    "en": "The provider tree's case: 3 blasts cut from the Murgul campaign, with the scores of the whole campaign. It stands in for a bake; it is not a result.",
-   "es": "El caso del \u00e1rbol de ejemplo: 3 tronaduras recortadas de la campa\u00f1a de Murgul, con los puntajes de la campa\u00f1a completa. Reemplaza una generaci\u00f3n; no es un resultado."
+   "es": "El caso del \u00e1rbol de ejemplo: 3 voladuras recortadas de la campa\u00f1a de Murgul, con los puntajes de la campa\u00f1a completa. Reemplaza una generaci\u00f3n; no es un resultado."
   },
   "site": "Murgul",
   "title": {
@@ -106,7 +106,7 @@
   }
  },
  "controls": {},
- "digest": "40388367d7823d86e627167e6e764a582216bf6737eca287faabd394fa88803e",
+ "digest": "5d964656aa88aa12e9ab13820e12fd0b60268ed2b7e2b693b645e28cceb1b490",
  "distributions": {
   "crush-zone": {
    "constants_published": false,

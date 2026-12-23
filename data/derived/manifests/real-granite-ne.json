@@ -2,7 +2,7 @@
  "app_version": "0.15.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 60722,
+  "bytes": 60726,
   "format": "json",
   "path": "real-granite-ne/case.json"
  },
@@ -16,7 +16,7 @@
    "unstamped": []
   }
  },
- "digest": "8efabeae552393731595ef663eb406fcf628a11b96ef138b8127e8bf30d647a1",
+ "digest": "3507240f6ac051a05220971ab3454afd7e41479bffeb4dcef493bd7cd637be60",
  "engine": {
   "package": "blastfrag",
   "version": "0.11.000"
@@ -57,7 +57,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 60722,
+  "trace_bytes": 60726,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

@@ -91,8 +91,8 @@
 <rect class="bx bx-good" x="602.0" y="154.0" width="276.0" height="80.0" rx="6"/>
 <text class="hd" x="612.0" y="175.0">Fijaciones de modelos</text>
 <text class="mu" x="612.0" y="194.0">las predicciones de los modelos</text>
-<text class="mu" x="612.0" y="208.0">originales en 116 tiros; el recorrido del</text>
-<text class="mu" x="612.0" y="222.0">navegador debe reproducirlas</text>
+<text class="mu" x="612.0" y="208.0">originales en 116 voladuras; el recorrido</text>
+<text class="mu" x="612.0" y="222.0">del navegador debe reproducirlas</text>
 <line class="flow" x1="157.0" y1="158.0" x2="157.0" y2="166.0" marker-end="url(#arch-arrow)"/>
 <line class="flow" x1="292.0" y1="208.0" x2="310.0" y2="104.0" marker-end="url(#arch-arrow)"/>
 <line class="flow" x1="447.0" y1="144.0" x2="447.0" y2="152.0" marker-end="url(#arch-arrow)"/>
