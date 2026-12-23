@@ -783,6 +783,7 @@ for (const [w, h] of VIEWPORTS) {
 
           const seen = [];
           let sweepChecked = false;
+          let quarriesChecked = false;
           const doTab = async (label) => {
             const figures = await measureFigures(page, 'figure svg');
             seen.push(figures.n);
@@ -820,6 +821,18 @@ for (const [w, h] of VIEWPORTS) {
               if (!sieved) fail(`${where} ${label}`, 'the five-site table of the sieve-fitted models does not declare 5 sites and 4 models');
               else pass(`${where} ${label} sieve-fitted table`, '5 sites, 4 models');
             }
+            // EQ-011 (features/external-quarries): every arm at the quarries outside the corpus, one row per arm and the null.
+            if (route.startsWith('/benchmark') && /every arm|cada predictor/i.test(label)) {
+              quarriesChecked = true;
+              const table = await page.evaluate(() => {
+                const el = document.querySelector('table[data-external-sites="5"]');
+                return el ? { arms: Number(el.getAttribute('data-external-arms')), rows: el.querySelectorAll('tbody tr').length } : null;
+              });
+              if (!table) fail(`${where} ${label}`, 'the table of every arm at the five external quarries is not drawn');
+              else if (!table.arms || table.rows !== table.arms + 1)
+                fail(`${where} ${label}`, `the external scores declare ${table.arms} arms and draw ${table.rows} rows, not the arms and the null`);
+              else pass(`${where} ${label} external quarries`, `${table.arms} arms and the null on 5 quarries`);
+            }
             for (const chart of info.charts) {
               const total = Object.values(chart.declared).reduce((a, b) => a + b, 0);
               if (!total) fail(`${where} ${label}`, `the ${chart.chart} chart declared nothing drawn`);
@@ -833,6 +846,7 @@ for (const [w, h] of VIEWPORTS) {
           // A renamed sub-tab must not skip the check silently.
           if (route.startsWith('/benchmark') && !sweepChecked)
             fail(where, 'no sub-tab named "Published reproductions" ("Reproducciones publicadas") to check the width sweep on');
+          if (route.startsWith('/benchmark') && !quarriesChecked) fail(where, 'no sub-tab named "Every arm" ("Cada predictor") to check the external quarries on');
           pass(`${where} figures`, `${count} panels, ${seen.reduce((a, b) => a + b, 0)} figures measured`);
           problems.length = 0;
         }
@@ -1012,6 +1026,40 @@ for (const [w, h] of VIEWPORTS) {
           if (!before || after === before) fail(where, 'moving the design marker did not move the distribution');
           else pass(`${where} marker`, 'the distribution follows the marked design');
         }
+      }
+
+      // EQ-009 and EQ-011 (features/external-quarries): the view of every arm on the design says how the imputed anchor did at
+      // the quarries outside the corpus, links the section, and keeps every row of its chart inside the drawing.
+      try {
+        const where = `${w}x${h} ${theme} ${lang} quarries`;
+        await groupTabs.nth(TABS.indexOf('design')).click();
+        await page.waitForTimeout(700);
+        const surfaceTab = page.locator('[data-instrument] [role="tabpanel"] [role="tablist"] [role="tab"]').first();
+        if (await surfaceTab.count()) await surfaceTab.click();
+        await page.waitForTimeout(900);
+        const card = page.locator('figure[data-plot]').filter({ has: page.locator('[data-chart="whatif"]') });
+        const got = await card.first().evaluate(
+          (el) => {
+            const note = el.querySelector('.caos-plot-note')?.textContent ?? '';
+            const svg = el.querySelector('[data-chart="whatif"]');
+            const box = svg.getBoundingClientRect();
+            const texts = [...svg.querySelectorAll('text')].map((t) => t.getBoundingClientRect());
+            return {
+              sentence: /quarries outside the corpus|canteras fuera del corpus/.test(note),
+              link: !!el.querySelector('a[href$="/benchmark?topic=arms"][aria-label]'),
+              below: texts.filter((t) => t.bottom > box.bottom + 1).length,
+              height: Math.round(box.height),
+            };
+          },
+          null,
+          { timeout: 5000 },
+        );
+        if (!got.sentence) fail(where, 'the view of every arm on the design says nothing of the quarries outside the corpus');
+        else if (!got.link) fail(where, 'the view of every arm on the design has no link to the external quarries');
+        else if (got.below) fail(where, `${got.below} labels of the arms chart fall below its ${got.height}px drawing`);
+        else pass(where, `the sentence, the link and every row inside ${got.height}px`);
+      } catch (error) {
+        fail(`${w}x${h} ${theme} ${lang} quarries`, `the check could not run: ${String(error.message).split('\n')[0]}`);
       }
 
       // PM-003 and PM-004 (features/published-sieved-models): the Design group offers the sieve-fitted models for every blast;
