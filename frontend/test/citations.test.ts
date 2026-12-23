@@ -102,3 +102,7 @@ test('adversarial: the sources of the published sieve-fitted models and their si
   for (const [id, doi] of Object.entries(DOIS)) assert.equal(CITATIONS.find((c) => c.id === id)?.doi, doi, id);
   assert.deepEqual([...SECTION_REFS['b-published-sieved']].sort(), Object.keys(DOIS).sort());
 });
+
+test('the references of the five external quarries are the four papers of the quarries', () => {
+  assert.deepEqual(SECTION_REFS['b-external'], ['ouchterlony2017', 'segarra2018', 'sanchidrian2022', 'sanchidrian2017']);
+});

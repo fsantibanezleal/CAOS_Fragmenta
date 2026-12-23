@@ -1,0 +1,9 @@
+# Design: the product's own methods at five quarries whose fines were counted
+
+- **Where.** The fourth section of the Benchmark topic "Every arm" (`pages/benchmark/ExternalSites.tsx`, area `results`): it is every arm on more blasts. The page stays at its six topics (ADR-0071 rule 5).
+- **Reading the report.** `lib/external.ts` holds the pure functions and the one sentence the Design group and the Introduction share. The arm of that sentence is the one that answers every design (`shrunk-anchor-imputed`). Counts, factors, ranges and each comparison are computed, and each sentence has a branch for the opposite result.
+- **Both diameter cases.** The `withheld` case of the report lists only the arms whose answers differ, so an arm it does not list answers there as in the `printed` case. The engine's abstention reason of that case names a quarry as printing no diameter, which is untrue here (it was withheld), so it is not printed.
+- **Tables.** The score table is wide (five quarries), in the product's `fr-scroll-x` scroller; it declares `data-external-sites` and `data-external-arms`, which the browser gate reads. Reasons of the silent arms are grouped by their words with the quarry identifier replaced.
+- **The chart.** `LineBandChart`, as the calibration verdict uses it.
+- **Other places.** The imputed verdict's paragraph on mines outside the corpus and the calibration verdict (both also shown in the Methodology), the end of the published-models section, the Introduction's technical view and the note of the Design view of every arm, whose card gets a link to the section.
+- **Missing data.** A benchmark without the report: the section shows the unavailable note, the paragraphs keep a true sentence without numbers from outside, the Design note omits its sentence and the link stays.
