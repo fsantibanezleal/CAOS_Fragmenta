@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { EXPERIMENTS_REFS } from '../../data/citations/experiments';
 import { f, facts } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
+import { WholeSelect } from '../../lib/WholeSelect';
 import { ParityPlot } from '../../viz/plots';
 import { RatioTable } from '../../viz/Evidence';
 import { armLabel, Loading, tr, type TopicProps } from './shared';
@@ -76,16 +77,16 @@ export function PerSite({ es, b }: TopicProps) {
       <p>
         {t(
           `Two campaigns concentrate the learned arms’ drop. At Murgul the boosting model’s error is ${f(ratio('xgboost', 'Murgul'), 1)} times the null’s, and at Miami, the campaign with the finest fragments (mean ${f(meta('Miami')?.mean_x50_m, 3)} m), the forest errs by ${f(rmse('random-forest', 'Miami'), 3)} m and the boosting model by ${f(rmse('xgboost', 'Miami'), 3)} m. The two Reocin campaigns are the coarsest, with means of ${f(meta('Reocin')?.mean_x50_m, 3)} and ${f(meta('Reocin-UG')?.mean_x50_m, 3)} m, and no training site is as coarse: the smallest error among the arms that are not in sample is ${f(smallest('Reocin'), 3)} m at Reocin and ${f(smallest('Reocin-UG'), 3)} m at Reocin-UG. Below, the chosen arm’s out-of-fold predictions against the measurement; point at a blast to read its site.`,
-          `Dos campañas concentran la caída de los aprendidos. En Murgul el error del modelo de potenciación es ${f(ratio('xgboost', 'Murgul'), 1)} veces el del nulo, y en Miami, la campaña de fragmentos más finos (media ${f(meta('Miami')?.mean_x50_m, 3)} m), el bosque se equivoca en ${f(rmse('random-forest', 'Miami'), 3)} m y el modelo de potenciación en ${f(rmse('xgboost', 'Miami'), 3)} m. Las dos campañas de Reocin son las más gruesas, con medias de ${f(meta('Reocin')?.mean_x50_m, 3)} y ${f(meta('Reocin-UG')?.mean_x50_m, 3)} m, y ningún sitio de entrenamiento es tan grueso: el menor error entre los predictores que no están dentro de la muestra es ${f(smallest('Reocin'), 3)} m en Reocin y ${f(smallest('Reocin-UG'), 3)} m en Reocin-UG. Abajo, las predicciones fuera de pliegue del predictor elegido contra lo medido; al apuntar a un tiro se lee su sitio.`,
+          `Dos campañas concentran la caída de los aprendidos. En Murgul el error del modelo de potenciación es ${f(ratio('xgboost', 'Murgul'), 1)} veces el del nulo, y en Miami, la campaña de fragmentos más finos (media ${f(meta('Miami')?.mean_x50_m, 3)} m), el bosque se equivoca en ${f(rmse('random-forest', 'Miami'), 3)} m y el modelo de potenciación en ${f(rmse('xgboost', 'Miami'), 3)} m. Las dos campañas de Reocin son las más gruesas, con medias de ${f(meta('Reocin')?.mean_x50_m, 3)} y ${f(meta('Reocin-UG')?.mean_x50_m, 3)} m, y ningún sitio de entrenamiento es tan grueso: el menor error entre los predictores que no están dentro de la muestra es ${f(smallest('Reocin'), 3)} m en Reocin y ${f(smallest('Reocin-UG'), 3)} m en Reocin-UG. Abajo, las predicciones fuera de pliegue del predictor elegido contra lo medido; al apuntar a una voladura se lee su sitio.`,
         )}
       </p>
       <label className="fr-control fr-control-inline">
         {t('Arm', 'Predictor')}
-        <select value={arm} onChange={(e) => setArm(e.target.value)}>
+        <WholeSelect value={arm} shown={armLabel(arm, lang)} onChange={setArm}>
           {(arms.length ? arms : ['xgboost']).map((a) => (
             <option key={a} value={a}>{armLabel(a, lang)}</option>
           ))}
-        </select>
+        </WholeSelect>
       </label>
       {F ? (
         <div className="fr-parity-box">
@@ -107,7 +108,7 @@ export function PerSite({ es, b }: TopicProps) {
           <p>
             {t(
               'The rock factor of the Kuznetsov equation can be read three ways for a campaign: back-solved from its own blasts (recovered), the single factor the transfer arm takes from the Young modulus when the campaign is held out, and the posterior of the partially pooled model, which shrinks the recovered value toward what the other campaigns say, in proportion to how few blasts the campaign has, and carries a 90 percent interval. A campaign with few blasts moves most, and the interval is the width the pooling leaves.',
-              'El factor de roca de la ecuación de Kuznetsov puede leerse de tres maneras para una campaña: despejado de sus propios tiros (recuperado), el factor único que el predictor de transferencia toma del módulo de Young cuando la campaña se retiene, y la posterior del modelo parcialmente agrupado, que acerca el valor recuperado a lo que dicen las demás campañas, en proporción a cuán pocos tiros tiene la campaña, y trae un intervalo del 90 por ciento. Una campaña con pocos tiros se mueve más, y el intervalo es el ancho que deja la agrupación.',
+              'El factor de roca de la ecuación de Kuznetsov puede leerse de tres maneras para una campaña: despejado de sus propias voladuras (recuperado), el factor único que el predictor de transferencia toma del módulo de Young cuando la campaña se retiene, y la posterior del modelo parcialmente agrupado, que acerca el valor recuperado a lo que dicen las demás campañas, en proporción a cuán pocas voladuras tiene la campaña, y trae un intervalo del 90 por ciento. Una campaña con pocas voladuras se mueve más, y el intervalo es el ancho que deja la agrupación.',
             )}{' '}
             <Cite id="gelman2006" />
           </p>
@@ -116,8 +117,8 @@ export function PerSite({ es, b }: TopicProps) {
               <thead>
                 <tr>
                   <th>{t('site', 'sitio')}</th>
-                  <th>{t('blasts', 'tiros')}</th>
-                  <th>{t('recovered from its own blasts', 'recuperado de sus propios tiros')}</th>
+                  <th>{t('blasts', 'voladuras')}</th>
+                  <th>{t('recovered from its own blasts', 'recuperado de sus propias voladuras')}</th>
                   <th>{t('transferred from the Young modulus', 'transferido desde el módulo de Young')}</th>
                   <th>{t('pooled posterior median', 'mediana de la posterior agrupada')}</th>
                   <th>{t('pooled 90 percent interval', 'intervalo del 90 por ciento agrupado')}</th>
@@ -156,7 +157,7 @@ export function PerSite({ es, b }: TopicProps) {
       <Callout variant="honest" title={t('A campaign is not a rock type', 'Una campaña no es un tipo de roca')}>
         {t(
           `Each campaign rests on ${lo} to ${hi} blasts and changes its rock, rig, explosive supply and measurement method all at once, so a difference between two campaigns cannot be assigned to one cause, and a per-site error on ${lo} blasts mostly measures how little that campaign varies. The table is exact about the errors it reports and silent about why they differ.`,
-          `Cada campaña descansa en ${lo} a ${hi} tiros y cambia a la vez su roca, equipo, suministro de explosivo y método de medición, así que una diferencia entre dos campañas no puede asignarse a una sola causa, y un error por sitio sobre ${lo} tiros mide sobre todo cuán poco varía esa campaña. La tabla es exacta sobre los errores que informa y calla sobre por qué difieren.`,
+          `Cada campaña descansa en ${lo} a ${hi} voladuras y cambia a la vez su roca, equipo, suministro de explosivo y método de medición, así que una diferencia entre dos campañas no puede asignarse a una sola causa, y un error por sitio sobre ${lo} voladuras mide sobre todo cuán poco varía esa campaña. La tabla es exacta sobre los errores que informa y calla sobre por qué difieren.`,
         )}
       </Callout>
     </DocSection>

@@ -208,8 +208,15 @@
   accent-color: var(--color-accent);
 }
 
-.fr-control select {
+.fr-control select,
+.fr-control .fr-whole {
   grid-column: 1 / -1;
+}
+
+/* The box of a select that shows its option whole (lib/WholeSelect.tsx); the select inside is the shell's. */
+.fr-whole {
+  display: grid;
+  min-width: 0;
 }
 
 .fr-control output {
@@ -971,11 +978,9 @@
   max-width: 100%;
 }
 
-/* A long predictor name (the Spanish Kuznetsov labels) must not widen the page at phone width: the select shrinks to the row. */
-.fr-control-inline select {
-  min-width: 0;
-  max-width: 100%;
-  text-overflow: ellipsis;
+/* A long predictor name (the Spanish Kuznetsov labels) must not widen the page at phone width: the display wraps it. */
+.fr-control-inline .fr-whole {
+  flex: 1 1 320px;
 }
 
 .fr-button {
