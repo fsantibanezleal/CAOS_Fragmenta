@@ -224,7 +224,7 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
               <td>{site.n}</td>
               <td>{es ? (SIZING_ES[site.measurement] ?? site.measurement) : site.measurement}</td>
               <td style={{ overflowWrap: 'anywhere' }}>
-                <a href={`https://doi.org/${site.doi}`} target="_blank" rel="noreferrer">{site.doi}</a>, {site.licence}
+                <a href={`https://doi.org/${site.doi}`} target="_blank" rel="noreferrer">{site.doi}</a>, <span translate="no">{site.licence}</span>
               </td>
             </tr>
           ))}

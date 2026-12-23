@@ -174,6 +174,7 @@ test('the sieve-fitted section reads the corpus gaps, the five sites and every s
       assert.equal(sites[i][0], siteName(site.site));
       assert.equal(sites[i][1], String(site.n));
       assert.ok(sites[i].join(' ').includes(site.doi) && sites[i].join(' ').includes(site.licence), 'source and licence');
+      assert.ok(section.includes(`<span translate="no">${site.licence}</span>`), 'the licence is a name, not a number to translate');
       if (lang === 'es') assert.ok(!sites[i][2].includes(site.measurement), `the measurement of ${site.site} is translated`);
       else assert.equal(sites[i][2], site.measurement);
     });
