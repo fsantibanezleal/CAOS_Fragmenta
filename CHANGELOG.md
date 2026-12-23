@@ -2,7 +2,7 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
-## [0.14.000] - 2026-12-22
+## [0.14.000] - 2026-12-23
 
 The engine `blastfrag` 0.10.0 and its report of the two published models fitted on sieved blasts (the fan size-energy model of Sanchidrian and Ouchterlony 2023 in three variants, and xP-frag of 2017), scored on five external sites whose fines were counted. The benchmark carries the engine's document with every abstention reason in both languages; no score or point prediction of any other arm moved (relative 1e-10), and the bake differs from 0.13.001 only in its stamps, its digests and the new object.
 
