@@ -170,8 +170,9 @@ Where a model abstains on every blast of a site, its sources do not print what i
 - **Methodology**, the topic on the Kuz-Ram mean size and the sieve-fitted models: one headed part for each model.
 - **App**, Design group, sub-tab Sieve-fitted models: both models run in the browser on the reader's inputs, opening with
   El Aljibe 2018 B1 loaded; the port is held to the engine's fixtures to a relative $`10^{-9}`$.
-- **Notebooks**: [every arm and why each one refuses](../../notebooks/en/05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb),
-  which runs both on an external blast.
+- **Notebooks**: one of the twenty-six, [two published models fitted on sieved blasts](../../notebooks/en/05-learned-arms/05-two-published-models-fitted-on-sieved-blasts.ipynb)
+  (level 3), runs both on the corpus and on the five external sites, shows where they break and compares them with two
+  predictors fitted on the corpus.
 
 ## Sources
 

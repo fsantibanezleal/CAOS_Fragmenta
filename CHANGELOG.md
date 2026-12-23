@@ -20,7 +20,7 @@ The engine `blastfrag` 0.10.0 and its report of the two published models fitted 
 - Methodology: the topic Kuz-Ram mean size is now Kuz-Ram mean size and the sieve-fitted models, one method section with three headed parts; the two new ones give each model's equations with their numbers in the papers, its inputs, the corpus coverage read from the benchmark and where the reader meets it.
 - Five sources cited with their DOIs (the two model papers and the three site papers); the browser gate requires the five-site table to declare 5 sites and 4 models. Requirements PM-101 to PM-107 of the feature `published-sieved-models`.
 
-- Documents: method page `docs/methods/21_published-sieved-models.md`, the rows of the two models in the SDD's method ladder and their entry points in `product.json`, notebook 05-02 (both languages) with why the two models refuse the corpus, the five sites, their failure at short delays and their use on a design of your own, the technical report's subsection with its score table and figure, and README lines.
+- Documents: method page `docs/methods/21_published-sieved-models.md`, the rows of the two models in the SDD's method ladder and their entry points in `product.json`, a level 3 notebook of their own, 05-05 (both languages), with why the two models refuse the corpus, the five sites, their failure at short delays, their use on a design of your own and their scores beside the Gaussian process and the imputed anchor on the same external blasts (notebook 05-02 points to it), the technical report's subsection with its score table and figure, and README lines.
 
 ### Base
 
@@ -33,7 +33,8 @@ The engine `blastfrag` 0.10.0 and its report of the two published models fitted 
 ### Fixed
 
 - Shrunk anchor, calibration by a mine's first blasts: the app, the method page, notebook 07-04 (both languages) and the manuscript source said that one blast moves the level a little and five move it most of the way. The fit says otherwise: the variance between sites is several times the variance of a blast around its site's mean, so the weight on the revealed error is already 0.78 with one blast and 0.95 with five (0.69 to 0.81 and 0.92 to 0.96 over the held-out fits). Each place now states the weight, the app and the manuscript from the benchmark, the notebook from the engine in its run (#102). No method and no measured number changed.
-- README: the notebooks are twenty-five in seven topics, not nineteen in six (#102).
+- README: the notebooks are twenty-six in seven topics; it said nineteen in six (#102).
+- Controls page and technical report: the degenerate control is 22 arms refusing 6 designs (132 of 132 cells) and the extrapolation control 75 predictions; both places still said 13 arms, 78 cells and, on the page, 40 predictions. The report now reads its numbers from the case artifact and a test holds the page to the artifacts.
 - Frameworks pages, guides and notebook indexes: the stated versions are the pinned ones again; the install commands asked for `blastfrag` 0.3.0 and the version table was several releases behind (#103).
 - App, case tab: the licence line of every case and the note on the withheld site were in English on the Spanish page; both are now in the reader's language, with the citation and the licence identifier kept as they are (#108).
 - `tests/test_stated_facts.py` holds these counts, versions and weights to the files they come from.
