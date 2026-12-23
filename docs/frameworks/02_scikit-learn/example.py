@@ -1,7 +1,7 @@
 """scikit-learn on grouped data: the published random forest under a random split and under a
 whole-campaign hold-out, scored about the identity line, and an Isolation Forest screen.
 
-    pip install "blastfrag[learned]==0.3.0"
+    pip install "blastfrag[learned]==0.10.0"
     python docs/frameworks/02_scikit-learn/example.py
 
 Uses only scikit-learn and the corpus that ships with blastfrag, so the same lines apply to any table

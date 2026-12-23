@@ -25,6 +25,14 @@ The engine `blastfrag` 0.10.0 and its report of the two published models fitted 
 - The shared copier `frontend/scripts/copy-data.mjs` (with `declared.mjs`) replaces the product's own `frontend/copy-data.mjs`; the benchmark and the models files, which the index declares beyond its cases, are copied by the product hook `frontend/scripts/copy-data.product.mjs`, with the same declared files, the same models-missing stop and the same declared-partial tolerance. The `npm test` command runs the two codegen Node tests serially first.
 - Shell `@fasl-work/caos-app-shell` 0.26.4 to 0.26.7 (pinned exactly, lock regenerated): the shell retains the requested keyboard record when observations share a plotted coordinate; npm publishing configuration corrected. No number, method or page text changed.
 
+### Fixed
+
+- Shrunk anchor, calibration by a mine's first blasts: the app, the method page, notebook 07-04 (both languages) and the manuscript source said that one blast moves the level a little and five move it most of the way. The fit says otherwise: the variance between sites is several times the variance of a blast around its site's mean, so the weight on the revealed error is already 0.78 with one blast and 0.95 with five (0.69 to 0.81 and 0.92 to 0.96 over the held-out fits). Each place now states the weight, the app and the manuscript from the benchmark, the notebook from the engine in its run (#102). No method and no measured number changed.
+- README: the notebooks are twenty-five in seven topics, not nineteen in six (#102).
+- Frameworks pages, guides and notebook indexes: the stated versions are the pinned ones again; the install commands asked for `blastfrag` 0.3.0 and the version table was several releases behind (#103).
+- App, case tab: the licence line of every case and the note on the withheld site were in English on the Spanish page; both are now in the reader's language, with the citation and the licence identifier kept as they are (#108).
+- `tests/test_stated_facts.py` holds these counts, versions and weights to the files they come from.
+
 ## [0.13.001] - 2026-12-21
 
 The anchor predictive page states that the degrees of freedom decide the outcome of its criterion, and the verdict tables on Benchmark fit their column again (#85). No method, data source or measured number changed: the bake differs from 0.13.000 only in its version stamps.

@@ -1,7 +1,7 @@
 """numpy for the measurement: variance explained against the squared correlation, and a cluster
 bootstrap that resamples campaigns rather than rows.
 
-    pip install blastfrag==0.3.0
+    pip install blastfrag==0.10.0
     python docs/frameworks/04_numpy/example.py
 
 Uses the published classical predictions on the 2012 hold-out and the engine's leave-one-site-out
