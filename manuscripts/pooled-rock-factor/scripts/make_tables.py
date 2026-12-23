@@ -346,6 +346,14 @@ def main() -> None:
     total = sum((v - mean) ** 2 for v in allv)
     within = sum(sum((v - sum(l) / len(l)) ** 2 for v in l) for l in by_site.values())
     N["BetweenShare"] = f"{100 * (1 - within / total):.1f}"
+    # the weight k tau2 / (k tau2 + sig2) the calibration puts on the mean error of k revealed blasts, over the held-out
+    # fits of the form it is scored on (the transfer form)
+    parts = [s["calibration"] for s in lso(doc, "shrunk-anchor-transfer")["fit_summaries"].values()]
+    for k, name in ((1, "One"), (5, "Five")):
+        weights = [k * c["tau2"] / (k * c["tau2"] + c["sig2"]) for c in parts]
+        N[f"AnchorWeight{name}Lo"], N[f"AnchorWeight{name}Hi"] = f(min(weights), 2), f(max(weights), 2)
+    whole = doc["extensions"]["shrunk_anchor"]["full_corpus_fit"]["shrunk-anchor-transfer"]["calibration"]
+    N["AnchorTauSq"], N["AnchorSigSq"] = f(whole["tau2"]), f(whole["sig2"])
     N["NBlasts"] = str(len(rows))
     N["NAllSites"] = str(len(by_site))
     # the tail of the corpus-wide leave-one-site-out table of the learned arms

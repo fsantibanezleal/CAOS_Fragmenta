@@ -1,7 +1,7 @@
 """blastfrag on a blast of your own: the contract, the closed forms, the rock factor, a learned arm,
 the portable export, and a small benchmark.
 
-    pip install "blastfrag[learned]==0.3.0"     # the learned arms need scikit-learn and xgboost
+    pip install "blastfrag[learned]==0.10.0"     # the learned arms need scikit-learn and xgboost
     python docs/frameworks/01_blastfrag/example.py
 
 Runs in well under a minute; the benchmark at the end uses 5 draws and no intervals, so its numbers

@@ -217,6 +217,17 @@ test('the numbers read from the committed documents are on the page, formatted f
   }
 });
 
+test('the calibration by the first blasts states the weight the fit gives it, in both languages', () => {
+  const c = benchmark.extensions?.shrunk_anchor?.full_corpus_fit['shrunk-anchor-transfer']?.calibration;
+  assert.ok(c, 'the benchmark carries the variance components of the transfer form');
+  const weight = (k: number) => ((k * c.tau2) / (k * c.tau2 + c.sig2)).toFixed(2);
+  assert.ok(Number(weight(1)) > 0.5, 'the page says one blast moves the level most of the way');
+  const en = topicHtml('pooling', 'en').html;
+  const es = topicHtml('pooling', 'es').html;
+  assert.ok(en.includes(`already ${weight(1)} with one blast revealed, and ${weight(5)} with five`));
+  assert.ok(es.includes(`ya es ${weight(1).replace('.', ',')} con un tiro revelado, y ${weight(5).replace('.', ',')} con cinco`));
+});
+
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {
   const defined = new Set(CITATIONS.map((c) => c.id));
   for (const t of TOPICS) {

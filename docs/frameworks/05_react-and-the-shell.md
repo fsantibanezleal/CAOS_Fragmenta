@@ -1,7 +1,7 @@
 # 05 · React and the shared app shell
 
-React 19 with react-router 7 renders the six routes; the shared CAOS app shell
-(`@fasl-work/caos-app-shell` 0.6.8) supplies the header, the footer, theme and language, sub-tabs,
+React 19.3.1 with react-router 8.5.0 renders the seven routes; the shared CAOS app shell
+(`@fasl-work/caos-app-shell` 0.26.7) supplies the header, the footer, theme and language, sub-tabs,
 callouts, equations, citations and the architecture modal, so this product does not hand-roll any of
 them.
 

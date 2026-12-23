@@ -18,7 +18,7 @@ pinned versions for this release.
 
 ## The web (in the browser)
 
-5. [**05 · React and the shared app shell**](frameworks/05_react-and-the-shell.md): the six routes, the
+5. [**05 · React and the shared app shell**](frameworks/05_react-and-the-shell.md): the seven routes, the
    header and footer, theme and language, sub-tabs, equations, citations, the architecture modal.
 6. [**06 · uPlot**](frameworks/06_uplot.md): the interactive line and scatter charts.
 7. [**07 · three.js**](frameworks/07_three.md): the reconstructed bench in three dimensions.
@@ -31,20 +31,21 @@ pinned versions for this release.
 
 | Library | Version | Where pinned |
 |---|---|---|
-| blastfrag | 0.3.0 | `requirements-precompute.txt` (exact) |
+| blastfrag | 0.10.0 | `requirements-precompute.txt` (exact) |
 | numpy | 2.5.4 | `requirements-precompute.txt` (exact) |
 | scikit-learn | 1.9.1 | `requirements-precompute.txt` (exact) |
 | xgboost | 3.4.1 | `requirements-precompute.txt` (exact) |
 | Python | 3.13 | the bake's environment; CI and the deploy use the same |
-| React, react-dom | 19.3 | `frontend/package-lock.json` |
-| react-router | 7.18 | `frontend/package-lock.json` |
-| @fasl-work/caos-app-shell | 0.6.8 | `frontend/package-lock.json` |
-| uPlot | 1.6.32 | `frontend/package-lock.json` |
-| three.js | 0.171 | `frontend/package-lock.json` |
-| KaTeX | 0.16.47 | `frontend/package-lock.json` |
-| Vite | 6.4 | `frontend/package-lock.json` |
-| TypeScript | 5.9 | `frontend/package-lock.json` |
-| Playwright | 1.56 | `frontend/package-lock.json` |
+| React, react-dom | 19.3.1 | `frontend/package.json` (exact) |
+| react-router | 8.5.0 | `frontend/package.json` (exact) |
+| @fasl-work/caos-app-shell | 0.26.7 | `frontend/package.json` (exact) |
+| uPlot | 1.6.32 | `frontend/package.json` (exact) |
+| three.js | 0.186.1 | `frontend/package.json` (exact) |
+| KaTeX | 0.19.0 | `frontend/package.json` (exact) |
+| Vite | 8.3.5 | `frontend/package.json` (exact) |
+| TypeScript | 7.0.2 | `frontend/package.json` (exact) |
+| Vitest | 5.0.3 | `frontend/package.json` (exact) |
+| Playwright | 1.64.1 | `frontend/package.json` (exact) |
 
 The Python pins are exact because every number in every artifact came from these versions: bumping
 one means re-running the whole bake and committing the artifacts in the same change.
