@@ -143,7 +143,7 @@ function CurvesCard({ sel, drawn, measuredM, lang }: { sel: Selection; drawn: Re
                 />
               ) : (
                 <p className="fr-note fr-note-warn">
-                  {t(lang, 'No model has every input it needs yet: fill the inputs in the rail, or load El Aljibe 2018 B1, and the curves are drawn here.', 'Ningún modelo tiene aún todos los datos que necesita: llene las entradas del panel, o cargue El Aljibe 2018 B1, y las curvas se dibujan aquí.')}
+                  {t(lang, 'No model draws a curve for these inputs: the table says why for each. Fill the inputs in the rail, or load El Aljibe 2018 B1, and the curves are drawn here.', 'Ningún modelo dibuja una curva con estos datos: la tabla dice por qué en cada uno. Llene las entradas del panel, o cargue El Aljibe 2018 B1, y las curvas se dibujan aquí.')}
                 </p>
               )}
             </div>
@@ -182,8 +182,8 @@ function TableCard({
       provenance="published"
       dataKey={sel.stateKey}
       note={{
-        en: 'x50 in millimetres where the model answers, and the inputs it still lacks where it does not. Fitted on the site: whether the published parameters were fitted on the blasts of El Aljibe 2018, read from the benchmark.',
-        es: 'x50 en milímetros donde el modelo responde, y los datos que aún le faltan donde no. Ajustado en el sitio: si los parámetros publicados se ajustaron sobre los tiros de El Aljibe 2018, leído del benchmark.',
+        en: 'x50 in millimetres where the model answers, and where it does not the inputs it still lacks or why it refuses. Fitted on the site: whether the published parameters were fitted on the blasts of El Aljibe 2018, read from the benchmark.',
+        es: 'x50 en milímetros donde el modelo responde, y donde no, los datos que aún le faltan o por qué se niega. Ajustado en el sitio: si los parámetros publicados se ajustaron sobre los tiros de El Aljibe 2018, leído del benchmark.',
       }}
     >
       <div className="fr-scrolly fr-sv-tablebox">
@@ -205,7 +205,7 @@ function TableCard({
                   {r.ok ? (
                     <td data-x50-mm>{num(r.x50_m * 1000, 1)}</td>
                   ) : (
-                    <td data-lacks={r.missing.join(',')} title={lackText(r, lang)} className="fr-sv-lacks" colSpan={showFit ? 2 : 1}>
+                    <td data-refusal={r.kind} data-lacks={r.missing.join(',')} title={lackText(r, lang)} className="fr-sv-lacks" colSpan={showFit ? 2 : 1}>
                       {r.kind === 'missing' ? `${t(lang, 'lacks', 'falta')}: ${lackText(r, lang)}` : lackText(r, lang)}
                     </td>
                   )}

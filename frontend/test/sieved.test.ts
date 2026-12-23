@@ -242,6 +242,36 @@ test('the open sieved sub-tab stays open for a blast with no absolute pattern', 
   assert.equal(designViewShown('surface', false), 'surface');
 });
 
+// Two input sets whose mean size leaves the engine's plausible range (found by comparing the port with the engine on
+// random inputs): the engine's arms refuse them (`Arm._guarded`), and every fixture lies inside the range.
+const TOO_COARSE_FAN = { burden_m: 5.3900061931054575, spacing_m: 10.198198791997417, bench_height_m: 17.214937259592418, joint_spacing_m: 3.584156133046204, joint_orientation_index: 40, powder_factor_above_grade_kg_m3: 0.10623226988649614, total_powder_factor_kg_m3: 0.6991354734010853, explosive_energy_MJ_kg: 1.824771055011134, p_wave_velocity_m_s: 4528.745352679609, in_row_delay_ms: 13.284562867510271, ucs_MPa: 232.1354347729477, youngs_modulus_GPa: 62.192166071922955, hole_inclination_deg: 21.006878478401568 };
+const TOO_COARSE_XP = { burden_m: 9.789113543783289, spacing_m: 1.9382900732673618, bench_height_m: 5.994592745037835, joint_spacing_m: 3.8244432285948218, joint_orientation_index: 18.334302919917377, powder_factor_above_grade_kg_m3: 0.8204890584540293, total_powder_factor_kg_m3: 0.45848782531252674, explosive_energy_MJ_kg: 1.8995412459290115, p_wave_velocity_m_s: 1580.0132895959848, in_row_delay_ms: 0, ucs_MPa: 205.1823921872349, youngs_modulus_GPa: 32.19292928694948, hole_inclination_deg: 0 };
+
+/** A refusal for an implausible size: its kind, no curve, and a reason with the value and the range in both languages. */
+function refusedForSize(r: ModelResult, en: string, es: string) {
+  assert.ok(!r.ok, `${r.id} refuses a mean size outside the plausible range`);
+  if (r.ok) return;
+  assert.equal(r.kind, 'size');
+  assert.deepEqual(r.missing, []);
+  assert.ok(r.reason.en.includes(`${en} m`) && r.reason.en.includes('0.001 to 3 m'), r.reason.en);
+  assert.ok(r.reason.es.includes(`${es} m`) && r.reason.es.includes('de 0,001 a 3 m'), r.reason.es);
+  assert.equal(lackText(r, 'en'), r.reason.en, 'the table shows the reason');
+  assert.equal(lackText(r, 'es'), r.reason.es);
+}
+
+test('a mean size outside the plausible range of 0.001 to 3 m is refused by the fan variants and by xP-frag, with the value and the range', () => {
+  const coarse = runSieved(TOO_COARSE_FAN);
+  refusedForSize(coarse['par-12'], '3.604', '3,604');
+  refusedForSize(coarse['par-13'], '3.721', '3,721');
+  refusedForSize(coarse['par-14'], '3.781', '3,781');
+  assert.ok(coarse['xp-frag'].ok, 'xP-frag is inside the range on those inputs');
+  assert.equal(curveSpecs(coarse).lines, 1, 'a refused model draws no curve');
+  refusedForSize(runSieved(TOO_COARSE_XP)['xp-frag'], '6.235', '6,235');
+  // The lower end: an energy factor far beyond any blast leaves a mean size under a millimetre.
+  const fine = runSieved({ ...EA18[0].meta, energy_factor_above_grade_MJ_m3: 1e6 })['par-12'];
+  assert.ok(!fine.ok && fine.kind === 'size', 'under 0.001 m is refused too');
+});
+
 /* ---------------------------------------------------------------------------------------------- */
 /* Adversarial                                                                                      */
 /* ---------------------------------------------------------------------------------------------- */
@@ -288,6 +318,14 @@ test('adversarial: a removed, negative or out-of-range input never yields a curv
   assert.ok(!r.ok && r.missing.includes('total_powder_factor_kg_m3') && r.missing.includes('explosive_energy_MJ_kg'));
   const got = runSieved({ ...EA18[0].meta, joint_orientation_index: 45 })['par-12'];
   assert.ok(!got.ok && got.missing.includes('joint_orientation_index'));
+});
+
+test('adversarial: a mean size outside the plausible range never yields a curve', () => {
+  const coarse = runSieved(TOO_COARSE_FAN);
+  for (const r of [coarse['par-12'], coarse['par-13'], coarse['par-14'], runSieved(TOO_COARSE_XP)['xp-frag']]) {
+    assert.ok(!r.ok && r.kind === 'size', `${r.id} refuses`);
+    assert.ok(!('curve' in r), `${r.id} carries no curve`);
+  }
 });
 
 test('adversarial: every lacking-input list of the table is bilingual, names each key once and stays inside the table text', () => {

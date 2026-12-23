@@ -941,6 +941,17 @@ for (const [w, h] of VIEWPORTS) {
             const kept = await page.locator('[data-sieved-input="burden_m"]').inputValue().catch(() => null);
             if (kept !== '2.7') fail(where, `the inputs did not survive a change of group (burden reads ${kept})`);
             else pass(`${where} kept`, 'the inputs survive a change of group');
+            // PM-002: inputs whose mean size leaves the plausible range are refused by the fan variants; the table says why and still fits.
+            for (const [key, value] of Object.entries({ burden_m: '5.3900061931054575', spacing_m: '10.198198791997417', bench_height_m: '17.214937259592418', joint_spacing_m: '3.584156133046204', joint_orientation_index: '40', powder_factor_above_grade_kg_m3: '0.10623226988649614', total_powder_factor_kg_m3: '0.6991354734010853', explosive_energy_MJ_kg: '1.824771055011134', p_wave_velocity_m_s: '4528.745352679609', in_row_delay_ms: '13.284562867510271', ucs_MPa: '232.1354347729477', youngs_modulus_GPa: '62.192166071922955', hole_inclination_deg: '21.006878478401568' })) await page.locator(`[data-sieved-input="${key}"]`).fill(value);
+            await page.waitForTimeout(600);
+            const refused = await read();
+            const cells = await page.locator('[data-sieved-rows] [data-refusal="size"]').count();
+            const after = await inspect(page);
+            if (cells !== 3 || refused.lines !== 1) fail(`${where} refusal`, `${cells} size refusals and ${refused.lines} curves, not 3 and 1`);
+            else if (after.tablesCut.length) fail(`${where} refusal`, `a table is wider than its container: ${after.tablesCut.join(' | ')}`);
+            else if (after.truncated.length) fail(`${where} refusal`, `text cut with no title: ${after.truncated.join(' | ')}`);
+            else if (after.railControlsBelowFold > 0) fail(`${where} refusal`, `${after.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else pass(`${where} refusal`, 'three mean sizes out of range are refused with their reason, one curve remains');
             await page.locator('[data-sieved-action="clear"]').click();
             await page.waitForTimeout(400);
             const cleared = await read();

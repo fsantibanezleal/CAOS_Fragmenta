@@ -19,6 +19,7 @@
  */
 
 import type { PublishedSieved } from '../lib/contract.types';
+import { isPlausible, PLAUSIBLE_X50_M } from './live';
 
 type Lang = 'en' | 'es';
 /** A text in both languages (the shell's `Bi` also admits a plain string). */
@@ -299,8 +300,8 @@ export type ModelResult =
       id: ModelId;
       /** What the model lacks: missing, not finite, not positive, or out of range. Never imputed. */
       missing: string[];
-      /** `missing`: inputs not given or not valid; `range`: an input outside its range; `curve`: the curve is not strictly increasing. */
-      kind: 'missing' | 'range' | 'curve';
+      /** `missing`: inputs not given or not valid; `range`: an input outside its range; `curve`: the curve is not strictly increasing; `size`: the mean size is not plausible. */
+      kind: 'missing' | 'range' | 'curve' | 'size';
       reason: { en: string; es: string };
     };
 
@@ -309,7 +310,7 @@ const g = (n: number) => String(Number(n.toPrecision(12)));
 
 const increasing = (sizes: number[]) => sizes.every(Number.isFinite) && sizes.every((x, i) => i === 0 || x > sizes[i - 1]);
 
-function abstain(id: ModelId, kind: 'missing' | 'range' | 'curve', missing: string[], reason: { en: string; es: string }): ModelResult {
+function abstain(id: ModelId, kind: 'missing' | 'range' | 'curve' | 'size', missing: string[], reason: { en: string; es: string }): ModelResult {
   return { ok: false, id, missing, kind, reason };
 }
 
@@ -355,7 +356,7 @@ function runFan(id: 'par-12' | 'par-13' | 'par-14', inputs: Record<string, unkno
   };
   const curve = fanCurve(call, p);
   if (!increasing(curve.x_m)) return curveAbstention(id, 'fan');
-  return { ok: true, id, x50_m: curve.x_m[curve.P.indexOf(50)], curve };
+  return guarded(id, curve.x_m[curve.P.indexOf(50)], curve);
 }
 
 /** xP-frag on the inputs, `XpFrag2017._inputs` and `_compute`: a zero delay and a vertical hole are valid, a hole at 90 degrees or more is not. */
@@ -399,7 +400,23 @@ function runXpFrag(inputs: Record<string, unknown>, blastEGPa: number | null): M
     thetaDeg: values.hole_inclination_deg,
   });
   if (!increasing(curve.x_m)) return curveAbstention('xp-frag', 'xP-frag');
-  return { ok: true, id: 'xp-frag', x50_m: curve.x_m[curve.P.indexOf(0.5)], curve };
+  return guarded('xp-frag', curve.x_m[curve.P.indexOf(0.5)], curve);
+}
+
+/**
+ * `Arm._guarded` of `blastfrag/models.py`: a mean size outside `PLAUSIBLE_X50_M` is the model leaving its domain, not a
+ * prediction, for these two arms as for every other. The text is the engine's and its Spanish the product's
+ * (`outside-plausible-range`, data-pipeline/pipeline/reasons.py).
+ */
+function guarded(id: ModelId, x50: number, curve: SievedCurve): ModelResult {
+  if (isPlausible(x50)) return { ok: true, id, x50_m: x50, curve };
+  const [low, high] = PLAUSIBLE_X50_M;
+  const value = String(Number(x50.toPrecision(4)));
+  const es = (s: string | number) => String(s).replace('.', ',');
+  return abstain(id, 'size', [], {
+    en: `the model returned ${value} m, which is outside the plausible fragment range ${low} to ${high} m. This is the model leaving its domain, not a prediction.`,
+    es: `el modelo devolvió ${es(value)} m, que queda fuera del rango plausible de tamaños de fragmento, de ${es(low)} a ${es(high)} m. Es el modelo saliendo de su dominio, no una predicción.`,
+  });
 }
 
 const rangeAbstention = (id: ModelId, jo: number): ModelResult =>
