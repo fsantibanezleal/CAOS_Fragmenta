@@ -17,6 +17,7 @@ import {
   type BiText,
 } from '@fasl-work/caos-app-shell';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 
 import { answersOnDesign, DESIGN_ARMS, designOf, designRefusal, ENVELOPE, outsideEnvelope, type DesignContext } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
@@ -24,6 +25,9 @@ import { designViewShown, type SievedState } from '../engine/sieved';
 import { evaluateSurface, isoLines, SURFACE_N, type Surface } from '../engine/surface';
 import { armLabelLines } from '../lib/armNames';
 import { ARM_BY_ID, FEATURE_LABEL, formatSize } from '../lib/artifacts';
+import { armSentence } from '../lib/external';
+import { useBenchmark } from '../lib/facts';
+import { topicPath } from '../lib/topic';
 import type { Lang } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
 import { BenchView3D } from '../viz/BenchView3D';
@@ -402,6 +406,12 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
   const answers = useMemo(() => answersOnDesign(sel.design, sel.holeMm, ctx), [sel.design, sel.holeMm, ctx]);
   const outside = outsideEnvelope(sel.design);
   const measured = sel.asFired ? sel.blast.x50_measured_m : null;
+  // How the arm that answers every design did at quarries outside the corpus, with the diameter this blast gives a planner.
+  const report = useBenchmark()?.external_methods;
+  const elsewhere = (l: Lang) => {
+    const sentence = armSentence(report, sel.blast.has_geometry ? 'printed' : 'withheld', l);
+    return sentence ? ` ${sentence}` : '';
+  };
   const values = DESIGN_ARMS.flatMap((arm) => [answers[arm]?.value, answers[arm]?.interval?.[1], sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.x50_m]).filter(
     (v): v is number => typeof v === 'number',
   );
@@ -423,9 +433,14 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
       lane="live"
       provenance={provenanceOf(sel, true)}
       dataKey={sel.stateKey}
+      actions={
+        <Link to={topicPath('/benchmark', 'arms')} aria-label={t(lang, 'Other quarries: every predictor at quarries outside the corpus', 'Otras canteras: cada predictor en canteras fuera del corpus')}>
+          {t(lang, 'Other quarries', 'Otras canteras')}
+        </Link>
+      }
       note={{
-        en: `Filled: the design in the rail, live. Ring: the blast as fired, baked. The bar through a point is the arm’s 90 percent interval, live; the dashed line under a row is the baked one. A changed design has not been fired, so nothing here is a score.${outsideText('en')}${refusalText('en')}`,
-        es: `Relleno: el diseño del panel, en vivo. Anillo: la voladura tal como se disparó, horneada. La barra que cruza un punto es el intervalo del 90 por ciento del predictor, en vivo; la línea discontinua bajo una fila es el horneado. Un diseño cambiado no se ha disparado, así que nada aquí es un puntaje.${outsideText('es')}${refusalText('es')}`,
+        en: `Filled: the design in the rail, live. Ring: the blast as fired, baked. The bar through a point is the arm’s 90 percent interval, live; the dashed line under a row is the baked one. A changed design has not been fired, so nothing here is a score.${outsideText('en')}${refusalText('en')}${elsewhere('en')}`,
+        es: `Relleno: el diseño del panel, en vivo. Anillo: la voladura tal como se disparó, horneada. La barra que cruza un punto es el intervalo del 90 por ciento del predictor, en vivo; la línea discontinua bajo una fila es el horneado. Un diseño cambiado no se ha disparado, así que nada aquí es un puntaje.${outsideText('es')}${refusalText('es')}${elsewhere('es')}`,
       }}
     >
       <Stage label={title}>
