@@ -10,7 +10,9 @@ import type { LiveBlast } from '../engine/live';
 import { ARMS, ARM_BY_ID, FEATURE_LABEL, TIER_LABEL, TIER_ORDER } from '../lib/artifacts';
 import type { CaseArtifact, Lang } from '../lib/contract.types';
 import { provenanceOf, type Controls, type DesignView, type DistributionView, type GroupId, type Selection, type TieIn } from './model';
+import { SievedRail } from './sieved';
 import { rockSchemes } from './views';
+import type { SievedState } from '../engine/sieved';
 
 const t = (lang: Lang, en: string, es: string) => (lang === 'es' ? es : en);
 
@@ -90,6 +92,8 @@ export function GroupRail({
   set,
   onDesign,
   onHole,
+  sieved,
+  onSieved,
   part = 'geometry',
 }: {
   sel: Selection;
@@ -99,11 +103,16 @@ export function GroupRail({
   set: SetControls;
   onDesign: (design: LiveBlast) => void;
   onHole: (mm: number) => void;
+  sieved: SievedState;
+  onSieved: (next: SievedState) => void;
   /** The Design controls are split in two rail sections: the geometry, then the charge and the rock. */
   part?: 'geometry' | 'charge';
 }) {
   if (group === 'distribution') return distView === 'decide' ? <DecideRail sel={sel} set={set} /> : <CurvesRail sel={sel} set={set} />;
-  if (group === 'design') return designView === 'bench' ? <BenchRail sel={sel} set={set} /> : <DesignRail sel={sel} onDesign={onDesign} onHole={onHole} part={part} />;
+  if (group === 'design') {
+    if (designView === 'sieved') return <SievedRail sel={sel} state={sieved} onState={onSieved} />;
+    return designView === 'bench' ? <BenchRail sel={sel} set={set} /> : <DesignRail sel={sel} onDesign={onDesign} onHole={onHole} part={part} />;
+  }
   if (group === 'rock') return <RockRail sel={sel} set={set} />;
   return null;
 }

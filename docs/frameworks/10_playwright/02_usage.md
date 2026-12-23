@@ -8,6 +8,9 @@ npm run build && npm run preview &                         # the built site on :
 npm run gate:browser -- --url http://localhost:4173        # add --shots <dir> to keep screenshots
 ```
 
+The gate is sixteen independent runs, one browser context each. `--part i/n` takes every n-th of them, so `--part 1/4` to `--part 4/4`
+started at the same time are the whole gate in about a quarter of the time; the result line names the part. CI runs it without `--part`.
+
 At three viewport sizes, in both themes and both languages, it checks:
 
 | Check | Fails when |

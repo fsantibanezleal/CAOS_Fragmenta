@@ -41,8 +41,10 @@
 //   node scripts/browser-gate.mjs --url http://localhost:4173
 //   node scripts/browser-gate.mjs --url https://fragmenta.fasl-work.com --shots ./out
 //   GATE_FONTS=dejavu node scripts/browser-gate.mjs --url http://localhost:4173   (the runner's fonts)
+//   node scripts/browser-gate.mjs --url http://localhost:4173 --part 1/4   (with 2/4, 3/4 and 4/4 at the same time: the whole gate)
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { gatePart } from './gate-part.mjs';
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -52,6 +54,7 @@ const args = Object.fromEntries(
 );
 const BASE = (args.url || 'https://fragmenta.fasl-work.com').replace(/\/$/, '');
 const SHOTS = args.shots || null;
+const PART = gatePart(args.part);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 // Both forms of every deep route, and the trailing slash is not padding.
@@ -439,6 +442,7 @@ const browser = await chromium.launch(
 for (const [w, h] of VIEWPORTS) {
   for (const theme of ['light', 'dark']) {
     for (const lang of ['en', 'es']) {
+      if (!PART.takes()) continue;
       const context = await browser.newContext({
         viewport: { width: w, height: h },
         colorScheme: theme,
@@ -871,6 +875,116 @@ for (const [w, h] of VIEWPORTS) {
         }
       }
 
+      // PM-003 and PM-004 (features/published-sieved-models): the Design group offers the sieve-fitted models for every blast;
+      // loading the El Aljibe 2018 B1 preset draws four curves and the measured sieved point, and the view fits its slot.
+      {
+        const where = `${w}x${h} ${theme} ${lang} sieved`;
+        await groupTabs.nth(TABS.indexOf('design')).click();
+        await page.waitForTimeout(700);
+        const tabs = page.locator('[data-instrument] [role="tabpanel"] [role="tablist"] [role="tab"]');
+        const tab = tabs.filter({ hasText: /Sieve-fitted models|Modelos de tamizado/ });
+        if (!(await tab.count())) {
+          fail(where, 'the Design group has no sieve-fitted models sub-tab');
+        } else {
+          await tab.first().click();
+          await page.waitForTimeout(900);
+          const read = () =>
+            page.evaluate(() => {
+              const host = document.querySelector('[data-chart="sieved-curves"]');
+              const inner = host?.querySelector('[data-chart="distribution"]');
+              const table = document.querySelector('[data-sieved-rows]');
+              return {
+                lines: host ? Number(host.getAttribute('data-lines')) : null,
+                measured: host ? Number(host.getAttribute('data-measured')) : null,
+                innerMeasured: inner ? Number(inner.getAttribute('data-chart-measured')) : null,
+                rows: table ? Number(table.getAttribute('data-sieved-rows')) : null,
+                answered: document.querySelectorAll('[data-sieved-rows] [data-x50-mm]').length,
+                sentence: !!document.querySelector('[data-sieved-sentence]'),
+                inputs: document.querySelectorAll('[data-sieved-input]').length,
+              };
+            });
+          // The sub-tab opens with the preset loaded: four curves, the measured point and the sentence, before any click.
+          const got = await read();
+          if (got.rows !== 4 || got.inputs !== 13) fail(where, `the sub-tab declares ${got.rows} rows and ${got.inputs} inputs, not 4 and 13`);
+          const preset = page.locator('[data-sieved-action="preset"]');
+          if (!(await preset.count()) || (await preset.isDisabled())) {
+            fail(where, 'the El Aljibe 2018 B1 preset button is absent or disabled');
+          } else {
+            if (got.lines !== 4) fail(where, `the opened sub-tab draws ${got.lines} curves, not 4`);
+            else if (got.measured !== 1 || got.innerMeasured !== 1) fail(where, 'the opened sub-tab draws no measured sieved point');
+            else if (got.answered !== 4) fail(where, `the table answers on ${got.answered} of 4 models on opening`);
+            else if (!got.sentence) fail(where, 'the sentence that says whose inputs these are is missing under the table');
+            else pass(where, `${got.lines} curves, the measured point and ${got.answered} answers on opening`);
+            // The fit of the loaded view, the rail included.
+            const info = await inspect(page);
+            const drawn = await measureFigures(page, '[data-instrument] svg[data-chart]');
+            if (info.tablesCut.length) fail(`${where} fit`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
+            else if (info.truncated.length) fail(`${where} fit`, `text cut with no title: ${info.truncated.join(' | ')}`);
+            else if (info.railControlsBelowFold > 0) fail(`${where} fit`, `${info.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else if (drawn.hits.length) fail(`${where} fit`, `${drawn.hits.length} label fault(s): ${drawn.hits.slice(0, 3).join(' | ')}`);
+            else pass(`${where} fit`, 'tables, text and rail fit after the preset');
+            // An edit after the preset removes the measured point, and the models still answer.
+            await page.locator('[data-sieved-input="burden_m"]').fill('2.7');
+            await page.waitForTimeout(600);
+            const edited = await read();
+            if (edited.measured !== 0 || edited.innerMeasured !== 0) fail(where, 'editing an input after the preset left the measured point drawn');
+            else if (edited.lines !== 4) fail(where, `editing the burden left ${edited.lines} curves, not 4`);
+            else pass(`${where} edit`, 'the measured point is gone, four curves remain');
+            // The inputs survive a change of group and sub-tab.
+            await groupTabs.nth(TABS.indexOf('rock')).click();
+            await page.waitForTimeout(500);
+            await groupTabs.nth(TABS.indexOf('design')).click();
+            await page.waitForTimeout(700);
+            const kept = await page.locator('[data-sieved-input="burden_m"]').inputValue().catch(() => null);
+            if (kept !== '2.7') fail(where, `the inputs did not survive a change of group (burden reads ${kept})`);
+            else pass(`${where} kept`, 'the inputs survive a change of group');
+            // PM-002: inputs whose mean size leaves the plausible range are refused by the fan variants; the table says why and still fits.
+            for (const [key, value] of Object.entries({ burden_m: '5.3900061931054575', spacing_m: '10.198198791997417', bench_height_m: '17.214937259592418', joint_spacing_m: '3.584156133046204', joint_orientation_index: '40', powder_factor_above_grade_kg_m3: '0.10623226988649614', total_powder_factor_kg_m3: '0.6991354734010853', explosive_energy_MJ_kg: '1.824771055011134', p_wave_velocity_m_s: '4528.745352679609', in_row_delay_ms: '13.284562867510271', ucs_MPa: '232.1354347729477', youngs_modulus_GPa: '62.192166071922955', hole_inclination_deg: '21.006878478401568' })) await page.locator(`[data-sieved-input="${key}"]`).fill(value);
+            await page.waitForTimeout(600);
+            const refused = await read();
+            const cells = await page.locator('[data-sieved-rows] [data-refusal="size"]').count();
+            const after = await inspect(page);
+            if (cells !== 3 || refused.lines !== 1) fail(`${where} refusal`, `${cells} size refusals and ${refused.lines} curves, not 3 and 1`);
+            else if (after.tablesCut.length) fail(`${where} refusal`, `a table is wider than its container: ${after.tablesCut.join(' | ')}`);
+            else if (after.truncated.length) fail(`${where} refusal`, `text cut with no title: ${after.truncated.join(' | ')}`);
+            else if (after.railControlsBelowFold > 0) fail(`${where} refusal`, `${after.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else pass(`${where} refusal`, 'three mean sizes out of range are refused with their reason, one curve remains');
+            // From the selected blast starts from empty: the corpus blast carries no rock, delay or energy, so no model draws.
+            await page.locator('[data-sieved-action="blast"]').click();
+            await page.waitForTimeout(600);
+            const fromBlast = await read();
+            const lacking = await page.locator('[data-sieved-rows] [data-refusal="missing"]').count();
+            const burdenFilled = await page.locator('[data-sieved-input="burden_m"]').inputValue();
+            const ucsFilled = await page.locator('[data-sieved-input="ucs_MPa"]').inputValue();
+            if (fromBlast.lines !== 0 || lacking !== 4 || burdenFilled === '' || ucsFilled !== '')
+              fail(`${where} from blast`, `${fromBlast.lines} curves, ${lacking} models naming what they lack, burden "${burdenFilled}", strength "${ucsFilled}"`);
+            else pass(`${where} from blast`, 'only the blast’s values are filled and every model names what it lacks');
+            await page.locator('[data-sieved-action="clear"]').click();
+            await page.waitForTimeout(400);
+            const cleared = await read();
+            if (cleared.lines !== 0) fail(where, `Clear left ${cleared.lines} curves`);
+            await preset.click();
+            await page.waitForTimeout(600);
+            const again = await read();
+            if (again.lines !== 4 || again.measured !== 1) fail(`${where} preset`, `the preset button draws ${again.lines} curves`);
+            else pass(`${where} preset`, 'the preset button draws four curves again');
+            // A change of case goes back to the preset, whatever the reader left.
+            await page.locator('[data-sieved-action="clear"]').click();
+            await page.waitForTimeout(300);
+            const caseSelect = page.locator('select[data-control="case"]');
+            const first = await caseSelect.inputValue();
+            const other = await caseSelect.evaluate((el, current) => [...el.options].map((o) => o.value).find((v) => v !== current), first);
+            await caseSelect.selectOption(other);
+            await page.waitForTimeout(1500);
+            const switched = await read();
+            if (switched.lines !== 4 || switched.measured !== 1) fail(`${where} case`, `after a change of case the sub-tab draws ${switched.lines} curves, not the preset`);
+            else pass(`${where} case`, 'a change of case goes back to the preset');
+            await caseSelect.selectOption(first);
+            await page.waitForTimeout(1200);
+          }
+        }
+      }
+
       // Idle at rest: nothing may redraw while nobody is touching the page.
       const redraws = await page.evaluate(async () => {
         const canvases = [...document.querySelectorAll('canvas')];
@@ -907,6 +1021,7 @@ for (const [w, h] of [
   [768, 1024],
 ]) {
   for (const lang of ['en', 'es']) {
+    if (!PART.takes()) continue;
     const context = await browser.newContext({ viewport: { width: w, height: h }, locale: lang === 'es' ? 'es-CL' : 'en-GB' });
     await context.addInitScript((l) => {
       localStorage.setItem('caos.theme', 'light');
@@ -958,7 +1073,7 @@ await browser.close();
 
 console.log('\n' + report.filter((r) => r.startsWith('FAIL')).join('\n'));
 console.log(
-  `\nFRAGMENTA GATE ${failures ? 'FAILED' : 'PASSED'}: ` +
+  `\nFRAGMENTA GATE ${failures ? 'FAILED' : 'PASSED'}${PART.label}: ` +
     `${report.length - failures} checks passed, ${failures} failed, against ${BASE}`,
 );
 process.exit(failures ? 1 : 0);
