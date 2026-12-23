@@ -14,8 +14,8 @@ Words whose unaccented form is also a real Spanish word are deliberately absent.
 conjunction, "esta" is a real determiner, "si" is a real conditional, "solo" takes no accent under
 current usage. Those cannot be decided by a list, so this guard does not pretend to.
 
-The same run refuses two words for a blast, "tiro" and "tronadura", in every file a Spanish reader can reach: the
-product writes "voladura" for the blast and "barreno" for the hole (TERM below says why).
+The same run refuses two words for a blast, "tiro" and "tronadura", in every file a Spanish reader can
+reach: the product writes "voladura" for the blast and "barreno" for the hole (TERM below says why).
 
     python scripts/check_spanish_accents.py
 """
@@ -161,14 +161,15 @@ DECIMAL_POINT = re.compile(r"(?<![\w.,/])\d+\.\d+(?![\w/]|\.\d)")
 VERSION_BEFORE = re.compile(r"versi[oó]n\s+$", re.IGNORECASE)
 
 
-#: One Spanish word for one thing. "tiro" is a blast in some texts and one charged hole in others, so a sentence such as
-#: "los siete tiros de un sitio" is read two ways, and "tronadura" is a regional word for what the same page calls
-#: "voladura". The product writes "voladura" for the blast and "barreno" for the hole.
+#: One Spanish word for one thing. "tiro" is a blast in some texts and one charged hole in others, so a
+#: sentence such as "los siete tiros de un sitio" is read two ways, and "tronadura" is a regional word for
+#: what the same page calls "voladura". The product writes "voladura" for the blast and "barreno" for the hole.
 TERM = re.compile(r"\b(?:tiros?|tronaduras?)\b", re.IGNORECASE)
-#: Whole files are read, not only the strings the patterns above find: the word exists in no other language used here.
+#: Whole files are read, not only the strings the patterns above find: the word exists in no other language
+#: used here.
 TERM_PLACES = (
-    "frontend/src/**", "data-pipeline/**", "data/derived/**", "docs/**", "notebooks/**", "scripts/build_architecture_svgs.py",
-    "README*", "product.json",
+    "frontend/src/**", "data-pipeline/**", "data/derived/**", "docs/**", "notebooks/**",
+    "scripts/build_architecture_svgs.py", "README*", "product.json",
 )
 #: Folders whose sentences still have to be rewritten (none today).
 TERM_PENDING: tuple[str, ...] = ()
@@ -281,8 +282,8 @@ def problems_in(where: str, text: str) -> list[str]:
 def term_problems_in(where: str, text: str) -> list[str]:
     """Every use of a word the product does not write for a blast, as `where:line`."""
     return [
-        f"{where}:{text.count(chr(10), 0, m.start()) + 1}: '{m.group(0)}' is a blast in some texts and a hole in others; "
-        "write 'voladura' for the blast or 'barreno' for the hole"
+        f"{where}:{text.count(chr(10), 0, m.start()) + 1}: '{m.group(0)}' is a blast in some texts and a "
+        "hole in others; write 'voladura' for the blast or 'barreno' for the hole"
         for m in TERM.finditer(text)
     ]
 
