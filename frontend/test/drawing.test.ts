@@ -57,19 +57,24 @@ test('the fitted readout holds a hidden copy of every content', () => {
 
 interface Box { x: number; y: number; w: number; h: number }
 
-/** The chips of a scene as its narrow rule redraws them: `.cN { x: ..px; y: ..px; width: ..px; height: ..px }`. */
-function narrowChips(svg: string): Box[] {
+/**
+ * The chips of a scene as its narrow rule redraws them. The scenes are inline in the page, so every selector carries the
+ * scene's name: an unscoped `text` rule would reach every drawing of the page.
+ */
+function narrowChips(svg: string, name: string): Box[] {
   const rule = /@media \(max-width: 500px\) \{([\s\S]*?)\n\}/.exec(svg);
   assert.ok(rule, 'the scene has no rule for a narrow viewport');
-  assert.match(rule[1], /text \{ font-size: 26px; \}/);
-  return [...rule[1].matchAll(/\.c\d+ \{ x: ([\d.]+)px; y: ([\d.]+)px; width: ([\d.]+)px; height: ([\d.]+)px; \}/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }));
+  assert.ok(rule[1].includes(`.frx-${name} text { font-size: 26px; }`), `${name}: the letters grow`);
+  assert.match(svg, new RegExp(`<svg class="frx-${name}" `));
+  for (const line of rule[1].split('\n').filter((l) => l.includes('{'))) assert.match(line, new RegExp(`^\\s+\\.(frx-${name} |${name}-)`), `${name}: unscoped rule ${line}`);
+  return [...rule[1].matchAll(/-c\d+ \{ x: ([\d.]+)px; y: ([\d.]+)px; width: ([\d.]+)px; height: ([\d.]+)px; \}/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }));
 }
 
 test('the narrow rule of each executive scene keeps every chip inside the frame and apart', () => {
   for (const name of ['pain', 'situation', 'proposal']) {
     const svg = readFileSync(join(process.cwd(), 'public', 'executive', `${name}.svg`), 'utf8');
-    const chips = narrowChips(svg);
-    assert.equal(chips.length, svg.match(/<rect class="c\d+"/g)?.length, `${name}: a chip without a narrow place`);
+    const chips = narrowChips(svg, name);
+    assert.equal(chips.length, svg.match(/rx="8" class="[a-z]+-c\d+"/g)?.length, `${name}: a chip without a narrow place`);
     assert.ok(chips.length >= 8, name);
     for (const [i, a] of chips.entries()) {
       assert.ok(a.x >= 2 && a.y >= 2 && a.x + a.w <= 798 && a.y + a.h <= 398, `${name}: chip ${i} leaves the frame`);

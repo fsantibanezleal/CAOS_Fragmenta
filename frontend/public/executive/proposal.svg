@@ -1,5 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="The same mine bench with fewer boulders and fines, trucks moving without a queue and the mill output up, with one shared record joining the blast table, the drill rig, the muckpile camera and the plant control room">
+<svg class="frx-proposal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="The same mine bench with fewer boulders and fines, trucks moving without a queue and the mill output up, with one shared record joining the blast table, the drill rig, the muckpile camera and the plant control room">
 <title>The proposal: one shared record of the rock links the blast to the plant</title>
+<style>
+/* On a phone the scene is about 350 px wide: the labels grow to 11 px on the screen and their chips move as far as they need. */
+@media (max-width: 500px) {
+  .frx-proposal text { font-size: 26px; }
+  .proposal-c1 { x: 60px; y: 70px; width: 178px; height: 40px; }
+  .proposal-t1-1 { transform: translate(-6px, 1px); }
+  .proposal-c2 { x: 596px; y: 70px; width: 199px; height: 40px; }
+  .proposal-t2-1 { transform: translate(-1.5px, 1px); }
+  .proposal-c3 { x: 279px; y: 70px; width: 244px; height: 40px; }
+  .proposal-t3-1 { transform: translate(-9px, 1px); }
+  .proposal-c4 { x: 484px; y: 189px; width: 126px; height: 40px; }
+  .proposal-t4-1 { transform: translate(0px, 1px); }
+  .proposal-c5 { x: 658px; y: 208px; width: 139px; height: 40px; }
+  .proposal-t5-1 { transform: translate(-5.5px, 1px); }
+  .proposal-c6 { x: 24px; y: 262px; width: 240px; height: 40px; }
+  .proposal-t6-1 { transform: translate(-4px, 1px); }
+  .proposal-c7 { x: 272px; y: 262px; width: 190px; height: 40px; }
+  .proposal-t7-1 { transform: translate(26px, 1px); }
+  .proposal-c8 { x: 306px; y: 350px; width: 169px; height: 40px; }
+  .proposal-t8-1 { transform: translate(-9.5px, 5px); }
+  .proposal-c9 { x: 482px; y: 326px; width: 181px; height: 40px; }
+  .proposal-t9-1 { transform: translate(-23.5px, -5px); }
+  .proposal-c10 { x: 668px; y: 340px; width: 127px; height: 40px; }
+  .proposal-t10-1 { transform: translate(-6.5px, 9px); }
+}
+</style>
 <rect x="1" y="1" width="798" height="398" rx="12" fill="var(--color-surface)" stroke="none"/>
 <path d="M 1 240 V 152 H 96 V 170 H 200 V 190 H 300 V 206 H 392 V 240 Z" fill="var(--color-surface-2)" stroke="var(--color-border)" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M 1 398 V 240 H 392 L 528 306 H 799 V 398 Z" fill="var(--color-surface-2)" stroke="var(--color-border)" stroke-width="2" stroke-linejoin="round"/>
@@ -31,37 +57,37 @@
 <circle cx="318" cy="120" r="5" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="1.5"/>
 <circle cx="63" cy="138" r="5" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="1.5"/>
 <circle cx="604" cy="150" r="5" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="1.5"/>
-<rect x="77" y="73" width="156" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="155" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Mine cost</text>
-<text data-lang="es" x="155" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Costo mina</text>
-<rect x="610" y="73" width="174" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="697" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Plant cost</text>
-<text data-lang="es" x="697" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Costo planta</text>
-<rect x="304" y="73" width="212" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5"/>
-<text data-lang="en" x="410" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Shared record</text>
-<text data-lang="es" x="410" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Registro común</text>
-<rect x="491" y="192" width="112" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="547" y="217" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Energy</text>
-<text data-lang="es" x="547" y="217" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Energía</text>
+<rect x="77" y="73" width="156" height="34" rx="8" class="proposal-c1" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="155" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t1-1">Mine cost</text>
+<text data-lang="es" x="155" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t1-1">Costo mina</text>
+<rect x="610" y="73" width="174" height="34" rx="8" class="proposal-c2" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="697" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t2-1">Plant cost</text>
+<text data-lang="es" x="697" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t2-1">Costo planta</text>
+<rect x="304" y="73" width="212" height="34" rx="8" class="proposal-c3" fill="var(--color-surface)" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text data-lang="en" x="410" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t3-1">Shared record</text>
+<text data-lang="es" x="410" y="98" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t3-1">Registro común</text>
+<rect x="491" y="192" width="112" height="34" rx="8" class="proposal-c4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="547" y="217" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t4-1">Energy</text>
+<text data-lang="es" x="547" y="217" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t4-1">Energía</text>
 <path d="M 603 206 L 619 197" fill="none" stroke="var(--color-fg-subtle)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="671" y="211" width="124" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="733" y="236" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Tonnage</text>
-<text data-lang="es" x="733" y="236" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Tonelaje</text>
-<rect x="44" y="265" width="208" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="148" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Fewer boulders</text>
-<text data-lang="es" x="148" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Menos bolones</text>
-<rect x="258" y="265" width="166" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="341" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Fewer fines</text>
-<text data-lang="es" x="341" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Menos finos</text>
-<rect x="326" y="349" width="148" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="400" y="374" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">No queue</text>
-<text data-lang="es" x="400" y="374" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Sin espera</text>
-<rect x="517" y="335" width="158" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="596" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Crusher</text>
-<text data-lang="es" x="596" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Trituradora</text>
-<rect x="682" y="335" width="112" height="34" rx="8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
-<text data-lang="en" x="738" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Mills</text>
-<text data-lang="es" x="738" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)">Molinos</text>
+<rect x="671" y="211" width="124" height="34" rx="8" class="proposal-c5" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="733" y="236" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t5-1">Tonnage</text>
+<text data-lang="es" x="733" y="236" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t5-1">Tonelaje</text>
+<rect x="44" y="265" width="208" height="34" rx="8" class="proposal-c6" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="148" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t6-1">Fewer boulders</text>
+<text data-lang="es" x="148" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t6-1">Menos bolones</text>
+<rect x="258" y="265" width="166" height="34" rx="8" class="proposal-c7" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="341" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t7-1">Fewer fines</text>
+<text data-lang="es" x="341" y="290" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t7-1">Menos finos</text>
+<rect x="326" y="349" width="148" height="34" rx="8" class="proposal-c8" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="400" y="374" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t8-1">No queue</text>
+<text data-lang="es" x="400" y="374" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t8-1">Sin espera</text>
+<rect x="517" y="335" width="158" height="34" rx="8" class="proposal-c9" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="596" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t9-1">Crusher</text>
+<text data-lang="es" x="596" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t9-1">Trituradora</text>
+<rect x="682" y="335" width="112" height="34" rx="8" class="proposal-c10" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="1.5"/>
+<text data-lang="en" x="738" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t10-1">Mills</text>
+<text data-lang="es" x="738" y="360" text-anchor="middle" font-size="22" font-weight="600" fill="var(--color-fg)" class="proposal-t10-1">Molinos</text>
 <path d="M 165 266 V 244" fill="none" stroke="var(--color-fg-subtle)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 300 266 V 236" fill="none" stroke="var(--color-fg-subtle)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 468 350 V 300" fill="none" stroke="var(--color-fg-subtle)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
