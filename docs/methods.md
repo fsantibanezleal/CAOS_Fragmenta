@@ -22,6 +22,7 @@ benchmark, and its sources.
 | 18 | [The scale-free Kuznetsov anchor](methods/18_scale-free-anchor.md) | `scale-free-anchor` |
 | 19 | [The shrunk anchor with an imputed diameter](methods/19_imputed-anchor.md) | `shrunk-anchor-imputed` |
 | 20 | [The censored predictive of the shrunk anchor](methods/20_anchor-predictive.md) | the interval of `shrunk-anchor`, `shrunk-anchor-transfer`, `shrunk-anchor-imputed` |
+| 21 | [The two published models fitted on sieved blasts](methods/21_published-sieved-models.md) | `fan-energy-2023` (three parameter sets), `xp-frag-2017`, outside the benchmark's protocols |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure

@@ -69,7 +69,11 @@
     "blastfrag.splits.leave_one_site_out_twin_excluded",
     "blastfrag.criteria.evaluate_pooled",
     "blastfrag.criteria.evaluate_residual",
-    "blastfrag.run_benchmark"
+    "blastfrag.run_benchmark",
+    "blastfrag.FanEnergy2023",
+    "blastfrag.XpFrag2017",
+    "blastfrag.load_fines_counted_sites",
+    "blastfrag.sieved_report"
   ],
   "showcase": {
     "story_routes": [
