@@ -20,6 +20,8 @@ The engine `blastfrag` 0.10.0 and its report of the two published models fitted 
 - Methodology: the topic Kuz-Ram mean size is now Kuz-Ram mean size and the sieve-fitted models, one method section with three headed parts; the two new ones give each model's equations with their numbers in the papers, its inputs, the corpus coverage read from the benchmark and where the reader meets it.
 - Five sources cited with their DOIs (the two model papers and the three site papers); the browser gate requires the five-site table to declare 5 sites and 4 models. Requirements PM-101 to PM-107 of the feature `published-sieved-models`.
 
+- Documents: method page `docs/methods/21_published-sieved-models.md`, the rows of the two models in the SDD's method ladder and their entry points in `product.json`, notebook 05-02 (both languages) with why the two models refuse the corpus, the five sites, their failure at short delays and their use on a design of your own, the technical report's subsection with its score table and figure, and README lines.
+
 ### Base
 
 - Template 0.15.018 and 0.15.019 adopted (`.template-version`), by `template_adopt.py`. `scripts/ci_local.py` runs every `run:` step of `.github/workflows/ci.yml` before a push (`scripts/hooks/pre-push` is opt-in). `check_version_coherence.py` admits an `## [Unreleased]` entry between releases and refuses it on main. The notebook bar refuses a placeholder (NB-094), the notebook check copy keeps the root `requirements*.txt` inputs (NB-095), and the content guard treats typed numerical buffers as binary. The SDD checker reuses its Python parse trees. `check_live.py`, `check_deploy_place.py` and the other base guards are taken verbatim.
