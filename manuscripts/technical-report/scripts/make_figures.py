@@ -457,6 +457,35 @@ def kshot(b: dict) -> None:
     save(fig, "fig-kshot")
 
 
+def sieved(b: dict) -> None:
+    arms = b["published_sieved"]["arms"]
+    null = b["published_sieved"]["null"]["x50_m"]
+    markers = {"Vandle": ("^", "Vandle"), "ElAljibe2018": ("o", "El Aljibe 2018"), "ElAljibe2022": ("s", "El Aljibe 2022")}
+    fig, axes = plt.subplots(1, 4, figsize=(6.8, 2.2), sharex=True, sharey=True)
+    for ax, a in zip(axes, arms):
+        for x in a["sites"]:
+            pts = [(p["x50_measured_m"], p["x50_predicted_m"]) for p in x["blasts"] if p["x50_predicted_m"] is not None]
+            if pts:
+                marker, label = markers[x["site"]]
+                face = INK if x["in_fit"] else "white"
+                ax.scatter(*zip(*pts), marker=marker, s=16, facecolors=face, edgecolors=INK, linewidths=0.8, label=label)
+        ax.plot([0.07, 0.6], [0.07, 0.6], color=MID, lw=0.8)
+        ax.axhline(null, color=MID, lw=0.8, ls=":")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_title("xP-frag" if a["variant"] is None else f"fan model, {a['variant']}")
+        ax.set_xticks([0.1, 0.2, 0.4], ["0.1", "0.2", "0.4"])
+        ax.set_yticks([0.1, 0.2, 0.4], ["0.1", "0.2", "0.4"])
+        ax.minorticks_off()
+    axes[0].set_ylabel("predicted x50 (m)")
+    fig.supxlabel("measured x50 (m)", fontsize=8, y=-0.06)
+    handles = {}
+    for ax in axes:
+        handles.update({lab: h for h, lab in zip(*ax.get_legend_handles_labels())})
+    fig.legend(handles.values(), handles.keys(), loc="upper center", ncols=3, frameon=False, bbox_to_anchor=(0.5, 1.09))
+    save(fig, "fig-sieved")
+
+
 def main() -> None:
     b = A.benchmark()
     pipeline(b)
@@ -476,6 +505,7 @@ def main() -> None:
     geometry(b)
     interval_arms(b)
     kshot(b)
+    sieved(b)
     print(f"wrote {len(list(A.FIGURES.glob('*.pdf')))} figures")
 
 
