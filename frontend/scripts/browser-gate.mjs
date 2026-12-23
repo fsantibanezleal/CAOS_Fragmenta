@@ -875,6 +875,80 @@ for (const [w, h] of VIEWPORTS) {
         }
       }
 
+      // PM-003 and PM-004 (features/published-sieved-models): the Design group offers the sieve-fitted models for every blast;
+      // loading the El Aljibe 2018 B1 preset draws four curves and the measured sieved point, and the view fits its slot.
+      {
+        const where = `${w}x${h} ${theme} ${lang} sieved`;
+        await groupTabs.nth(TABS.indexOf('design')).click();
+        await page.waitForTimeout(700);
+        const tabs = page.locator('[data-instrument] [role="tabpanel"] [role="tablist"] [role="tab"]');
+        const tab = tabs.filter({ hasText: /Sieve-fitted models|Modelos de tamizado/ });
+        if (!(await tab.count())) {
+          fail(where, 'the Design group has no sieve-fitted models sub-tab');
+        } else {
+          await tab.first().click();
+          await page.waitForTimeout(900);
+          const read = () =>
+            page.evaluate(() => {
+              const host = document.querySelector('[data-chart="sieved-curves"]');
+              const inner = host?.querySelector('[data-chart="distribution"]');
+              const table = document.querySelector('[data-sieved-rows]');
+              return {
+                lines: host ? Number(host.getAttribute('data-lines')) : null,
+                measured: host ? Number(host.getAttribute('data-measured')) : null,
+                innerMeasured: inner ? Number(inner.getAttribute('data-chart-measured')) : null,
+                rows: table ? Number(table.getAttribute('data-sieved-rows')) : null,
+                answered: document.querySelectorAll('[data-sieved-rows] [data-x50-mm]').length,
+                sentence: !!document.querySelector('[data-sieved-sentence]'),
+                inputs: document.querySelectorAll('[data-sieved-input]').length,
+              };
+            });
+          const before = await read();
+          if (before.lines !== 0 || before.rows !== 4 || before.inputs !== 13)
+            fail(where, `the empty sub-tab declares ${before.lines} curves, ${before.rows} rows and ${before.inputs} inputs, not 0, 4 and 13`);
+          const preset = page.locator('[data-sieved-action="preset"]');
+          if (!(await preset.count()) || (await preset.isDisabled())) {
+            fail(where, 'the El Aljibe 2018 B1 preset button is absent or disabled');
+          } else {
+            await preset.click();
+            await page.waitForTimeout(900);
+            const got = await read();
+            if (got.lines !== 4) fail(where, `the preset draws ${got.lines} curves, not 4`);
+            else if (got.measured !== 1 || got.innerMeasured !== 1) fail(where, 'the preset draws no measured sieved point');
+            else if (got.answered !== 4 || got.rows !== 4) fail(where, `the table answers on ${got.answered} of ${got.rows} models after the preset`);
+            else if (!got.sentence) fail(where, 'the in-sample sentence is missing under the table');
+            else pass(where, `${got.lines} curves, the measured point and ${got.answered} answers after the preset`);
+            // The fit of the loaded view, the rail included.
+            const info = await inspect(page);
+            const drawn = await measureFigures(page, '[data-instrument] svg[data-chart]');
+            if (info.tablesCut.length) fail(`${where} fit`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
+            else if (info.truncated.length) fail(`${where} fit`, `text cut with no title: ${info.truncated.join(' | ')}`);
+            else if (info.railControlsBelowFold > 0) fail(`${where} fit`, `${info.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else if (drawn.hits.length) fail(`${where} fit`, `${drawn.hits.length} label fault(s): ${drawn.hits.slice(0, 3).join(' | ')}`);
+            else pass(`${where} fit`, 'tables, text and rail fit after the preset');
+            // An edit after the preset removes the measured point, and the models still answer.
+            await page.locator('[data-sieved-input="burden_m"]').fill('2.7');
+            await page.waitForTimeout(600);
+            const edited = await read();
+            if (edited.measured !== 0 || edited.innerMeasured !== 0) fail(where, 'editing an input after the preset left the measured point drawn');
+            else if (edited.lines !== 4) fail(where, `editing the burden left ${edited.lines} curves, not 4`);
+            else pass(`${where} edit`, 'the measured point is gone, four curves remain');
+            // The inputs survive a change of group and sub-tab.
+            await groupTabs.nth(TABS.indexOf('rock')).click();
+            await page.waitForTimeout(500);
+            await groupTabs.nth(TABS.indexOf('design')).click();
+            await page.waitForTimeout(700);
+            const kept = await page.locator('[data-sieved-input="burden_m"]').inputValue().catch(() => null);
+            if (kept !== '2.7') fail(where, `the inputs did not survive a change of group (burden reads ${kept})`);
+            else pass(`${where} kept`, 'the inputs survive a change of group');
+            await page.locator('[data-sieved-action="clear"]').click();
+            await page.waitForTimeout(400);
+            const cleared = await read();
+            if (cleared.lines !== 0) fail(where, `Clear left ${cleared.lines} curves`);
+          }
+        }
+      }
+
       // Idle at rest: nothing may redraw while nobody is touching the page.
       const redraws = await page.evaluate(async () => {
         const canvases = [...document.querySelectorAll('canvas')];
