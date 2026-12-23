@@ -100,7 +100,7 @@ const siteName = (id: string) => id.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
 const SIZING_ES: Record<string, string> = {
   'whole muckpile sieved': 'todo el material volado tamizado',
   'a quarter of each pile sieved': 'un cuarto de cada pila tamizado',
-  'in-pit sorting with laboratory sieving of the fines': 'clasificación en el banco y tamizado de laboratorio de los finos',
+  'in-pit sorting with laboratory sieving of the fines': 'clasificación en la cantera y tamizado de laboratorio de los finos',
   'belt-scale mass balance below 120 mm with image analysis above': 'balance de masa con pesómetro de correa bajo 120 mm y análisis de imágenes sobre ese tamaño',
   'mobile screen and laboratory sieving below 120 mm with image analysis above': 'harnero móvil y tamizado de laboratorio bajo 120 mm y análisis de imágenes sobre ese tamaño',
 };
@@ -129,6 +129,8 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
     return n === undefined ? t('not read', 'no la lee') : t(`${n} of ${arm.corpus.n}`, `${n} de ${arm.corpus.n}`);
   };
   const fanInFit = fan.every((a) => a.sites.every((x) => x.in_fit));
+  const fanAnswers = s.sites.filter((site) => fan.every((a) => (a.sites.find((x) => x.site === site.site)?.predicted ?? 0) > 0)).map((site) => siteName(site.site));
+  const fanSilent = fanAnswers.length < s.sites.length;
   const outOfSample = xp.sites.filter((x) => !x.in_fit && x.mae_log !== null);
   const nullAt = (site: string) => s.null.sites.find((x) => x.site === site)?.mae_log;
   const cell = (site: SievedArm['sites'][number]) => {
@@ -232,10 +234,10 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
         </table>
       </div>
       <p>
-        {fanInFit
+        {fanInFit && fanAnswers.length
           ? t(
-              'The fan model was fitted on all five sites, so its errors here show that the engine reproduces the published model, not that it transfers.',
-              'El modelo de abanico se ajustó sobre los cinco sitios, así que sus errores aquí muestran que el motor reproduce el modelo publicado, no que se transfiera.',
+              `The fan model was fitted on all five sites and answers ${fanAnswers.join(' and ')}${fanSilent ? '; the sources of the others do not print every input it reads' : ''}. Its errors there show that the engine reproduces the published model, not that it transfers.`,
+              `El modelo de abanico se ajustó sobre los cinco sitios y responde en ${fanAnswers.join(' y ')}${fanSilent ? '; las fuentes de los demás no imprimen todas las entradas que lee' : ''}. Sus errores allí muestran que el motor reproduce el modelo publicado, no que se transfiera.`,
             )
           : null}{' '}
         {outOfSample.length

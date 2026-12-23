@@ -580,6 +580,13 @@ for (const lang of ['en', 'es'] as const) {
     const text = textOf(sievedSection(lang));
     assert.ok(s.arms.slice(0, 3).every((a) => a.sites.every((x) => x.in_fit)), 'the fan model is in fit everywhere');
     assert.match(text, lang === 'es' ? /no que se transfiera/ : /not that it transfers/);
+    const answered = (data: BenchmarkArtifact) => data.published_sieved!.sites.map((x) => x.site).filter((id) => data.published_sieved!.arms.slice(0, 3).every((a) => a.sites.find((x) => x.site === id)!.predicted > 0)).map(siteName);
+    const named = (names: string[]) => (lang === 'es' ? `responde en ${names.join(' y ')};` : `answers ${names.join(' and ')};`);
+    assert.ok(text.includes(named(answered(benchmark))), 'the sites the fan model answers are named');
+    const planted = structuredClone(benchmark);
+    planted.published_sieved!.arms[0].sites[4].predicted = 0;
+    assert.notDeepEqual(answered(planted), answered(benchmark));
+    assert.ok(textOf(sievedSection(lang, { b: planted, corpus })).includes(named(answered(planted))), 'a planted count changes the sites named');
     const xp = s.arms[3];
     for (const site of xp.sites.filter((x) => !x.in_fit)) {
       assert.ok(text.includes(fmt(site.mae_log!, lang)), site.site);

@@ -365,3 +365,12 @@ test("the constants of the two models in the page's equations are the port's", (
   assert.ok(wanted.length > 60, `${wanted.length} constants read from the port`);
   for (const v of wanted) assert.ok(typed.has(v), `${v} of the port is not in the page's equations`);
 });
+
+test('the cooperation of the delay raises the reduced energy and only the strength lowers it, in both languages', () => {
+  const en = textOf(topicHtml('mean-size', 'en').html);
+  const es = textOf(topicHtml('mean-size', 'es').html);
+  assert.ok(en.includes('raised by the cooperation of neighbouring holes and lowered by the strength of the rock'));
+  assert.ok(en.includes('With no delay the function is one'));
+  assert.ok(es.includes('aumentada por la cooperación entre barrenos vecinos y disminuida por la resistencia de la roca'));
+  assert.ok(es.includes('Sin retardo la función vale uno'));
+});
