@@ -251,8 +251,8 @@ function TableCard({
           <p className="fr-note" data-sieved-sentence>
             {t(
               lang,
-              `These are the inputs of ${PRESET_NAME}, a published blast of another mine, not of the open case. A model fitted on a site predicts it in sample; only xP-frag is out of sample at El Aljibe.`,
-              `Estas son las entradas de ${PRESET_NAME}, un tiro publicado de otra mina, no del caso abierto. Un modelo ajustado sobre un sitio lo predice dentro de la muestra; solo xP-frag queda fuera de la muestra en El Aljibe.`,
+              `These are the inputs of ${PRESET_NAME}, a published quarry blast, not of the open case. A model fitted on a site predicts it in sample; only xP-frag is out of sample at El Aljibe.`,
+              `Estas son las entradas de ${PRESET_NAME}, un tiro publicado de una cantera, no del caso abierto. Un modelo ajustado sobre un sitio lo predice dentro de la muestra; solo xP-frag queda fuera de la muestra en El Aljibe.`,
             )}
           </p>
         ) : null}
