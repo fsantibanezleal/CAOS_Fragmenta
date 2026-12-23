@@ -163,7 +163,8 @@ VERSION_BEFORE = re.compile(r"versi[oó]n\s+$", re.IGNORECASE)
 
 #: One Spanish word for one thing. "tiro" is a blast in some texts and one charged hole in others, so a
 #: sentence such as "los siete tiros de un sitio" is read two ways, and "tronadura" is a regional word for
-#: what the same page calls "voladura". The product writes "voladura" for the blast and "barreno" for the hole.
+#: what the same page calls "voladura". The product writes "voladura" for the blast and "barreno" for the
+#: hole.
 TERM = re.compile(r"\b(?:tiros?|tronaduras?)\b", re.IGNORECASE)
 #: Whole files are read, not only the strings the patterns above find: the word exists in no other language
 #: used here.
