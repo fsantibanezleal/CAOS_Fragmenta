@@ -8,6 +8,7 @@
 
 import { useShellLang } from '@fasl-work/caos-app-shell';
 
+import { nameArms } from '../../lib/armNames';
 import type { BenchmarkArtifact } from '../../lib/contract.types';
 import { f } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
@@ -66,7 +67,7 @@ export function Calibration({ b }: { b: BenchmarkArtifact }) {
     <div data-method={CALIBRATION_ID}>
       <h4>{CALIBRATION_NAME[lang]}</h4>
       <p>
-        <b>{v.verdict_label[lang]}.</b> {v.statement[lang]}
+        <b>{v.verdict_label[lang]}.</b> {nameArms(v.statement[lang], lang)}
       </p>
       <div className="fr-scroll-x">
         <table className="fr-table">
@@ -87,7 +88,7 @@ export function Calibration({ b }: { b: BenchmarkArtifact }) {
             </tr>
             <tr>
               <td>{t('below the back-solved factor at every count from one to five', 'bajo el factor despejado con cada número de tiros de uno a cinco')}</td>
-              <td>{Object.entries(v.gains_over_comparator).map(([k, g]) => `${k}: ${f(g)}`).join(', ')}</td>
+              <td>{Object.entries(v.gains_over_comparator).map(([k, g]) => `${nameArms(k, lang)}: ${f(g)}`).join(', ')}</td>
               <td>0</td>
               <td className={v.clauses.every_k.passes ? 'fr-ok' : 'fr-bad'}>{yes(v.clauses.every_k.passes)}</td>
             </tr>

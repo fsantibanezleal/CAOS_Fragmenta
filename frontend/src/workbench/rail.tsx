@@ -23,7 +23,12 @@ export function ArmPicker({ artifact, armId, onArm }: { artifact: CaseArtifact; 
   return (
     <label className="fr-pick">
       <span>{t(lang, 'Model', 'Modelo')}</span>
-      <select data-control="arm" className="fr-select" value={armId} onChange={(e) => onArm(e.target.value)}>
+      {/* The shell's select: the native one, transparent, over a display that wraps, so the selected name is whole. */}
+      <span className="cs-select-wrap">
+        <span className="cs-select-display" aria-hidden="true">
+          <span className="cs-select-text">{ARM_BY_ID.get(armId)?.label[lang] ?? armId}</span>
+        </span>
+        <select data-control="arm" className="cs-select-native" value={armId} onChange={(e) => onArm(e.target.value)}>
         {TIER_ORDER.map((tier) => {
           const inTier = ARMS.filter((a) => a.tier === tier && available.has(a.id));
           if (!inTier.length) return null;
@@ -37,7 +42,8 @@ export function ArmPicker({ artifact, armId, onArm }: { artifact: CaseArtifact; 
             </optgroup>
           );
         })}
-      </select>
+        </select>
+      </span>
     </label>
   );
 }

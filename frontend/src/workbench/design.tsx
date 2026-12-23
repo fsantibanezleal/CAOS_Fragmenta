@@ -4,7 +4,6 @@
  */
 
 import {
-  fitLabel,
   niceTicks,
   pick,
   PlotCard,
@@ -23,6 +22,7 @@ import { answersOnDesign, DESIGN_ARMS, designOf, designRefusal, ENVELOPE, outsid
 import type { LiveBlast } from '../engine/live';
 import { designViewShown, type SievedState } from '../engine/sieved';
 import { evaluateSurface, isoLines, SURFACE_N, type Surface } from '../engine/surface';
+import { armLabelLines } from '../lib/armNames';
 import { ARM_BY_ID, FEATURE_LABEL, formatSize } from '../lib/artifacts';
 import type { Lang } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
@@ -433,11 +433,10 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
           // The labels take at most half the drawing, measured in the page's font; a long one breaks over two lines
           // where the rows are tall enough, and is shortened only after that, keeping its whole text as a title.
           const px = 11.5;
-          const labels = DESIGN_ARMS.map((a) => ARM_BY_ID.get(a)?.label[lang] ?? a);
           const rowH = Math.max(20, (height - 46) / DESIGN_ARMS.length);
-          const room = Math.max(60, Math.round(width * 0.5) - 14);
-          const fitted = labels.map((label) => fitLabel(label, room, px, rowH >= 30 ? 2 : 1));
-          const left = Math.min(width * 0.5, Math.max(90, Math.ceil(Math.max(...fitted.map((f) => widestLabel(f.lines, px)))) + 14));
+          const room = Math.max(60, Math.round((width * 0.5 - 14) / 1.1));
+          const names = DESIGN_ARMS.map((a) => armLabelLines(a, lang, room, px, rowH >= 30 ? 2 : 1));
+          const left = Math.max(90, Math.ceil(Math.max(...names.map((n) => widestLabel(n.lines, px)))) + 14);
           const right = width - 16;
           const bottom = 8 + DESIGN_ARMS.length * rowH;
           const x = (v: number) => left + (Math.min(v, hi) / hi) * (right - left);
@@ -460,12 +459,12 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
                 const baked = sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.x50_m;
                 const bakedBand = sel.artifact.predictions[arm]?.[sel.blast.blast_id]?.interval_90_m;
                 const on = arm === sel.armId;
-                const label = fitted[i];
+                const label = names[i];
                 return (
                   <g key={arm}>
                     {on ? <rect x={0} y={cy - rowH / 2} width={width} height={rowH} fill="var(--color-accent-soft)" /> : null}
                     <text x={left - 10} y={label.lines.length === 2 ? cy - 3 : cy + 4} fill="var(--color-fg)" fontSize={px} textAnchor="end">
-                      {label.shortened ? <title>{labels[i]}</title> : null}
+                      {label.title ? <title>{label.title}</title> : null}
                       {label.lines.map((line, k) => (
                         <tspan key={k} x={left - 10} dy={k === 0 ? 0 : 13}>
                           {line}
@@ -486,11 +485,9 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
                     {live?.value !== null && live?.value !== undefined ? (
                       <circle cx={x(live.value)} cy={cy} r={5.5} fill="var(--color-accent)" />
                     ) : (
-                      <text x={left + 6} y={cy + 4} fill="var(--color-fg-faint)" fontSize={10.5}>
+                      <text x={left + 6} y={cy + 4} fill="var(--color-fg-faint)" fontSize={11}>
                         {live?.reason ? <title>{live.reason}</title> : null}
-                        {live
-                          ? `${t(lang, 'abstains', 'se abstiene')}${live.reason ? `: ${fitLabel(live.reason, Math.max(60, right - left - 90), 10.5, 1).lines[0]}` : ''}`
-                          : t(lang, 'loading', 'cargando')}
+                        {live ? t(lang, 'abstains', 'se abstiene') : t(lang, 'loading', 'cargando')}
                       </text>
                     )}
                   </g>

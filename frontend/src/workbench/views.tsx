@@ -43,6 +43,7 @@ import {
   formatSize,
   QUANTITY_LABEL,
 } from '../lib/artifacts';
+import { armLabelLines, splitLines } from '../lib/armNames';
 import type { CaseArtifact, Lang } from '../lib/contract.types';
 import { notAvailable, num, value } from '../lib/format';
 import { type CurveSpec, Lines, type LineSpec, ParityPlot, SizeCurves } from '../viz/plots';
@@ -279,10 +280,10 @@ function RankingChart({ artifact, rows, selected }: { artifact: CaseArtifact; ro
   const W = box.width || 600;
   const rowH = 18;
   const px = 11;
-  const labels = rows.map((arm) => ARM_BY_ID.get(arm)?.label[lang] ?? arm);
-  // A wider face than the one measured (the runner's DejaVu Sans) must still fit: the room and the margin carry a tenth of slack.
-  const fitted = labels.map((label) => fitLabel(label, Math.max(60, Math.round((W * 0.45 - 8) / 1.1)), px, 1));
-  const left = Math.min(W * 0.45, Math.ceil(widestLabel(fitted.map((f) => f.lines[0]), px) * 1.1) + 8);
+  // A wider face than the one measured (the runner's DejaVu Sans) must still fit: the room and the margin carry a tenth of
+  // slack. A name that does not fit whole on its one line is shown short, with the full one as its title.
+  const names = rows.map((arm) => armLabelLines(arm, lang, Math.max(60, Math.round((W * 0.45 - 8) / 1.1)), px, 1));
+  const left = Math.ceil(widestLabel(names.map((n) => n.lines[0]), px) * 1.1) + 8;
   const H = rows.length * rowH + 26;
   // Clipped to [-1, 1]: a refit at -10^5 would flatten every other bar to nothing; its value is in the table.
   const x = (v: number) => left + ((Math.max(-1, Math.min(1, v)) + 1) / 2) * (W - left - 12);
@@ -291,7 +292,7 @@ function RankingChart({ artifact, rows, selected }: { artifact: CaseArtifact; ro
       <svg width={W} height={H} role="img" aria-label={t(lang, 'Variance explained per model', 'Varianza explicada por modelo')} data-chart="ranking" data-chart-bars={rows.length}>
         <line x1={x(0)} y1={4} x2={x(0)} y2={H - 20} stroke="var(--color-fg-subtle)" />
         {[-1, -0.5, 0, 0.5, 1].map((v) => (
-          <text key={v} x={x(v)} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--color-fg-faint)">{num(v, 1)}</text>
+          <text key={v} x={x(v)} y={H - 6} textAnchor="middle" fontSize={11} fill="var(--color-fg-faint)">{num(v, 1)}</text>
         ))}
         {rows.map((arm, i) => {
           const value = artifact.scores[arm]?.r2_identity;
@@ -300,8 +301,8 @@ function RankingChart({ artifact, rows, selected }: { artifact: CaseArtifact; ro
           return (
             <g key={arm}>
               <text x={left - 8} y={y + 12} textAnchor="end" fontSize={px} fill={arm === selected ? 'var(--color-accent)' : 'var(--color-fg-subtle)'}>
-                {fitted[i].shortened ? <title>{labels[i]}</title> : null}
-                {fitted[i].lines[0]}
+                {names[i].title ? <title>{names[i].title}</title> : null}
+                {names[i].lines[0]}
               </text>
               {typeof value === 'number' ? (
                 <rect
@@ -314,7 +315,7 @@ function RankingChart({ artifact, rows, selected }: { artifact: CaseArtifact; ro
                   opacity={arm === selected || clipped ? 1 : 0.65}
                 />
               ) : null}
-              {clipped ? <text x={value! < 0 ? x(-1) + 4 : x(1) - 4} y={y + 12} fontSize={10} textAnchor={value! < 0 ? 'start' : 'end'} fill="var(--color-bg)">{value! < 0 ? '<' : '>'}</text> : null}
+              {clipped ? <text x={value! < 0 ? x(-1) + 4 : x(1) - 4} y={y + 12} fontSize={11} textAnchor={value! < 0 ? 'start' : 'end'} fill="var(--color-bg)">{value! < 0 ? '<' : '>'}</text> : null}
             </g>
           );
         })}
@@ -817,10 +818,11 @@ export function CompareView({ sel, onVariant }: { sel: Selection; onVariant: (id
         {({ width, height }) => {
           const px = 11.5;
           const labels = variants.map((v) => v.label[lang]);
-          const rowH = Math.max(22, (height - 52) / Math.max(1, variants.length));
-          const room = Math.max(60, Math.round(width * 0.45) - 14);
-          const fitted = labels.map((label) => fitLabel(label, room, px, rowH >= 30 ? 2 : 1));
-          const left = Math.min(width * 0.45, Math.max(90, Math.ceil(Math.max(...fitted.map((f) => widestLabel(f.lines, px)))) + 14));
+          // A lever's label is whole, on one or two lines; a row holds two where one is broken.
+          const room = Math.max(60, Math.round((width * 0.45 - 14) / 1.1));
+          const wrapped = labels.map((label) => splitLines(label, room, px));
+          const rowH = Math.max(wrapped.some((l) => l.length > 1) ? 28 : 22, (height - 52) / Math.max(1, variants.length));
+          const left = Math.max(90, Math.ceil(Math.max(...wrapped.map((l) => widestLabel(l, px)))) + 14);
           const right = width - 16;
           const x = (v: number) => left + (Math.min(v, hi) / hi) * (right - left);
           const ticks = niceTicks(0, hi * 100, right - left, textWidth(num(hi * 100, 0), 11)).filter((cm) => cm <= hi * 100 + 1e-9).map((cm) => cm / 100);
@@ -844,9 +846,8 @@ export function CompareView({ sel, onVariant }: { sel: Selection; onVariant: (id
                 return (
                   <g key={v.id} onClick={() => onVariant(v.id)} style={{ cursor: 'pointer' }}>
                     <rect x={0} y={cy - rowH / 2} width={width} height={rowH} fill={on ? 'var(--color-accent-soft)' : 'transparent'} />
-                    <text x={left - 10} y={fitted[i].lines.length === 2 ? cy - 3 : cy + 4} fill="var(--color-fg)" fontSize={px} textAnchor="end">
-                      {fitted[i].shortened ? <title>{labels[i]}</title> : null}
-                      {fitted[i].lines.map((line, k) => (
+                    <text x={left - 10} y={wrapped[i].length === 2 ? cy - 3 : cy + 4} fill="var(--color-fg)" fontSize={px} textAnchor="end">
+                      {wrapped[i].map((line, k) => (
                         <tspan key={k} x={left - 10} dy={k === 0 ? 0 : 13}>
                           {line}
                         </tspan>
@@ -862,7 +863,7 @@ export function CompareView({ sel, onVariant }: { sel: Selection; onVariant: (id
                           y={cy + 4}
                           textAnchor={x(val) + 52 > right ? 'end' : 'start'}
                           fill="var(--color-fg-subtle)"
-                          fontSize={10.5}
+                          fontSize={11}
                           paintOrder="stroke"
                           stroke="var(--color-surface)"
                           strokeWidth={3}
@@ -872,7 +873,7 @@ export function CompareView({ sel, onVariant }: { sel: Selection; onVariant: (id
                         </text>
                       </>
                     ) : (
-                      <text x={left + 6} y={cy + 4} fill="var(--color-fg-faint)" fontSize={10.5}>{t(lang, 'abstains', 'se abstiene')}</text>
+                      <text x={left + 6} y={cy + 4} fill="var(--color-fg-faint)" fontSize={11}>{t(lang, 'abstains', 'se abstiene')}</text>
                     )}
                   </g>
                 );
