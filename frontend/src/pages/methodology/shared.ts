@@ -20,6 +20,9 @@ export function exportedArm<K extends PortableModel['kind']>(
   return model && model.kind === kind ? (model as Extract<PortableModel, { kind: K }>) : null;
 }
 
+/** The weight a fit's calibration puts on the mean log error of k revealed blasts, k τ² / (k τ² + σ²). */
+export const calibrationWeight = (c: { tau2: number; sig2: number }, k: number): number => (k * c.tau2) / (k * c.tau2 + c.sig2);
+
 /** The blasts of the corpus, those with a reconstructable geometry, and the sites that have none. */
 export function geometrySupport(b: BenchmarkArtifact | null): { all: number; geometry: number; outside: string[] } | null {
   const v = b?.verdict;
