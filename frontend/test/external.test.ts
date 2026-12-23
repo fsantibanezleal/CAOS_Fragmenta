@@ -93,7 +93,7 @@ test('the sentence of the arm is built from the summary in both languages and bo
       assert.ok(text.includes(lang === 'en' ? 'held about half of their blasts' : 'cerca de la mitad de sus voladuras'), text);
       const [m0, m1] = report().cases[diameter === 'printed' ? 0 : 1].calibration.find((c) => c.arm === EXTERNAL_ARM)!.by_k.map((r) => r.mean.mae_log!);
       assert.ok((m0 - m1) / m0 > 0.5);
-      assert.ok(text.endsWith(lang === 'en' ? 'one measured blast corrects most of it.' : 'una voladura medida corrige la mayor parte.'), text);
+      assert.ok(text.endsWith(lang === 'en' ? 'one measured blast corrects most of it.' : 'una voladura medida corrige la mayor parte del error.'), text);
       assert.equal(text.includes(lang === 'en' ? 'diameter unknown' : 'diámetro desconocido'), diameter === 'withheld');
       assert.ok(text.startsWith(lang === 'en' ? 'At five quarries outside the corpus' : 'En cinco canteras fuera del corpus'), text);
     }
@@ -119,5 +119,5 @@ test('adversarial: planted coverage, direction and calibration change each claus
   assert.match(armSentence(weak, 'printed', 'en')!, /one measured blast corrects part of it\.$/);
   rows[1].mean.mae_log = rows[0].mean.mae_log! * 1.2;
   assert.match(armSentence(weak, 'printed', 'en')!, /one measured blast does not correct it\.$/);
-  assert.match(armSentence(weak, 'printed', 'es')!, /una voladura medida no lo corrige\.$/);
+  assert.match(armSentence(weak, 'printed', 'es')!, /una voladura medida no corrige el error\.$/);
 });

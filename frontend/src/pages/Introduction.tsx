@@ -427,7 +427,6 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
           />
           <p className="fr-proposed-verdict">{statement('scale-free-anchor')}</p>
           <FieldConfirmationLimit />
-          <QuarriesLimit benchmark={benchmark} es={es} />
         </div>
         <div data-method="shrunk-anchor-imputed">
           <h3>{es ? 'El ancla de Kuznetsov contraída con diámetro imputado' : 'The shrunk Kuznetsov anchor with an imputed diameter'}</h3>
@@ -442,6 +441,7 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
             caption={es ? 's_i es el término sin escala de la voladura i (el logaritmo del tamaño de Kuznetsov con A = 1 y un diámetro de un metro); S_D son los sitios de entrenamiento que publican un diámetro D_j en metros. Ese ln k_1 reemplaza al calculado con el diámetro real solo en una voladura sin geometría absoluta, y el resto es el ancla contraída con factor desde módulo.' : 's_i is the scale-free term of blast i (the logarithm of the Kuznetsov size at A = 1 and a hole diameter of one metre); S_D are the training sites that publish a diameter D_j in metres. This ln k_1 replaces the one computed with the real diameter only for a blast without absolute geometry, and the rest is the modulus-factor shrunk anchor.'}
           />
           <p className="fr-proposed-verdict">{statement('shrunk-anchor-imputed')}</p>
+          <QuarriesLimit benchmark={benchmark} es={es} />
         </div>
         <div data-method="anchor-predictive">
           <h3>{es ? 'El predictivo censurado de las anclas contraídas' : 'The censored predictive of the shrunk anchors'}</h3>

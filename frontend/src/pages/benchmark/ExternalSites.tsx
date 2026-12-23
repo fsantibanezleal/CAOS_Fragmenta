@@ -167,8 +167,8 @@ function Anchor({ es, em }: { es: boolean; em: ExternalMethods }) {
       </div>
       <p className="fr-fine" data-external="without-diameter">
         {t(
-          `Both columns are the ${label(EXTERNAL_ARM, lang).toLowerCase()}; predicted over measured is the geometric mean over the quarry's blasts. Other predictors that answer with the diameter and abstain without it, because they need it: ${lost}.`,
-          `Las columnas son del ${label(EXTERNAL_ARM, lang).toLowerCase()}; predicho sobre medido es la media geométrica sobre las voladuras de la cantera. Otros predictores que responden con el diámetro y se abstienen sin él, porque lo necesitan: ${lost}.`,
+          `Both cases are the ${label(EXTERNAL_ARM, lang).toLowerCase()}; predicted over measured is the geometric mean over the quarry's blasts. Other predictors that answer with the diameter and abstain without it, because they need it: ${lost}.`,
+          `Los dos casos son del ${label(EXTERNAL_ARM, lang).toLowerCase()}; predicho sobre medido es la media geométrica sobre las voladuras de la cantera. Otros predictores que responden con el diámetro y se abstienen sin él, porque lo necesitan: ${lost}.`,
         )}
       </p>
     </>
@@ -202,7 +202,7 @@ function Calibrated({ es, em }: { es: boolean; em: ExternalMethods }) {
     none && one && none.mae !== null && one.mae !== null && none.coverage !== null && one.coverage !== null
       ? t(
           `With the diameter known, one measured blast ${one.mae < none.mae ? 'lowers' : 'raises'} the error from ${f(none.mae)} to ${f(one.mae)} (a typical factor of ${num(Math.exp(one.mae), 1)}), and the share inside the interval goes from ${percent(none.coverage)} to ${percent(one.coverage)} percent.`,
-          `Con el diámetro conocido, una voladura medida ${one.mae < none.mae ? 'baja' : 'sube'} el error de ${f(none.mae)} a ${f(one.mae)} (un factor típico de ${num(Math.exp(one.mae), 1)}), y la proporción dentro del intervalo pasa de ${percent(none.coverage)} a ${percent(one.coverage)} por ciento.`,
+          `Con el diámetro conocido, una voladura medida ${one.mae < none.mae ? 'baja' : 'sube'} el error de ${f(none.mae)} a ${f(one.mae)} (un factor típico de ${num(Math.exp(one.mae), 1)}), y la proporción dentro del intervalo pasa del ${percent(none.coverage)} al ${percent(one.coverage)} por ciento.`,
         )
       : notAvailable();
   const low = known.lowSites.length
@@ -284,7 +284,7 @@ export function ExternalSites({ b, lang }: { b: BenchmarkArtifact; lang: Lang })
       <p>
         {t(
           `Each arm is fitted on the ${corpus} blasts of the corpus alone and asked about ${blasts} blasts of ${em.sites.length} quarries outside it, with no blast of those quarries measured. The numbers describe these quarries; they were seen before this section was written, so they test no method.`,
-          `Cada predictor se ajusta solo con las ${corpus} voladuras del corpus y se le preguntan ${blasts} voladuras de ${em.sites.length} canteras fuera de él, sin ninguna voladura medida de esas canteras. Los números describen esas canteras; se vieron antes de escribir esta sección, así que no ponen a prueba ningún método.`,
+          `Cada predictor se ajusta solo con las ${corpus} voladuras del corpus y se le consultan ${blasts} voladuras de ${em.sites.length} canteras fuera de él, sin ninguna voladura medida de esas canteras. Los números describen esas canteras; se vieron antes de escribir esta sección, así que no ponen a prueba ningún método.`,
         )}
       </p>
       <Scores es={es} em={em} />

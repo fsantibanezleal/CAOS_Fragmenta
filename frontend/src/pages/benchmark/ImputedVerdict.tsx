@@ -180,15 +180,17 @@ function ImputedOutside({ b, es }: { b: BenchmarkArtifact; es: boolean }) {
   if (!em || !printed || !withheld) {
     return <>{t('This artifact carries no report of quarries outside the corpus where the imputed diameter is used.', 'Este artefacto no trae un informe de canteras fuera del corpus donde se use el diámetro imputado.')}</>;
   }
+  // Spanish says "de entre 2,3 y 2,5 veces", and "1,4 veces" where the range is one figure.
+  const veces = (range: string) => `${range.includes(' ') ? 'de entre ' : ''}${range} veces`;
   const factors = (diameter: 'printed' | 'withheld') => {
     const s = externalSummary(em, IMPUTED_ID, diameter)!;
     const fine = (diameter === 'printed' ? printed : withheld).sites.flatMap((x) => (x.mean_log_error !== null && x.mean_log_error < 0 ? [Math.exp(-x.mean_log_error)] : []));
     const parts = [
       s.minTimes !== null && s.maxTimes !== null
-        ? t(`${timesRange(s.minTimes, s.maxTimes, lang)} times too coarse at ${quarries(s.coarse.length, lang)}`, `demasiado grueso en ${quarries(s.coarse.length, lang)}, por ${timesRange(s.minTimes, s.maxTimes, lang)} veces`)
+        ? t(`${timesRange(s.minTimes, s.maxTimes, lang)} times too coarse at ${quarries(s.coarse.length, lang)}`, `en ${quarries(s.coarse.length, lang)} tamaños ${veces(timesRange(s.minTimes, s.maxTimes, lang))} los medidos`)
         : null,
       fine.length
-        ? t(`${timesRange(Math.min(...fine), Math.max(...fine), lang)} times too fine at ${s.fine.map(siteName).join(' and ')}`, `demasiado fino en ${s.fine.map(siteName).join(' y ')}, por ${timesRange(Math.min(...fine), Math.max(...fine), lang)} veces`)
+        ? t(`${timesRange(Math.min(...fine), Math.max(...fine), lang)} times too fine at ${s.fine.map(siteName).join(' and ')}`, `en ${s.fine.map(siteName).join(' y ')} tamaños ${veces(timesRange(Math.min(...fine), Math.max(...fine), lang))} menores`)
         : null,
     ];
     return parts.filter(Boolean).join(t(', and ', ', y '));
@@ -203,7 +205,7 @@ function ImputedOutside({ b, es }: { b: BenchmarkArtifact; es: boolean }) {
     <>
       {t(
         `At the ${quarries(em.sites.length, 'en')} quarries outside the corpus with their diameter withheld it is ${factors('withheld')}; with the printed diameter it is ${factors('printed')}. Withholding the diameter made the error larger at ${larger} of the ${pairs.length} quarries and smaller at ${smaller}.`,
-        `En las ${quarries(em.sites.length, 'es')} canteras fuera del corpus, sin su diámetro, queda ${factors('withheld')}; con el diámetro impreso queda ${factors('printed')}. Retirar el diámetro dejó el error mayor en ${larger} de las ${pairs.length} canteras y menor en ${smaller}.`,
+        `En las ${quarries(em.sites.length, 'es')} canteras fuera del corpus, sin su diámetro, da ${factors('withheld')}; con el diámetro impreso da ${factors('printed')}. Sin el diámetro, el error fue mayor en ${larger} de las ${pairs.length} canteras y menor en ${smaller}.`,
       )}
     </>
   );

@@ -158,8 +158,8 @@ export function Calibration({ b }: { b: BenchmarkArtifact }) {
       <p data-external="calibration">
         {outside && at(1) && at(3)
           ? t(
-              `On the ${quarries(n, 'en')} quarries outside the corpus the same calibration, with one blast measured, has a mean error of ${f(at(1)!.mae)} against ${f(at(1)!.maeRevealed)} for the mean of the measured size; with three, ${f(at(3)!.mae)} against ${f(at(3)!.maeRevealed)}. `,
-              `En las ${quarries(n, 'es')} canteras fuera del corpus la misma calibración, con una voladura medida, tiene un error medio de ${f(at(1)!.mae)} frente a ${f(at(1)!.maeRevealed)} de la media del tamaño medido; con tres, ${f(at(3)!.mae)} frente a ${f(at(3)!.maeRevealed)}. `,
+              `On the ${quarries(n, 'en')} quarries outside the corpus the same calibration, with one blast measured, has a mean error of ${f(at(1)!.mae)} against ${f(at(1)!.maeRevealed)} for the mean of the measured sizes; with three, ${f(at(3)!.mae)} against ${f(at(3)!.maeRevealed)}. `,
+              `En las ${quarries(n, 'es')} canteras fuera del corpus la misma calibración, con una voladura medida, tiene un error medio de ${f(at(1)!.mae)} frente a ${f(at(1)!.maeRevealed)} de la media de los tamaños medidos; con tres, ${f(at(3)!.mae)} frente a ${f(at(3)!.maeRevealed)}. `,
             )
           : t('This artifact carries no calibration on quarries outside the corpus. ', 'Este artefacto no trae una calibración en canteras fuera del corpus. ')}
         {outside ? <Link to={topicPath('/benchmark', 'arms')}>{t('The five quarries, predictor by predictor', 'Las cinco canteras, predictor por predictor')}</Link> : null}

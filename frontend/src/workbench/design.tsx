@@ -434,7 +434,7 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
       provenance={provenanceOf(sel, true)}
       dataKey={sel.stateKey}
       actions={
-        <Link to={topicPath('/benchmark', 'arms')} aria-label={t(lang, 'Other quarries: every predictor at quarries outside the corpus', 'Otras canteras: cada predictor en canteras fuera del corpus')}>
+        <Link className="fr-card-link" to={topicPath('/benchmark', 'arms')} aria-label={t(lang, 'Other quarries: every predictor at quarries outside the corpus', 'Otras canteras: cada predictor en canteras fuera del corpus')}>
           {t(lang, 'Other quarries', 'Otras canteras')}
         </Link>
       }
@@ -450,6 +450,9 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
           const px = 11.5;
           // Every row stays inside the drawing: the rows share the height the note leaves, never under 14 px.
           const rowH = Math.max(14, (height - 46) / DESIGN_ARMS.length);
+          // The marks shrink with a short row, so the baked band under a row never lies on the border of the next one.
+          const mark = Math.min(5.5, rowH * 0.32);
+          const under = Math.min(7, rowH / 2 - 1.5);
           const room = Math.max(60, Math.round((width * 0.5 - 14) / 1.1));
           const names = DESIGN_ARMS.map((a) => armLabelLines(a, lang, room, px, rowH >= 30 ? 2 : 1));
           const left = Math.max(90, Math.ceil(Math.max(...names.map((n) => widestLabel(n.lines, px)))) + 14);
@@ -488,7 +491,7 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
                       ))}
                     </text>
                     {bakedBand ? (
-                      <line x1={x(bakedBand[0])} y1={cy + 7} x2={x(bakedBand[1])} y2={cy + 7} stroke="var(--color-fg-subtle)" strokeWidth={1.5} strokeDasharray="3 3" data-band="baked" />
+                      <line x1={x(bakedBand[0])} y1={cy + under} x2={x(bakedBand[1])} y2={cy + under} stroke="var(--color-fg-subtle)" strokeWidth={1.5} strokeDasharray="3 3" data-band="baked" />
                     ) : null}
                     {live?.interval ? (
                       <g data-band="live" stroke="var(--color-accent)" strokeWidth={2}>
@@ -497,11 +500,11 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
                         <line x1={x(live.interval[1])} y1={cy - 4} x2={x(live.interval[1])} y2={cy + 4} />
                       </g>
                     ) : null}
-                    {typeof baked === 'number' ? <circle cx={x(baked)} cy={cy} r={5} fill="none" stroke="var(--color-fg-subtle)" strokeWidth={1.5} /> : null}
+                    {typeof baked === 'number' ? <circle cx={x(baked)} cy={cy} r={mark - 0.5} fill="none" stroke="var(--color-fg-subtle)" strokeWidth={1.5} /> : null}
                     {live?.value !== null && live?.value !== undefined ? (
-                      <circle cx={x(live.value)} cy={cy} r={5.5} fill="var(--color-accent)" />
+                      <circle cx={x(live.value)} cy={cy} r={mark} fill="var(--color-accent)" />
                     ) : (
-                      <text x={left + 6} y={cy + 4} fill="var(--color-fg-faint)" fontSize={11}>
+                      <text x={left + 6} y={cy + 4} fill="var(--color-fg-subtle)" fontSize={11} stroke={on ? 'var(--color-accent-soft)' : 'var(--color-surface)'} strokeWidth={5} paintOrder="stroke">
                         {live?.reason ? <title>{live.reason}</title> : null}
                         {live ? t(lang, 'abstains', 'se abstiene') : t(lang, 'loading', 'cargando')}
                       </text>

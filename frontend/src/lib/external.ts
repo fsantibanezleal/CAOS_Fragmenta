@@ -120,10 +120,9 @@ function oneBlast(em: ExternalMethods, diameter: Diameter, coarse: boolean, lang
   if (before === null || before === undefined || after === null || after === undefined) return null;
   const most = (before - after) / before > 0.5;
   if (lang === 'es') {
-    const it = coarse ? 'lo' : 'el error';
-    if (most) return 'una voladura medida corrige la mayor parte';
-    if (after < before) return 'una voladura medida corrige una parte';
-    return coarse ? `una voladura medida no ${it} corrige` : `una voladura medida no corrige ${it}`;
+    if (most) return 'una voladura medida corrige la mayor parte del error';
+    if (after < before) return 'una voladura medida corrige una parte del error';
+    return 'una voladura medida no corrige el error';
   }
   const it = coarse ? 'it' : 'the error';
   if (most) return `one measured blast corrects most of ${it}`;
