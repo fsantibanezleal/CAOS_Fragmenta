@@ -22,6 +22,7 @@ import { PROPOSED_ARMS, siteIntervalScore } from '../lib/intervals';
 import { PREDICTIVE_ID, countWord, proposedMethodCount } from '../lib/predictive';
 import { useFieldConfirmation } from '../lib/fieldConfirmation';
 import { FieldConfirmationLimit } from './benchmark/ScaleFreeVerdict';
+import { armSentence } from '../lib/external';
 import { topicPath } from '../lib/topic';
 import { BenchSectionDiagram, OverviewDiagram } from '../viz/Diagrams';
 
@@ -426,6 +427,7 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
           />
           <p className="fr-proposed-verdict">{statement('scale-free-anchor')}</p>
           <FieldConfirmationLimit />
+          <QuarriesLimit benchmark={benchmark} es={es} />
         </div>
         <div data-method="shrunk-anchor-imputed">
           <h3>{es ? 'El ancla de Kuznetsov contraída con diámetro imputado' : 'The shrunk Kuznetsov anchor with an imputed diameter'}</h3>
@@ -487,4 +489,14 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
       {links}
     </DocSection>
   );
+}
+
+/** How the arm that answers every design did at the quarries outside the corpus, with the link to the section. */
+function QuarriesLimit({ benchmark, es }: { benchmark?: BenchmarkArtifact | null; es: boolean }) {
+  const sentence = armSentence(benchmark?.external_methods, 'printed', es ? 'es' : 'en');
+  return sentence ? (
+    <p className="fr-proposed-verdict">
+      {sentence} <Link to={topicPath('/benchmark', 'arms')}>{es ? 'Las cinco canteras, predictor por predictor' : 'The five quarries, predictor by predictor'}</Link>
+    </p>
+  ) : null;
 }

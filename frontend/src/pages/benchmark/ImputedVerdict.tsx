@@ -3,7 +3,8 @@
  * the benchmark: its statement and label (the artifact's own, in both languages), the figures against the comparator the engine
  * chose, the result of the run with the twin of each held-out site removed, the score against the scale-free anchor on the same
  * blasts, the answer on Miami (the cap at the in-situ block size), the diameter it imputes, and the limits: it equals the transfer
- * anchor wherever a blast has a hole diameter, and no mine outside the corpus has tested the imputation. Shown on the Benchmark
+ * anchor wherever a blast has a hole diameter, and what it did at the quarries outside the corpus with and without their
+ * diameter (`external_methods`). Shown on the Benchmark
  * page and in the methodology topic of the method. Every comparator and every figure is read from the artifact.
  */
 
@@ -15,6 +16,8 @@ import { isGrouped } from '../../lib/contract.types';
 import { useMiamiCap, useOutsideCorpus } from '../../lib/fieldConfirmation';
 import { f, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
+import { externalArm, externalCase, externalSummary, quarries, timesRange } from '../../lib/external';
+import { siteName } from './Published';
 import { label, tr } from './shared';
 
 /** The id of the verdict in `verdict.proposed_methods`. */
@@ -154,14 +157,54 @@ export function ImputedVerdict({ b }: { b: BenchmarkArtifact }) {
       <p data-limit="outside-corpus">
         {outside
           ? t(
-              `No mine outside the corpus has tested it. ${outside.agreement.site}, the mine outside the corpus, publishes a hole diameter, so there this arm gives the same sizes as ${label(READER_ARM, 'en')} (${outside.agreement.same} of ${outside.agreement.answered} blasts)${confirmation ? ` and a mean absolute log error of ${f(confirmation.anchor.mae)} against ${f(confirmation.bestLearned.mae)} for ${label(confirmation.bestLearned.arm, 'en')}` : ''}; the imputation was never used there. The ${v.n_no_geometry} Miami blasts, where it is used, are in the corpus and are the only evidence of it.`,
-              `Ninguna mina fuera del corpus la ha probado. ${outside.agreement.site}, la mina fuera del corpus, publica un diámetro de barreno, así que allí este predictor da los mismos tamaños que el ${label(READER_ARM, 'es')} (${outside.agreement.same} de ${outside.agreement.answered} voladuras)${confirmation ? ` y un error logarítmico absoluto medio de ${f(confirmation.anchor.mae)} frente a ${f(confirmation.bestLearned.mae)} de ${label(confirmation.bestLearned.arm, 'es')}` : ''}; la imputación nunca se usó allí. Las ${v.n_no_geometry} voladuras de Miami, donde sí se usa, están en el corpus y son la única evidencia de ella.`,
+              `${outside.agreement.site}, a mine outside the corpus, publishes a hole diameter, so there this arm gives the same sizes as ${label(READER_ARM, 'en')} (${outside.agreement.same} of ${outside.agreement.answered} blasts)${confirmation ? ` and a mean absolute log error of ${f(confirmation.anchor.mae)} against ${f(confirmation.bestLearned.mae)} for ${label(confirmation.bestLearned.arm, 'en')}` : ''}; the imputation was not used there. `,
+              `${outside.agreement.site}, una mina fuera del corpus, publica un diámetro de barreno, así que allí este predictor da los mismos tamaños que el ${label(READER_ARM, 'es')} (${outside.agreement.same} de ${outside.agreement.answered} voladuras)${confirmation ? ` y un error logarítmico absoluto medio de ${f(confirmation.anchor.mae)} frente a ${f(confirmation.bestLearned.mae)} de ${label(confirmation.bestLearned.arm, 'es')}` : ''}; la imputación no se usó allí. `,
             )
-          : t('The comparison on a mine outside the corpus is computed from the baked case of that mine, which is loading.', 'La comparación en una mina fuera del corpus se calcula del caso horneado de esa mina, que se está cargando.')}
+          : t('The comparison on a mine outside the corpus is computed from the baked case of that mine, which is loading. ', 'La comparación en una mina fuera del corpus se calcula del caso horneado de esa mina, que se está cargando. ')}
+        <ImputedOutside b={b} es={es} />
       </p>
       <p className="fr-fine">
         {t('Declared criterion, SHA-256', 'Criterio declarado, SHA-256')}: <code className="fr-digest">{v.criterion_digest}</code>
       </p>
     </div>
+  );
+}
+
+/** What the arm did at the quarries outside the corpus with their diameter withheld, beside the printed case. */
+function ImputedOutside({ b, es }: { b: BenchmarkArtifact; es: boolean }) {
+  const t = tr(es);
+  const lang = es ? 'es' : 'en';
+  const em = b.external_methods;
+  const printed = externalArm(externalCase(em, 'printed'), IMPUTED_ID);
+  const withheld = externalArm(externalCase(em, 'withheld'), IMPUTED_ID);
+  if (!em || !printed || !withheld) {
+    return <>{t('This artifact carries no report of quarries outside the corpus where the imputed diameter is used.', 'Este artefacto no trae un informe de canteras fuera del corpus donde se use el diámetro imputado.')}</>;
+  }
+  const factors = (diameter: 'printed' | 'withheld') => {
+    const s = externalSummary(em, IMPUTED_ID, diameter)!;
+    const fine = (diameter === 'printed' ? printed : withheld).sites.flatMap((x) => (x.mean_log_error !== null && x.mean_log_error < 0 ? [Math.exp(-x.mean_log_error)] : []));
+    const parts = [
+      s.minTimes !== null && s.maxTimes !== null
+        ? t(`${timesRange(s.minTimes, s.maxTimes, lang)} times too coarse at ${quarries(s.coarse.length, lang)}`, `demasiado grueso en ${quarries(s.coarse.length, lang)}, por ${timesRange(s.minTimes, s.maxTimes, lang)} veces`)
+        : null,
+      fine.length
+        ? t(`${timesRange(Math.min(...fine), Math.max(...fine), lang)} times too fine at ${s.fine.map(siteName).join(' and ')}`, `demasiado fino en ${s.fine.map(siteName).join(' y ')}, por ${timesRange(Math.min(...fine), Math.max(...fine), lang)} veces`)
+        : null,
+    ];
+    return parts.filter(Boolean).join(t(', and ', ', y '));
+  };
+  const pairs = withheld.sites.flatMap((x) => {
+    const known = printed.sites.find((y) => y.site === x.site)?.mae_log;
+    return x.mae_log === null || known === null || known === undefined ? [] : [{ unknown: x.mae_log, known }];
+  });
+  const larger = pairs.filter((p) => p.unknown > p.known).length;
+  const smaller = pairs.filter((p) => p.unknown < p.known).length;
+  return (
+    <>
+      {t(
+        `At the ${quarries(em.sites.length, 'en')} quarries outside the corpus with their diameter withheld it is ${factors('withheld')}; with the printed diameter it is ${factors('printed')}. Withholding the diameter made the error larger at ${larger} of the ${pairs.length} quarries and smaller at ${smaller}.`,
+        `En las ${quarries(em.sites.length, 'es')} canteras fuera del corpus, sin su diámetro, queda ${factors('withheld')}; con el diámetro impreso queda ${factors('printed')}. Retirar el diámetro dejó el error mayor en ${larger} de las ${pairs.length} canteras y menor en ${smaller}.`,
+      )}
+    </>
   );
 }
