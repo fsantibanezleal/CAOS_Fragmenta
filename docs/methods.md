@@ -1,8 +1,9 @@
 # Methods
 
-Fourteen predictors of the mean fragment size in four families, each transcribed from its primary source
-with every symbol defined, what this product sets where the source is silent, and where each one
-fails on this corpus. Read in order; each page ends with its evidence, rendered from the committed
+Twenty predictors of the mean fragment size run in the benchmark beside two controls, and two published
+models fitted on sieved blasts run outside it. The published ones are transcribed from their primary source
+with every symbol defined and with what this product sets where the source is silent; each page says where
+its predictor fails on this corpus. Read in order; each page ends with its evidence, rendered from the committed
 benchmark, and its sources.
 
 | | Page | Predictors (arm ids) |
