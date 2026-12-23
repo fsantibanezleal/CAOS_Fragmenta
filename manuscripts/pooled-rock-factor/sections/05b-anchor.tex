@@ -53,7 +53,10 @@ The shift is the posterior mean of the site's level error under a normal model,
 u_j\sim\mathcal N(0,\tau^2),\qquad e_{i}\mid u_j\sim\mathcal N(u_j,\sigma^2),\qquad \mathbb E[u_j\mid e_1,\dots,e_k]=\delta,
 \end{equation}
 so the weight on the observed mean error, $k\tau^2/(k\tau^2+\sigma^2)$, rises from zero with no blast revealed toward one as $k$ grows.
-One noisy blast moves the level a little and five move it most of the way; the revealed blasts never enter the fit, which keeps the slopes and the weight learned on the training sites alone.
+How fast it rises is set by the two variances, and here the sites differ far more than the blasts of one site do: on the whole corpus $\tau^2$ is \NAnchorTauSq{} and $\sigma^2$ is \NAnchorSigSq{}.
+Over the held-out fits of the transfer form the weight is therefore already between \NAnchorWeightOneLo{} and \NAnchorWeightOneHi{} with one blast revealed, and between \NAnchorWeightFiveLo{} and \NAnchorWeightFiveHi{} with five.
+The first blast moves the level most of the way to its own error, and the next four mostly average out what was particular to it.
+The revealed blasts never enter the fit, which keeps the slopes and the shrinkage weight learned on the training sites alone.
 The comparator a mine would otherwise use is the rock factor back-solved from the $k$ revealed blasts, the classic site calibration of the Kuznetsov equation, which ignores everything the other sites say about the level; the calibration of this method instead starts from the anchor's prediction and moves it by as much as the revealed errors justify.
 It is scored on the k-shot protocol of the partially pooled rock factor of Section~\ref{sec:pooled-rock-factor}, on the same seeded draws of revealed blasts, with the same comparator and the same statistic: for each site the mean over 100 draws of the mean absolute log error of the blasts not revealed, then the median over sites.
 

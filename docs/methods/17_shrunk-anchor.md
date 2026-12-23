@@ -118,8 +118,9 @@ $$
 $$
 
 with $`\tau^2`$ the variance between sites of the mean inner held-out error at the chosen weight (how far a new site's level can sit from the prediction; 0.161 for the transfer form fitted on the whole corpus) and
-$`\sigma^2`$ the variance of a blast around its site's mean error (0.045), both from the same inner leave-one-site-out that chose $`w`$. One noisy blast moves the level a little; five move it most of the way.
-The revealed blasts never enter the fit.
+$`\sigma^2`$ the variance of a blast around its site's mean error (0.045), both from the same inner leave-one-site-out that chose $`w`$. The weight on
+$`\bar e`$ is $`k\tau^2/(k\tau^2+\sigma^2)`$: with these variances it is 0.78 at one blast and 0.95 at five, so the first blast already moves the level most of the way to its own error and the next four mostly average
+out what was particular to it. The revealed blasts never enter the fit.
 
 The benchmark scores it on the k-shot protocol of the pooled rock factor: the same seeded draws (100 per site and count, seed 0), the same comparator (the Kuznetsov equation with the rock factor back-solved from the
 $`k`$ blasts alone; at $`k=0`$ the transfer arm) and the same statistic (per site the mean over draws of the mean absolute log error of the blasts not revealed, then the median over the nine sites with enough blasts).
