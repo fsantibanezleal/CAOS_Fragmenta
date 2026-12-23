@@ -21,7 +21,7 @@ Seven topics, from simple to complex. Each topic has a fundamentals notebook and
 | `02-kuznetsov-prediction` | How does the Kuznetsov mean-size equation work, where does its one free number come from, and how much of its score is borrowed? | 1, 2, 3 |
 | `03-size-distribution` | How is a mean size turned into a curve a crusher can be specified against? | 1, 2 |
 | `04-benchmark-protocol` | How is a prediction judged on blasts the model has not seen, and what does a published score look like inside its own protocol? | 1, 2, 3 |
-| `05-learned-arms` | What do the learned arms do on a campaign they have not seen, why does each refuse where it does, and what is the published network worth, and what do two published intervals cover? | 1, 2, 3 |
+| `05-learned-arms` | What do the learned arms do on a campaign they have not seen, why does each refuse where it does, and what is the published network worth, what do two published intervals cover, and how close do two models fitted on sieved blasts come? | 1, 2, 3 |
 | `06-design-response` | How does a prediction respond when the design changes, and how does the browser compute it live? | 1, 2 |
 | `07-learning-at-a-new-mine` | What does a campaign level change for a planner at a mine nobody has blasted, and do the two learning methods of the product earn their place? | 1, 2, 4 |
 
