@@ -134,7 +134,33 @@ def _fit_failure(m: re.Match[str]) -> str:
     return f"no se pudo ajustar con las filas de entrenamiento del protocolo {m['protocol']}: {inner}"
 
 
+#: A number the engine writes as a word in the reason a site is left out of the report ("five sieved
+#: blasts"), in Spanish; a count the table lacks is a new entry here, found by the bake stopping on it.
+_COUNTS_ES = {
+    "two": "dos", "three": "tres", "four": "cuatro", "five": "cinco", "six": "seis", "seven": "siete",
+    "eight": "ocho", "nine": "nueve", "ten": "diez",
+}
+
+
+def _count(word: str) -> str:
+    try:
+        return _COUNTS_ES[word]
+    except KeyError:
+        raise UnknownReason(f"a count the catalogue does not know: {word}") from None
+
+
+def _excluded_site(m: re.Match[str]) -> str:
+    source = m["source"].replace(" and ", " y ")
+    return (
+        f"su fuente ({source}, {_count(m['n'])} voladuras tamizadas) no imprime ninguna línea de licencia, "
+        "así que sus filas no se publican"
+    )
+
+
 _NAME = r"[a-z][a-z0-9-]*"
+
+#: The input keys a published model names when a blast lacks them: meta keys, kept verbatim as code.
+_KEYS = r"[A-Za-z][A-Za-z0-9_]*(?:, [A-Za-z][A-Za-z0-9_]*)*"
 
 ENTRIES: tuple[Entry, ...] = (
     Entry(
@@ -367,6 +393,69 @@ ENTRIES: tuple[Entry, ...] = (
         re.compile(r"not fitted on the training rows only, or a control"),
         lambda m: "no se ajusta solo con las filas de entrenamiento, o es un control",
         "not fitted on the training rows only, or a control",
+    ),
+    Entry(
+        "fan-missing-inputs",
+        re.compile(
+            r"the fan model needs inputs the blast does not carry \(missing, not finite or not positive\): "
+            rf"(?P<keys>{_KEYS}); it never imputes them"
+        ),
+        lambda m: (
+            "el modelo del abanico tamaño-energía necesita datos de entrada que la voladura no trae (faltan, "
+            f"no son finitos o no son positivos): {m['keys']}; nunca los imputa"
+        ),
+        "the fan model needs inputs the blast does not carry (missing, not finite or not positive): "
+        "powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+    ),
+    Entry(
+        "xp-frag-missing-inputs",
+        re.compile(
+            r"xP-frag needs inputs the blast does not carry \(missing, not finite, negative, or zero where "
+            r"zero is not valid; the inclination must be below (?P<max>[\d.]+) degrees\): "
+            rf"(?P<keys>{_KEYS}); it never imputes them"
+        ),
+        lambda m: (
+            "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son "
+            "negativos, o son cero donde el cero no es válido; la inclinación debe ser menor de "
+            f"{_comma(m['max'])} grados): {m['keys']}; nunca los imputa"
+        ),
+        "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is "
+        "not valid; the inclination must be below 90 degrees): explosive_energy_MJ_kg, hole_inclination_deg; "
+        "it never imputes them",
+    ),
+    Entry(
+        "joint-orientation-outside-lilly",
+        re.compile(
+            r"joint_orientation_index (?P<value>\S+) is outside Lilly's index range (?P<low>\S+) to "
+            r"(?P<high>\S+)"
+        ),
+        lambda m: (
+            f"joint_orientation_index {_comma(m['value'])} queda fuera del rango del índice de Lilly, de "
+            f"{_comma(m['low'])} a {_comma(m['high'])}"
+        ),
+        "joint_orientation_index 45 is outside Lilly's index range 10 to 40",
+    ),
+    Entry(
+        "fan-curve-not-increasing",
+        re.compile(r"the fan curve is not finite and strictly increasing in P for these inputs"),
+        lambda m: "la curva del abanico no es finita ni estrictamente creciente en P para estos datos",
+        "the fan curve is not finite and strictly increasing in P for these inputs",
+    ),
+    Entry(
+        "xp-frag-curve-not-increasing",
+        re.compile(r"the xP-frag curve is not finite and strictly increasing in P for these inputs"),
+        lambda m: "la curva de xP-frag no es finita ni estrictamente creciente en P para estos datos",
+        "the xP-frag curve is not finite and strictly increasing in P for these inputs",
+    ),
+    Entry(
+        "sieved-site-without-licence",
+        re.compile(
+            r"its source \((?P<source>.+), (?P<n>[a-z]+) sieved blasts\) prints no licence line, so its rows "
+            r"are not shipped"
+        ),
+        _excluded_site,
+        "its source (Wang and Zhu 2020, five sieved blasts) prints no licence line, so its rows are not "
+        "shipped",
     ),
     Entry(
         "fit-failure",

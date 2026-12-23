@@ -1,7 +1,8 @@
 # 09 · Vite, TypeScript and the Node test runner
 
-The build (Vite 6), the type check (TypeScript 5.9, `tsc --noEmit`), and the frontend tests (Node's
-built-in `node:test`, run through `tsx` so the tests import the TypeScript sources directly).
+The build (Vite 8.3.5), the type check (TypeScript 7.0.2, `tsc --noEmit`), and the frontend tests (Node's
+built-in `node:test`, run through `tsx` so the tests import the TypeScript sources directly, and one file on
+Vitest 5.0.3, the shared data copier's boundary test, adopted verbatim with that copier).
 
 | | |
 |---|---|

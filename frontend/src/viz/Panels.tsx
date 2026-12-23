@@ -19,6 +19,7 @@ import {
 } from '../lib/artifacts';
 import type { CaseArtifact, PredictionCell, ScoreBlock } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
+import { leakageText, licenceParts } from '../lib/provenance-text';
 
 /* ------------------------------------------------------------------------------------------- */
 /* Provenance                                                                                    */
@@ -35,6 +36,8 @@ export function ProvenancePanel({ artifact }: { artifact: CaseArtifact }) {
   const lang = useShellLang();
   const { provenance } = artifact;
   const withheld = provenance.held_out_site;
+  const licence = licenceParts(artifact.case.licence, lang);
+  const leakage = leakageText(provenance.leakage_note, lang);
 
   return (
     <section className="fr-panel">
@@ -64,7 +67,16 @@ export function ProvenancePanel({ artifact }: { artifact: CaseArtifact }) {
           </>
         ) : null}
         <dt>{lang === 'es' ? 'Licencia' : 'Licence'}</dt>
-        <dd>{artifact.case.licence}</dd>
+        {licence ? (
+          <dd>
+            {licence.text}
+            {licence.name ? <span translate="no">{licence.name}</span> : null}
+          </dd>
+        ) : (
+          <dd lang="en" translate="no">
+            {artifact.case.licence}
+          </dd>
+        )}
         <dt>{lang === 'es' ? 'Sitio excluido' : 'Withheld site'}</dt>
         <dd className={withheld ? 'fr-ok' : ''}>
           {withheld ? (
@@ -78,7 +90,9 @@ export function ProvenancePanel({ artifact }: { artifact: CaseArtifact }) {
           )}
         </dd>
       </dl>
-      <p className="fr-note">{provenance.leakage_note}</p>
+      <p className="fr-note" lang={leakage === null ? 'en' : undefined}>
+        {leakage ?? provenance.leakage_note}
+      </p>
       <p className="fr-fine">
         {lang === 'es' ? 'motor' : 'engine'} {provenance.engine.package} {provenance.engine.version} ·{' '}
         {lang === 'es' ? 'corpus' : 'corpus'} {provenance.corpus_digest.slice(0, 12)}

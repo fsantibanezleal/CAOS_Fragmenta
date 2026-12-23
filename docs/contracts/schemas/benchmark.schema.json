@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark.schema.json",
   "title": "Benchmark",
-  "description": "Contract 2 (artifact), catalog row benchmark 2.5.1: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
+  "description": "Contract 2 (artifact), catalog row benchmark 2.6.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -1052,6 +1052,10 @@
       "type": "string",
       "pattern": "^blastfrag\\.benchmark/v\\d+(\\.\\d+)?$",
       "description": "The engine document this one was built from."
+    },
+    "published_sieved": {
+      "$ref": "#/$defs/sievedReport",
+      "description": "The two published models fitted on sieved blasts (the fan size-energy model in three variants and xP-frag), scored on five external sites whose fines were counted: the engine's `blastfrag.sieved/v1` document, copied by the bake with every reason in both languages. Optional: a benchmark baked before engine 0.10.0 has none."
     }
   },
   "$defs": {
@@ -5613,6 +5617,466 @@
         }
       ],
       "description": "The outcome of the censored predictive of the shrunk anchors on its declared criterion (engine 0.8.0), or why it was not evaluated."
+    },
+    "sievedReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The engine's sieved report (blastfrag.sieved/v1): the sites, the site left out and why, the four arm blocks in the engine's order (fan model par-12, par-13, par-14, xP-frag), the corpus-mean null on the same sites and the fixtures a browser port reproduces.",
+      "required": [
+        "schema",
+        "engine_version",
+        "sites",
+        "excluded",
+        "arms",
+        "null",
+        "fixtures"
+      ],
+      "properties": {
+        "schema": {
+          "const": "blastfrag.sieved/v1"
+        },
+        "engine_version": {
+          "$ref": "#/$defs/version"
+        },
+        "sites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sievedSite"
+          },
+          "description": "The external sites whose fines were counted, with their source, licence and what was derived from the paper's tables."
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sievedExcluded"
+          },
+          "description": "The sites of the study that are not shipped, with the reason."
+        },
+        "arms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sievedArm"
+          },
+          "description": "One block per published model variant, in the engine's order."
+        },
+        "null": {
+          "$ref": "#/$defs/sievedNull"
+        },
+        "fixtures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sievedFixture"
+          },
+          "description": "Inputs and the size curve each model returns on them, for a browser port to reproduce."
+        }
+      }
+    },
+    "sievedSite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site",
+        "n",
+        "doi",
+        "licence",
+        "measurement",
+        "derived"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The site's name in the engine's table."
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Blasts of the site in the table."
+        },
+        "doi": {
+          "type": "string",
+          "minLength": 1,
+          "description": "DOI of the paper that prints the site's rows."
+        },
+        "licence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The licence the rows are shipped under."
+        },
+        "measurement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How the fragment sizes were measured."
+        },
+        "derived": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Input key to how it was derived from the paper's tables, for each input the paper does not print directly."
+        }
+      }
+    },
+    "sievedExcluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site",
+        "doi",
+        "reason"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The site left out of the report."
+        },
+        "doi": {
+          "type": "string",
+          "minLength": 1,
+          "description": "DOI of its source."
+        },
+        "reason": {
+          "$ref": "#/$defs/text",
+          "description": "Why its rows are not shipped, in both languages."
+        }
+      }
+    },
+    "sievedArm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm",
+        "variant",
+        "source",
+        "doi",
+        "licence",
+        "fitted_on",
+        "inputs",
+        "corpus",
+        "sites"
+      ],
+      "properties": {
+        "arm": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The engine's arm name (fan-energy-2023 or xp-frag-2017)."
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The parameter set of the fan model (par-12, par-13, par-14); null for xP-frag."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The paper, its licence, the table and the equations the arm transcribes."
+        },
+        "doi": {
+          "type": "string",
+          "minLength": 1,
+          "description": "DOI of the paper."
+        },
+        "licence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Licence of the paper."
+        },
+        "fitted_on": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the published parameters were fitted on; the arm is not refitted."
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The meta keys the arm reads from a blast, never imputed."
+        },
+        "corpus": {
+          "$ref": "#/$defs/sievedCorpus"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sievedArmSite"
+          },
+          "description": "The arm's score on each external site, in the engine's order."
+        }
+      }
+    },
+    "sievedCorpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The arm on the 97-blast corpus, which prints none of its extra inputs.",
+      "required": [
+        "n",
+        "predicted",
+        "abstained",
+        "missing_inputs"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Blasts of the corpus."
+        },
+        "predicted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Blasts the arm answered."
+        },
+        "abstained": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Blasts the arm abstained on."
+        },
+        "missing_inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Blasts that lack the input."
+          },
+          "description": "Input key to the number of corpus blasts that lack it."
+        }
+      }
+    },
+    "sievedArmSite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site",
+        "in_fit",
+        "n",
+        "predicted",
+        "mean_log_error",
+        "mae_log",
+        "blasts"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The site's name."
+        },
+        "in_fit": {
+          "type": "boolean",
+          "description": "True when the site's blasts are in the data the published parameters were fitted on, so the score reproduces the model and is no out-of-sample test."
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Blasts of the site."
+        },
+        "predicted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Blasts the arm answered on the site."
+        },
+        "mean_log_error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mean of ln(predicted / measured x50) over the answered blasts; null when none was answered."
+        },
+        "mae_log": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mean absolute ln error over the answered blasts; null when none was answered.",
+          "minimum": 0
+        },
+        "blasts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sievedBlast"
+          },
+          "description": "One row per blast of the site."
+        }
+      }
+    },
+    "sievedBlast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blast_id",
+        "x50_measured_m",
+        "x50_predicted_m",
+        "log_error",
+        "reason"
+      ],
+      "properties": {
+        "blast_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The blast's id in the engine's table."
+        },
+        "x50_measured_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The sieved x50, in metres."
+        },
+        "x50_predicted_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The arm's x50, in metres; null when it abstained.",
+          "exclusiveMinimum": 0
+        },
+        "log_error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "ln(predicted / measured); null when the arm abstained."
+        },
+        "reason": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the arm abstained on the blast, in both languages; null when it answered."
+        }
+      }
+    },
+    "sievedNull": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The corpus-mean null on the same sites: the constant predictor every model has to beat.",
+      "required": [
+        "x50_m",
+        "sites"
+      ],
+      "properties": {
+        "x50_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The corpus mean x50, in metres."
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sievedNullSite"
+          },
+          "description": "The null's score on each external site."
+        }
+      }
+    },
+    "sievedNullSite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site",
+        "mean_log_error",
+        "mae_log"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The site's name."
+        },
+        "mean_log_error": {
+          "type": "number",
+          "description": "Mean of ln(null / measured) over the site's blasts."
+        },
+        "mae_log": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean absolute ln error over the site's blasts."
+        }
+      }
+    },
+    "sievedFixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "arm",
+        "variant",
+        "meta",
+        "x50_m",
+        "curve"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The fixture's name."
+        },
+        "arm": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The arm the fixture runs."
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The fan model's parameter set; null for xP-frag."
+        },
+        "meta": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "The blast's inputs, by meta key."
+        },
+        "x50_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The arm's x50 on the inputs, in metres."
+        },
+        "curve": {
+          "$ref": "#/$defs/sievedCurve"
+        }
+      }
+    },
+    "sievedCurve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "P",
+        "x_m"
+      ],
+      "properties": {
+        "P": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "The passing grid: a percentage for the fan model, a fraction for xP-frag."
+        },
+        "x_m": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "description": "The size at each P, in metres, as long as P and increasing."
+        }
+      }
     }
   }
 }

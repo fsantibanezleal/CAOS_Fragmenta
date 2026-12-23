@@ -794,7 +794,7 @@ export interface components {
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.5.1: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
+         * @description Contract 2 (artifact), catalog row benchmark 2.6.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays.
          */
         Benchmark: {
             /** @constant */
@@ -1037,6 +1037,8 @@ export interface components {
             };
             /** @description The engine document this one was built from. */
             engine_schema?: string;
+            /** @description The two published models fitted on sieved blasts (the fan size-energy model in three variants and xP-frag), scored on five external sites whose fines were counted: the engine's `blastfrag.sieved/v1` document, copied by the bake with every reason in both languages. Optional: a benchmark baked before engine 0.10.0 has none. */
+            published_sieved?: components["schemas"]["sievedReport"];
         };
         /**
          * Readiness
@@ -2441,6 +2443,141 @@ export interface components {
             /** @constant */
             verdict: "not evaluated";
             verdict_label: components["schemas"]["text"];
+        };
+        /** @description The engine's sieved report (blastfrag.sieved/v1): the sites, the site left out and why, the four arm blocks in the engine's order (fan model par-12, par-13, par-14, xP-frag), the corpus-mean null on the same sites and the fixtures a browser port reproduces. */
+        sievedReport: {
+            /** @constant */
+            schema: "blastfrag.sieved/v1";
+            engine_version: components["schemas"]["version"];
+            /** @description The external sites whose fines were counted, with their source, licence and what was derived from the paper's tables. */
+            sites: components["schemas"]["sievedSite"][];
+            /** @description The sites of the study that are not shipped, with the reason. */
+            excluded: components["schemas"]["sievedExcluded"][];
+            /** @description One block per published model variant, in the engine's order. */
+            arms: components["schemas"]["sievedArm"][];
+            null: components["schemas"]["sievedNull"];
+            /** @description Inputs and the size curve each model returns on them, for a browser port to reproduce. */
+            fixtures: components["schemas"]["sievedFixture"][];
+        };
+        sievedSite: {
+            /** @description The site's name in the engine's table. */
+            site: string;
+            /** @description Blasts of the site in the table. */
+            n: number;
+            /** @description DOI of the paper that prints the site's rows. */
+            doi: string;
+            /** @description The licence the rows are shipped under. */
+            licence: string;
+            /** @description How the fragment sizes were measured. */
+            measurement: string;
+            /** @description Input key to how it was derived from the paper's tables, for each input the paper does not print directly. */
+            derived: {
+                [key: string]: string;
+            };
+        };
+        sievedExcluded: {
+            /** @description The site left out of the report. */
+            site: string;
+            /** @description DOI of its source. */
+            doi: string;
+            /** @description Why its rows are not shipped, in both languages. */
+            reason: components["schemas"]["text"];
+        };
+        sievedArm: {
+            /** @description The engine's arm name (fan-energy-2023 or xp-frag-2017). */
+            arm: string;
+            /** @description The parameter set of the fan model (par-12, par-13, par-14); null for xP-frag. */
+            variant: string | null;
+            /** @description The paper, its licence, the table and the equations the arm transcribes. */
+            source: string;
+            /** @description DOI of the paper. */
+            doi: string;
+            /** @description Licence of the paper. */
+            licence: string;
+            /** @description What the published parameters were fitted on; the arm is not refitted. */
+            fitted_on: string;
+            /** @description The meta keys the arm reads from a blast, never imputed. */
+            inputs: string[];
+            corpus: components["schemas"]["sievedCorpus"];
+            /** @description The arm's score on each external site, in the engine's order. */
+            sites: components["schemas"]["sievedArmSite"][];
+        };
+        /** @description The arm on the 97-blast corpus, which prints none of its extra inputs. */
+        sievedCorpus: {
+            /** @description Blasts of the corpus. */
+            n: number;
+            /** @description Blasts the arm answered. */
+            predicted: number;
+            /** @description Blasts the arm abstained on. */
+            abstained: number;
+            /** @description Input key to the number of corpus blasts that lack it. */
+            missing_inputs: {
+                [key: string]: number;
+            };
+        };
+        sievedArmSite: {
+            /** @description The site's name. */
+            site: string;
+            /** @description True when the site's blasts are in the data the published parameters were fitted on, so the score reproduces the model and is no out-of-sample test. */
+            in_fit: boolean;
+            /** @description Blasts of the site. */
+            n: number;
+            /** @description Blasts the arm answered on the site. */
+            predicted: number;
+            /** @description Mean of ln(predicted / measured x50) over the answered blasts; null when none was answered. */
+            mean_log_error: number | null;
+            /** @description Mean absolute ln error over the answered blasts; null when none was answered. */
+            mae_log: number | null;
+            /** @description One row per blast of the site. */
+            blasts: components["schemas"]["sievedBlast"][];
+        };
+        sievedBlast: {
+            /** @description The blast's id in the engine's table. */
+            blast_id: string;
+            /** @description The sieved x50, in metres. */
+            x50_measured_m: number;
+            /** @description The arm's x50, in metres; null when it abstained. */
+            x50_predicted_m: number | null;
+            /** @description ln(predicted / measured); null when the arm abstained. */
+            log_error: number | null;
+            /** @description Why the arm abstained on the blast, in both languages; null when it answered. */
+            reason: components["schemas"]["text"] | null;
+        };
+        /** @description The corpus-mean null on the same sites: the constant predictor every model has to beat. */
+        sievedNull: {
+            /** @description The corpus mean x50, in metres. */
+            x50_m: number;
+            /** @description The null's score on each external site. */
+            sites: components["schemas"]["sievedNullSite"][];
+        };
+        sievedNullSite: {
+            /** @description The site's name. */
+            site: string;
+            /** @description Mean of ln(null / measured) over the site's blasts. */
+            mean_log_error: number;
+            /** @description Mean absolute ln error over the site's blasts. */
+            mae_log: number;
+        };
+        sievedFixture: {
+            /** @description The fixture's name. */
+            name: string;
+            /** @description The arm the fixture runs. */
+            arm: string;
+            /** @description The fan model's parameter set; null for xP-frag. */
+            variant: string | null;
+            /** @description The blast's inputs, by meta key. */
+            meta: {
+                [key: string]: number;
+            };
+            /** @description The arm's x50 on the inputs, in metres. */
+            x50_m: number;
+            curve: components["schemas"]["sievedCurve"];
+        };
+        sievedCurve: {
+            /** @description The passing grid: a percentage for the fan model, a fraction for xP-frag. */
+            P: number[];
+            /** @description The size at each P, in metres, as long as P and increasing. */
+            x_m: number[];
         };
         entry: {
             /** @description The catalog row id. */

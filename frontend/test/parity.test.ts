@@ -477,6 +477,9 @@ test('every field in every shipped artifact is named in the generated TypeScript
     // Engine 0.8.0, the censored predictive of the shrunk anchors: the candidate arms of the comparator rule and the curves keyed by a k or a site.
     'benchmark.extensions.anchor_predictive.candidates', 'benchmark.extensions.anchor_predictive.k_shot.*.median_site_mae_log',
     'benchmark.extensions.anchor_predictive.k_shot.*.per_site', 'benchmark.extensions.anchor_predictive.k_shot.*.per_site.*',
+    // Engine 0.10.0, the published models fitted on sieved blasts: the maps keyed by an input (a meta key of the blast).
+    'benchmark.published_sieved.sites.derived', 'benchmark.published_sieved.arms.corpus.missing_inputs',
+    'benchmark.published_sieved.fixtures.meta',
     // Engine 0.6.0: the maps of the shrunk anchors keyed by an arm, a weight, a k or a site.
     'benchmark.extensions.shrunk_anchor.comparison', 'benchmark.extensions.shrunk_anchor.full_corpus_fit',
     'benchmark.extensions.shrunk_anchor.full_corpus_fit.*.inner_scores', 'benchmark.extensions.shrunk_anchor.k_shot',

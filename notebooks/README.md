@@ -3,13 +3,13 @@
 Didactic notebooks for the blast-fragmentation test bench, in two trees that hold the same notebooks: [`en/`](en/README.md) in English and
 [`es/`](es/README.md) in Spanish. They teach, step by step and on the product's own data, how the engine's methods work, where each stands against the
 published methods, and what the product adds beyond them. The methods live in the engine, the PyPI package
-[`blastfrag`](https://pypi.org/project/blastfrag/) (pinned `0.5.0`), and in the named pipeline `data-pipeline/`; a notebook imports them and never
+[`blastfrag`](https://pypi.org/project/blastfrag/) (pinned `0.10.0`), and in the named pipeline `data-pipeline/`; a notebook imports them and never
 re-implements them.
 
 Los notebooks didácticos del banco de pruebas de fragmentación por voladura, en dos árboles que contienen los mismos notebooks: [`en/`](en/README.md) en inglés y
 [`es/`](es/README.md) en español. Enseñan, paso a paso y sobre los datos del propio producto, cómo funcionan los métodos del motor, dónde está cada uno
 frente a los métodos publicados y qué aporta el producto más allá de ellos. Los métodos viven en el motor, el paquete de PyPI
-[`blastfrag`](https://pypi.org/project/blastfrag/) (fijado en `0.5.0`), y en el pipeline `data-pipeline/`; un notebook los importa y nunca los reimplementa.
+[`blastfrag`](https://pypi.org/project/blastfrag/) (fijado en `0.10.0`), y en el pipeline `data-pipeline/`; un notebook los importa y nunca los reimplementa.
 
 ## What the set covers
 
@@ -21,7 +21,7 @@ Seven topics, from simple to complex. Each topic has a fundamentals notebook and
 | `02-kuznetsov-prediction` | How does the Kuznetsov mean-size equation work, where does its one free number come from, and how much of its score is borrowed? | 1, 2, 3 |
 | `03-size-distribution` | How is a mean size turned into a curve a crusher can be specified against? | 1, 2 |
 | `04-benchmark-protocol` | How is a prediction judged on blasts the model has not seen, and what does a published score look like inside its own protocol? | 1, 2, 3 |
-| `05-learned-arms` | What do the learned arms do on a campaign they have not seen, why does each refuse where it does, and what is the published network worth, and what do two published intervals cover? | 1, 2, 3 |
+| `05-learned-arms` | What do the learned arms do on a campaign they have not seen, why does each refuse where it does, and what is the published network worth, what do two published intervals cover, and how close do two models fitted on sieved blasts come? | 1, 2, 3 |
 | `06-design-response` | How does a prediction respond when the design changes, and how does the browser compute it live? | 1, 2 |
 | `07-learning-at-a-new-mine` | What does a campaign level change for a planner at a mine nobody has blasted, and do the two learning methods of the product earn their place? | 1, 2, 4 |
 

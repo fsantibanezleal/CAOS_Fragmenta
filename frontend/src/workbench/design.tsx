@@ -21,12 +21,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { answersOnDesign, DESIGN_ARMS, designOf, designRefusal, ENVELOPE, outsideEnvelope, type DesignContext } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
+import { designViewShown, type SievedState } from '../engine/sieved';
 import { evaluateSurface, isoLines, SURFACE_N, type Surface } from '../engine/surface';
 import { ARM_BY_ID, FEATURE_LABEL, formatSize } from '../lib/artifacts';
 import type { Lang } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
 import { BenchView3D } from '../viz/BenchView3D';
 import { provenanceOf, type DesignView, type Selection } from './model';
+import { SievedView } from './sieved';
 
 const t = (lang: Lang, en: string, es: string) => (lang === 'es' ? es : en);
 
@@ -38,17 +40,19 @@ export function DesignGroup({
   view,
   onView,
   onDesign,
+  sieved,
 }: {
   sel: Selection;
   view: DesignView;
   onView: (v: DesignView) => void;
   onDesign: (design: LiveBlast) => void;
+  sieved: SievedState;
 }) {
   const lang = useShellLang();
   return (
     <SubTabs
       ariaLabel={t(lang, 'Design views', 'Vistas del diseño')}
-      value={sel.blast.pattern ? view : 'surface'}
+      value={designViewShown(view, !!sel.blast.pattern)}
       onChange={(v) => onView(v as DesignView)}
       tabs={[
         {
@@ -62,6 +66,8 @@ export function DesignGroup({
           ),
         },
         ...(sel.blast.pattern ? [{ id: 'bench', label: t(lang, 'The bench', 'El banco'), content: <BenchSubView sel={sel} /> }] : []),
+        // Offered for every blast: the two models read the reader's inputs, not the corpus geometry.
+        { id: 'sieved', label: t(lang, 'Sieve-fitted models', 'Modelos de tamizado'), content: <SievedView sel={sel} state={sieved} /> },
       ]}
     />
   );

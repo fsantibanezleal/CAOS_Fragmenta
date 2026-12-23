@@ -7,8 +7,8 @@ could reach a screen without anything behind it.
 | Control | Case | What must happen | Check |
 |---|---|---|---|
 | geometry negative | `real-miami` | every arm that needs a rock volume abstains | 0 of the geometry-needing arms answered on the 6 blasts |
-| degenerate negative | `ctrl-degenerate` | every arm refuses a design with no charge column | all 13 arms refused all 6 designs (78 of 78 cells) |
-| extrapolation | `real-granite-ne` | every prediction outside the envelope is stamped | 40 predictions, none unstamped |
+| degenerate negative | `ctrl-degenerate` | every arm refuses a design with no charge column | all 22 arms refused all 6 designs (132 of 132 cells) |
+| extrapolation | `real-granite-ne` | every prediction outside the envelope is stamped | 75 predictions, none unstamped |
 | positive | `ctrl-oracle` | a model recovers the truth it generated | 8 blasts checked, largest error 0.0 m |
 
 The counts are those of the committed artifacts; the release gate fails the bake if any control fails.

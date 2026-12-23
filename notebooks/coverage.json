@@ -41,6 +41,12 @@
     "M-7": [
       "05-learned-arms/04-two-published-predictors-that-give-an-interval.ipynb"
     ],
+    "M-8": [
+      "05-learned-arms/05-two-published-models-fitted-on-sieved-blasts.ipynb"
+    ],
+    "M-9": [
+      "05-learned-arms/05-two-published-models-fitted-on-sieved-blasts.ipynb"
+    ],
     "BS-6": [
       "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
     ]

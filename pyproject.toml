@@ -47,6 +47,15 @@ select = ["E", "F", "W", "I"]
 "scripts/check_manuscript_depth.py" = ["E501", "I001"]
 "scripts/check_skeleton.py" = ["E501"]
 "scripts/check_tech_matrix.py" = ["E501"]
+# Base files adopted verbatim with template 0.15.019 (ADR-0078): the base's line length and import order stay the base's.
+"scripts/check_version_coherence.py" = ["E501"]
+"scripts/check_live.py" = ["E501", "I001"]
+"scripts/ci_local.py" = ["E501"]
+"scripts/local/workflow.py" = ["E501", "I001"]
+"tests/test_named_js_gates.py" = ["E501", "I001"]
+"tests/test_run_notebooks.py" = ["E501"]
+"tests/test_check_notebooks.py" = ["E501"]
+"tests/contracts/test_contract_codegen.py" = ["E501", "I001"]
 # The planted-defect suite (template 0.08.002, adapted): the plants are one-line strings of the defect they plant, imports follow
 # the template's order so a template fix applies cleanly (E741: the template's domain letters).
 "tests/adversarial/*.py" = ["E501", "E741", "I001"]

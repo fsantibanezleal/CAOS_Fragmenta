@@ -90,3 +90,15 @@ test('the six files are the whole directory', () => {
     'methodology.ts',
   ]);
 });
+
+test('adversarial: the sources of the published sieve-fitted models and their sites carry their DOIs', () => {
+  const DOIS: Record<string, string> = {
+    sanchidrian2023: '10.1007/s00603-023-03496-9',
+    sanchidrian2017: '10.1007/s00603-016-1131-9',
+    ouchterlony2017: '10.1007/s00603-016-1094-x',
+    segarra2018: '10.1007/s00603-018-1470-9',
+    sanchidrian2022: '10.1007/s00603-022-02856-1',
+  };
+  for (const [id, doi] of Object.entries(DOIS)) assert.equal(CITATIONS.find((c) => c.id === id)?.doi, doi, id);
+  assert.deepEqual([...SECTION_REFS['b-published-sieved']].sort(), Object.keys(DOIS).sort());
+});

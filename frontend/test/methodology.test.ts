@@ -132,6 +132,82 @@ function methodSections(html: string): string[] {
   return starts.map((at, i) => html.slice(at, starts[i + 1] ?? html.length));
 }
 
+test('the mean-size topic lists the three reference lists of its parts, and its label names the sieve-fitted models', () => {
+  const t = TOPICS.find((x) => x.id === 'mean-size')!;
+  assert.deepEqual(t.refsKeys, ['m-mean-size', 'm-fan-2023', 'm-xpfrag-2017']);
+  assert.deepEqual(t.label, { en: 'Kuz-Ram mean size and the sieve-fitted models', es: 'Tamaño medio Kuz-Ram y modelos ajustados por tamizado' });
+  assert.deepEqual(SECTION_REFS['m-fan-2023'], ['sanchidrian2023']);
+  assert.deepEqual(SECTION_REFS['m-xpfrag-2017'], ['sanchidrian2017']);
+});
+
+test('the two sieve-fitted parts read the corpus coverage from the benchmark and keep their equations without it', () => {
+  const s = benchmark.published_sieved!;
+  for (const lang of ['en', 'es'] as const) {
+    const full = topicHtml('mean-size', lang).html;
+    const text = textOf(full);
+    for (const arm of [s.arms[0], s.arms[3]]) {
+      const n = arm.corpus.n;
+      const sentence = lang === 'es' ? `responde ${arm.corpus.predicted} de los ${n} tiros del corpus` : `answers ${arm.corpus.predicted} of the ${n} corpus blasts`;
+      assert.ok(text.includes(sentence), `${lang}: ${sentence}`);
+      assert.ok(text.includes(arm.fitted_on.split(' ')[0]), 'the fitted blast count');
+    }
+    const bare = structuredClone(benchmark);
+    delete bare.published_sieved;
+    const without = topicHtml('mean-size', lang, { b: bare, corpus }).html;
+    assert.equal(captionedEquations(without), captionedEquations(full), 'the equations stay');
+    assert.match(textOf(without), lang === 'es' ? /no disponible/i : /not available/i);
+    const planted = structuredClone(benchmark);
+    planted.published_sieved!.arms[0].corpus.predicted = 41;
+    assert.ok(textOf(topicHtml('mean-size', lang, { b: planted, corpus }).html).includes('41'));
+  }
+});
+
+test("adversarial: the constants of the two models in the page's equations are the port's", () => {
+  const port = readFileSync(join(FRONTEND, 'src', 'engine', 'sieved.ts'), 'utf8');
+  const page = readFileSync(join(FRONTEND, 'src', 'pages', 'methodology', 'SieveFitted.tsx'), 'utf8');
+  const numbers = (text: string) => [...text.matchAll(/(?<![\w.])\d+\.\d+(?:e-\d+)?/g)].map((m) => Number(m[0]));
+  const typed = new Set(numbers(page.replace(/(\d+\.\d+)\\times 10\^\{-(\d+)\}/g, '$1e-$2')));
+  const table3 = port.slice(port.indexOf('const FAN_PARAMETERS'), port.indexOf('/** `cooperation_function`'));
+  const table8 = port.slice(port.indexOf('function xpFragParameters'), port.indexOf('interface XpIn'));
+  const wanted = [...numbers(table3), ...numbers(table8)];
+  assert.ok(wanted.length > 60, `${wanted.length} constants read from the port`);
+  for (const v of wanted) assert.ok(typed.has(v), `${v} of the port is not in the page's equations`);
+});
+
+test('the cooperation of the delay raises the reduced energy and only the strength lowers it, in both languages', () => {
+  const en = textOf(topicHtml('mean-size', 'en').html);
+  const es = textOf(topicHtml('mean-size', 'es').html);
+  assert.ok(en.includes('raised by the cooperation of neighbouring holes and lowered by the strength of the rock'));
+  assert.ok(en.includes('With no delay the function is one'));
+  assert.ok(es.includes('aumentada por la cooperación entre barrenos vecinos y disminuida por la resistencia de la roca'));
+  assert.ok(es.includes('Sin retardo la función vale uno'));
+});
+
+test('a topic with several methods is one method section with one headed part each, and the methods are named', () => {
+  const NAMES: Record<string, Record<'en' | 'es', string[]>> = {
+    'mean-size': {
+      en: ['The Kuznetsov and Kuz-Ram mean size', 'The fan size-energy model', 'xP-frag'],
+      es: ['El tamaño medio de Kuznetsov y Kuz-Ram', 'El modelo de abanico tamaño-energía', 'xP-frag'],
+    },
+    learned: {
+      en: ['The published neural network', 'Gaussian process regression', 'Quantile gradient boosting'],
+      es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
+    },
+    pooling: {
+      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors'],
+      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeros tiros', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas'],
+    },
+  };
+  for (const lang of ['en', 'es'] as const) {
+    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 6]] as const) {
+      const { html } = topicHtml(id, lang);
+      assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
+      assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);
+      for (const name of NAMES[id][lang]) assert.ok(html.toLowerCase().includes(name.toLowerCase()), `${id} (${lang}): names ${name}`);
+    }
+  }
+});
+
 test('the page has the six method topics of the mapping, two of them learned, at most six peers', () => {
   assert.deepEqual(
     TOPICS.map((t) => [t.id, t.kind]),
@@ -217,6 +293,17 @@ test('the numbers read from the committed documents are on the page, formatted f
   }
 });
 
+test('the calibration by the first blasts states the weight the fit gives it, in both languages', () => {
+  const c = benchmark.extensions?.shrunk_anchor?.full_corpus_fit['shrunk-anchor-transfer']?.calibration;
+  assert.ok(c, 'the benchmark carries the variance components of the transfer form');
+  const weight = (k: number) => ((k * c.tau2) / (k * c.tau2 + c.sig2)).toFixed(2);
+  assert.ok(Number(weight(1)) > 0.5, 'the page says one blast moves the level most of the way');
+  const en = topicHtml('pooling', 'en').html;
+  const es = topicHtml('pooling', 'es').html;
+  assert.ok(en.includes(`already ${weight(1)} with one blast revealed, and ${weight(5)} with five`));
+  assert.ok(es.includes(`ya es ${weight(1).replace('.', ',')} con un tiro revelado, y ${weight(5).replace('.', ',')} con cinco`));
+});
+
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {
   const defined = new Set(CITATIONS.map((c) => c.id));
   for (const t of TOPICS) {
@@ -236,7 +323,7 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
   const dir = join(FRONTEND, 'src', 'pages', 'methodology');
   // One file per method section, each listing its own references (the order of `refsKeys`).
   const FILES: Record<string, string[]> = {
-    'mean-size': ['MeanSize.tsx'],
+    'mean-size': ['MeanSize.tsx', 'SieveFitted.tsx', 'SieveFitted.tsx'],
     'rock-factor': ['RockFactor.tsx'],
     distributions: ['Distributions.tsx'],
     router: ['Router.tsx'],
@@ -246,11 +333,13 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
   assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {
     assert.equal(FILES[t.id].length, t.refsKeys.length, `${t.id}: one reference list per section file`);
-    FILES[t.id].forEach((file, i) => {
+    FILES[t.id].forEach((file) => {
       const source = readFileSync(join(dir, file), 'utf8');
       const cited = new Set([...source.matchAll(/<Cite id="([^"]+)"/g)].map((m) => m[1]));
       assert.ok(cited.size >= 1 || file === 'GaussianProcess.tsx', `${t.id}/${file}: cites inline`);
-      for (const id of cited) assert.ok(SECTION_REFS[t.refsKeys[i]].includes(id), `${t.id}/${file} cites ${id} without listing it`);
+      // A file that holds several parts cites from the lists of all of them.
+      const listed = FILES[t.id].flatMap((other, j) => (other === file ? SECTION_REFS[t.refsKeys[j]] : []));
+      for (const id of cited) assert.ok(listed.includes(id), `${t.id}/${file} cites ${id} without listing it`);
     });
   }
 });
@@ -282,27 +371,6 @@ test('content standards: no em-dash, arrow or emoji, no internal reference, no r
     for (const [id] of EXPECTED) {
       const text = textOf(topicHtml(id, lang).html);
       assert.doesNotMatch(text, /[\u2014→←]/u, `${id}: em-dash or arrow in the rendered text`);
-    }
-  }
-});
-
-test('a topic with several methods is one method section with one headed part each, and the methods are named', () => {
-  const NAMES: Record<string, Record<'en' | 'es', string[]>> = {
-    learned: {
-      en: ['The published neural network', 'Gaussian process regression', 'Quantile gradient boosting'],
-      es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
-    },
-    pooling: {
-      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors'],
-      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeros tiros', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas'],
-    },
-  };
-  for (const lang of ['en', 'es'] as const) {
-    for (const [id, parts] of [['learned', 4], ['pooling', 6]] as const) {
-      const { html } = topicHtml(id, lang);
-      assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
-      assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);
-      for (const name of NAMES[id][lang]) assert.ok(html.toLowerCase().includes(name.toLowerCase()), `${id} (${lang}): names ${name}`);
     }
   }
 });

@@ -1,0 +1,146 @@
+\subsection{Two published models fitted on sieved blasts}\label{sec:sieved-method}
+Two published predictors sit outside the protocols of Section~\ref{sec:protocol}: the fragment size-energy fan model of Sanchidri{\'a}n and Ouchterlony~\cite{sanchidrian2023}, in its three parameter sets, and xP-frag of the same authors~\cite{sanchidrian2017}.
+Both return the size $x_P$ at any passing $P$ and not only the mean size, both were fitted by their authors on sieved full-scale blasts, and both are used here with the parameters as printed, without refitting.
+They are implemented in the numerical library (release 0.10.0, arms \texttt{fan-energy-2023} and \texttt{xp-frag-2017}), and their browser port in the application reproduces the library's test values to a relative $10^{-9}$.
+
+Each reads the absolute pattern, the rock, the delay and the energy, and abstains, naming every missing input, instead of imputing one.
+The corpus prints its geometry only as ratios and, apart from Young's modulus, none of the joint, wave-velocity, strength, delay or explosive-energy inputs, so the two models answer \sievedCorpusAnswered{} of the \nBlasts{} corpus blasts.
+They are therefore scored on \sievedBlasts{} blasts of \sievedSites{} external sites whose fines were counted: Barap, Vandle and L{\aa}ng{\aa}sen in Sweden~\cite{ouchterlony2017} and the El Aljibe quarry in Spain, fired in 2018~\cite{segarra2018} and in 2022~\cite{sanchidrian2022}.
+All the site sources are published under CC BY 4.0, and their numeric facts are reused with citation.
+The whole muckpile was sieved at Barap and a quarter of each pile at Vandle; L{\aa}ng{\aa}sen used in-pit sorting with laboratory sieving of the fines; at El Aljibe a belt-scale mass balance in 2018, and a mobile screen with laboratory sieving in 2022, covered the fraction below 120~mm and image analysis the fraction above.
+Table~\ref{tab:sieved} gives the scores and Figure~\ref{fig:sieved} the predictions blast by blast; both are generated from the benchmark artifact, which holds the library's own report.
+
+\begin{table}[tbp]\centering
+\caption{Mean absolute log error of the median fragment size on the five external fines-counted sites, for the four published model variants and the corpus-mean null; a dagger marks a site the model was fitted on, and abstains means no blast of the site had every input.}\label{tab:sieved}
+\fittable{\input{generated/sieved.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{fig-sieved.pdf}
+\caption{Predicted against measured median fragment size for every external blast a published model answers, one panel per variant, with the line of equality (solid) and the corpus-mean null (dotted); filled markers are blasts inside the model's fit, open markers outside it.}\label{fig:sieved}
+\end{figure}
+
+\subsubsection{The fragment size-energy fan model}\label{sec:fan-method}
+The authors observe that the lines relating size to energy at different percentages passing of one rock converge to a common point, like the ribs of a fan, and build the prediction on that property~\cite{sanchidrian2023}.
+For a percentage passing $P$ the size is
+\begin{equation}\label{eq:fan-size}
+x_P = L_c\,J_S^{\xi}\,J_O^{\omega}\,x_0^{*}\left(\frac{E^{*}}{E_0^{*}}\right)^{-\alpha(P)},\qquad L_c=\sqrt{HS},\quad J_S=\min(S_J,B),
+\end{equation}
+where $H$ is the bench height, $S$ the spacing and $B$ the burden in metres, $S_J$ the mean joint spacing in metres, $J_O$ Lilly's joint orientation index between 10 and 40, and $\xi$, $\omega$, $x_0^{*}$, $E_0^{*}$ are fitted constants.
+The reduced energy gathers the explosive, the rock and the delay,
+\begin{equation}\label{eq:fan-energy}
+E^{*}=\frac{E\,f_C(\Pi)\,L_c^{\lambda}}{\sigma^{\beta}},\qquad \sigma=\frac{\sigma_c^{2}}{2Y},
+\end{equation}
+with $E$ the powder factor above grade times the explosive energy in MJ\,m$^{-3}$, $\sigma_c$ the uniaxial compressive strength, $Y$ Young's modulus and $\lambda$, $\beta$ fitted exponents.
+Only the explosive above grade counts: the total powder factor is never taken in its place.
+The delay between holes enters through a cooperation function of the dimensionless delay,
+\begin{equation}\label{eq:fan-cooperation}
+f_C(\Pi)=\frac{1}{d_1+(1-d_1-d_2\Pi)\,e^{-d_3\Pi}},\qquad \Pi=\frac{c_P\,\Delta t}{S},
+\end{equation}
+with $c_P$ the P-wave velocity, $\Delta t$ the in-row delay and $d_1$, $d_2$, $d_3$ constants.
+The function multiplies the energy.
+It is exactly one with no delay, when all holes fire together, rises to about 2.1 at a dimensionless delay near 35 and falls back beyond it, so cooperation between holes raises the reduced energy and makes the fragments finer, while the strength of the rock lowers it and makes them coarser.
+The exponent $\alpha(P)$ sets how fast the size at each passing falls with energy, and the paper prints three forms of it,
+\begin{equation}\label{eq:fan-alpha}
+\begin{aligned}
+\alpha(P)&=a_{100}+(a_{50}-a_{100})\left(\tfrac{100}{P}-1\right)^{1/b}&&\text{(par-12)},\\
+\alpha(P)&=a_{100}+(a_P^{*}-a_{100})\left[\left(\tfrac{100}{P}\right)^{\mu}-1\right]^{1/b}&&\text{(par-13, par-14)},\\
+b&=b_0\left(E^{*}/E_0^{*}\right)^{\zeta}&&\text{(par-14)}.
+\end{aligned}
+\end{equation}
+The first set has one shape parameter, the second adds the exponent $\mu$, and the third lets the shape move with the reduced energy itself.
+Their printed values are
+\begin{equation}\label{eq:fan-parameters}
+\begin{array}{l|ccc}
+ & \text{par-12} & \text{par-13} & \text{par-14}\\ \hline
+\xi & 0.4194 & 0.4182 & 0.4175\\
+\omega & 0.4988 & 0.5021 & 0.4982\\
+x_0^{*} & 3434 & 4281 & 1773\\
+E_0^{*} & 9.38\times10^{-7} & 6.54\times10^{-7} & 1.29\times10^{-6}\\
+\lambda & 1.5207 & 1.5270 & 1.5161\\
+d_1 & 0.7590 & 0.7575 & 0.7561\\
+d_2 & 0.0346 & 0.0342 & 0.0342\\
+d_3 & 0.0354 & 0.0353 & 0.0352\\
+\beta & 0.5952 & 0.5874 & 0.5863\\
+a_{100} & 0.5784 & 0.6067 & 0.5780\\
+a_{50},\,a_P^{*} & 0.6992 & 0.8405 & 0.8430\\
+b,\,b_0 & 3.0309 & 1.6078 & 1.0781\\
+\zeta & - & - & 0.0230\\
+\mu & - & 0.2775 & 0.2508
+\end{array}
+\end{equation}
+The paper fits passings from 3 to 100 percent and reports, inside its own 186 sieved blasts, a median absolute relative error of the size of 0.1855, 0.1853 and 0.1833 for the three sets.
+The library returns the whole curve on that grid and refuses to return one that is not strictly increasing, a mean size outside 0.001 to 3.0~m, or a joint orientation index outside its range.
+The arm requires a positive delay.
+
+The inputs travel with each blast under declared keys, so the contract of the corpus does not change: burden, spacing and bench height in metres, the mean joint spacing, the joint orientation index, the powder factor above grade in kg\,m$^{-3}$, the explosive energy in MJ\,kg$^{-1}$, the P-wave velocity in m\,s$^{-1}$, the in-row delay in milliseconds, the compressive strength in MPa and Young's modulus in GPa.
+An energy factor above grade in MJ\,m$^{-3}$ may replace the product of the powder factor and the explosive energy when a source prints it directly.
+Each unit is converted once, inside the arm: Young's modulus from GPa to MPa and the delay from milliseconds to seconds.
+The default parameter set of the library is par-14, and the application and this report run all three.
+
+The implementation is checked against the paper before it is scored.
+The cooperation function of each set peaks between dimensionless delays of 30 and 40 with a value between 2.0 and 2.15; the dimensionless delay of the 2018 El Aljibe blasts falls between 51.4 and 53.6, where the paper's table prints 53.5 and 51.5; and for the first blast of that series the first set returns 0.221~m against a measured 0.199~m.
+The paper prints no size for the second and third sets on those blasts, so for them the check is only that the result is finite.
+The size is also required to increase strictly with the passing on a grid of bench heights, spacings and energies.
+
+On the external sites the fan model was fitted on all five, yet it answers only the two El Aljibe series, because the sources of Barap, Vandle and L{\aa}ng{\aa}sen do not print every input it reads; the Swedish sources give the total powder factor and not the one above grade.
+At El Aljibe the mean absolute log error of the first set is \sievedFanTwelveEarly{} in 2018 and \sievedFanTwelveLate{} in 2022, that of the second \sievedFanThirteenEarly{} and \sievedFanThirteenLate{}, and that of the third \sievedFanFourteenEarly{} and \sievedFanFourteenLate{}.
+The mean signed errors, \sievedFanTwelveEarlySigned{} and \sievedFanTwelveLateSigned{} for the first set, show that it predicts too coarse.
+Because these blasts were inside the authors' fit, these errors show that the implementation reproduces the published model on data its authors had; they are not evidence that the model transfers to another site.
+
+\subsubsection{xP-frag}\label{sec:xpfrag-method}
+The earlier of the two models works by dimensional analysis: the size at a fraction passing, made dimensionless by the length $L_c=\sqrt{HS}$, is a product of the jointing, the shape of the pattern, the strength of the rock relative to the energy delivered, and a delay function~\cite{sanchidrian2017}.
+Here $P$ is a fraction between 0.05 and 1,
+\begin{equation}\label{eq:xp-size}
+\frac{x_P}{L_c}=k\left[\min\!\left(\tfrac{s_j}{B},a_s\right)+a_o j_o\right]k_2^{\,h}\left(\frac{\bar\sigma}{q\,e}\right)^{\kappa}L_c^{-\lambda\kappa}\,f_t(\Pi_t),
+\end{equation}
+where $s_j$ is the mean joint spacing, $j_o$ the joint orientation index divided by 40, $q$ the total powder factor in kg\,m$^{-3}$, $e$ the explosive energy in MJ\,kg$^{-1}$, and
+\begin{equation}\label{eq:xp-shape}
+k_2=\frac{B}{\sqrt{HS}\,\cos\theta},\qquad \bar\sigma=\frac{\sigma_c^{2}}{2E},
+\end{equation}
+with $\theta$ the inclination of the holes from the vertical and $E$ Young's modulus.
+The delay function multiplies the size,
+\begin{equation}\label{eq:xp-delay}
+f_t(\Pi_t)=d_1+(1-d_1-d_2\Pi_t)\,e^{-d_3\Pi_t},\qquad \Pi_t=\frac{c_P\,\Delta t}{S}.
+\end{equation}
+It is one with no delay and lowest, 0.432 at the median size, near a dimensionless delay of 36; a delay therefore makes the predicted fragments finer up to that point.
+Every coefficient and exponent is itself a printed function of the fraction passing,
+\begin{equation}\label{eq:xp-functions}
+\begin{aligned}
+k&=4.873\,P^{1.280},\qquad a_s=0.4539+0.1557\,P^{-1.123}(1-P)^{0.1},\\
+a_o&=0.05431+0.1737\,P^{-1.012},\qquad \kappa=0.161+0.373\,(1/P-1)^{0.3648},\\
+h&=1.207\,(P-0.04744)^{0.3152(1-P)^{1.25}},\\
+\lambda&=0.8201+2.773P-22.33P^2+59.62P^3-65.06P^4+25.79P^5,
+\end{aligned}
+\end{equation}
+and the constants of the delay function are
+\begin{equation}\label{eq:xp-delay-constants}
+\begin{aligned}
+d_1&=0.7811-0.06989\,P,\\
+d_2d_3&=0.000836+0.003832P-0.0137P^2+0.0217P^3-0.012P^4,\\
+d_2/d_3&=P^{-0.09161}(1.01-P)^{0.2062}\,e^{0.3034P},
+\end{aligned}
+\end{equation}
+from which $d_2$ and $d_3$ follow as the square roots of the product times and divided by the ratio.
+The authors fitted these functions on 169 sieved blasts, which include Barap, Vandle and L{\aa}ng{\aa}sen and do not include El Aljibe.
+The model accepts a delay of zero and vertical holes as valid inputs, and it abstains when the curve is not strictly increasing or the mean size leaves 0.001 to 3.0~m.
+It needs two inputs the fan model does not, the total powder factor in place of the one above grade and the hole inclination.
+
+The remaining inputs are those of the fan model: burden, spacing and bench height, mean joint spacing, joint orientation index, explosive energy, P-wave velocity, in-row delay, compressive strength and Young's modulus.
+An energy per unit of rock computed on the total charge may replace the product of the total powder factor and the explosive energy.
+The curve is returned on 96 points, at passings from 0.05 to 1 in steps of 0.01, and the mean size is its value at one half.
+
+The implementation is checked against the paper before it is scored.
+At the median size the printed functions give $k=2.0067$, $a_s=0.7703$, $a_o=0.4046$, $\kappa=0.5340$, $h=1.0866$, $\lambda=0.8163$, $d_1=0.7462$, $d_2=0.0373$ and $d_3=0.0346$, each held to $10^{-4}$.
+The paper's sample blast, a 10~m bench with a burden of 3.0~m, a spacing of 3.2~m, vertical holes and one megajoule of explosive energy per cubic metre of rock, is reproduced with a median size of 418.3~mm and an 80 per cent size of 770.5~mm without delay, and a median size of 181.0~mm with a delay of 30~ms.
+The browser port reproduces these two cases and the El Aljibe cases of both models, every size and every point of each curve.
+
+On the external sites xP-frag answers Vandle, inside its fit, with a mean absolute log error of \sievedXpFragVandle{}.
+It abstains on Barap, whose source prints neither an explosive energy per round nor an inclination, and on L{\aa}ng{\aa}sen, whose per-round delay and inclination are not printed.
+At El Aljibe, outside its fit, the error is \sievedXpFragEarly{} in 2018 and \sievedXpFragLate{} in 2022, against \sievedNullEarly{} and \sievedNullLate{} for a null that predicts the corpus mean size of \sievedNullSize{}~m at every blast.
+The signed errors, \sievedXpFragEarlySigned{} and \sievedXpFragLateSigned{}, show predictions slightly fine in the first series and clearly coarse in the second.
+These two series are the only test of a published sieve-fitted model on blasts outside its fit in this report.
+The margin over the null is wide in 2018 and narrow in 2022, and both series come from one quarry with one rock description, since the rock values of 2018 are those measured in 2022.
+The result therefore describes the behaviour of the model at that quarry and does not establish its accuracy at a new site.
+Figure~\ref{fig:sieved} shows the same split blast by blast: the open markers of the two El Aljibe series belong to xP-frag alone, while every marker of the fan panels is filled.
+Table~\ref{tab:sieved} also shows that on Barap and L{\aa}ng{\aa}sen only the null has a score, so those two sites say nothing about either model's accuracy, only which inputs their sources leave out.

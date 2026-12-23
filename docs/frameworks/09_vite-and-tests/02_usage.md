@@ -4,7 +4,7 @@
 
 | Step | File | What it does |
 |---|---|---|
-| prebuild | `copy-data.mjs` | copies `data/derived/` into `public/data/`; fails if the index declares a case or a models file that is not on disk |
+| prebuild | `frontend/scripts/copy-data.mjs` | copies `data/derived/` into `public/data/`; fails if the index declares a case or a models file that is not on disk |
 | type check | `tsc --noEmit` | the pages against the typed mirror of the artifacts (`lib/contract.types.ts`) |
 | bundle | `vite.config.ts` | the SPA; the app version from `../VERSION` |
 | postbuild | `spa-404.mjs` | a real `index.html` at every route path, read from the index, so deep links answer 200 |

@@ -1,18 +1,7 @@
 name: Deploy Pages
 
-# T9: the deploy runs only after CI succeeded on the same commit of main, builds exactly that commit, publishes the
-# committed artifacts (never retrains or rebakes, ADR-0069 and ADR-0074), and then checks the live site: every route
-# answers with the app, a missing file answers 404, and build.json names the commit that was pushed.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+  workflow_call:
 
 concurrency:
   group: pages
@@ -23,56 +12,12 @@ defaults:
     shell: bash -eo pipefail {0}
 
 jobs:
-  build:
-    if: github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30 # the browser gate of the product runs here, once, on the artifact it publishes
-    env:
-      GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: The committed artifacts are consistent, and Pages is this product's one deploy place
-        # The artifact check needs the engine and numpy only (about a second, no training stack); the deploy never trains,
-        # retunes or regenerates a benchmark, it verifies the artifacts that were baked and committed and publishes them.
-        run: |
-          python -m pip install --quiet $(grep -hE '^(blastfrag|numpy)==' requirements*.txt)
-          python scripts/check_artifacts.py
-          python scripts/check_deploy_place.py
-          test "$(tr -d '[:space:]' < deploy/TARGET)" = pages
-      - name: Base path (a custom domain serves from /, a project page from /<repository>/)
-        run: |
-          if [ -f frontend/public/CNAME ]; then echo "VITE_BASE=/" >> "$GITHUB_ENV"
-          else echo "VITE_BASE=/${{ github.event.repository.name }}/" >> "$GITHUB_ENV"; fi
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Build the site from the committed artifacts
-        run: cd frontend && npm ci && npm run build
-      # Publishing a site that does not render is worse than not publishing: it looks deployed (two copies of react-router
-      # once served 200 on every URL over a blank page). The product's browser gate drives the built artifact, served the
-      # way Pages serves it, in a real browser before it may become the site; on Linux the text is set in DejaVu Sans.
-      - name: The browser gate, on the artifact about to be published
-        run: |
-          cd frontend
-          npx playwright install --with-deps chromium
-          node scripts/serve.mjs --port 4173 &
-          npx wait-on http://localhost:4173 --timeout 60000
-          npm run gate:browser -- --url http://localhost:4173
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: frontend/dist
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -86,12 +31,14 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - name: The live site is this build
-        run: python scripts/check_live.py --url "${{ needs.deploy.outputs.page_url }}" --sha "${{ github.event.workflow_run.head_sha }}"
+        run: python scripts/check_live.py --url "${{ needs.deploy.outputs.page_url }}" --sha "${{ github.sha }}"

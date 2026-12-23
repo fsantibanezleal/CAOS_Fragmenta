@@ -1,5 +1,5 @@
 {
- "app_version": "0.13.000",
+ "app_version": "0.14.000",
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
  "corpus_rows": [
   {
@@ -160,7 +160,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "4906b815e82be934d1e1904411788d517932eda9b6fe8fea31e9d7eff4f5bc25",
+ "digest": "d3f7dcd57eee87444a5038561648ccbe669115924114da8a488209ddff848599",
  "duplicate_groups": [
   [
    "En1",
@@ -168,7 +168,7 @@
   ]
  ],
  "engine_schema": "blastfrag.benchmark/v3.2",
- "engine_version": "0.08.000",
+ "engine_version": "0.10.000",
  "extensions": {
   "anchor_predictive": {
    "arm": "shrunk-anchor-imputed",
@@ -11035,6 +11035,1438 @@
     "rmse_m": 0.08034018580103891
    }
   }
+ },
+ "published_sieved": {
+  "arms": [
+   {
+    "arm": "fan-energy-2023",
+    "corpus": {
+     "abstained": 97,
+     "missing_inputs": {
+      "bench_height_m": 97,
+      "burden_m": 97,
+      "explosive_energy_MJ_kg": 97,
+      "in_row_delay_ms": 97,
+      "joint_orientation_index": 97,
+      "joint_spacing_m": 97,
+      "p_wave_velocity_m_s": 97,
+      "powder_factor_above_grade_kg_m3": 97,
+      "spacing_m": 97,
+      "ucs_MPa": 97
+     },
+     "n": 97,
+     "predicted": 0
+    },
+    "doi": "10.1007/s00603-023-03496-9",
+    "fitted_on": "186 sieved full-scale blasts of Sanchidrian and Ouchterlony 2023, Table 3, not refitted",
+    "inputs": [
+     "burden_m",
+     "spacing_m",
+     "bench_height_m",
+     "joint_spacing_m",
+     "joint_orientation_index",
+     "powder_factor_above_grade_kg_m3",
+     "explosive_energy_MJ_kg",
+     "p_wave_velocity_m_s",
+     "in_row_delay_ms",
+     "ucs_MPa",
+     "youngs_modulus_GPa"
+    ],
+    "licence": "CC BY 4.0",
+    "sites": [
+     {
+      "blasts": [
+       {
+        "blast_id": "BA1",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.474,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA2",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.67,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA3",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.537,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 7,
+      "predicted": 0,
+      "site": "Barap"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "VA1-L",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.164,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "VA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.14,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "VA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.192,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Vandle"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "LA1-N",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.148,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.119,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.116,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Langasen"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA18-B1",
+        "log_error": 0.10685125958870878,
+        "reason": null,
+        "x50_measured_m": 0.199,
+        "x50_predicted_m": 0.22144097696972517
+       },
+       {
+        "blast_id": "EA18-B2",
+        "log_error": 0.14381073168575959,
+        "reason": null,
+        "x50_measured_m": 0.168,
+        "x50_predicted_m": 0.1939838117684309
+       },
+       {
+        "blast_id": "EA18-B3",
+        "log_error": 0.11782569276705071,
+        "reason": null,
+        "x50_measured_m": 0.176,
+        "x50_predicted_m": 0.19800844628805794
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.17689045177177265,
+      "mean_log_error": 0.17689045177177265,
+      "n": 6,
+      "predicted": 6,
+      "site": "ElAljibe2018"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA22-B1",
+        "log_error": 0.5958515678328611,
+        "reason": null,
+        "x50_measured_m": 0.09773,
+        "x50_predicted_m": 0.17733846570205478
+       },
+       {
+        "blast_id": "EA22-B2",
+        "log_error": 0.6603157846962814,
+        "reason": null,
+        "x50_measured_m": 0.09687,
+        "x50_predicted_m": 0.1874825281998579
+       },
+       {
+        "blast_id": "EA22-B4",
+        "log_error": -0.08052045464852296,
+        "reason": null,
+        "x50_measured_m": 0.1545,
+        "x50_predicted_m": 0.14254726681962912
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.29340960391546944,
+      "mean_log_error": 0.2726175234023232,
+      "n": 11,
+      "predicted": 11,
+      "site": "ElAljibe2022"
+     }
+    ],
+    "source": "Sanchidrian and Ouchterlony 2023 doi:10.1007/s00603-023-03496-9 (CC BY 4.0), Table 3 par-12, Eqs. 4, 17, 19c, 20, 24, 25, 26",
+    "variant": "par-12"
+   },
+   {
+    "arm": "fan-energy-2023",
+    "corpus": {
+     "abstained": 97,
+     "missing_inputs": {
+      "bench_height_m": 97,
+      "burden_m": 97,
+      "explosive_energy_MJ_kg": 97,
+      "in_row_delay_ms": 97,
+      "joint_orientation_index": 97,
+      "joint_spacing_m": 97,
+      "p_wave_velocity_m_s": 97,
+      "powder_factor_above_grade_kg_m3": 97,
+      "spacing_m": 97,
+      "ucs_MPa": 97
+     },
+     "n": 97,
+     "predicted": 0
+    },
+    "doi": "10.1007/s00603-023-03496-9",
+    "fitted_on": "186 sieved full-scale blasts of Sanchidrian and Ouchterlony 2023, Table 3, not refitted",
+    "inputs": [
+     "burden_m",
+     "spacing_m",
+     "bench_height_m",
+     "joint_spacing_m",
+     "joint_orientation_index",
+     "powder_factor_above_grade_kg_m3",
+     "explosive_energy_MJ_kg",
+     "p_wave_velocity_m_s",
+     "in_row_delay_ms",
+     "ucs_MPa",
+     "youngs_modulus_GPa"
+    ],
+    "licence": "CC BY 4.0",
+    "sites": [
+     {
+      "blasts": [
+       {
+        "blast_id": "BA1",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.474,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA2",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.67,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA3",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.537,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 7,
+      "predicted": 0,
+      "site": "Barap"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "VA1-L",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.164,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "VA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.14,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "VA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.192,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Vandle"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "LA1-N",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.148,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.119,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.116,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Langasen"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA18-B1",
+        "log_error": 0.15256619959385892,
+        "reason": null,
+        "x50_measured_m": 0.199,
+        "x50_predicted_m": 0.23179909445483265
+       },
+       {
+        "blast_id": "EA18-B2",
+        "log_error": 0.19036970649833831,
+        "reason": null,
+        "x50_measured_m": 0.168,
+        "x50_predicted_m": 0.20322905362093682
+       },
+       {
+        "blast_id": "EA18-B3",
+        "log_error": 0.16428394355119055,
+        "reason": null,
+        "x50_measured_m": 0.176,
+        "x50_predicted_m": 0.20742460797520865
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.22274880697197275,
+      "mean_log_error": 0.22274880697197275,
+      "n": 6,
+      "predicted": 6,
+      "site": "ElAljibe2018"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA22-B1",
+        "log_error": 0.6436637054504741,
+        "reason": null,
+        "x50_measured_m": 0.09773,
+        "x50_predicted_m": 0.18602336419968335
+       },
+       {
+        "blast_id": "EA22-B2",
+        "log_error": 0.7078809004011208,
+        "reason": null,
+        "x50_measured_m": 0.09687,
+        "x50_predicted_m": 0.1966156433227711
+       },
+       {
+        "blast_id": "EA22-B4",
+        "log_error": -0.03137412079739163,
+        "reason": null,
+        "x50_measured_m": 0.1545,
+        "x50_predicted_m": 0.14972794922074603
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.3260336883258094,
+      "mean_log_error": 0.3203293027262836,
+      "n": 11,
+      "predicted": 11,
+      "site": "ElAljibe2022"
+     }
+    ],
+    "source": "Sanchidrian and Ouchterlony 2023 doi:10.1007/s00603-023-03496-9 (CC BY 4.0), Table 3 par-13, Eqs. 4, 17, 19c, 20, 24, 25, 26",
+    "variant": "par-13"
+   },
+   {
+    "arm": "fan-energy-2023",
+    "corpus": {
+     "abstained": 97,
+     "missing_inputs": {
+      "bench_height_m": 97,
+      "burden_m": 97,
+      "explosive_energy_MJ_kg": 97,
+      "in_row_delay_ms": 97,
+      "joint_orientation_index": 97,
+      "joint_spacing_m": 97,
+      "p_wave_velocity_m_s": 97,
+      "powder_factor_above_grade_kg_m3": 97,
+      "spacing_m": 97,
+      "ucs_MPa": 97
+     },
+     "n": 97,
+     "predicted": 0
+    },
+    "doi": "10.1007/s00603-023-03496-9",
+    "fitted_on": "186 sieved full-scale blasts of Sanchidrian and Ouchterlony 2023, Table 3, not refitted",
+    "inputs": [
+     "burden_m",
+     "spacing_m",
+     "bench_height_m",
+     "joint_spacing_m",
+     "joint_orientation_index",
+     "powder_factor_above_grade_kg_m3",
+     "explosive_energy_MJ_kg",
+     "p_wave_velocity_m_s",
+     "in_row_delay_ms",
+     "ucs_MPa",
+     "youngs_modulus_GPa"
+    ],
+    "licence": "CC BY 4.0",
+    "sites": [
+     {
+      "blasts": [
+       {
+        "blast_id": "BA1",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.474,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA2",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.67,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA3",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, explosive_energy_MJ_kg; nunca los imputa"
+        },
+        "x50_measured_m": 0.537,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 7,
+      "predicted": 0,
+      "site": "Barap"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "VA1-L",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.164,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "VA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.14,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "VA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3; nunca los imputa"
+        },
+        "x50_measured_m": 0.192,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Vandle"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "LA1-N",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.148,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.119,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "the fan model needs inputs the blast does not carry (missing, not finite or not positive): powder_factor_above_grade_kg_m3, in_row_delay_ms; it never imputes them",
+         "es": "el modelo del abanico tama\u00f1o-energ\u00eda necesita datos de entrada que la voladura no trae (faltan, no son finitos o no son positivos): powder_factor_above_grade_kg_m3, in_row_delay_ms; nunca los imputa"
+        },
+        "x50_measured_m": 0.116,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Langasen"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA18-B1",
+        "log_error": 0.1338642287443976,
+        "reason": null,
+        "x50_measured_m": 0.199,
+        "x50_predicted_m": 0.2275042804704874
+       },
+       {
+        "blast_id": "EA18-B2",
+        "log_error": 0.1675244021326871,
+        "reason": null,
+        "x50_measured_m": 0.168,
+        "x50_predicted_m": 0.1986388559036448
+       },
+       {
+        "blast_id": "EA18-B3",
+        "log_error": 0.14211894031365868,
+        "reason": null,
+        "x50_measured_m": 0.176,
+        "x50_predicted_m": 0.20287761903517776
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.20398767358922162,
+      "mean_log_error": 0.20398767358922162,
+      "n": 6,
+      "predicted": 6,
+      "site": "ElAljibe2018"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA22-B1",
+        "log_error": 0.6237197170653441,
+        "reason": null,
+        "x50_measured_m": 0.09773,
+        "x50_predicted_m": 0.18235006822834393
+       },
+       {
+        "blast_id": "EA22-B2",
+        "log_error": 0.6898519569660276,
+        "reason": null,
+        "x50_measured_m": 0.09687,
+        "x50_predicted_m": 0.19310263408924422
+       },
+       {
+        "blast_id": "EA22-B4",
+        "log_error": -0.06085615425246808,
+        "reason": null,
+        "x50_measured_m": 0.1545,
+        "x50_predicted_m": 0.14537810106303511
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.3133524194167023,
+      "mean_log_error": 0.3006977167140214,
+      "n": 11,
+      "predicted": 11,
+      "site": "ElAljibe2022"
+     }
+    ],
+    "source": "Sanchidrian and Ouchterlony 2023 doi:10.1007/s00603-023-03496-9 (CC BY 4.0), Table 3 par-14, Eqs. 4, 17, 19c, 20, 24, 25, 26",
+    "variant": "par-14"
+   },
+   {
+    "arm": "xp-frag-2017",
+    "corpus": {
+     "abstained": 97,
+     "missing_inputs": {
+      "bench_height_m": 97,
+      "burden_m": 97,
+      "explosive_energy_MJ_kg": 97,
+      "hole_inclination_deg": 97,
+      "in_row_delay_ms": 97,
+      "joint_orientation_index": 97,
+      "joint_spacing_m": 97,
+      "p_wave_velocity_m_s": 97,
+      "spacing_m": 97,
+      "total_powder_factor_kg_m3": 97,
+      "ucs_MPa": 97
+     },
+     "n": 97,
+     "predicted": 0
+    },
+    "doi": "10.1007/s00603-016-1131-9",
+    "fitted_on": "169 sieved blasts of Sanchidrian and Ouchterlony 2017 (its Table 1), Table 8 P-functions, not refitted",
+    "inputs": [
+     "burden_m",
+     "spacing_m",
+     "bench_height_m",
+     "joint_spacing_m",
+     "joint_orientation_index",
+     "total_powder_factor_kg_m3",
+     "explosive_energy_MJ_kg",
+     "p_wave_velocity_m_s",
+     "in_row_delay_ms",
+     "ucs_MPa",
+     "youngs_modulus_GPa",
+     "hole_inclination_deg"
+    ],
+    "licence": "CC BY 4.0",
+    "sites": [
+     {
+      "blasts": [
+       {
+        "blast_id": "BA1",
+        "log_error": null,
+        "reason": {
+         "en": "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is not valid; the inclination must be below 90 degrees): explosive_energy_MJ_kg, hole_inclination_deg; it never imputes them",
+         "es": "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son negativos, o son cero donde el cero no es v\u00e1lido; la inclinaci\u00f3n debe ser menor de 90 grados): explosive_energy_MJ_kg, hole_inclination_deg; nunca los imputa"
+        },
+        "x50_measured_m": 0.474,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA2",
+        "log_error": null,
+        "reason": {
+         "en": "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is not valid; the inclination must be below 90 degrees): explosive_energy_MJ_kg, hole_inclination_deg; it never imputes them",
+         "es": "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son negativos, o son cero donde el cero no es v\u00e1lido; la inclinaci\u00f3n debe ser menor de 90 grados): explosive_energy_MJ_kg, hole_inclination_deg; nunca los imputa"
+        },
+        "x50_measured_m": 0.67,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "BA3",
+        "log_error": null,
+        "reason": {
+         "en": "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is not valid; the inclination must be below 90 degrees): explosive_energy_MJ_kg, hole_inclination_deg; it never imputes them",
+         "es": "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son negativos, o son cero donde el cero no es v\u00e1lido; la inclinaci\u00f3n debe ser menor de 90 grados): explosive_energy_MJ_kg, hole_inclination_deg; nunca los imputa"
+        },
+        "x50_measured_m": 0.537,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 7,
+      "predicted": 0,
+      "site": "Barap"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "VA1-L",
+        "log_error": 0.29912231785415655,
+        "reason": null,
+        "x50_measured_m": 0.164,
+        "x50_predicted_m": 0.22118263117981807
+       },
+       {
+        "blast_id": "VA1-H",
+        "log_error": 0.3788582113331122,
+        "reason": null,
+        "x50_measured_m": 0.14,
+        "x50_predicted_m": 0.20448622911866143
+       },
+       {
+        "blast_id": "VA2-H",
+        "log_error": 0.01805262295636414,
+        "reason": null,
+        "x50_measured_m": 0.192,
+        "x50_predicted_m": 0.1954975788567231
+       }
+      ],
+      "in_fit": true,
+      "mae_log": 0.25857205919619686,
+      "mean_log_error": 0.25857205919619686,
+      "n": 4,
+      "predicted": 4,
+      "site": "Vandle"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "LA1-N",
+        "log_error": null,
+        "reason": {
+         "en": "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is not valid; the inclination must be below 90 degrees): in_row_delay_ms, hole_inclination_deg; it never imputes them",
+         "es": "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son negativos, o son cero donde el cero no es v\u00e1lido; la inclinaci\u00f3n debe ser menor de 90 grados): in_row_delay_ms, hole_inclination_deg; nunca los imputa"
+        },
+        "x50_measured_m": 0.148,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA1-H",
+        "log_error": null,
+        "reason": {
+         "en": "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is not valid; the inclination must be below 90 degrees): in_row_delay_ms, hole_inclination_deg; it never imputes them",
+         "es": "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son negativos, o son cero donde el cero no es v\u00e1lido; la inclinaci\u00f3n debe ser menor de 90 grados): in_row_delay_ms, hole_inclination_deg; nunca los imputa"
+        },
+        "x50_measured_m": 0.119,
+        "x50_predicted_m": null
+       },
+       {
+        "blast_id": "LA2-H",
+        "log_error": null,
+        "reason": {
+         "en": "xP-frag needs inputs the blast does not carry (missing, not finite, negative, or zero where zero is not valid; the inclination must be below 90 degrees): in_row_delay_ms, hole_inclination_deg; it never imputes them",
+         "es": "xP-frag necesita datos de entrada que la voladura no trae (faltan, no son finitos, son negativos, o son cero donde el cero no es v\u00e1lido; la inclinaci\u00f3n debe ser menor de 90 grados): in_row_delay_ms, hole_inclination_deg; nunca los imputa"
+        },
+        "x50_measured_m": 0.116,
+        "x50_predicted_m": null
+       }
+      ],
+      "in_fit": true,
+      "mae_log": null,
+      "mean_log_error": null,
+      "n": 4,
+      "predicted": 0,
+      "site": "Langasen"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA18-B1",
+        "log_error": -0.14916318469611983,
+        "reason": null,
+        "x50_measured_m": 0.199,
+        "x50_predicted_m": 0.17142427776364458
+       },
+       {
+        "blast_id": "EA18-B2",
+        "log_error": -0.08352453483275418,
+        "reason": null,
+        "x50_measured_m": 0.168,
+        "x50_predicted_m": 0.15453791095245528
+       },
+       {
+        "blast_id": "EA18-B3",
+        "log_error": -0.116352053594411,
+        "reason": null,
+        "x50_measured_m": 0.176,
+        "x50_predicted_m": 0.1566684738909704
+       }
+      ],
+      "in_fit": false,
+      "mae_log": 0.11807157250534901,
+      "mean_log_error": -0.11536393429148943,
+      "n": 6,
+      "predicted": 6,
+      "site": "ElAljibe2018"
+     },
+     {
+      "blasts": [
+       {
+        "blast_id": "EA22-B1",
+        "log_error": 0.7948369530259418,
+        "reason": null,
+        "x50_measured_m": 0.09773,
+        "x50_predicted_m": 0.2163820353052246
+       },
+       {
+        "blast_id": "EA22-B2",
+        "log_error": 0.9273155876501983,
+        "reason": null,
+        "x50_measured_m": 0.09687,
+        "x50_predicted_m": 0.24485971656068908
+       },
+       {
+        "blast_id": "EA22-B4",
+        "log_error": -0.05094817384054438,
+        "reason": null,
+        "x50_measured_m": 0.1545,
+        "x50_predicted_m": 0.14682566381034493
+       }
+      ],
+      "in_fit": false,
+      "mae_log": 0.4317422955506938,
+      "mean_log_error": 0.4202799400146899,
+      "n": 11,
+      "predicted": 11,
+      "site": "ElAljibe2022"
+     }
+    ],
+    "source": "Sanchidrian and Ouchterlony 2017 doi:10.1007/s00603-016-1131-9 (CC BY 4.0), Table 8, Eqs. 42 to 53",
+    "variant": null
+   }
+  ],
+  "engine_version": "0.10.000",
+  "excluded": [
+   {
+    "doi": "10.11660/slfdxb.20200110",
+    "reason": {
+     "en": "its source (Wang and Zhu 2020, five sieved blasts) prints no licence line, so its rows are not shipped",
+     "es": "su fuente (Wang y Zhu 2020, cinco voladuras tamizadas) no imprime ninguna l\u00ednea de licencia, as\u00ed que sus filas no se publican"
+    },
+    "site": "Zhenjiang"
+   }
+  ],
+  "fixtures": [
+   {
+    "arm": "xp-frag-2017",
+    "curve": {
+     "P": [
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45,
+      0.46,
+      0.47,
+      0.48,
+      0.49,
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97,
+      0.98,
+      0.99,
+      1.0
+     ],
+     "x_m": [
+      0.019235027355372962,
+      0.023629673907928354,
+      0.02875296815625434,
+      0.03421633574648552,
+      0.03996918295758745,
+      0.04600219356558236,
+      0.052316641975886334,
+      0.058916397079093165,
+      0.06580500125898715,
+      0.07298440572028256,
+      0.08045438105173565,
+      0.08821224970387569,
+      0.09625279314016995,
+      0.10456826577768749,
+      0.11314848179894248,
+      0.12198095643132528,
+      0.13105109058772244,
+      0.14034239116235767,
+      0.14983672076347881,
+      0.15951457121391305,
+      0.1693553552670857,
+      0.17933771094244408,
+      0.1894398128303165,
+      0.19963968473348023,
+      0.20991550814189378,
+      0.22024592129357623,
+      0.23061030395732715,
+      0.24098904356973386,
+      0.25136377895039813,
+      0.2617176184818322,
+      0.2720353303481923,
+      0.28230350315368236,
+      0.29251067596194813,
+      0.302647437489093,
+      0.3127064948251636,
+      0.32268271263578946,
+      0.3325731242947098,
+      0.3423769168108353,
+      0.35209539173584714,
+      0.36173190446925196,
+      0.3712917845197414,
+      0.3807822393397748,
+      0.39021224433181806,
+      0.3995924215387133,
+      0.40893490938725036,
+      0.41825322566404827,
+      0.4275621256772222,
+      0.43687745730696237,
+      0.4462160143834446,
+      0.4555953895614388,
+      0.4650338275965367,
+      0.47455007967675045,
+      0.48416325923289516,
+      0.49389269944896075,
+      0.5037578125261869,
+      0.513777950628427,
+      0.5239722683580325,
+      0.5343595865878235,
+      0.5449582575131041,
+      0.555786030896825,
+      0.5668599216705527,
+      0.5781960793360411,
+      0.5898096600013043,
+      0.6017147023988108,
+      0.613924009894408,
+      0.6264490413313599,
+      0.6392998146001792,
+      0.652484828127977,
+      0.6660110071002232,
+      0.6798836832436046,
+      0.6941066195187007,
+      0.7086820942441983,
+      0.723611063208641,
+      0.7388934235186421,
+      0.7545284097159658,
+      0.7705151617083915,
+      0.786853516262184,
+      0.8035450906708985,
+      0.8205947510493424,
+      0.8380125921764539,
+      0.8558166069225474,
+      0.8740363010731724,
+      0.8927176310592843,
+      0.9119298383647786,
+      0.9317750816358272,
+      0.9524023341010244,
+      0.9740280381677556,
+      0.9969679568533419,
+      1.021688597040388,
+      1.0488951422027133,
+      1.079693283619372,
+      1.11591750015916,
+      1.1608941530974997,
+      1.2216268742257461,
+      1.3179601192268113,
+      1.7705678450108158
+     ]
+    },
+    "meta": {
+     "bench_height_m": 10.0,
+     "burden_m": 3.0,
+     "hole_inclination_deg": 0.0,
+     "in_row_delay_ms": 0.0,
+     "joint_orientation_index": 20.0,
+     "joint_spacing_m": 0.5,
+     "p_wave_velocity_m_s": 4000.0,
+     "spacing_m": 3.2,
+     "total_energy_factor_MJ_m3": 1.0,
+     "ucs_MPa": 100.0,
+     "youngs_modulus_GPa": 25.0
+    },
+    "name": "xp-frag-2017-table-9-delay-0",
+    "variant": null,
+    "x50_m": 0.41825322566404827
+   },
+   {
+    "arm": "xp-frag-2017",
+    "curve": {
+     "P": [
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45,
+      0.46,
+      0.47,
+      0.48,
+      0.49,
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97,
+      0.98,
+      0.99,
+      1.0
+     ],
+     "x_m": [
+      0.007116946184290475,
+      0.008882573469124994,
+      0.010949103136859322,
+      0.013171999632467525,
+      0.015531114054495908,
+      0.01802195812446986,
+      0.020644286988678966,
+      0.023399020682448254,
+      0.0262870651350296,
+      0.029308772015886813,
+      0.03246366932934686,
+      0.035750326915618,
+      0.039166298516429436,
+      0.04270811254033697,
+      0.046371297028034664,
+      0.0501504305922499,
+      0.054039214153985334,
+      0.05803055977825688,
+      0.062116693606338334,
+      0.06628927017837014,
+      0.07053949554681996,
+      0.0748582566115035,
+      0.07923625412448923,
+      0.08366413685352031,
+      0.08813263447373862,
+      0.09263268688680223,
+      0.09715556784418355,
+      0.10169300097305918,
+      0.10623726656126886,
+      0.11078129774300027,
+      0.11531876502894196,
+      0.11984414843326135,
+      0.12435279675498663,
+      0.12884097386413618,
+      0.1333058921153863,
+      0.1377457332577947,
+      0.1421596574231674,
+      0.14654780095476044,
+      0.1509112639803103,
+      0.15525208873844965,
+      0.15957322973623736,
+      0.16387851684971555,
+      0.1681726124818628,
+      0.17246096386655263,
+      0.17674975155706027,
+      0.18104583506763006,
+      0.18535669655101217,
+      0.18969038329825894,
+      0.19405544974382105,
+      0.19846089955351198,
+      0.20291612826928768,
+      0.20743086688715331,
+      0.21201512665665742,
+      0.2166791453162483,
+      0.22143333492200595,
+      0.2262882313919089,
+      0.23125444587799818,
+      0.23634261809919194,
+      0.24156337182327345,
+      0.2469272727839377,
+      0.2524447894649361,
+      0.2581262573873166,
+      0.2639818478084957,
+      0.27002154209706297,
+      0.27625511350236576,
+      0.2826921186150191,
+      0.2893419015422199,
+      0.29621361473764646,
+      0.30331626157900715,
+      0.3106587672436691,
+      0.3182500862845328,
+      0.3260993576794262,
+      0.3342161211931459,
+      0.342610612901907,
+      0.3512941630475039,
+      0.3602797265460249,
+      0.3695825862719532,
+      0.3792212828899958,
+      0.3892188444049795,
+      0.39960441674322195,
+      0.41041543843151546,
+      0.42170056589135774,
+      0.4335236548516426,
+      0.44596926232281375,
+      0.45915039715025835,
+      0.473219700569738,
+      0.4883860518256521,
+      0.5049401282892082,
+      0.5232955200202936,
+      0.544058605429424,
+      0.5681559647581995,
+      0.5970894140193459,
+      0.633517618894433,
+      0.6828753134245147,
+      0.7598579620903392,
+      1.0676339370963446
+     ]
+    },
+    "meta": {
+     "bench_height_m": 10.0,
+     "burden_m": 3.0,
+     "hole_inclination_deg": 0.0,
+     "in_row_delay_ms": 30.0,
+     "joint_orientation_index": 20.0,
+     "joint_spacing_m": 0.5,
+     "p_wave_velocity_m_s": 4000.0,
+     "spacing_m": 3.2,
+     "total_energy_factor_MJ_m3": 1.0,
+     "ucs_MPa": 100.0,
+     "youngs_modulus_GPa": 25.0
+    },
+    "name": "xp-frag-2017-table-9-delay-30",
+    "variant": null,
+    "x50_m": 0.18104583506763006
+   }
+  ],
+  "null": {
+   "sites": [
+    {
+     "mae_log": 0.6708901369017486,
+     "mean_log_error": -0.6708901369017486,
+     "site": "Barap"
+    },
+    {
+     "mae_log": 0.40204061535999547,
+     "mean_log_error": 0.40204061535999547,
+     "site": "Vandle"
+    },
+    {
+     "mae_log": 0.5809380102420678,
+     "mean_log_error": 0.5809380102420678,
+     "site": "Langasen"
+    },
+    {
+     "mae_log": 0.30735818144423516,
+     "mean_log_error": 0.30735818144423516,
+     "site": "ElAljibe2018"
+    },
+    {
+     "mae_log": 0.5411907016030537,
+     "mean_log_error": 0.5200563147837971,
+     "site": "ElAljibe2022"
+    }
+   ],
+   "x50_m": 0.2515881292682718
+  },
+  "schema": "blastfrag.sieved/v1",
+  "sites": [
+   {
+    "derived": {
+     "T_m": "hole depth minus charge length (Table 7)",
+     "XB_m": "mean joint spacing 4.0 m used as the in-situ block size (2017 xP-frag paper Table 3)",
+     "joint_orientation_index": "40 times the printed normalised index jo 0.5 (2017 xP-frag paper Table 3)"
+    },
+    "doi": "10.1007/s00603-016-1094-x",
+    "licence": "CC BY 4.0",
+    "measurement": "whole muckpile sieved",
+    "n": 7,
+    "site": "Barap"
+   },
+   {
+    "derived": {
+     "H_m": "hole depth minus subdrilling (Table 8)",
+     "XB_m": "mean joint spacing 0.5 m used as the in-situ block size (2017 xP-frag paper Table 3)",
+     "hole_inclination_deg": "10 degrees printed for the normal round of the quarry (text of the Vandle section, p762), applied to the four test rounds, which are expanded or shrunken variants of it",
+     "joint_orientation_index": "40 times the printed normalised index jo 0.75 (2017 xP-frag paper Table 3)"
+    },
+    "doi": "10.1007/s00603-016-1094-x",
+    "licence": "CC BY 4.0",
+    "measurement": "a quarter of each pile sieved",
+    "n": 4,
+    "site": "Vandle"
+   },
+   {
+    "derived": {
+     "H_m": "round volume divided by the number of holes times burden times spacing (Table 9)",
+     "T_m": "average uncharged length (Table 9)",
+     "XB_m": "geometric middle of the printed mean joint spacing range 0.75 to 4.5 m, used as the in-situ block size (2017 xP-frag paper Table 3)",
+     "joint_orientation_index": "40 times the printed normalised index jo 0.5 (2017 xP-frag paper Table 3)",
+     "joint_spacing_m": "geometric middle of the printed mean joint spacing range 0.75 to 4.5 m, the square root of 0.75 times 4.5 (2017 xP-frag paper Table 3)"
+    },
+    "doi": "10.1007/s00603-016-1094-x",
+    "licence": "CC BY 4.0",
+    "measurement": "in-pit sorting with laboratory sieving of the fines",
+    "n": 4,
+    "site": "Langasen"
+   },
+   {
+    "derived": {
+     "E_GPa": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)",
+     "T_m": "the uncharged length of 2.5 m stated in the text (Segarra 2018 p2177)",
+     "XB_m": "mean joint spacing 0.79 m used as the in-situ block size, the value of the 2022 El Aljibe blasts",
+     "explosive_energy_MJ_kg": "printed energy powder factor above grade divided by the printed mass powder factor above grade (Table 1), which reproduces the per-blast energy of Sanchidrian 2022 Table 9",
+     "in_row_delay_ms": "25 ms as printed for El Aljibe 2018 in Sanchidrian and Ouchterlony 2023 Table 2 p8877, while the text of Segarra 2018 p2179 prints 17 ms within the rows and 42 ms between rows",
+     "joint_orientation_index": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts), a value rotated 90 degrees from that of the 2022 blasts",
+     "joint_spacing_m": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)",
+     "p_wave_velocity_m_s": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)",
+     "ucs_MPa": "the value of the 2022 El Aljibe blasts printed in Sanchidrian and Ouchterlony 2023 Table 2 (footnote 2: not measured for the 2018 blasts)"
+    },
+    "doi": "10.1007/s00603-018-1470-9",
+    "licence": "CC BY 4.0",
+    "measurement": "belt-scale mass balance below 120 mm with image analysis above",
+    "n": 6,
+    "site": "ElAljibe2018"
+   },
+   {
+    "derived": {
+     "joint_spacing_m": "geometric middle of the 2023 Table 2 range 0.53 to 0.96 m, the square root of 0.53 times 0.96, because the per-blast value is not printed"
+    },
+    "doi": "10.1007/s00603-022-02856-1",
+    "licence": "CC BY 4.0",
+    "measurement": "mobile screen and laboratory sieving below 120 mm with image analysis above",
+    "n": 11,
+    "site": "ElAljibe2022"
+   }
+  ]
  },
  "schema": "fragmenta.benchmark/v3",
  "seed": 0,

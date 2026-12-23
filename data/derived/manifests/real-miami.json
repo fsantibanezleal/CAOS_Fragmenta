@@ -1,5 +1,5 @@
 {
- "app_version": "0.13.001",
+ "app_version": "0.14.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 80169,
@@ -15,10 +15,10 @@
    "passed": true
   }
  },
- "digest": "cdd2ab37e5326267d12808540ab2c31c764dc845349f2ea98ed8618dd15ca03c",
+ "digest": "09e234ddc1a4aa6472769c4eb852c3051e02a609058c1cd19f4016da0e110822",
  "engine": {
   "package": "blastfrag",
-  "version": "0.08.000"
+  "version": "0.10.000"
  },
  "expected_band": {
   "en": "the Kuznetsov predictor abstains on all six; the ratio arms answer",

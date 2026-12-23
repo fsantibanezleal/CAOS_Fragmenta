@@ -11,7 +11,7 @@ import { SECTION_REFS } from '../../data/citations';
 import { Part, type PartProps } from './Part';
 import { f, iv } from '../../lib/facts';
 import { notAvailable } from '../../lib/format';
-import { exportedArm, type TopicData } from './shared';
+import { calibrationWeight, exportedArm, type TopicData } from './shared';
 import { Calibration } from '../benchmark/Calibration';
 import { label } from '../benchmark/shared';
 
@@ -38,6 +38,7 @@ export default function ShrunkAnchor({ b, corpus, embedded, last }: TopicData & 
     const block = b?.protocols['leave-one-site-out'].arms[v.comparator];
     return block && 'supports' in block ? block.supports.geometry.score.r2_identity : null;
   };
+  const spread = b?.extensions?.shrunk_anchor?.full_corpus_fit['shrunk-anchor-transfer']?.calibration ?? null;
   const gm = published ? Math.exp(published.grand_mean_ln_m) : null;
   return (
     <Part
@@ -125,8 +126,8 @@ export default function ShrunkAnchor({ b, corpus, embedded, last }: TopicData & 
       </p>
       <p>
         {t(
-          'A mine that has fired and measured k blasts knows more than its inputs. The method moves the level of the site by an empirical-Bayes shift of the log errors of the revealed blasts, measured minus predicted, with the design mean of the site taken over the revealed and the planned blasts together. One noisy blast moves the level a little; five move it most of the way. The revealed blasts never enter the fit.',
-          'Una mina que ha disparado y medido k tiros sabe más que sus entradas. El método mueve el nivel del sitio con un desplazamiento de Bayes empírico de los errores logarítmicos de los tiros revelados, medido menos predicho, tomando la media de diseño del sitio sobre los tiros revelados y los planificados juntos. Un tiro ruidoso mueve el nivel poco; cinco lo mueven la mayor parte del camino. Los tiros revelados nunca entran en el ajuste.',
+          'A mine that has fired and measured k blasts knows more than its inputs. The method moves the level of the site by an empirical-Bayes shift of the log errors of the revealed blasts, measured minus predicted, with the design mean of the site taken over the revealed and the planned blasts together. The revealed blasts never enter the fit.',
+          'Una mina que ha disparado y medido k tiros sabe más que sus entradas. El método mueve el nivel del sitio con un desplazamiento de Bayes empírico de los errores logarítmicos de los tiros revelados, medido menos predicho, tomando la media de diseño del sitio sobre los tiros revelados y los planificados juntos. Los tiros revelados nunca entran en el ajuste.',
         )}
       </p>
       <Equation
@@ -136,6 +137,14 @@ export default function ShrunkAnchor({ b, corpus, embedded, last }: TopicData & 
           'La calibración: ē es la media de los errores logarítmicos de los k tiros revelados; τ² es la varianza entre sitios del error medio retenido interno con el peso elegido (cuánto puede alejarse de la predicción el nivel de un sitio nuevo) y σ² la varianza de un tiro en torno al error medio de su sitio, ambas del mismo dejar-un-sitio-fuera interno que eligió w. El tamaño calibrado se limita al bloque in situ.',
         )}
       />
+      <p>
+        {spread
+          ? t(
+              `How fast the level follows the revealed blasts is set by those two variances. For the form with the predicted rock factor, fitted on the whole corpus, τ² is ${f(spread.tau2)} and σ² is ${f(spread.sig2)}: the sites differ far more than the blasts of one site do. The weight on the mean error, kτ²/(kτ² + σ²), is therefore already ${f(calibrationWeight(spread, 1), 2)} with one blast revealed, and ${f(calibrationWeight(spread, 5), 2)} with five. One blast moves the level most of the way to its own error, including whatever was particular to that blast, and the next four mostly average that part out.`,
+              `La rapidez con que el nivel sigue a los tiros revelados la fijan esas dos varianzas. Para la forma con el factor de roca predicho, ajustada sobre todo el corpus, τ² es ${f(spread.tau2)} y σ² es ${f(spread.sig2)}: los sitios difieren mucho más que los tiros de un mismo sitio. Por eso el peso sobre el error medio, kτ²/(kτ² + σ²), ya es ${f(calibrationWeight(spread, 1), 2)} con un tiro revelado, y ${f(calibrationWeight(spread, 5), 2)} con cinco. Un solo tiro mueve el nivel la mayor parte del camino hacia su propio error, incluido lo que ese tiro tuviera de particular, y los cuatro siguientes sobre todo promedian esa parte.`,
+            )
+          : notAvailable()}
+      </p>
       {b ? <Calibration b={b} /> : <p>{notAvailable()}</p>}
       <Callout
         variant={embedded && !last ? 'note' : 'honest'}

@@ -12,7 +12,9 @@ export const DEFAULT_ARM = 'published-regression';
 
 export type GroupId = 'predict' | 'distribution' | 'design' | 'rock';
 export type DistributionView = 'curves' | 'decide';
-export type DesignView = 'surface' | 'bench';
+export type DesignView = 'surface' | 'bench' | 'sieved';
+/** The inputs of the Design group's sieve-fitted-models sub-tab (src/engine/sieved.ts). */
+export type { SievedState } from '../engine/sieved';
 export type TieIn = 'row-by-row' | 'v-cut' | 'reverse';
 
 /** The controls of the instrument, grouped by the views they move. */
