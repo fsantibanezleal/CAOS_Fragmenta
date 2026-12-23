@@ -448,7 +448,8 @@ function ArmsOnDesignView({ sel }: { sel: Selection }) {
           // The labels take at most half the drawing, measured in the page's font; a long one breaks over two lines
           // where the rows are tall enough, and is shortened only after that, keeping its whole text as a title.
           const px = 11.5;
-          const rowH = Math.max(20, (height - 46) / DESIGN_ARMS.length);
+          // Every row stays inside the drawing: the rows share the height the note leaves, never under 16 px.
+          const rowH = Math.max(16, (height - 46) / DESIGN_ARMS.length);
           const room = Math.max(60, Math.round((width * 0.5 - 14) / 1.1));
           const names = DESIGN_ARMS.map((a) => armLabelLines(a, lang, room, px, rowH >= 30 ? 2 : 1));
           const left = Math.max(90, Math.ceil(Math.max(...names.map((n) => widestLabel(n.lines, px)))) + 14);
