@@ -43,6 +43,7 @@ export const BENCHMARK_REFS: Record<string, string[]> = {
   'b-arms': ['efron1979'],
   'b-persite': ['hudaverdi2010'],
   'b-comparison': ['kuznetsov1973'],
+  'b-external': ['ouchterlony2017', 'segarra2018', 'sanchidrian2022', 'sanchidrian2017'],
   'b-published': ['kulatilake2012', 'hudaverdi2010'],
   'b-network': ['kulatilake2012'],
   'b-published-sieved': ['sanchidrian2023', 'sanchidrian2017', 'ouchterlony2017', 'segarra2018', 'sanchidrian2022'],

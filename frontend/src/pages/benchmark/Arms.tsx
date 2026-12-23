@@ -1,7 +1,8 @@
 /**
  * Topic 2, every arm: each arm under every protocol (area `results`), each arm on each campaign it did not see (area
  * `results`), and the best learned arm against the Kuznetsov predictors on the rows every size-predicting arm answered (area
- * `comparison`). Every number is read from the committed benchmark.
+ * `comparison`), and every arm at the quarries outside the corpus whose fines were counted (area `results`, ExternalSites).
+ * Every number is read from the committed benchmark.
  */
 
 import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
@@ -13,6 +14,7 @@ import type { GroupedArmBlock } from '../../lib/contract.types';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable, num } from '../../lib/format';
 import { IntervalChart, type IntervalRow, type MarkKind } from '../../viz/Evidence';
+import { ExternalSites } from './ExternalSites';
 import { label, ORDER, tr, type TopicData } from './shared';
 
 export default function Arms({ b }: TopicData) {
@@ -230,6 +232,9 @@ export default function Arms({ b }: TopicData) {
             'Esas filas las eligen los propios rechazos de los predictores, y un predictor rehúsa donde extrapola, así que las filas que quedan fuera son las difíciles y todo puntaje sube en ellas. Por eso el criterio se evalúa solo sobre los dos conjuntos declarados antes de la corrida, nunca sobre estos.',
           )}
         </Callout>
+      </DocSection>
+      <DocSection title={{ en: 'Every arm at five quarries whose fines were counted', es: 'Cada predictor en cinco canteras donde se contaron los finos' }} area="results" refs={SECTION_REFS['b-external']}>
+        <ExternalSites b={b} lang={lang} />
       </DocSection>
     </>
   );

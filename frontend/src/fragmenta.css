@@ -1225,3 +1225,9 @@
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* A link among a card's chips reads at the size of the chips, not of the page text. */
+.fr-card-link {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}

@@ -16,6 +16,7 @@ import { formatSize } from '../../lib/artifacts';
 import type { BenchmarkArtifact, GroupedArmBlock, PublishedSieved, ReproductionBlock } from '../../lib/contract.types';
 import { f } from '../../lib/facts';
 import { notAvailable, num } from '../../lib/format';
+import { topicPath } from '../../lib/topic';
 import { Lines, ParityPlot, type LineSpec, type ParityPoint } from '../../viz/plots';
 import { BarsFigure } from '../../viz/figures/benchmark';
 import { tr, type TopicData } from './shared';
@@ -94,7 +95,7 @@ function WidthSweep({ es, b }: { es: boolean; b: BenchmarkArtifact }) {
 }
 
 /** A site's name as a reader writes it: the artifact's identifier with its words apart. */
-const siteName = (id: string) => id.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
+export const siteName = (id: string) => id.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
 
 /** The artifact states how each site was sized in English; its Spanish wording is keyed by that exact text. */
 const SIZING_ES: Record<string, string> = {
@@ -142,7 +143,7 @@ const parityPoints = (arm: SievedArm): ParityPoint[] =>
   );
 
 /** The two published models fitted on sieved blasts, on the five external sites whose fines were counted. */
-function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
+function SievedBlasts({ es, s, ownArms }: { es: boolean; s: PublishedSieved; ownArms: boolean }) {
   const t = tr(es);
   const lang = es ? 'es' : 'en';
   const fan = s.arms.filter((a) => a.variant !== null);
@@ -295,6 +296,13 @@ function SievedBlasts({ es, s }: { es: boolean; s: PublishedSieved }) {
         <Link to="/app">{t('App', 'App')}</Link>
         {t(', Design group, sub-tab Sieve-fitted models.', ', grupo Diseño, subpestaña Modelos de tamizado.')}
       </p>
+      {ownArms ? (
+        <p data-external="published">
+          {t('How the predictors of this product did on these same quarries is in ', 'Cómo les fue a los predictores de este producto en estas mismas canteras está en ')}
+          <Link to={topicPath('/benchmark', 'arms')}>{t('Every arm', 'Cada predictor')}</Link>
+          {'.'}
+        </p>
+      ) : null}
       <p className="fr-fine">
         <Cite id="ouchterlony2017" />{' '}
         <Cite id="segarra2018" />{' '}
@@ -487,7 +495,7 @@ export default function Published({ b }: TopicData) {
         <WidthSweep es={es} b={b} />
       </DocSection>
       <DocSection title={{ en: 'Two published models fitted on sieved blasts', es: 'Dos modelos publicados ajustados sobre voladuras tamizadas' }} area="comparison" refs={SECTION_REFS['b-published-sieved']}>
-        {b.published_sieved ? <SievedBlasts es={es} s={b.published_sieved} /> : <p>{notAvailable()}</p>}
+        {b.published_sieved ? <SievedBlasts es={es} s={b.published_sieved} ownArms={!!b.external_methods} /> : <p>{notAvailable()}</p>}
       </DocSection>
     </>
   );

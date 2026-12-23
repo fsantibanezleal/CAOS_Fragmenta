@@ -132,7 +132,7 @@ function sections(html: string): { area: string | null; html: string }[] {
 /** The areas each topic carries, in the order of its sections (the mapping of the unit's brief). */
 const EXPECTED: [string, string[]][] = [
   ['verdict', ['caveat', 'results', 'results']],
-  ['arms', ['results', 'results', 'comparison']],
+  ['arms', ['results', 'results', 'comparison', 'results']],
   ['published', ['comparison', 'robustness', 'comparison']],
   ['robustness', ['robustness']],
   ['live', ['live']],
@@ -600,6 +600,270 @@ test('adversarial: a planted supported outcome, comparator and interval change t
     const noOutcome = textOf(topicHtml('verdict', lang, { b: skipped, corpus }).html);
     assert.ok(noOutcome.includes(lang === 'es' ? 'una razón plantada' : 'a planted reason'), `${lang}: the reason is shown`);
   }
+});
+
+/* --------------------------------------------------------------------------------------------- */
+/* The product's own methods at five quarries whose fines were counted (EQ-002 to EQ-012)          */
+/* --------------------------------------------------------------------------------------------- */
+
+const external = () => benchmark.external_methods!;
+const ARM = 'shrunk-anchor-imputed';
+const inCase = (b: BenchmarkArtifact, i: 0 | 1) => b.external_methods!.cases[i].arms.find((a) => a.arm === ARM)!;
+const calOf = (b: BenchmarkArtifact, i: 0 | 1) => b.external_methods!.cases[i].calibration.find((c) => c.arm === ARM)!.by_k;
+const plant = (change: (b: BenchmarkArtifact) => void): TopicData => {
+  const b = structuredClone(benchmark);
+  change(b);
+  return { b, corpus };
+};
+/** The fourth section of the arms topic. */
+const externalSection = (lang: Lang, data: TopicData = FULL) => sections(topicHtml('arms', lang, data).html)[3].html;
+const outsideParagraph = (lang: Lang, data: TopicData = FULL) => {
+  const html = topicHtml('verdict', lang, data).html;
+  const from = html.indexOf('data-limit="outside-corpus"');
+  return textOf(html.slice(html.lastIndexOf('<p', from), html.indexOf('</p>', from)));
+};
+const marked = (html: string, name: string) => {
+  const from = html.indexOf(`data-external="${name}"`);
+  return from < 0 ? '' : html.slice(html.lastIndexOf('<', from), html.indexOf('</p>', from));
+};
+
+test('the external section reads its counts from the benchmark and claims no test, in both languages', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const em = external();
+    const section = externalSection(lang);
+    const text = textOf(section);
+    const blasts = em.sites.reduce((n, s) => n + s.n, 0);
+    assert.ok(text.includes(lang === 'es' ? 'Cada predictor en cinco canteras donde se contaron los finos' : 'Every arm at five quarries whose fines were counted'));
+    assert.ok(text.includes(lang === 'es' ? `${blasts} voladuras de ${em.sites.length} canteras` : `${blasts} blasts of ${em.sites.length} quarries`), text.slice(0, 600));
+    assert.ok(text.includes(lang === 'es' ? 'no ponen a prueba ningún método' : 'test no method'));
+    assert.doesNotMatch(text, lang === 'es' ? /\bmina\b/i : /\bmine\b/i, 'these are quarries');
+    assert.doesNotMatch(text, lang === 'es' ? /recomienda|porque las canteras/i : /we recommend|because the quarr/i);
+  }
+});
+
+test('adversarial: a planted quarry count moves the counts of the external section', () => {
+  const data = plant((b) => void b.external_methods!.sites.pop());
+  const em = data.b.external_methods!;
+  const blasts = em.sites.reduce((n, s) => n + s.n, 0);
+  const section = externalSection('en', data);
+  assert.ok(textOf(section).includes(`${blasts} blasts of ${em.sites.length} quarries`));
+  assert.match(section, new RegExp(`data-external-sites="${em.sites.length}"`));
+  assert.equal(rowsOf(tableOf(section, 'external-scores'))[0].length, em.sites.length + 1);
+  assert.equal(rowsOf(tableOf(section, 'external-anchor')).filter((r) => r.length === 5).length, em.sites.length);
+});
+
+test('the external score table holds every answering arm and the null, a part answer says how many and an abstention is named', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const em = external();
+    const section = externalSection(lang);
+    const arms = em.cases[0].arms;
+    const answering = arms.filter((a) => a.sites.some((x) => x.predicted));
+    const body = rowsOf(tableOf(section, 'external-scores')).slice(1);
+    assert.equal(body.length, answering.length + 1);
+    assert.deepEqual(rowsOf(tableOf(section, 'external-scores'))[0].slice(1), em.sites.map((s) => siteName(s.site)));
+    answering.forEach((arm, i) => arm.sites.forEach((site, j) => {
+      const cell = body[i][j + 1];
+      if (!site.predicted) assert.equal(cell, lang === 'es' ? 'se abstiene' : 'abstains');
+      else {
+        assert.ok(cell.startsWith(fmt(site.mae_log!, lang)), `${arm.arm}/${site.site}: ${cell}`);
+        const part = `${site.predicted} ${lang === 'es' ? 'de' : 'of'} ${site.n}`;
+        assert.equal(cell.includes(part), site.predicted < site.n, `${arm.arm}/${site.site}: ${cell}`);
+      }
+    }));
+    em.null.sites.forEach((site, j) => assert.equal(body[answering.length][j + 1], fmt(site.mae_log!, lang)));
+    const silent = textOf(marked(section, 'silent'));
+    assert.ok(silent.includes(lang === 'es' ? 'no hay factor de roca disponible para estas canteras' : 'no rock factor is available for these quarries'), silent);
+    assert.ok(silent.includes(lang === 'es' ? 'asigna un grupo' : 'assigns a rock-stiffness group'));
+    for (const s of em.sites) assert.ok(!silent.includes(s.site), `no quarry identifier: ${s.site}`);
+  }
+});
+
+test('adversarial: a planted abstention and a planted part answer are written as such', () => {
+  const data = plant((b) => {
+    const arms = b.external_methods!.cases[0].arms.filter((a) => a.sites.some((x) => x.predicted));
+    for (const site of arms[0].sites) Object.assign(site, { predicted: 0, mae_log: null, mean_log_error: null });
+    arms[1].sites[0].predicted = arms[1].sites[0].n - 1;
+  });
+  const answering = data.b.external_methods!.cases[0].arms.filter((a) => a.sites.some((x) => x.predicted));
+  for (const lang of ['en', 'es'] as const) {
+    const section = externalSection(lang, data);
+    const body = rowsOf(tableOf(section, 'external-scores')).slice(1);
+    assert.equal(body.length, answering.length + 1);
+    const n = answering[0].sites[0].n;
+    assert.ok(body[0][1].includes(`${n - 1} ${lang === 'es' ? 'de' : 'of'} ${n}`), body[0][1]);
+  }
+});
+
+test('adversarial: the score table declares as many arms as it has rows', () => {
+  const section = externalSection('en');
+  const declared = Number(/data-external-arms="(\d+)"/.exec(section)![1]);
+  assert.equal(rowsOf(tableOf(section, 'external-scores')).length - 1, declared + 1);
+  assert.match(section, /data-external-sites="5"/);
+});
+
+test('the reading of the external scores counts the quarries too coarse, too fine and where the null is closer', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const sites = inCase(benchmark, 0).sites;
+    const coarse = sites.filter((x) => x.mean_log_error! > 0);
+    const nullCloser = sites.filter((x) => external().null.sites.find((n) => n.site === x.site)!.mae_log! < x.mae_log!).length;
+    const text = textOf(marked(externalSection(lang), 'reading'));
+    const lo = Math.exp(Math.min(...coarse.map((x) => x.mean_log_error!))).toFixed(1);
+    const hi = Math.exp(Math.max(...coarse.map((x) => x.mean_log_error!))).toFixed(1);
+    const at = (s: string) => (lang === 'es' ? s.replace('.', ',') : s);
+    assert.ok(text.includes(lang === 'es' ? `entre ${at(lo)} y ${at(hi)} veces` : `${lo} to ${hi} times too coarse`), text);
+    assert.equal(coarse.length, 4);
+    assert.ok(text.includes(lang === 'es' ? 'en cuatro de las cinco canteras' : 'at four of the five quarries'), text);
+    assert.ok(text.includes(lang === 'es' ? 'demasiado finos en Barap' : 'too fine at Barap'), text);
+    assert.ok(text.includes(lang === 'es' ? `más cerca que este predictor en ${nullCloser}` : `closer than this arm at ${nullCloser}`), text);
+    assert.ok(text.includes(lang === 'es' ? 'no está establecido' : 'not established'), text);
+  }
+});
+
+test('adversarial: planted signs turn the reading of the external scores around', () => {
+  const data = plant((b) => {
+    for (const x of inCase(b, 0).sites) x.mean_log_error = -Math.abs(x.mean_log_error!);
+  });
+  const text = textOf(marked(externalSection('en', data), 'reading'));
+  assert.ok(!text.includes('too coarse'), text);
+  assert.ok(text.includes('too fine'), text);
+});
+
+test('the anchor table shows both diameter cases and never the reason of the withheld case', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const section = externalSection(lang);
+    const body = rowsOf(tableOf(section, 'external-anchor')).filter((r) => r.length === 5);
+    const printed = inCase(benchmark, 0).sites;
+    assert.equal(body.length, printed.length);
+    printed.forEach((site, i) => {
+      const unknown = inCase(benchmark, 1).sites[i];
+      assert.deepEqual(body[i], [
+        siteName(site.site),
+        fmt(Math.exp(site.mean_log_error!), lang, 2),
+        fmt(site.coverage_90!, lang, 2),
+        fmt(Math.exp(unknown.mean_log_error!), lang, 2),
+        fmt(unknown.coverage_90!, lang, 2),
+      ]);
+    });
+    const printedAnswering = external().cases[0].arms.filter((a) => a.arm !== ARM && a.sites.some((x) => x.predicted)).map((a) => a.arm);
+    const abstain = external().cases[1].arms.filter((a) => printedAnswering.includes(a.arm) && a.sites.every((x) => !x.predicted)).length;
+    assert.ok(textOf(marked(section, 'without-diameter')).includes(String(abstain)));
+    assert.doesNotMatch(textOf(section), /publishes no hole diameter|no publica el diámetro/);
+  }
+});
+
+test('adversarial: a planted coverage and factor move their cells in the anchor table', () => {
+  const data = plant((b) => Object.assign(inCase(b, 0).sites[0], { coverage_90: 0.125, mean_log_error: 2 }));
+  const body = (d: TopicData) => rowsOf(tableOf(externalSection('en', d), 'external-anchor')).filter((r) => r.length === 5);
+  assert.equal(body(data)[0][1], Math.exp(2).toFixed(2));
+  assert.equal(body(data)[0][2], '0.13');
+  assert.deepEqual(body(data).slice(1), body(FULL).slice(1));
+});
+
+test('the calibration table and its reading come from the benchmark and link the method, in both languages', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const section = externalSection(lang);
+    assert.ok(textOf(section).includes(lang === 'es' ? 'Después de medir las primeras voladuras de la cantera' : 'After the first blasts of the quarry are measured'));
+    const body = rowsOf(tableOf(section, 'external-calibration')).filter((r) => r.length === 6);
+    const known = calOf(benchmark, 0);
+    const unknown = calOf(benchmark, 1);
+    assert.equal(body.length, known.length);
+    known.forEach((row, i) => {
+      assert.equal(body[i][0], String(row.k));
+      assert.equal(body[i][1], fmt(row.mean.mae_log!, lang));
+      if (row.mean.mae_log_revealed_mean !== null) assert.equal(body[i][2], fmt(row.mean.mae_log_revealed_mean, lang));
+      else assert.match(body[i][2], lang === 'es' ? /no disponible/ : /not available/);
+      assert.equal(body[i][3], fmt(row.mean.coverage_90!, lang, 2));
+      assert.equal(body[i][4], fmt(unknown[i].mean.mae_log!, lang));
+      assert.equal(body[i][5], fmt(unknown[i].mean.coverage_90!, lang, 2));
+    });
+    assert.match(section, /<svg/);
+    assert.match(section, /href="\/methodology\?topic=pooling"/);
+    const text = textOf(marked(section, 'calibration-reading'));
+    const pct = (v: number) => String(Math.round(v * 100));
+    assert.ok(text.includes(fmt(known[1].mean.mae_log!, lang)), text);
+    assert.ok(text.includes(pct(known[1].mean.coverage_90!)), text);
+    assert.ok(text.includes(siteName('ElAljibe2022')), text);
+    assert.ok(text.includes(lang === 'es' ? 'con cada número de voladuras' : 'at every count'), text);
+    assert.ok(text.includes(lang === 'es' ? 'intervalo' : 'interval'), text);
+  }
+});
+
+test('adversarial: a planted calibration takes the other branch of every sentence', () => {
+  const data = plant((b) => {
+    for (const row of calOf(b, 0)) {
+      if (row.k > 0) row.mean.mae_log_revealed_mean = row.mean.mae_log! + 0.5;
+      for (const site of row.sites) site.coverage_90 = 0.95;
+    }
+    calOf(b, 0)[1].mean.mae_log = calOf(b, 0)[0].mean.mae_log! + 0.1;
+  });
+  const text = textOf(marked(externalSection('en', data), 'calibration-reading'));
+  assert.ok(!text.includes('is closer at every count'), text);
+  assert.ok(text.includes('no quarry stays below 80 percent'), text);
+  assert.ok(text.includes('raises the error'), text);
+});
+
+test('the imputed verdict says what the arm did outside the corpus without a diameter', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const printed = inCase(benchmark, 0).sites;
+    const withheld = inCase(benchmark, 1).sites;
+    const larger = withheld.filter((x, i) => x.mae_log! > printed[i].mae_log!).length;
+    const smaller = withheld.filter((x, i) => x.mae_log! < printed[i].mae_log!).length;
+    const text = outsideParagraph(lang);
+    // The Granite-NE sentence needs that mine's baked case, which a server render has not loaded: its place is held in the source.
+    assert.match(readFileSync(join(FRONTEND, 'src', 'pages', 'benchmark', 'ImputedVerdict.tsx'), 'utf8'), /outside\.agreement\.site[\s\S]*the imputation was not used there/);
+    assert.doesNotMatch(text, /No mine outside the corpus has tested|Ninguna mina fuera del corpus la ha probado|only evidence|única evidencia/);
+    for (const sites of [printed, withheld]) {
+      const top = Math.exp(Math.max(...sites.map((x) => x.mean_log_error!)));
+      assert.ok(text.includes(fmt(top, lang, 1)), `${fmt(top, lang, 1)} in ${text}`);
+    }
+    assert.ok(text.includes(lang === 'es' ? `mayor en ${larger} de las ${printed.length} canteras y menor en ${smaller}` : `larger at ${larger} of the ${printed.length} quarries and smaller at ${smaller}`), text);
+  }
+});
+
+test('adversarial: planted errors move the counts of the imputation and no report leaves no claim', () => {
+  const data = plant((b) => inCase(b, 1).sites.forEach((x, i) => (x.mae_log = inCase(b, 0).sites[i].mae_log! / 2)));
+  assert.ok(outsideParagraph('en', data).includes('larger at 0 of the 5 quarries and smaller at 5'));
+  const bare = plant((b) => void delete b.external_methods);
+  const text = outsideParagraph('en', bare);
+  assert.ok(text.includes('carries no report'), text);
+  assert.doesNotMatch(text, /quarries and smaller/);
+});
+
+test('the calibration verdict and the published section point to the five quarries', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const calibration = marked(topicHtml('verdict', lang).html, 'calibration');
+    const rows = calOf(benchmark, 0);
+    for (const k of [1, 3]) {
+      assert.ok(textOf(calibration).includes(fmt(rows[k].mean.mae_log!, lang)), `k=${k}`);
+      assert.ok(textOf(calibration).includes(fmt(rows[k].mean.mae_log_revealed_mean!, lang)), `k=${k}`);
+    }
+    assert.match(calibration, /href="\/benchmark\?topic=arms"/);
+    const published = marked(topicHtml('published', lang).html, 'published');
+    assert.match(published, /href="\/benchmark\?topic=arms"/);
+    assert.ok(textOf(published).includes(lang === 'es' ? 'Cada predictor' : 'Every arm'));
+  }
+});
+
+test('adversarial: without external_methods every surface says so or leaves its sentence out', () => {
+  const bare = plant((b) => void delete b.external_methods);
+  for (const lang of ['en', 'es'] as const) {
+    const section = externalSection(lang, bare);
+    assert.match(textOf(section), lang === 'es' ? /no disponible/i : /not available/i);
+    assert.doesNotMatch(section, /<table/);
+    assert.equal(marked(topicHtml('published', lang, bare).html, 'published'), '');
+    const calibration = textOf(marked(topicHtml('verdict', lang, bare).html, 'calibration'));
+    assert.ok(calibration.includes(lang === 'es' ? 'no trae' : 'carries no'), calibration);
+    assert.deepEqual(topicHtml('arms', lang, bare).errors, []);
+  }
+});
+
+test('adversarial: no score of the report is typed and no tier word reaches the new surfaces', () => {
+  const sources = ['pages/benchmark/ExternalSites.tsx', 'lib/external.ts'].map((p) => readFileSync(join(FRONTEND, 'src', p), 'utf8'));
+  for (const source of sources) {
+    assert.doesNotMatch(source, /\d+[.,]\d{3,}/);
+    for (const sites of [inCase(benchmark, 0).sites, external().null.sites]) for (const s of sites) assert.ok(!source.includes(s.mae_log!.toFixed(2)), `${s.mae_log}`);
+  }
+  for (const lang of ['en', 'es'] as const) assert.doesNotMatch(textOf(externalSection(lang)), /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte/i);
 });
 
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {

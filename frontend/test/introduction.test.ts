@@ -224,3 +224,17 @@ test('the count of proposed methods and the censored predictive block are read f
     assert.ok(!text(without).includes(text(nameArms(v.statement[lang], lang))), 'the statement is the artifact’s: removed with it');
   }
 });
+
+for (const lang of LANGS) {
+  test(`${lang}: the technical view states how the arm did at the quarries outside the corpus, with the link`, () => {
+    const html = render(lang, 'technical', committed);
+    const sentence = armSentence(committed.external_methods, 'printed', lang)!;
+    assert.ok(text(html).includes(sentence), sentence);
+    assert.match(html, /href="\/benchmark\?topic=arms"/);
+    const bare = structuredClone(committed);
+    delete bare.external_methods;
+    assert.ok(!text(render(lang, 'technical', bare)).includes(sentence));
+  });
+}
+
+import { armSentence } from '../src/lib/external';
