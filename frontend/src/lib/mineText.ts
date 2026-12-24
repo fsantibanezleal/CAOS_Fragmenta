@@ -182,12 +182,12 @@ export function testStatement(report: MineHypothesesReport, lang: Lang): string 
   const parts = es
     ? [
         `En una prueba declarada antes de puntuarla, sobre ${blasts} voladuras de ${sites} minas que el método no había visto, la incertidumbre que declara tras una a tres voladuras medidas quedó ${outcomeText(q('predictive'), lang)}${held === undefined ? '' : `, y sus intervalos contuvieron el ${num(held * 100, 1, lang)} por ciento de las voladuras`}.`,
-        `Lo que aportan la roca y el país sin nada medido quedó ${outcomeText(q('none'), lang)}.`,
+        `La mejora por conocer la roca y el país sin nada medido quedó ${outcomeText(q('none'), lang)}.`,
         refuted ? 'Que su tamaño sea mejor que la media de los tamaños medidos quedó refutado: sirve por su intervalo, no por su punto.' : `Que su tamaño sea mejor que la media de los tamaños medidos quedó ${OUTCOME[q('few').outcome].es} tras una a tres voladuras y ${OUTCOME[q('many').outcome].es} tras cinco o más.`,
       ]
     : [
         `In a test declared before it was scored, on ${blasts} blasts of ${sites} mines the method had not seen, the uncertainty it states after one to three measured blasts was ${outcomeText(q('predictive'), lang)}${held === undefined ? '' : `, and its intervals held ${num(held * 100, 1, lang)} percent of the blasts`}.`,
-        `What the rock and the country add with nothing measured was ${outcomeText(q('none'), lang)}.`,
+        `The gain from knowing the rock and the country with nothing measured was ${outcomeText(q('none'), lang)}.`,
         refuted ? 'That its size is better than the mean of the measured sizes was refuted: it is of use for its interval, not for its point.' : `That its size is better than the mean of the measured sizes was ${OUTCOME[q('few').outcome].en} after one to three blasts and ${OUTCOME[q('many').outcome].en} after five or more.`,
       ];
   return parts.join(' ');

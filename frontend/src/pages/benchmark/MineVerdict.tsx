@@ -17,15 +17,17 @@ import { tr } from './shared';
 const TITLE = { en: 'The mine hypotheses', es: 'Las hipótesis de mina' };
 const SHOWN = ['mine-hypotheses', 'mean-of-measured', 'back-solved-rock-factor'] as const;
 
-export function MineVerdict({ b }: { b: BenchmarkArtifact }) {
+/** `under` is for the methodology part: its own heading names the method and its callout carries the statement. */
+export function MineVerdict({ b, under = false }: { b: BenchmarkArtifact; under?: boolean }) {
   const lang = useShellLang();
   const es = lang === 'es';
   const t = tr(es);
   const report = b.mine_hypotheses;
+  const heading = under ? t('Its declared test', 'Su prueba declarada') : TITLE[lang];
   if (!report) {
     return (
       <div data-method="mine-hypotheses">
-        <h4>{TITLE[lang]}</h4>
+        <h4>{heading}</h4>
         <p>
           {notAvailable()}: {t('the benchmark carries no declared test of the mine hypotheses', 'el benchmark no trae la prueba declarada de las hipótesis de mina')}.
         </p>
@@ -41,8 +43,8 @@ export function MineVerdict({ b }: { b: BenchmarkArtifact }) {
   const tone = (outcome: keyof typeof OUTCOME) => (outcome === 'supported' ? 'fr-ok' : outcome === 'refuted' ? 'fr-bad' : undefined);
   return (
     <div data-method="mine-hypotheses" data-outcomes={QUESTIONS.map((x) => question(test, x.id).outcome).join(' ')}>
-      <h4>{TITLE[lang]}</h4>
-      <p>{testStatement(report, lang)}</p>
+      <h4>{heading}</h4>
+      {under ? null : <p>{testStatement(report, lang)}</p>}
       <p>
         {t(
           `The method, the ${training.blasts} blasts of ${training.sites} sites it learned from, the ${held.sites} test sites from ${held.papers} papers, the four questions and the rule of each were fixed on ${test.declared.on} and hashed before any size of the test sites was scored, and the test was run once. The error is the mean absolute error of the logarithm of the mean size over the blasts not measured, averaged over ${test.declared.draws} draws of the measured ones and then over sites. The CRPS, the continuous ranked probability score, judges the whole distribution. An interval of a difference comes from ${test.declared.resamples} resamples; a question is supported only when every interval that decides it is below zero.`,

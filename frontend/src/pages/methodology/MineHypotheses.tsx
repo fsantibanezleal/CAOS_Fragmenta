@@ -44,8 +44,8 @@ export default function MineHypotheses({ b, embedded, last }: TopicData & PartPr
       <Equation
         tex={String.raw`\ln x_{50,i}=\mathbf f_i^{\top}\boldsymbol\beta+a+s\,z_i+g(\mathbf d_i)+e_i,\qquad K^{(h)}_{ij}=\sigma_a^2+\sigma_s^2 z_i z_j+\sigma_g^2\,e^{-\lVert\mathbf d_i-\mathbf d_j\rVert^2/2\ell^2}+\sigma_e^2\,\delta_{ij}`}
         caption={t(
-          'A mine under hypothesis h. f_i^⊤β is what all mines share: a mean, a slope on the design term, and one level for what the mine works and one for its country. a is the level of this mine, s how strongly its sizes answer to z_i, Kuznetsov’s design term centred on the other mines, g what blasts of like design d share beyond that, and e the scatter of single blasts. K is the covariance of the mine’s blasts, and h fixes its four scales.',
-          'Una mina bajo la hipótesis h. f_i^⊤β es lo que comparten todas las minas: una media, una pendiente sobre el término de diseño, y un nivel por lo que explota la mina y otro por su país. a es el nivel de esta mina, s con cuánta fuerza sus tamaños responden a z_i, el término de diseño de Kuznetsov centrado en las otras minas, g lo que comparten más allá de eso las voladuras de diseño d parecido, y e la dispersión de cada voladura. K es la covarianza de las voladuras de la mina, y h fija sus cuatro escalas.',
+          'A mine under hypothesis h. The product of f_i and β is what all mines share: a mean, a slope on the design term, and one level for what the mine works and one for its country. a is the level of this mine, s how strongly its sizes answer to z_i, Kuznetsov’s design term centred on the other mines, g what blasts of like design d share beyond that, and e the scatter of single blasts. K is the covariance of the mine’s blasts, and h fixes its four scales.',
+          'Una mina bajo la hipótesis h. El producto de f_i y β es lo que comparten todas las minas: una media, una pendiente sobre el término de diseño, y un nivel por lo que explota la mina y otro por su país. a es el nivel de esta mina, s con cuánta fuerza sus tamaños responden a z_i, el término de diseño de Kuznetsov centrado en las otras minas, g lo que comparten más allá de eso las voladuras de diseño d parecido, y e la dispersión de cada voladura. K es la covarianza de las voladuras de la mina, y h fija sus cuatro escalas.',
         )}
       />
       <p>
@@ -78,7 +78,7 @@ export default function MineHypotheses({ b, embedded, last }: TopicData & PartPr
           'Lo que necesita es poco: el bordo, el espaciamiento, la altura de banco y el factor de carga del plan, los mismos cuatro y el tamaño medio de cada voladura medida, qué explota la mina y su país. El diámetro del barreno, el taco, el bloque in situ y el módulo de Young afinan la respuesta y pueden quedar desconocidos; una entrada que no se da se pone en la media de las otras minas. El grupo Diseño de la App lo corre en el navegador con las voladuras de quien lee, en la vista “La próxima voladura”. No es un predictor del benchmark: los tres protocolos de allí no entregan a un predictor ninguna voladura medida de la mina por la que se le pregunta.',
         )}
       </p>
-      {b ? <MineVerdict b={b} /> : <p>{notAvailable()}</p>}
+      {b ? <MineVerdict b={b} under /> : <p>{notAvailable()}</p>}
       <Callout variant={embedded && !last ? 'note' : 'honest'} title={t('What the evidence supports and what it does not', 'Qué sostiene la evidencia y qué no')}>
         {report
           ? t(
