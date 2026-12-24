@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 
 import pytest
-from planting import edit
+from planting import ROOT, edit
 from webtools import NODE, NODE_MODULES, SHELL_INSTALLED, link_node_modules, unlink_node_modules
 
 needs_node = pytest.mark.skipif(NODE is None or not SHELL_INSTALLED, reason="needs node and `npm ci` in frontend/")
@@ -473,7 +473,7 @@ BASE_PLANTS = [
     # ST-006: every chart declares zero of what it drew.
     e("src/viz/plots.tsx", "node.setAttribute(`data-chart-${key}`, String(count));", "node.setAttribute(`data-chart-${key}`, String(0 * count));"),
     # ST-007: the axis title of a documentation figure moves onto its tick labels.
-    e("src/viz/figures/benchmark.tsx", "y={bottom + 36}", "y={bottom + 16}"),
+    e("src/viz/figures/benchmark.tsx", "y={bottom + 34 + k * 15}", "y={bottom + 16 + k * 15}"),
     # ST-008: the footer is held to a narrow box and wraps.
     a("src/fragmenta.css", "\n.site-footer .footer-meta { max-width: 220px !important; }\n"),
     # ST-009: two citations run together, a table wider than its container, and text cut by an ellipsis with no title.
@@ -501,6 +501,19 @@ TAB_PLANTS = [
     a("src/fragmenta.css", "\n[role='tablist'] { display: block !important; }\n[role='tab'] { display: block !important; }\n"),
 ]
 DEJAVU = {"GATE_FONTS": "dejavu"}
+
+
+def test_every_browser_plant_still_finds_the_text_it_changes(tmp_path: Path) -> None:
+    """A redrawn page can leave a plant without its text. The browser tests would then fail one hour into a run on the
+    first such plant; this applies all of them to a copy of the sources, in seconds and without a build or a browser."""
+    shutil.copytree(ROOT / "frontend" / "src", tmp_path / "frontend" / "src")
+    stale = []
+    for plant in [*BASE_PLANTS, *CONSOLE_PLANTS, *TAB_PLANTS]:
+        try:
+            plant(tmp_path)
+        except AssertionError as error:
+            stale.append(str(error).splitlines()[0])
+    assert not stale, "\n".join(stale)
 
 
 @pytest.fixture(scope="module")
