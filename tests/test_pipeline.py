@@ -702,7 +702,9 @@ def test_the_portable_models_reproduce_the_fitted_models_at_every_fixture(model_
                 if value is None:
                     assert got is None, (scope, name, row["blast_id"])
                     continue
-                exact = {"forest", "xgboost", "stacking", "power-law"}
+                # A tree only compares, so its answer is the same to the last bit everywhere. A power law goes
+                # through the platform's exp and log, whose last digit is not the same on Windows and Linux.
+                exact = {"forest", "xgboost", "stacking"}
                 tolerance = 0.0 if document["kind"] in exact else 1e-12
                 # Engine 0.5.1 rounds the quantile boosting input to 32 bits as scikit-learn does; before it,
                 # 4 of 3,828 fixtures of the four 0.5.0 arms went the other way at a split.
