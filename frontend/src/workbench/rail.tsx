@@ -294,7 +294,7 @@ function RockRail({ sel, set }: { sel: Selection; set: SetControls }) {
       <Knob id="density" label={{ en: 'Density', es: 'Densidad' }} value={sel.controls.density} min={1.8} max={3.5} step={0.05} unit="t/m³" format={{ decimals: 2 }} onChange={(density) => set({ density })} />
       <Knob id="joints" label={{ en: 'Joint spacing', es: 'Espaciamiento de juntas' }} value={sel.controls.jointSpacing} min={0.02} max={2} step={0.02} unit="m" format={{ decimals: 2 }} onChange={(jointSpacing) => set({ jointSpacing })} />
       <Readout
-        title={{ en: 'The rock factor A', es: 'El factor de roca A' }}
+        title={{ en: 'The rock factor', es: 'El factor de roca' }}
         lane="live"
         provenance="published"
         dataKey={sel.stateKey}

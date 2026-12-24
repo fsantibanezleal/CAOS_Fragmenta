@@ -38,11 +38,11 @@ _VERDICT_ES = {
     "not evaluated": "no evaluado",
 }
 
-_ROW_SET_ES = {"all": "todas", "geometry": "con geometría"}
+_ROW_SET_ES = {"all": "todas las voladuras", "geometry": "las voladuras con geometría"}
 
 TIE_FINDING_ES = "la respuesta dentro del sitio no se aprende con diez sitios"
 _FAMILY = "Kuznetsov-family"
-_BEST_ES = "el mejor brazo de la familia Kuznetsov"
+_BEST_ES = "el mejor predictor de la familia Kuznetsov"
 _READINGS: dict[str, str] = {
     f"{TIE_FINDING}: the interval of the difference includes zero": (
         f"{TIE_FINDING_ES}: el intervalo de la diferencia incluye el cero"
@@ -69,7 +69,7 @@ _NOT_EVALUATED: dict[str, str] = {
         "no se calcularon las extensiones, o ningún predictor respondió a todas las voladuras"
     ),
     "KeyError: 'the transfer arm or the k-shot curve was not run'": (
-        "no se calcularon el brazo de transferencia o la curva con k voladuras reveladas"
+        "no se calcularon el predictor de transferencia o la curva con k voladuras reveladas"
     ),
 }
 
@@ -111,7 +111,7 @@ def render_pooled(v: dict[str, Any]) -> reasons.Reason:
         f"(piso {_es(c['coverage_90']['floor'], 2)}). "
         f"Con tres voladuras reveladas el error logarítmico absoluto del sitio mediano es "
         f"{_es(c['k3_gain']['k3_median_site_mae_log'])} frente a "
-        f"{_es(c['k3_gain']['transfer_k0_median_site_mae_log'])} del brazo de transferencia sin ninguna, una "
+        f"{_es(c['k3_gain']['transfer_k0_median_site_mae_log'])} del predictor de transferencia sin ninguna, una "
         f"ganancia de {_es(c['k3_gain']['value'])} (se necesitaba {_es(c['k3_gain']['floor'], 2)})."
     )
     if v["verdict"] == "partial":
@@ -147,11 +147,13 @@ def render_residual(v: dict[str, Any]) -> reasons.Reason:
             f"for {row['best_family_arm']}, a difference of {row['difference']:.3f} "
             f"(95 percent interval {low:.3f} to {high:.3f}): {reading['en']}."
         )
+        # The finding closes the statement, so a reading that repeats it keeps only what the interval says.
+        said = reading["es"].removeprefix(f"{TIE_FINDING_ES}: ") if v["finding"] else reading["es"]
         es.append(
-            f"En el conjunto de filas {_ROW_SET_ES.get(name, name)} obtiene {_es(row['score'])} frente a "
+            f"Sobre {_ROW_SET_ES.get(name, name)} obtiene {_es(row['score'])} frente a "
             f"{_es(row['best_family_score'])} de {row['best_family_arm']}, una diferencia de "
             f"{_es(row['difference'])} (intervalo de 95 por ciento de {_es(low)} a {_es(high)}): "
-            f"{reading['es']}."
+            f"{said}."
         )
     if v["finding"]:
         en.append(f"Finding: {v['finding']}.")

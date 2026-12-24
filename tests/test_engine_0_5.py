@@ -245,6 +245,7 @@ def test_the_residual_statement_in_english_is_the_engines_text_and_every_reading
         pair = verdict_texts.render_residual(verdict)
         assert pair["en"] == engine_text, args
         assert "Hallazgo" in pair["es"] or verdict["finding"] is None, args
+        assert pair["es"].count(verdict_texts.TIE_FINDING_ES) <= 1, args  # said once, not once per row set
         both = verdict_texts.bilingual_verdict("site-centred-residual", verdict)
         for key, row in verdict["supports"].items():
             assert row["reading"] in verdict_texts._READINGS, args

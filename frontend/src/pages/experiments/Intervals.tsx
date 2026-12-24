@@ -79,6 +79,7 @@ export function Intervals({ es, b }: TopicProps) {
             ticks={[0.5, 0.6, 0.7, 0.8, 0.9, 1]}
             reference={0.9}
             decimals={2}
+            measure={t('share of the blasts inside the 90 percent interval', 'proporción de las voladuras dentro del intervalo del 90 por ciento')}
             ariaLabel={t('Coverage of the 90 percent intervals of the four interval arms under four protocols', 'Cobertura de los intervalos del 90 por ciento de los cuatro predictores con intervalo bajo cuatro protocolos')}
           />
         </Figure>

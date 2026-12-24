@@ -179,8 +179,8 @@ function SurfaceView({ sel, onDesign }: { sel: Selection; onDesign: (design: Liv
       provenance="synthetic"
       dataKey={sel.stateKey}
       note={{
-        en: 'Every cell is the model on that design, computed in your browser; the other ratios and the hole diameter are the design in the rail. Drag the marker, or focus the map and use the arrow keys, to move the design. A hatched cell is not a blast, or its prediction left the plausible range.',
-        es: 'Cada celda es el modelo sobre ese diseño, calculado en su navegador; las demás razones y el diámetro son el diseño del panel. Arrastre el marcador, o enfoque el mapa y use las flechas, para mover el diseño. Una celda rayada no es una voladura, o su predicción salió del rango plausible.',
+        en: 'Every cell is the model on that design, computed in your browser. Those designs were never fired, so the card is marked synthetic even where the case is of measured blasts; the other ratios and the hole diameter are the design in the rail. Drag the marker, or focus the map and use the arrow keys, to move the design. A hatched cell is not a blast, or its prediction left the plausible range.',
+        es: 'Cada celda es el modelo sobre ese diseño, calculado en su navegador. Esos diseños nunca se dispararon, por lo que la tarjeta se marca como sintética aunque el caso sea de voladuras medidas; las demás razones y el diámetro son el diseño del panel. Arrastre el marcador, o enfoque el mapa y use las flechas, para mover el diseño. Una celda rayada no es una voladura, o su predicción salió del rango plausible.',
       }}
     >
       {surface ? (
