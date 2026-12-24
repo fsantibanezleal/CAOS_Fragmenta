@@ -74,7 +74,12 @@
     "blastfrag.XpFrag2017",
     "blastfrag.load_fines_counted_sites",
     "blastfrag.sieved_report",
-    "blastfrag.external_report"
+    "blastfrag.external_report",
+    "blastfrag.MineHypotheses",
+    "blastfrag.learn_mine_prior",
+    "blastfrag.load_mine_prior",
+    "blastfrag.load_mine_hypotheses_test",
+    "blastfrag.minehypotheses.design_term"
   ],
   "showcase": {
     "story_routes": [
