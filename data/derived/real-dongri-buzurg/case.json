@@ -274,7 +274,7 @@
   }
  },
  "controls": {},
- "digest": "2ba3ab94d5270c8afef94c91a5ac111da888b5d06283de6698d60ac1b83731fd",
+ "digest": "a4128a54b9f6bdd9f559644a053ab39321b87cef881820a6d41eca8fab341328",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1823,7 +1823,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "13abd2b7484e35211253aa89f694070b298a11b58795142301581f6541ad5900",
+  "digest": "6300149e05500459dcc8554ff1652ed9ac16d02e907806797857c1ea4741132c",
   "path": "models/Dongri-Buzurg.json",
   "scope": "Dongri-Buzurg"
  },
@@ -4098,11 +4098,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.15.000",
+  "app_version": "0.16.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.11.000"
+   "version": "0.12.000"
   },
   "held_out_site": "Dongri-Buzurg",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Dongri-Buzurg",

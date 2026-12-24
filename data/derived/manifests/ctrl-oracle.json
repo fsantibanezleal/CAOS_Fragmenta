@@ -1,5 +1,5 @@
 {
- "app_version": "0.15.000",
+ "app_version": "0.16.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 98261,
@@ -15,10 +15,10 @@
    "passed": true
   }
  },
- "digest": "b5adec1c09ca45347d1c513937b69c4935dacca14cea9785f7d3183ec15a765f",
+ "digest": "62c5bdd4c815115ab17f9e636661a3468231b0148e811161c9cd35df333eb800",
  "engine": {
   "package": "blastfrag",
-  "version": "0.11.000"
+  "version": "0.12.000"
  },
  "expected_band": {
   "en": "the generating arm recovers its own truth to within 1e-9",

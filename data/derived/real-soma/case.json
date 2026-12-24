@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "b4d4e762381400aab4fcad9e2372b801e4260e26c88b00000a0545eaf561394e",
+ "digest": "a832ede01986e88db28611305e39995a4e37a80ce51f1dcf0792f403b7b4b50c",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1754,7 +1754,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "11d9e444ff3536f1ef35b9ac00a2194baadd028d2078998957b84b7207dd0492",
+  "digest": "436b77f9a2e00c2bf770651418e6edab3aeb97c6a9b3d43ffdc66936ed98544c",
   "path": "models/Soma.json",
   "scope": "Soma"
  },
@@ -3535,11 +3535,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.15.000",
+  "app_version": "0.16.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.11.000"
+   "version": "0.12.000"
   },
   "held_out_site": "Soma",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Soma",

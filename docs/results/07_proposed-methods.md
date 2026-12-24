@@ -2,9 +2,9 @@
 
 # The proposed methods and the interval arms
 
-Benchmark baked with engine `blastfrag` 0.11.000 and application 0.15.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.12.000 and application 0.16.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
-Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval (for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are in the calibration table, and the predictive is judged below by the score of its distribution.
+Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval (for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are in the calibration table, and the predictive is judged below by the score of its distribution. [The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms.
 
 ## The partially pooled rock factor against its criterion
 
@@ -83,6 +83,36 @@ Coverage of the intervals of the imputed anchor at each site held out whole, wit
 | Soma | 7 | 7 | 1.00 |
 
 The criterion, declared as data after the exploration that found the predictive, has the SHA-256 digest `3f2540239186d96bf1e3bec9d1570790023cf109cb23b2b1032ba34e1563d39c`.
+
+## The mine hypotheses against their declared test
+
+| question | sites | sites resampled | papers resampled | against | score | difference | 90 percent interval, sites | 90 percent interval, papers |
+|---|---|---|---|---|---|---|---|---|
+| the stated uncertainty, after 1 to 3 measured blasts | 25 | supported | supported | the mean of the measured sizes | CRPS | -0.0154 | -0.0299 to -0.0032 | -0.0302 to -0.0035 |
+| | | | | a rock factor solved from the measured blasts | CRPS | -0.0191 | -0.0364 to -0.0025 | -0.0321 to -0.0046 |
+| what the rock and the country add, nothing measured | 37 | supported | refuted | the same method without the rock and the country | error | -0.0492 | -0.1012 to -0.0040 | -0.1094 to 0.0004 |
+| | | | | the shrunk Kuznetsov anchor with an imputed diameter | error | -0.0626 | -0.1300 to -0.0032 | -0.1450 to 0.0159 |
+| the size, after 1 to 3 measured blasts | 25 | refuted | supported in part | the mean of the measured sizes | error | -0.0155 | -0.0355 to 0.0015 | -0.0353 to -0.0005 |
+| | | | | a rock factor solved from the measured blasts | error | -0.0199 | -0.0447 to 0.0027 | -0.0396 to 0.0012 |
+| the size, after 5 to 20 measured blasts | 14 | refuted | supported in part | the mean of the measured sizes | error | -0.0031 | -0.0156 to 0.0087 | -0.0182 to 0.0087 |
+| | | | | a rock factor solved from the measured blasts | error | -0.0279 | -0.0630 to 0.0026 | -0.0445 to -0.0058 |
+
+The intervals held 88.5 percent of the blasts after one to three measured ones. The two questions on the size carried 14 further comparisons with a weaker rule; none of them can turn a refuted question.
+
+The declaration has the SHA-256 digest `e000e3d7e125c1fbc45b6ebcb4b3be43434043321ba8ade50c68a552ebaa592d`.
+
+## The mine hypotheses at the test sites, by number of measured blasts
+
+| measured blasts | 0 | 1 | 2 | 3 | 5 | 8 | 12 | 20 |
+|---|---|---|---|---|---|---|---|---|
+| sites | 37 | 25 | 24 | 20 | 14 | 8 | 6 | 2 |
+| error, the mine hypotheses | 0.467 | 0.298 | 0.274 | 0.247 | 0.227 | 0.242 | 0.244 | 0.320 |
+| error, the mean of the measured sizes |  | 0.322 | 0.288 | 0.249 | 0.228 | 0.241 | 0.262 | 0.348 |
+| error, a rock factor solved from the measured blasts |  | 0.328 | 0.291 | 0.256 | 0.251 | 0.285 | 0.301 | 0.389 |
+| CRPS, the mine hypotheses | 0.331 | 0.218 | 0.197 | 0.177 | 0.164 | 0.176 | 0.169 | 0.219 |
+| CRPS, the mean of the measured sizes |  | 0.239 | 0.210 | 0.184 | 0.171 | 0.179 | 0.191 | 0.245 |
+| CRPS, a rock factor solved from the measured blasts |  | 0.243 | 0.213 | 0.189 | 0.186 | 0.210 | 0.218 | 0.273 |
+| share of the blasts inside the 90 percent interval | 0.876 | 0.872 | 0.886 | 0.896 | 0.893 | 0.883 | 0.898 | 0.911 |
 
 ## The k-shot curve
 

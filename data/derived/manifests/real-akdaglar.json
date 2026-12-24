@@ -1,5 +1,5 @@
 {
- "app_version": "0.15.000",
+ "app_version": "0.16.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 175572,
@@ -9,10 +9,10 @@
  "case_id": "real-akdaglar",
  "category": "real-campaign",
  "controls": {},
- "digest": "ac2cf7d75d3cf69e047ff6ebe39517436cce48dfe0b2e90b69505bbcf0d3f677",
+ "digest": "f515f9d47194128133b4f9adee06583458b9f309e826975058186dac58a44d68",
  "engine": {
   "package": "blastfrag",
-  "version": "0.11.000"
+  "version": "0.12.000"
  },
  "expected_band": {
   "en": "fine, 0.14 to 0.22 m measured",
