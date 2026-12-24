@@ -160,7 +160,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "f7edb429371c2b6b2ea1ee24dec76cee17b130efae0c97b205714b6632f5ac9b",
+ "digest": "412a412cc420335ea6bdf040b9dfd5ad601ba6e6c1c215503ef86854b5418a53",
  "duplicate_groups": [
   [
    "En1",
@@ -15995,7 +15995,7 @@
     "refuted_by_any_clause": true,
     "statement": {
      "en": "The partially pooled rock factor is refuted by its declared criterion. At zero revealed blasts it scores 0.177 against a floor of 0.278, and its 90 percent intervals cover 0.912 of the held-out blasts (floor 0.80). At three revealed blasts the median site's absolute log error is 0.230 against 0.308 for the transfer arm with none, a gain of 0.078 (needed 0.05).",
-     "es": "El factor de roca parcialmente agrupado queda refutado seg\u00fan su criterio declarado. Con cero voladuras reveladas obtiene 0,177 frente a un piso de 0,278, y sus intervalos de 90 por ciento cubren 0,912 de las voladuras reservadas (piso 0,80). Con tres voladuras reveladas el error logar\u00edtmico absoluto del sitio mediano es 0,230 frente a 0,308 del brazo de transferencia sin ninguna, una ganancia de 0,078 (se necesitaba 0,05)."
+     "es": "El factor de roca parcialmente agrupado queda refutado seg\u00fan su criterio declarado. Con cero voladuras reveladas obtiene 0,177 frente a un piso de 0,278, y sus intervalos de 90 por ciento cubren 0,912 de las voladuras reservadas (piso 0,80). Con tres voladuras reveladas el error logar\u00edtmico absoluto del sitio mediano es 0,230 frente a 0,308 del predictor de transferencia sin ninguna, una ganancia de 0,078 (se necesitaba 0,05)."
     },
     "verdict": "refuted",
     "verdict_label": {
@@ -16224,7 +16224,7 @@
     },
     "statement": {
      "en": "The site-centred residual learner is refuted by its declared criterion. On the all row set it scores 0.200 against 0.352 for kuznetsov-capped, a difference of -0.152 (95 percent interval -0.675 to 0.134): the within-site response is not learnable from ten sites: the interval of the difference includes zero. On the geometry row set it scores 0.200 against 0.352 for kuznetsov-capped, a difference of -0.152 (95 percent interval -0.675 to 0.134): the within-site response is not learnable from ten sites: the interval of the difference includes zero. Finding: the within-site response is not learnable from ten sites.",
-     "es": "El aprendiz de residuo centrado por sitio queda refutado seg\u00fan su criterio declarado. En el conjunto de filas todas obtiene 0,200 frente a 0,352 de kuznetsov-capped, una diferencia de -0,152 (intervalo de 95 por ciento de -0,675 a 0,134): la respuesta dentro del sitio no se aprende con diez sitios: el intervalo de la diferencia incluye el cero. En el conjunto de filas con geometr\u00eda obtiene 0,200 frente a 0,352 de kuznetsov-capped, una diferencia de -0,152 (intervalo de 95 por ciento de -0,675 a 0,134): la respuesta dentro del sitio no se aprende con diez sitios: el intervalo de la diferencia incluye el cero. Hallazgo: la respuesta dentro del sitio no se aprende con diez sitios."
+     "es": "El aprendiz de residuo centrado por sitio queda refutado seg\u00fan su criterio declarado. Sobre todas las voladuras obtiene 0,200 frente a 0,352 de kuznetsov-capped, una diferencia de -0,152 (intervalo de 95 por ciento de -0,675 a 0,134): el intervalo de la diferencia incluye el cero. Sobre las voladuras con geometr\u00eda obtiene 0,200 frente a 0,352 de kuznetsov-capped, una diferencia de -0,152 (intervalo de 95 por ciento de -0,675 a 0,134): el intervalo de la diferencia incluye el cero. Hallazgo: la respuesta dentro del sitio no se aprende con diez sitios."
     },
     "supports": {
      "all": {

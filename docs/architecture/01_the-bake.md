@@ -140,7 +140,7 @@ Measured on the committed files by `scripts/build_docs_results.py`, so the table
 |---|---|---|
 | case artifacts | 16 | about 1.7 MB in all |
 | manifests | 16 plus the index | small |
-| benchmark | 1 | about 1576 kB |
+| benchmark | 1 | about 1575 kB |
 | models files | 11 | about 5.7 MB in all, about 521 kB each |
 
 The cases carry 3344 prediction cells, 432 of them abstentions, each with its reason.

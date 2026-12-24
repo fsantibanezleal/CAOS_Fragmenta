@@ -1,8 +1,8 @@
 {
  "app_version": "0.16.000",
  "benchmark": {
-  "bytes": 1575589,
-  "digest": "5a548a91b1e735f965fee543b1b69b7a2a26f6d2c700fff14f79f3e58f13ca03",
+  "bytes": 1575463,
+  "digest": "49a19c116dfd169fa7cc670f11a1aeaddd858893e5eddd5a0743ab1308282f0a",
   "path": "benchmark.json",
   "verdict": "The learned tier generalises across sites: quantile-boosting explains 0.049 of the variance and exceeds a constant predictor by 0.266. Apart from arms whose source fitted them on this corpus, no arm has a site-resampled 95 percent interval above zero: with ten sites, none of them is distinguishable from predicting the corpus mean. The null's held-out predictions correlate with the measurements at -0.79: holding out a coarse site lowers the training mean, so any margin over the null under this protocol is larger than the skill it measures."
  },

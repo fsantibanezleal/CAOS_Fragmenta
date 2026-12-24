@@ -111,8 +111,8 @@ def render_pooled(v: dict[str, Any]) -> reasons.Reason:
         f"(piso {_es(c['coverage_90']['floor'], 2)}). "
         f"Con tres voladuras reveladas el error logarítmico absoluto del sitio mediano es "
         f"{_es(c['k3_gain']['k3_median_site_mae_log'])} frente a "
-        f"{_es(c['k3_gain']['transfer_k0_median_site_mae_log'])} del predictor de transferencia sin ninguna, una "
-        f"ganancia de {_es(c['k3_gain']['value'])} (se necesitaba {_es(c['k3_gain']['floor'], 2)})."
+        f"{_es(c['k3_gain']['transfer_k0_median_site_mae_log'])} del predictor de transferencia sin ninguna, "
+        f"una ganancia de {_es(c['k3_gain']['value'])} (se necesitaba {_es(c['k3_gain']['floor'], 2)})."
     )
     if v["verdict"] == "partial":
         en += (
