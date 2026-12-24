@@ -324,7 +324,7 @@ test('the mine hypotheses part states the covariance, the weights and the mixtur
     }
     assert.doesNotMatch(text, /NaN|undefined/);
   }
-  assert.deepEqual(SECTION_REFS['m-mines'], ['gelman2006', 'dempster1977', 'gneiting2007']);
+  assert.deepEqual(SECTION_REFS['m-mines'], ['kuznetsov1973', 'dempster1977', 'gneiting2007']);
 });
 
 test('adversarial: a planted prior and a planted answer turn the mine hypotheses part, and without the report it claims nothing', () => {

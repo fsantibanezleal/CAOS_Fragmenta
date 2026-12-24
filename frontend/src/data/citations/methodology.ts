@@ -98,5 +98,5 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-scalefree': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
   'm-imputed': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
   'm-predictive': ['gneiting2007', 'satterthwaite1946'],
-  'm-mines': ['gelman2006', 'dempster1977', 'gneiting2007'],
+  'm-mines': ['kuznetsov1973', 'dempster1977', 'gneiting2007'],
 };

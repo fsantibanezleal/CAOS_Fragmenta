@@ -35,7 +35,7 @@ from.
 
 Three levels, three strengths, ten choices of like design and five scatters make the 450. $`\mathbf d`$ holds the
 logarithms of the eight inputs: burden, $`S/B`$, $`H/B`$, $`B/D`$, $`T/B`$, powder factor, in-situ block size and
-Young's modulus, each centred and scaled by the mines of the prior. The covariance of the blasts of a mine under $`h`$ is
+Young's modulus, each less its mean over the mines of the prior and not scaled. The covariance of the blasts of a mine under $`h`$ is
 
 ```math
 K^{(h)}_{ij}=\sigma_a^2+\sigma_s^2z_iz_j+\sigma_g^2\,e^{-\lVert\mathbf d_i-\mathbf d_j\rVert^2/2\ell^2}+\sigma_e^2\,\delta_{ij}.
@@ -209,7 +209,7 @@ the measured ones. The corpus is among the mines the method learned from, so tha
 
 ## 8. Limits
 
-- **It answers for the kind of mine it has seen:** surface blasts with holes of 38 mm or more and sizes read mostly on
+- **It answers for the kind of mine it has seen:** almost all surface blasts, holes of 38 mm or more and sizes read mostly on
   photographs of the muckpile. Photographs miss fines, and the prediction is of the size such a measurement would give.
 - **Coverage is an average over mines.** At a single mine the interval may hold fewer blasts, above all when a few blasts of a
   mine that scatters happen to agree.
