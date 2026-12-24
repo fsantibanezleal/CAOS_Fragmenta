@@ -325,6 +325,18 @@ test('the mine hypotheses part states the covariance, the weights and the mixtur
     assert.doesNotMatch(text, /NaN|undefined/);
   }
   assert.deepEqual(SECTION_REFS['m-mines'], ['gelman2006', 'dempster1977', 'gneiting2007']);
+});
+
+test('adversarial: a planted prior and a planted answer turn the mine hypotheses part, and without the report it claims nothing', () => {
+  const planted = structuredClone(benchmark);
+  planted.mine_hypotheses!.prior.meta.n_mines = 977;
+  planted.mine_hypotheses!.prior.scatters.pop();
+  planted.mine_hypotheses!.fixtures.find((f) => f.name === 'three-alike')!.answer.x50_m = 0.4567;
+  for (const lang of ['en', 'es'] as const) {
+    const text = textOf(topicHtml('pooling', lang, { b: planted, corpus }).html);
+    for (const piece of ['= 360', '977', lang === 'es' ? '45,7' : '45.7']) assert.ok(text.includes(piece), `${lang}: ${piece}`);
+    assert.doesNotMatch(text, /= 450/, lang);
+  }
   const bare = structuredClone(benchmark);
   delete bare.mine_hypotheses;
   const without = textOf(topicHtml('pooling', 'en', { b: bare, corpus }).html);

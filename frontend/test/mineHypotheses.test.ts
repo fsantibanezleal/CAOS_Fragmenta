@@ -18,6 +18,7 @@ import {
   chanceBelow,
   densityAt,
   densityGridM,
+  edited,
   emptyMine,
   exampleState,
   isWrong,
@@ -26,7 +27,9 @@ import {
   pastedBlasts,
   positive,
   predictNext,
+  provenanceOfMine,
   readMine,
+  withPasted,
   type MineState,
   type NextBlast,
 } from '../src/engine/mineHypotheses';
@@ -204,10 +207,23 @@ test('adversarial: a case without a pattern or a known site does not load', () =
 });
 
 test('an example stays invented until its rows are replaced', () => {
-  const view = readFileSync(join(process.cwd(), 'src', 'workbench', 'nextBlast.tsx'), 'utf8');
-  assert.equal(example().invented, true);
-  assert.equal(emptyMine().invented, false);
-  assert.match(view, /const edited = \(state: MineState, patch: Partial<MineState>\): MineState => \(\{ \.\.\.state, \.\.\.patch, loaded: null \}\);/, 'an edit keeps the mark');
-  assert.match(view, /i === 0 \? \{ invented: false \}/, 'only a paste from the first row on ends it');
-  assert.match(view, /!state\.invented && measured > 0 \? 'real' : 'synthetic'/);
+  const rows = pastedBlasts('3;3.5;10;0.5;30\n3;3.5;10;0.55;29') ?? [];
+  assert.equal(provenanceOfMine(example(), 3), 'synthetic');
+  assert.equal(provenanceOfMine(emptyMine(), 0), 'synthetic', 'a plan alone is not a blast');
+  const own = withPasted(example(), 0, rows);
+  assert.equal(provenanceOfMine(own, 2), 'real');
+  assert.equal(own.loaded, null);
+  const typed = edited(emptyMine(), { blasts: rows });
+  assert.equal(provenanceOfMine(typed, 2), 'real', 'blasts typed into an empty table are the reader’s');
+  assert.equal(provenanceOfMine(typed, 0), 'synthetic', 'none of them is whole');
+});
+
+test('adversarial: one cell typed over an example, a changed country or rows pasted under it leave its numbers invented', () => {
+  const rows = pastedBlasts('3;3.5;10;0.5;30\n3;3.5;10;0.55;29') ?? [];
+  const cell = edited(example(), { blasts: example().blasts.map((b, i) => (i === 0 ? { ...b, x50_cm: '41' } : b)) });
+  for (const state of [cell, edited(example(), { country: 'Chile' }), withPasted(example(), 1, rows), edited(cell, { blasts: cell.blasts.slice(0, 1) })]) {
+    assert.equal(state.invented, true);
+    assert.equal(state.loaded, null, 'and it is no longer the example');
+    assert.equal(provenanceOfMine(state, readMine(state).measured.length), 'synthetic');
+  }
 });

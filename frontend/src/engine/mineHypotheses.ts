@@ -477,6 +477,16 @@ export function densityGridM(mixtures: readonly Mixture[], n = 321): number[] {
   return Array.from({ length: n }, (_, i) => Math.exp(lo + ((hi - lo) * i) / (n - 1)));
 }
 
+/** An edit ends the example or the case that was loaded: the sentences that belong to it go with it. The blasts of an example stay invented. */
+export const edited = (state: MineState, patch: Partial<MineState>): MineState => ({ ...state, ...patch, loaded: null });
+
+/** Rows pasted from row `i` on. Pasted over every row, they end the example they replace. */
+export const withPasted = (state: MineState, i: number, rows: readonly BlastText[]): MineState =>
+  edited(state, { blasts: [...state.blasts.slice(0, i), ...rows].slice(0, MOST_BLASTS), ...(i === 0 ? { invented: false } : {}) });
+
+/** Whose numbers the answer rests on: measured blasts of a case or of the reader are observed; an example's are invented, and a plan alone is not a blast. */
+export const provenanceOfMine = (state: MineState, measured: number): 'real' | 'synthetic' => (!state.invented && measured > 0 ? 'real' : 'synthetic');
+
 /** Rows pasted from a spreadsheet: one blast per line, its five values split by tabs, semicolons or spaces; null when the text is one value. */
 export function pastedBlasts(text: string): BlastText[] | null {
   const lines = text.trim().split(/\r?\n/).filter((l) => l.trim() !== '');

@@ -189,6 +189,8 @@ describe('CONTRACT: the generated types, the schemas and the catalog agree', () 
   });
   it('contract.gen.ts names every property of every schema (the field-name check of the former mirror, on the generated file)', () => {
     const declared = new Set([...gen.matchAll(/["']?([A-Za-z0-9_][A-Za-z0-9_.-]*)["']?\??\s*:/g)].map((m) => m[1]));
+    // A name with a space is quoted whole; without this only its last word would count.
+    for (const m of gen.matchAll(/^\s*"([^"\n]+ [^"\n]+)"\??:/gm)) declared.add(m[1]);
     const missing: string[] = [];
     for (const name of Object.keys(SCHEMA_FILES) as SchemaName[]) {
       for (const key of propertyNames(name)) if (!declared.has(key)) missing.push(`${name}.${key}`);

@@ -16,6 +16,7 @@ import {
   chanceBelow,
   densityAt,
   densityGridM,
+  edited,
   emptyMine,
   exampleState,
   isWrong,
@@ -25,8 +26,10 @@ import {
   PATTERN_KEYS,
   PLAUSIBLE_X50_M,
   predictNext,
+  provenanceOfMine,
   readMine,
   ROCK_KEYS,
+  withPasted,
   type BlastText,
   type MineInputs,
   type MineState,
@@ -76,9 +79,6 @@ interface RailProps {
   onState: (next: MineState) => void;
 }
 
-/** An edit ends the example or the case that was loaded: the sentences that belong to it go with it. */
-const edited = (state: MineState, patch: Partial<MineState>): MineState => ({ ...state, ...patch, loaded: null });
-
 function NumberField({ id, value, label, unit, onChange }: { id: string; value: string; label: string; unit: string; onChange: (text: string) => void }) {
   const wrong = isWrong(value);
   return (
@@ -122,8 +122,7 @@ function BlastsRail({ sel, report, state, onState }: RailProps) {
     const rows = pastedBlasts(e.clipboardData.getData('text'));
     if (!rows) return;
     e.preventDefault();
-    // Rows pasted over every row end the example they replace.
-    onState(edited(state, { blasts: [...state.blasts.slice(0, i), ...rows].slice(0, MOST_BLASTS), ...(i === 0 ? { invented: false } : {}) }));
+    onState(withPasted(state, i, rows));
   };
   return (
     <div className="fr-sv-rail" data-mine-rail="blasts">
@@ -287,9 +286,6 @@ interface CardProps {
   fired: number | null;
   lang: Lang;
 }
-
-/** Whose numbers the answer rests on: measured blasts of a case or of the reader are observed; an example's are invented, and a plan alone is not a blast. */
-const provenanceOfMine = (state: MineState, measured: number): 'real' | 'synthetic' => (!state.invented && measured > 0 ? 'real' : 'synthetic');
 
 function SizesCard({ sel, state, inputs, own, none, fired, lang }: CardProps) {
   const title: Bi = { en: 'The mean size the next blast can have', es: 'El tamaño medio que puede tener la próxima voladura' };

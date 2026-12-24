@@ -35,6 +35,8 @@
 //   - every drawn view of the App measured as a figure is (no label outside its drawing, none on
 //     another), and the App again at 390 and 768 px in both languages: no table cut, no text cut
 //     without a title, no label fault in a drawing (0.07.000);
+//   - the next blast of a mine: its example, three sizes that differ, the open case, eight blasts and nothing typed, each
+//     answered or refused as it must be and measured for its fit (0.16.000, docs/design/features/next-blast/);
 //   - every text of every drawing in <main> drawn at 11 px or more, the documentation routes also at 390, 768, 1024
 //     and 1280 px, every value of a readout seen, no internal arm id printed, a value line of the histogram named under
 //     the pointer (0.15.000, docs/design/features/legible-drawings/).
@@ -1177,6 +1179,118 @@ for (const [w, h] of VIEWPORTS) {
         }
       } catch (err) {
         fail(`${w}x${h} ${theme} ${lang} sieved`, `the walk of the sub-tab stopped: ${String(err?.message ?? err).split('\n')[0]}`);
+      }
+
+      // NX-004, NX-006 and NX-008 (features/next-blast): the Design group answers for a mine of the reader's. It opens on an
+      // example of three blasts that agree; three that differ must leave a wider interval and a larger gap between like blasts;
+      // eight blasts must fit the rail; with nothing typed nothing is answered.
+      try {
+        const where = `${w}x${h} ${theme} ${lang} next blast`;
+        await groupTabs.nth(TABS.indexOf('design')).click();
+        await page.waitForTimeout(700);
+        const tab = page.locator('[data-instrument] [role="tabpanel"] [role="tablist"] [role="tab"]').filter({ hasText: /The next blast|La próxima voladura/ });
+        if (!(await tab.count())) {
+          fail(where, 'the Design group has no sub-tab for the next blast');
+        } else {
+          await tab.first().click();
+          await page.waitForTimeout(900);
+          const read = () =>
+            page.evaluate(() => {
+              const chart = document.querySelector('[data-chart="next-blast"]');
+              const n = (el, name) => (el ? Number(el.getAttribute(name)) : null);
+              const numbers = (sel) => (document.querySelector(sel)?.textContent ?? '').replace(/,/g, '.').match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
+              return {
+                lines: n(chart, 'data-lines'),
+                measured: n(chart, 'data-measured'),
+                fired: n(chart, 'data-fired'),
+                columns: n(document.querySelector('[data-mine-answer]'), 'data-mine-answer'),
+                x50: numbers('[data-mine-x50="own"]')[0],
+                interval: numbers('[data-mine-interval="own"]'),
+                open: numbers('[data-mine-interval="none"]'),
+                gap: numbers('[data-mine-reading="scatter own"]')[0],
+                test: document.querySelector('[data-mine-test]')?.getAttribute('data-mine-test') ?? null,
+                sentence: (document.querySelector('[data-mine-test]')?.textContent ?? '').length,
+                example: !!document.querySelector('[data-mine-example]'),
+                seen: !!document.querySelector('[data-mine-seen]'),
+                rows: document.querySelectorAll('[data-mine-key="x50_cm"]').length,
+                incomplete: document.querySelectorAll('[data-mine-incomplete]').length,
+                refusal: !!document.querySelector('[data-mine-none]') && !!document.querySelector('[data-mine-waiting]'),
+              };
+            });
+          // The density is drawn on a canvas, where no text can be measured: the chart declares its own tick labels instead.
+          const fits = async (state, answered = true) => {
+            const info = await inspect(page);
+            const chart = await page.evaluate(() => {
+              const el = document.querySelector('[data-chart="next-blast"] .caos-chart');
+              return el && { drawn: el.getAttribute('data-drawn'), cut: el.getAttribute('data-ticks-cut'), repeat: el.getAttribute('data-ticks-repeat') };
+            });
+            if (info.tablesCut.length) fail(`${where} ${state} fit`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
+            else if (info.truncated.length) fail(`${where} ${state} fit`, `text cut with no title: ${info.truncated.join(' | ')}`);
+            else if (info.railControlsBelowFold > 0) fail(`${where} ${state} fit`, `${info.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else if (answered && (chart?.drawn !== '1' || chart.cut !== '0' || chart.repeat !== '0')) fail(`${where} ${state} fit`, `the chart declares ${JSON.stringify(chart)}: not drawn, or tick labels cut or repeated`);
+            else pass(`${where} ${state} fit`, answered ? 'tables, text, rail and the axes of the chart fit' : 'text and rail fit');
+          };
+          const act = async (id) => {
+            await page.locator(`[data-mine-action="${id}"]`).click();
+            await page.waitForTimeout(500);
+          };
+          const ratio = (r) => r.interval[1] / r.interval[0];
+          const alike = await read();
+          if (alike.lines !== 2 || alike.measured !== 3 || alike.columns !== 2) fail(where, `the example draws ${alike.lines} lines, ${alike.measured} measured sizes and ${alike.columns} answers, not 2, 3 and 2`);
+          else if (!(alike.interval[0] < alike.x50 && alike.x50 < alike.interval[1])) fail(where, `the size ${alike.x50} is outside its own interval ${alike.interval.join(' to ')}`);
+          else if (!(ratio(alike) < alike.open[1] / alike.open[0])) fail(where, 'three measured blasts that agree leave the interval as wide as none');
+          else if (!alike.example) fail(where, 'nothing says that the numbers of the example are invented');
+          else if (alike.test !== '3' || alike.sentence < 80) fail(where, 'the sentence of the declared test is missing beside the answer');
+          else pass(where, `two lines, three measured sizes, ${alike.x50} cm in ${alike.interval.join(' to ')}, and what the test found`);
+          await fits('example');
+          await act('differ');
+          const differ = await read();
+          if (!(ratio(differ) > ratio(alike)) || !(differ.gap > alike.gap)) fail(`${where} differ`, `three sizes that differ leave the interval at ${differ.interval.join(' to ')} and the gap at ${differ.gap} percent, against ${alike.interval.join(' to ')} and ${alike.gap}`);
+          else pass(`${where} differ`, `the interval widens and the gap between like blasts goes from ${alike.gap} to ${differ.gap} percent`);
+          await fits('differ');
+          // The open case: a blast of a mine the report knows loads with what it measured; a case with no mine says why it cannot.
+          const caseSelect = page.locator('select[data-control="case"]');
+          const caseButton = page.locator('[data-mine-action="case"]');
+          const first = await caseSelect.inputValue();
+          for (const [id, loads] of [['real-murgul', true], ['ctrl-oracle', false]]) {
+            await caseSelect.selectOption(id);
+            await page.waitForTimeout(1500);
+            const off = await caseButton.isDisabled();
+            if (off === loads) fail(`${where} case`, `"This case" is ${off ? 'disabled' : 'enabled'} on ${id}`);
+            else if (!loads && !(await caseButton.getAttribute('title'))) fail(`${where} case`, `"This case" is disabled on ${id} and gives no reason`);
+            else if (loads) {
+              await act('case');
+              const own = await read();
+              if (own.fired !== 1 || !own.seen || own.example || !(own.measured > 0)) fail(`${where} case`, `${id} loads ${own.measured} measured blasts, ${own.fired} sizes of the selected blast, and ${own.seen ? 'says' : 'does not say'} that the method learned from it`);
+              else pass(`${where} case`, `${id} loads ${own.measured} measured blasts and says the method learned from them`);
+              await fits('case');
+            } else pass(`${where} case`, `"This case" is disabled on ${id}, with its reason`);
+          }
+          await caseSelect.selectOption(first);
+          await page.waitForTimeout(1200);
+          // Eight blasts, the most the rail takes. A row left empty is named and not used.
+          await act('alike');
+          for (let i = 3; i < 8; i++) await act('add');
+          const partly = await read();
+          if (partly.rows !== 8 || partly.measured !== 3) fail(`${where} eight`, `${partly.rows} rows and ${partly.measured} used after adding five empty ones, not 8 and 3`);
+          for (let i = 3; i < 8; i++)
+            for (const [key, value] of Object.entries({ burden_m: '3.125', spacing_m: '3.625', bench_height_m: '11.75', powder_factor_kg_m3: '0.415', x50_cm: `${30 + i}.25` })) await page.locator(`[data-mine-blast="${i}"][data-mine-key="${key}"]`).fill(value);
+          await page.waitForTimeout(500);
+          const eight = await read();
+          const add = page.locator('[data-mine-action="add"]');
+          if (eight.measured !== 8 || eight.incomplete !== 0) fail(`${where} eight`, `${eight.measured} of eight whole blasts are used`);
+          else if (!(await add.isDisabled()) || !(await add.getAttribute('title'))) fail(`${where} eight`, 'the ninth blast is not refused with its reason');
+          else pass(`${where} eight`, 'eight blasts are used and a ninth is refused with its reason');
+          await fits('eight');
+          await act('clear');
+          const cleared = await read();
+          if (cleared.lines !== 0 || cleared.columns !== null || !cleared.refusal) fail(`${where} clear`, `Clear left ${cleared.lines} lines and ${cleared.columns} answers`);
+          else pass(`${where} clear`, 'with nothing typed nothing is answered, and the view says what it needs');
+          await fits('clear', false);
+          await act('alike');
+        }
+      } catch (err) {
+        fail(`${w}x${h} ${theme} ${lang} next blast`, `the walk of the sub-tab stopped: ${String(err?.message ?? err).split('\n')[0]}`);
       }
 
       // Idle at rest: nothing may redraw while nobody is touching the page. Measured on the response surface, the App's 2D canvas:
