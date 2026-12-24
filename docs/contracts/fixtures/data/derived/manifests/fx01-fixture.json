@@ -9,7 +9,7 @@
  "case_id": "fx01-fixture",
  "category": "real-campaign",
  "controls": {},
- "digest": "89f3a443d94d94240cad6435e180dc5ef785aa64838b67c7485042a42ead03cb",
+ "digest": "025be20d62ca34965d7f08ff2a4e342a093afdfb52b97ee252d3b23e27bb6409",
  "engine": {
   "package": "blastfrag",
   "version": "0.12.000"

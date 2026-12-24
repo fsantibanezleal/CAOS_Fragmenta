@@ -1,5 +1,5 @@
 /**
- * Topic 6, the seven methods this product proposes: the partially pooled rock factor, the site-centred residual learner, the shrunk Kuznetsov anchor, the scale-free Kuznetsov anchor, the shrunk anchor with an imputed diameter the censored predictive of the shrunk anchors and the mine hypotheses, as seven
+ * Topic 6, the seven methods this product proposes: the partially pooled rock factor, the site-centred residual learner, the shrunk Kuznetsov anchor, the scale-free Kuznetsov anchor, the shrunk anchor with an imputed diameter, the censored predictive of the shrunk anchors and the mine hypotheses, as seven
  * parts of the topic's one `method` section (ADR-0017 section 2.1: exactly one per topic).
  */
 

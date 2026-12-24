@@ -464,7 +464,7 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
             {es
               ? 'Responde por la próxima voladura de una mina que ya midió unas pocas, y dice qué tan segura es la respuesta según lo que esas pocas mostraron. Guarda una lista de ideas de cómo se comporta una mina, cuánto se aparta de las otras, cuánto responde al diseño, cuánto difieren dos voladuras iguales; las pondera con lo que enseñaron otras minas y las vuelve a ponderar con las voladuras medidas. Tres tamaños que coinciden angostan el intervalo y tres que difieren lo dejan ancho. Corre en la App, en el grupo Diseño, con las voladuras de quien lee.'
               : 'It answers for the next blast of a mine that has measured a few, and says how sure the answer is from what those few showed. It holds a list of ideas of how a mine behaves, how far it sits from the others, how much it answers to the design, how much two like blasts differ; it weighs them by what other mines taught it and weighs them again with the measured blasts. Three sizes that agree narrow the interval and three that differ keep it wide. It runs in the App, in the Design group, on the reader’s own blasts.'}{' '}
-            <Cite id="gelman2006" />
+            <Cite id="kuznetsov1973" />
           </p>
           <Equation
             tex={String.raw`w^{(h)}\propto\pi^{(h)}\,\mathcal N\!\big(\mathbf y_R;\,F_R\boldsymbol\beta,\,C^{(h)}_{RR}\big),\qquad p(\ln x_{50,*})=\sum_h w^{(h)}\,\mathcal N\!\big(\mu^{(h)},v^{(h)}\big)`}

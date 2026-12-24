@@ -43,6 +43,12 @@ def _read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _settled(value: float | None) -> float | None:
+    """A recomputed prediction to 12 decimals: exp and log differ in the last bit between Windows and Linux,
+    and the tree has to come out the same, byte for byte, on both."""
+    return None if value is None else round(value, 12)
+
+
 def _models_document(source: dict, features: list[list[float]], blasts: list[dict], version: str) -> dict:
     """The Murgul models cut to a few trees and vectors, with fixtures recomputed by the portable reader."""
     import blastfrag as bf
@@ -68,7 +74,9 @@ def _models_document(source: dict, features: list[list[float]], blasts: list[dic
         ],
         "expected": {
             name: [
-                bf.predict_portable(arm_doc if name != "stacking" else _resolved(arms, arm_doc), f)[0]
+                _settled(
+                    bf.predict_portable(arm_doc if name != "stacking" else _resolved(arms, arm_doc), f)[0]
+                )
                 for f in features
             ]
             for name, arm_doc in arms.items()

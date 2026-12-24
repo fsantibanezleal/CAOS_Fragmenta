@@ -310,8 +310,8 @@ function SizesCard({ sel, state, inputs, own, none, fired, lang }: CardProps) {
       provenance={provenanceOfMine(state, inputs.measured.length)}
       dataKey={sel.stateKey}
       note={{
-        en: 'How likely each mean size is, on a log axis: the solid line with your measured blasts, the dashed one with none of them. The bar along the axis holds 90 percent of the chance. Points are your measured blasts, whatever their design. Three sizes that agree make the solid line narrow; three that differ keep it wide.',
-        es: 'Qué tan probable es cada tamaño medio, en eje logarítmico: la línea continua con sus voladuras medidas, la segmentada sin ninguna. La barra sobre el eje encierra el 90 por ciento de la probabilidad. Los puntos son sus voladuras medidas, con el diseño que tuvieran. Tres tamaños que coinciden angostan la línea continua; tres que difieren la dejan ancha.',
+        en: 'How likely each mean size is, on a log axis: the solid line with your measured blasts, the dashed one with none of them. The bar along the axis holds 90 percent of the chance. Points are your measured blasts, whatever their design. Three sizes that agree make the solid line narrow, too narrow when they agree by luck; three that differ keep it wide.',
+        es: 'Qué tan probable es cada tamaño medio, en eje logarítmico: la línea continua con sus voladuras medidas, la segmentada sin ninguna. La barra sobre el eje encierra el 90 por ciento de la probabilidad. Los puntos son sus voladuras medidas, con el diseño que tuvieran. Tres tamaños que coinciden angostan la línea continua, demasiado cuando coinciden por azar; tres que difieren la dejan ancha.',
       }}
     >
       <Stage label={title}>

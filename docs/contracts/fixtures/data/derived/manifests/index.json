@@ -13,7 +13,7 @@
    "case_id": "fx01-fixture",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "89f3a443d94d94240cad6435e180dc5ef785aa64838b67c7485042a42ead03cb",
+   "digest": "025be20d62ca34965d7f08ff2a4e342a093afdfb52b97ee252d3b23e27bb6409",
    "lane": "live",
    "manifest_path": "manifests/fx01-fixture.json",
    "real_or_synthetic": "real",
@@ -45,8 +45,8 @@
     "svr-rbf",
     "xgboost"
    ],
-   "bytes": 224926,
-   "digest": "b815a1b822dee8cd877437a909adf041d6b788730589608d47607f7006bf4988",
+   "bytes": 224827,
+   "digest": "b5c82f25a9d5722ee719289ce5fc17adf7624fe49ac460cd6228554997cbd07a",
    "path": "models/Fixture.json",
    "scope": "Fixture"
   }

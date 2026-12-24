@@ -14,6 +14,14 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 ### Changed
 
 - The engine is `blastfrag` 0.12.0 (stamp 0.12.000). No score or prediction of an earlier field moved. The notebooks were run again on it.
+- The charts that rank the predictors, on the App and on Every arm, name their axis; the Rock card is titled "The rock factor", without the letter that also names a scheme; the column of refusals is headed by the word (#124).
+- The note of a design that was not fired says why it is marked synthetic. The mark stays: the design is one the reader made, also on a mine with measured blasts (#124).
+- The lists on the documentation pages are drawn at 14 px or more (#124).
+
+### Fixed
+
+- The Spanish verdict of the residual learner says its finding once and names its sets of blasts; the short description of the shrunk anchors says what the weight shrinks, the prediction of the whole site toward the mean of the others (#124).
+- The test of the portable models holds on any platform: a power law agrees with its portable form to 1e-12, not to the last bit, because exp and log differ in it between Windows and Linux.
 
 ## [0.15.000] - 2026-12-23
 
