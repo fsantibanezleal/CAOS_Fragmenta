@@ -6,12 +6,14 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 
 ### Added
 
-- The next blast of a mine, with an uncertainty its own measured blasts decide (#125). In the Design group a reader gives the mine, up to eight measured blasts and the plan, and reads the mean size, its 90 percent interval, the chance of staying under a target and what the measured blasts said about the mine. The answer is computed in the browser by a port of the engine's mine hypotheses, held to it by eight fixtures.
+- The next blast of a mine, with an uncertainty that comes from other mines and from its own measured blasts (#125). In the Design group a reader gives the mine, up to eight measured blasts and the plan, and reads the mean size, its 90 percent interval, the chance of staying under a target and what the measured blasts said about the mine. The answer is computed in the browser by a port of the engine's mine hypotheses, held to it by eight fixtures.
 - The benchmark carries what that needs (`mine_hypotheses`, contract 2.8.0): what 139 other mines and quarries taught the method, without their rows, the declared test of 2026-12-24 with its four outcomes, and the fixtures.
+- Method page 23, with the test rendered from the benchmark and an ablation: most of the gain over the usual practices comes from the other mines, and the reweighing by the measured blasts adds a small gain only after five or more of them. Notebook 07-05, in both languages, takes the method apart and shows where three blasts that agree by luck mislead it.
+- The browser gate walks the next blast: the opening example, blasts that differ, a corpus case, eight blasts and an empty table, in both languages, themes and font sets.
 
 ### Changed
 
-- The engine is `blastfrag` 0.12.0 (stamp 0.12.000). No score or prediction of an earlier field moved.
+- The engine is `blastfrag` 0.12.0 (stamp 0.12.000). No score or prediction of an earlier field moved. The notebooks were run again on it.
 
 ## [0.15.000] - 2026-12-23
 

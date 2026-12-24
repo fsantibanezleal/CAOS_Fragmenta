@@ -2,8 +2,9 @@
 
 A method of this product for a mine that is in no table: the planner has a few blasts whose fragments were measured, or
 none, and a plan for the next one. It answers with the mean size, a 90 percent interval and the whole distribution.
-What it adds is the interval. **How much three measured blasts are worth depends on the mine**, and this method lets the
-measured blasts say it. It is implemented in the engine (`blastfrag/minehypotheses.py`, class `MineHypotheses`, from
+What it adds is the interval: how much three measured blasts are worth depends on the mine, and this method widens or
+narrows its answer with how those blasts agree. Most of what it gains comes from the other mines it learned from, and
+section 6 says how much is left for the reweighing. It is implemented in the engine (`blastfrag/minehypotheses.py`, class `MineHypotheses`, from
 0.12.0) and ported to TypeScript for the App, where it answers in the sub-tab "The next blast" of the Design group.
 
 It is not an arm of the benchmark. Every arm there is fitted on the corpus alone, and this method learned from many
@@ -174,7 +175,30 @@ chosen on most of these sites, so they flatter it, and the test of section 4 is 
 | share of the blasts inside the 90 percent interval | 0.906 | 0.902 | 0.896 | 0.897 | 0.907 | 0.901 | 0.913 | 0.918 |
 <!-- /facts -->
 
-## 6. In the App
+## 6. What the reweighing alone is worth
+
+The declared test compared the method with the usual practices, not with itself without its new part. An ablation did that
+after the test, on the 129 sites of section 5, each predicted from the mines of the other papers. Two comparators share the
+prior, the shared part and the conditioning on the measured blasts, and differ from the method in the weights only: the same
+mixture with the weights of the prior, never revised, and one average mine whose four variances are the means of the prior.
+The figures are differences in the CRPS, with 90 percent intervals from resampling sites; below zero the method is better.
+
+| difference | 1 to 3 measured, 97 sites | 5 or more, 48 sites | 1 to 3 measured, the 25 sites of the declared test |
+|---|---|---|---|
+| the method less the weights never revised | -0.0007 (-0.0018 to +0.0003) | -0.0038 (-0.0062 to -0.0015) | +0.0003 (-0.0025 to +0.0026) |
+| the method less one average mine | -0.0029 (-0.0054 to -0.0007) | -0.0071 (-0.0101 to -0.0041) | +0.0014 (-0.0023 to +0.0050) |
+| one average mine less the mean of the measured sizes | -0.0222 (-0.0297 to -0.0153) | -0.0146 (-0.0214 to -0.0082) | -0.0188 (-0.0319 to -0.0076) |
+
+So the gain over the usual practices comes from what the other mines teach: the shared part, the two facts, and how large the
+level, the slope, the likeness and the scatter usually are. After one to three measured blasts the reweighing changes the
+interval of a single mine and does not improve the average score. After five or more it brings a small gain. The outcome
+of section 4 is about the method as a whole and says nothing about this part.
+
+It can also mislead. At a mine that scatters, three blasts that agree by luck are read as a quiet mine and the interval is too
+narrow. The notebook
+[the next blast of a mine](../../notebooks/en/07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb) measures it.
+
+## 7. In the App
 
 The view is specified in `docs/design/features/next-blast/`. The port, `frontend/src/engine/mineHypotheses.ts`, reproduces the
 fixtures of the benchmark artifact to a relative $`10^{-9}`$, and the bake writes those fixtures with the engine. A
@@ -183,11 +207,12 @@ stemming, the in-situ block and Young's modulus may stay empty; an input left em
 prior was learned from, and the interval does not grow for it. "This case" loads a blast of the corpus as the plan and the other blasts of its mine as
 the measured ones. The corpus is among the mines the method learned from, so that shows how it works and tests nothing.
 
-## 7. Limits
+## 8. Limits
 
 - **It answers for the kind of mine it has seen:** surface blasts with holes of 38 mm or more and sizes read mostly on
   photographs of the muckpile. Photographs miss fines, and the prediction is of the size such a measurement would give.
-- **Coverage is an average over mines.** At a single mine the interval may hold fewer blasts.
+- **Coverage is an average over mines.** At a single mine the interval may hold fewer blasts, above all when a few blasts of a
+  mine that scatters happen to agree.
 - **The interval is of one blast**, not of the mean of a month of blasts.
 - **The two facts are coarse.** More than half of the countries are represented by one site, and the level of such a
   country is mostly that site.
