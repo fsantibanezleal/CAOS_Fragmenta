@@ -157,6 +157,15 @@ def _benchmark(source: dict, version: str) -> dict:
     sweep = b["network_seed_sweep"]
     sweep["r2_identity"] = sweep["r2_identity"][:N_BLASTS]
     sweep["per_blast"] = dict(list(sweep["per_blast"].items())[:2])
+    twins = b.get("extensions", {}).get("twin_excluded")
+    if twins is not None:
+        # Every arm and key stay; the entries by site and by blast are cut like those of the protocols.
+        for arm in twins["arms"].values():
+            for key in ("per_site", "fit_summaries"):
+                if key in arm:
+                    arm[key] = {s: arm[key][s] for s in sites if s in arm[key]}
+            if "intervals_90_m" in arm:
+                arm["intervals_90_m"] = dict(list(arm["intervals_90_m"].items())[:N_BLASTS])
     sieved = b.get("published_sieved")
     if sieved is not None:
         # Engine 0.10.0: every key stays, so the block validates; the lists are cut like the rest.
