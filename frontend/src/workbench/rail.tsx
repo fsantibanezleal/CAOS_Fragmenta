@@ -111,6 +111,7 @@ export function GroupRail({
 }) {
   if (group === 'distribution') return distView === 'decide' ? <DecideRail sel={sel} set={set} /> : <CurvesRail sel={sel} set={set} />;
   if (group === 'design') {
+    if (designView === 'next') return null;
     if (designView === 'sieved') return <SievedRail sel={sel} state={sieved} onState={onSieved} />;
     return designView === 'bench' ? <BenchRail sel={sel} set={set} /> : <DesignRail sel={sel} onDesign={onDesign} onHole={onHole} part={part} />;
   }

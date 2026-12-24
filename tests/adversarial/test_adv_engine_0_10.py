@@ -21,7 +21,7 @@ SCHEMA = "docs/contracts/schemas/benchmark.schema.json"
 SIEVED = "published_sieved"
 
 GATES: dict[str, tuple[str, ...]] = {
-    "PS-001": (ENGINE + "test_the_engine_is_pinned_to_0_11_0_in_the_precompute_and_notebook_requirements",),
+    "PS-001": (ENGINE + "test_the_engine_is_pinned_to_0_12_0_in_the_precompute_and_notebook_requirements",),
     "PS-002": (NEW + "test_the_numbers_of_published_sieved_equal_the_engines_report_to_1e_12",),
     "PS-003": (
         NEW + "test_every_reason_of_published_sieved_is_bilingual_and_the_spanish_keeps_every_key_and_number",
@@ -55,7 +55,7 @@ def test_every_engine_0_10_gate_passes_on_the_clean_copy(repo: Path) -> None:
 
 
 def test_ps_001_an_engine_pin_that_is_not_0_10_0_is_found(repo: Path) -> None:
-    edit(repo, "requirements-precompute.txt", "blastfrag==0.11.0", "blastfrag==0.8.0")
+    edit(repo, "requirements-precompute.txt", "blastfrag==0.12.0", "blastfrag==0.8.0")
     outcomes, out = run_gates(repo, *GATES["PS-001"])
     Run(outcomes, out).must_fail(GATES["PS-001"][0], "0.8.0")
 

@@ -2,6 +2,17 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.16.000] - 2026-12-24
+
+### Added
+
+- The next blast of a mine, with an uncertainty its own measured blasts decide (#125). In the Design group a reader gives the mine, up to eight measured blasts and the plan, and reads the mean size, its 90 percent interval, the chance of staying under a target and what the measured blasts said about the mine. The answer is computed in the browser by a port of the engine's mine hypotheses, held to it by eight fixtures.
+- The benchmark carries what that needs (`mine_hypotheses`, contract 2.8.0): what 139 other mines and quarries taught the method, without their rows, the declared test of 2026-12-24 with its four outcomes, and the fixtures.
+
+### Changed
+
+- The engine is `blastfrag` 0.12.0 (stamp 0.12.000). No score or prediction of an earlier field moved.
+
 ## [0.15.000] - 2026-12-23
 
 ### Added

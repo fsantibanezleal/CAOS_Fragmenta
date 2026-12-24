@@ -178,6 +178,12 @@ def _benchmark(source: dict, version: str) -> dict:
                     site["blasts"] = site["blasts"][:N_BLASTS]
             for step in case["calibration"][0]["by_k"]:
                 step["sites"] = step["sites"][:SITES_KEPT]
+    mines = b.get("mine_hypotheses")
+    if mines is not None:
+        # Engine 0.12.0: the prior stays whole (a cut prior is no prior) and so do the test's outcomes. The
+        # two examples the App opens with stay; the other fixtures and the per-site errors are cut.
+        mines["fixtures"] = mines["fixtures"][:2]
+        mines["test"]["by_site"] = mines["test"]["by_site"][:SITES_KEPT]
     b.pop("digest", None)
     b["digest"] = digest(b)
     return b

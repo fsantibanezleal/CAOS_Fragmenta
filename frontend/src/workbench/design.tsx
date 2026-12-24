@@ -16,7 +16,7 @@ import {
   widestLabel,
   type BiText,
 } from '@fasl-work/caos-app-shell';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { answersOnDesign, DESIGN_ARMS, designOf, designRefusal, ENVELOPE, outsideEnvelope, type DesignContext } from '../engine/design';
@@ -45,12 +45,15 @@ export function DesignGroup({
   onView,
   onDesign,
   sieved,
+  next,
 }: {
   sel: Selection;
   view: DesignView;
   onView: (v: DesignView) => void;
   onDesign: (design: LiveBlast) => void;
   sieved: SievedState;
+  /** The next-blast sub-tab: its view reads the reader's mine, which is state of the workbench. */
+  next: ReactNode;
 }) {
   const lang = useShellLang();
   return (
@@ -70,7 +73,8 @@ export function DesignGroup({
           ),
         },
         ...(sel.blast.pattern ? [{ id: 'bench', label: t(lang, 'The bench', 'El banco'), content: <BenchSubView sel={sel} /> }] : []),
-        // Offered for every blast: the two models read the reader's inputs, not the corpus geometry.
+        // Offered for every blast, like the sieve-fitted models: both read the reader's inputs, not the case's geometry.
+        { id: 'next', label: t(lang, 'The next blast', 'La próxima voladura'), content: next },
         { id: 'sieved', label: t(lang, 'Sieve-fitted models', 'Modelos de tamizado'), content: <SievedView sel={sel} state={sieved} /> },
       ]}
     />

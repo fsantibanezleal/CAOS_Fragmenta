@@ -14,6 +14,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { applyVariant, DEFAULT_HOLE_MM, designOf } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
+import { type MineState } from '../engine/mineHypotheses';
 import { shownState, type SievedState } from '../engine/sieved';
 import { ArtifactUnavailable, CATEGORY_LABEL, loadCase, loadIndex } from '../lib/artifacts';
 import type { CaseArtifact, CaseIndex, Text, VariantDef } from '../lib/contract.types';
@@ -22,6 +23,7 @@ import { ReadinessNote, STATE_LABEL } from '../readiness/ReadinessNote';
 import { caseAbsent, WORKBENCH_ROWS } from '../readiness/readiness';
 import { useReadiness } from '../readiness/useReadiness';
 import { DesignGroup } from './design';
+import { NextBlastRail, NextBlastView, shownMine, useMineReport, type MinePart } from './nextBlast';
 import { useSievedReport } from './sieved';
 import {
   DEFAULT_ARM,
@@ -132,6 +134,11 @@ export default function Workbench() {
   const [sievedEdit, setSievedEdit] = useState<SievedState | null>(null);
   const sievedReport = useSievedReport();
   const sieved = useMemo(() => shownState(sievedEdit, sievedReport), [sievedEdit, sievedReport]);
+  // The reader's mine of the next-blast sub-tab: an example of the benchmark until the reader touches it (null), kept while
+  // the group or the sub-tab changes and, unlike a blast of the case, while the case changes: it is the reader's own mine.
+  const [mineEdit, setMineEdit] = useState<MineState | null>(null);
+  const mineReport = useMineReport();
+  const mine = useMemo(() => shownMine(mineEdit, mineReport), [mineEdit, mineReport]);
 
   useEffect(() => {
     loadIndex()
@@ -150,6 +157,8 @@ export default function Workbench() {
         setVariantId('base');
         setEdits(null);
         setSievedEdit(null);
+        // A case loaded as the mine belongs to the case; the reader's own mine stays.
+        setMineEdit((m) => (m?.loaded === 'case' ? null : m));
       })
       .catch((e) => {
         if (!live) return;
@@ -251,7 +260,17 @@ export default function Workbench() {
         )}
       />
     ) : null;
-  if (openGroup === 'design' && designView === 'surface') {
+  if (openGroup === 'design' && designView === 'next') {
+    // The next blast reads a mine and not a model of the case, so its three sections take the place of the model's.
+    const part = (id: MinePart) => (sel ? <Keyed sel={sel} render={(s) => <NextBlastRail part={id} sel={s} report={mineReport} state={mine} onState={setMineEdit} />} /> : null);
+    railSections.splice(
+      0,
+      1,
+      { id: 'view-design-next-blasts', label: { en: 'Blasts', es: 'Medidas' }, content: part('blasts') },
+      { id: 'view-design-next-mine', label: { en: 'Mine', es: 'Mina' }, content: part('mine') },
+      { id: 'view-design-next-plan', label: { en: 'Plan', es: 'Plan' }, content: part('plan') },
+    );
+  } else if (openGroup === 'design' && designView === 'surface') {
     railSections.unshift(
       // The rail's section row neither wraps nor shows that it scrolls, and at 1280 px it is 219 px wide: the labels
       // are short enough that the three fit in either language and in the deploy runner's fonts.
@@ -341,7 +360,7 @@ export default function Workbench() {
             label: { en: 'Design', es: 'Diseño' },
             lane: 'live',
             provenance: 'synthetic',
-            content: <Keyed note sel={sel} render={(s) => <DesignGroup sel={s} view={designView} onView={setDesignView} onDesign={onDesign} sieved={sieved} />} />,
+            content: <Keyed note sel={sel} render={(s) => <DesignGroup sel={s} view={designView} onView={setDesignView} onDesign={onDesign} sieved={sieved} next={<NextBlastView sel={s} report={mineReport} state={mine} />} />} />,
           },
           {
             id: 'rock',

@@ -1226,6 +1226,47 @@
   margin: 0;
 }
 
+/* The next blast of a mine: its measured blasts are five narrow columns, one row per blast, so the eight rows it holds fit the rail
+ * without a scroll (ADR-0071 rule 6). */
+.fr-nb-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.fr-nb-actions > .fr-sv-btn[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.fr-nb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px 3px;
+}
+
+.fr-nb-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--color-fg-subtle);
+}
+
+.fr-nb-head small {
+  font-size: 0.62rem;
+  color: var(--color-fg-faint);
+}
+
+.fr-nb-cell {
+  width: auto;
+  text-align: right;
+}
+
+.fr-sv-input[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+
 /* A link among a card's chips reads at the size of the chips, not of the page text. */
 .fr-card-link {
   font-size: 0.8rem;
