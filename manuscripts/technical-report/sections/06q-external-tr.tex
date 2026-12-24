@@ -1,0 +1,50 @@
+\subsection{The predictors at five quarries whose fines were counted}\label{sec:external-method}
+The numerical library also scores every predictor of this report, fitted on the \nBlasts{} corpus blasts alone, on the \externalBlasts{} blasts of the \externalSites{} external quarries of Section~\ref{sec:sieved-method}, before and after some of a quarry's blasts are measured; the benchmark artifact holds that report.
+The controls are not predictors of it, and the null, which gives every blast the corpus mean size, is shown as a reference.
+These numbers describe five quarries: they were seen before this text was written, so they test no method and no predictor is recommended from them.
+None of the five quarries is in the registry of corpus sites, so a predictor that needs the hole diameter reads the one each blast prints.
+A planner may not know it, so there are two cases: \emph{printed}, the blasts as published, and \emph{withheld}, copies without the diameter.
+
+For a blast $i$ with measured size $x_i$ and predicted size $\hat x_i$, the log error is $e_i=\ln(\hat x_i/x_i)$, positive when the prediction is too coarse.
+The error of a quarry is the mean of $|e_i|$ over the blasts the predictor answers, and the factor of a quarry is the exponential of the mean of $e_i$.
+The calibration reveals every set $R$ of $k$ blasts of a quarry $s$ with $n_s$ blasts in turn and scores the others,
+\begin{equation}\label{eq:external-mae}
+\mathrm{MAE}_s(k)=\frac{1}{\binom{n_s}{k}(n_s-k)}\sum_{|R|=k}\ \sum_{i\notin R}\bigl|\ln\hat x_i(R)-\ln x_i\bigr| ,
+\end{equation}
+where $\hat x_i(R)$ is the prediction for blast $i$ once the sizes of the blasts of $R$ are known;
+and beside it stands the geometric mean of the revealed sizes given to every blast that is not revealed,
+\begin{equation}\label{eq:external-revealed}
+\ln\tilde x(R)=\frac1k\sum_{j\in R}\ln x_j .
+\end{equation}
+Table~\ref{tab:external} gives the error of every predictor with no measured blast and the diameter printed.
+
+\begin{table}[tbp]\centering
+\caption{Mean absolute log error of the median fragment size on the five fines-counted quarries with no measured blast and the hole diameter printed; abstains means no blast of the quarry was answered, and an asterisk a quarry answered in part.}\label{tab:external}
+\fittable{\input{generated/external.tex}}
+\end{table}
+
+In Table~\ref{tab:external} the site-factor predictors abstain because no rock factor is available for these quarries, and the group router abstains because it assigns a rock-stiffness group and not a size.
+The shrunk anchor with an imputed diameter, the one that answers every design, is too coarse at \externalPrintedCoarse{} quarries, by factors of \externalPrintedFactorLow{} to \externalPrintedFactorHigh{}, and too fine at Barap by a factor of \externalPrintedFineFactor.
+Its 90 percent interval holds between \externalPrintedCoverageLow{} and \externalPrintedCoverageHigh{} of the blasts of the quarries where it is coarse.
+The null is closer than it at \externalNullCloser{} of the \externalSites{} quarries.
+With the diameter withheld the predictor imputes \externalImputedMm~mm, and every other predictor that needs a diameter abstains on every blast.
+Its error is then \externalWithheldBarap{} at Barap, \externalWithheldVandle{} at Vandle, \externalWithheldLangasen{} at L{\aa}ng{\aa}sen, \externalWithheldEarly{} at El Aljibe 2018 and \externalWithheldLate{} at El Aljibe 2022, against \externalPrintedBarap, \externalPrintedVandle, \externalPrintedLangasen, \externalPrintedEarly{} and \externalPrintedLate{} with the printed one: the four coarse quarries become coarser and Barap comes closer.
+
+Table~\ref{tab:external-calibration} and Figure~\ref{fig:external} give the calibration, averaged over the quarries.
+
+\begin{table}[tbp]\centering
+\caption{The shrunk anchor with an imputed diameter after $k$ measured blasts of each quarry, means over the five quarries: mean absolute log error, share of blasts inside the 90 percent interval and its width in logarithms, the same with the diameter withheld, and the error of the mean of the revealed sizes.}\label{tab:external-calibration}
+\fittable{\input{generated/external_calibration.tex}}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth]{fig-external.pdf}
+\caption{Left, mean absolute log error of the shrunk anchor with the diameter printed and withheld, and of the mean of the measured sizes, against the number of measured blasts. Right, the share of blasts inside the 90 percent interval, quarry by quarry, diameter printed, with the nominal 0.90 as a line; the lines of Vandle and El Aljibe 2018 coincide.}\label{fig:external}
+\end{figure}
+
+Table~\ref{tab:external-calibration} shows that one measured blast brings the mean error from \externalErrorZero{} to \externalErrorOne{} and the share inside the interval from \externalInsideZero{} to \externalInsideOne.
+The mean of the revealed sizes is closer than the calibrated anchor at every number of blasts, \externalRevealedOne{} against \externalErrorOne{} after one.
+Within a quarry the prediction differs between blasts only through the block size and $H/B$: the standard deviation of its logarithm is \externalPredictedSdLow{} to \externalPredictedSdHigh, against \externalMeasuredSdLow{} to \externalMeasuredSdHigh{} for the measured sizes, so after calibration it is close to one number per quarry, and what it adds to the revealed mean is an interval.
+Figure~\ref{fig:external} shows the exception: at El Aljibe 2022 the share inside the interval is \externalLateInsideOne{} after one blast, \externalLateInsideTwo{} after two and \externalLateInsideThree{} after three, and does not rise with more blasts.
+The figure does not show how another quarry would behave: its five quarries are all the fines-counted data scored here, and no confidence interval is attached to their means.
+Why the level is off at the four quarries is not established.

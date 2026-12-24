@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { SECTION_REFS } from '../../data/citations';
 import { f, facts } from '../../lib/facts';
 import { notAvailable, num, signed } from '../../lib/format';
+import { WholeSelect } from '../../lib/WholeSelect';
 import { Lines, type LineSpec } from '../../viz/plots';
 import { DrawHistogram } from '../../viz/Evidence';
 import { label, ORDER, tr, type TopicData } from './shared';
@@ -51,18 +52,22 @@ export default function Robustness({ b }: TopicData) {
       <div className="fr-inline-controls">
         <label className="fr-control">
           {t('Arm', 'Predictor')}
-          <select value={arm} onChange={(e) => setArm(e.target.value)}>
+          <WholeSelect value={arm} shown={label(arm, lang)} onChange={setArm}>
             {arms.map((a) => (
               <option key={a} value={a}>{label(a, lang)}</option>
             ))}
-          </select>
+          </WholeSelect>
         </label>
         <label className="fr-control">
           {t('Protocol', 'Protocolo')}
-          <select value={protocol} onChange={(e) => setProtocol(e.target.value as 'random' | 'dedup')}>
+          <WholeSelect
+            value={protocol}
+            shown={protocol === 'random' ? t('random 80/20', 'aleatorio 80/20') : t('deduplicated', 'deduplicado')}
+            onChange={(v) => setProtocol(v as 'random' | 'dedup')}
+          >
             <option value="random">{t('random 80/20', 'aleatorio 80/20')}</option>
             <option value="dedup">{t('deduplicated', 'deduplicado')}</option>
-          </select>
+          </WholeSelect>
         </label>
       </div>
       {block ? (

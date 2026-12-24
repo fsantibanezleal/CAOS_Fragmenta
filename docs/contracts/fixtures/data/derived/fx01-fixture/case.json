@@ -97,7 +97,7 @@
   "real_or_synthetic": "real",
   "reason": {
    "en": "The provider tree's case: 3 blasts cut from the Murgul campaign, with the scores of the whole campaign. It stands in for a bake; it is not a result.",
-   "es": "El caso del \u00e1rbol de ejemplo: 3 tronaduras recortadas de la campa\u00f1a de Murgul, con los puntajes de la campa\u00f1a completa. Reemplaza una generaci\u00f3n; no es un resultado."
+   "es": "El caso del \u00e1rbol de ejemplo: 3 voladuras recortadas de la campa\u00f1a de Murgul, con los puntajes de la campa\u00f1a completa. Reemplaza una generaci\u00f3n; no es un resultado."
   },
   "site": "Murgul",
   "title": {
@@ -106,7 +106,7 @@
   }
  },
  "controls": {},
- "digest": "3d0d3878ea332eed92bd3019710d0a5487f6dec85ef577e48508d3bd05c6fbe6",
+ "digest": "5d964656aa88aa12e9ab13820e12fd0b60268ed2b7e2b693b645e28cceb1b490",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1655,7 +1655,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "369d0a47400e5724b4560ea8ec0bedb2890c29260d3dcb7b2ee35ecd20828332",
+  "digest": "a5c332c7ec01a7fc6b0d6bdadf07a621859f4ec3d8733504be82967375ab2823",
   "path": "models/Fixture.json",
   "scope": "Fixture"
  },
@@ -2457,11 +2457,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.14.000",
+  "app_version": "0.15.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.10.000"
+   "version": "0.11.000"
   },
   "held_out_site": "Murgul",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Murgul",

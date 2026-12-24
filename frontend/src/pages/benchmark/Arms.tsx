@@ -1,7 +1,8 @@
 /**
  * Topic 2, every arm: each arm under every protocol (area `results`), each arm on each campaign it did not see (area
  * `results`), and the best learned arm against the Kuznetsov predictors on the rows every size-predicting arm answered (area
- * `comparison`). Every number is read from the committed benchmark.
+ * `comparison`), and every arm at the quarries outside the corpus whose fines were counted (area `results`, ExternalSites).
+ * Every number is read from the committed benchmark.
  */
 
 import { Callout, Cite, DocSection, Equation, Figure, useShellLang } from '@fasl-work/caos-app-shell';
@@ -13,6 +14,7 @@ import type { GroupedArmBlock } from '../../lib/contract.types';
 import { f, facts, iv } from '../../lib/facts';
 import { notAvailable, num } from '../../lib/format';
 import { IntervalChart, type IntervalRow, type MarkKind } from '../../viz/Evidence';
+import { ExternalSites } from './ExternalSites';
 import { label, ORDER, tr, type TopicData } from './shared';
 
 export default function Arms({ b }: TopicData) {
@@ -77,7 +79,7 @@ export default function Arms({ b }: TopicData) {
         <Figure
           caption={t(
             'The variance explained by every arm under the four scores: the median of a hundred random 80/20 draws, of a hundred deduplicated draws, and the pooled leave-one-site-out score on every blast and on the blasts with geometry. The bar is the 5th to 95th percentile of the draws or the site-resampled 95 percent interval; zero is predicting the mean.',
-            'La varianza explicada por cada predictor bajo las cuatro puntuaciones: la mediana de cien sorteos aleatorios 80/20, de cien sorteos deduplicados, y la puntuación agrupada con un sitio excluido sobre todos los tiros y sobre los tiros con geometría. La barra es el percentil 5 al 95 de los sorteos o el intervalo al 95 por ciento por remuestreo de sitios; el cero es predecir la media.',
+            'La varianza explicada por cada predictor bajo las cuatro puntuaciones: la mediana de cien sorteos aleatorios 80/20, de cien sorteos deduplicados, y la puntuación agrupada con un sitio excluido sobre todas las voladuras y sobre las voladuras con geometría. La barra es el percentil 5 al 95 de los sorteos o el intervalo al 95 por ciento por remuestreo de sitios; el cero es predecir la media.',
           )}
         >
           <IntervalChart rows={rows} labels={labels} />
@@ -94,7 +96,7 @@ export default function Arms({ b }: TopicData) {
                 <th>{t('with geometry', 'con geometría')}</th>
                 <th title={t('the rows every size-predicting arm answered', 'las filas que respondió todo predictor que entrega un tamaño')}>{t('common rows', 'filas comunes')}</th>
                 <th>RMSE</th>
-                <th title={t('the share of held-out blasts inside the 90 percent interval the arm returns, with the site held out', 'la proporción de tiros retenidos dentro del intervalo del 90 por ciento que entrega el predictor, con el sitio excluido')}>{t('90 percent interval coverage', 'cobertura del intervalo del 90 por ciento')}</th>
+                <th title={t('the share of held-out blasts inside the 90 percent interval the arm returns, with the site held out', 'la proporción de voladuras retenidas dentro del intervalo del 90 por ciento que entrega el predictor, con el sitio excluido')}>{t('90 percent interval coverage', 'cobertura del intervalo del 90 por ciento')}</th>
                 <th>{t('fitted on', 'ajustado con')}</th>
               </tr>
             </thead>
@@ -138,7 +140,7 @@ export default function Arms({ b }: TopicData) {
         <Callout variant="note" title={t('How to read the table', 'Cómo leer la tabla')}>
           {t(
             'The published regression was fitted on these 97 blasts, so its site-held-out column is an in-sample fit and not transfer. The site-factor Kuznetsov predictor uses information about the site itself; the transfer arm does not, and scores almost the same. Arms with abstentions are scored on fewer rows, which is why the with-geometry column compares them all on the same ones.',
-            'La regresión publicada se ajustó sobre estos 97 tiros, así que su columna con el sitio excluido es un ajuste dentro de la muestra y no transferencia. El predictor de Kuznetsov de factor del sitio usa información del propio sitio; el de transferencia no, y puntúa casi lo mismo. Los predictores con abstenciones se puntúan sobre menos filas, por eso la columna con geometría compara a todos sobre las mismas.',
+            'La regresión publicada se ajustó sobre estas 97 voladuras, así que su columna con el sitio excluido es un ajuste dentro de la muestra y no transferencia. El predictor de Kuznetsov de factor del sitio usa información del propio sitio; el de transferencia no, y puntúa casi lo mismo. Los predictores con abstenciones se puntúan sobre menos filas, por eso la columna con geometría compara a todos sobre las mismas.',
           )}
         </Callout>
       </DocSection>
@@ -147,7 +149,7 @@ export default function Arms({ b }: TopicData) {
           {worst
             ? t(
                 `The root mean square error, in centimetres, of each arm on each campaign it did not see; an abstention reads as not available, and the last row is the mean measured size of the campaign, the scale an error is read against. The best learned arm on every blast, ${label(best, 'en')}, errs most on ${worst[0]}, by ${num(worst[1] * 100, 1)} cm against a mean measured size of ${num((worstMean ?? 0) * 100, 1)} cm. A pooled score hides this spread: a campaign of seven blasts and one of twenty-two weigh as the rows they hold, and the campaigns differ in rock, rig and measurement.`,
-                `La raíz del error cuadrático medio, en centímetros, de cada predictor en cada campaña que no vio; una abstención se lee como no disponible, y la última fila es el tamaño medio medido de la campaña, la escala contra la que se lee un error. El mejor predictor aprendido sobre todos los tiros, ${label(best, 'es')}, yerra más en ${worst[0]}, por ${num(worst[1] * 100, 1)} cm frente a un tamaño medio medido de ${num((worstMean ?? 0) * 100, 1)} cm. Una puntuación agrupada oculta esta dispersión: una campaña de siete tiros y una de veintidós pesan como las filas que contienen, y las campañas difieren en roca, equipo y medición.`,
+                `La raíz del error cuadrático medio, en centímetros, de cada predictor en cada campaña que no vio; una abstención se lee como no disponible, y la última fila es el tamaño medio medido de la campaña, la escala contra la que se lee un error. El mejor predictor aprendido sobre todas las voladuras, ${label(best, 'es')}, yerra más en ${worst[0]}, por ${num(worst[1] * 100, 1)} cm frente a un tamaño medio medido de ${num((worstMean ?? 0) * 100, 1)} cm. Una puntuación agrupada oculta esta dispersión: una campaña de siete voladuras y una de veintidós pesan como las filas que contienen, y las campañas difieren en roca, equipo y medición.`,
               )
             : notAvailable()}{' '}
           <Cite id="hudaverdi2010" />
@@ -186,7 +188,7 @@ export default function Arms({ b }: TopicData) {
         <p>
           {t(
             `Even with geometry, each arm drops its own abstentions, so two arms in the table above are scored on different rows when one refuses a prediction outside the plausible range. The comparison here scores every arm on the rows every size-predicting arm answered: held out by site, ${common.n_rows} blasts from ${common.n_sites} sites. The Kuznetsov equation scores ${f(classicalCommon)} on those rows and the best learned arm ${f(bestLearnedCommon)}, so on the same rows the learned arm is ${learnedAhead ? 'ahead' : 'behind'}${overlap ? ', and each interval contains the other’s point estimate' : ''}.`,
-            `Aun con geometría, cada predictor descarta sus propias abstenciones, así que dos predictores de la tabla de arriba se puntúan sobre filas distintas cuando uno rehúsa una predicción fuera del rango plausible. La comparación de aquí puntúa a todos los predictores sobre las filas que respondió todo predictor que entrega un tamaño: con el sitio excluido, ${common.n_rows} tiros de ${common.n_sites} sitios. La ecuación de Kuznetsov puntúa ${f(classicalCommon)} sobre esas filas y el mejor predictor aprendido ${f(bestLearnedCommon)}, así que sobre las mismas filas el predictor aprendido queda ${learnedAhead ? 'por delante' : 'por detrás'}${overlap ? ', y cada intervalo contiene la estimación puntual del otro' : ''}.`,
+            `Aun con geometría, cada predictor descarta sus propias abstenciones, así que dos predictores de la tabla de arriba se puntúan sobre filas distintas cuando uno rehúsa una predicción fuera del rango plausible. La comparación de aquí puntúa a todos los predictores sobre las filas que respondió todo predictor que entrega un tamaño: con el sitio excluido, ${common.n_rows} voladuras de ${common.n_sites} sitios. La ecuación de Kuznetsov puntúa ${f(classicalCommon)} sobre esas filas y el mejor predictor aprendido ${f(bestLearnedCommon)}, así que sobre las mismas filas el predictor aprendido queda ${learnedAhead ? 'por delante' : 'por detrás'}${overlap ? ', y cada intervalo contiene la estimación puntual del otro' : ''}.`,
           )}{' '}
           <Cite id="kuznetsov1973" />
         </p>
@@ -194,7 +196,7 @@ export default function Arms({ b }: TopicData) {
           tex={String.raw`C = \bigcap_{a \in \mathcal{A}} \left\{\, i : \hat y_i^{(a)} \ \text{is not an abstention} \,\right\}`}
           caption={t(
             'The common rows: C is the set of blasts i that every size-predicting arm a in the set of arms A answered with a prediction. Every arm is scored on C, so the denominators agree; C is chosen by the arms’ own refusals, so it is never the set the criterion reads.',
-            'Las filas comunes: C es el conjunto de tiros i que todo predictor a que entrega un tamaño, del conjunto de predictores A, respondió con una predicción. Todo predictor se puntúa sobre C, de modo que los denominadores coinciden; C lo eligen los propios rechazos de los predictores, así que nunca es el conjunto que lee el criterio.',
+            'Las filas comunes: C es el conjunto de voladuras i que todo predictor a que entrega un tamaño, del conjunto de predictores A, respondió con una predicción. Todo predictor se puntúa sobre C, de modo que los denominadores coinciden; C lo eligen los propios rechazos de los predictores, así que nunca es el conjunto que lee el criterio.',
           )}
         />
         <div className="fr-scroll-x">
@@ -230,6 +232,9 @@ export default function Arms({ b }: TopicData) {
             'Esas filas las eligen los propios rechazos de los predictores, y un predictor rehúsa donde extrapola, así que las filas que quedan fuera son las difíciles y todo puntaje sube en ellas. Por eso el criterio se evalúa solo sobre los dos conjuntos declarados antes de la corrida, nunca sobre estos.',
           )}
         </Callout>
+      </DocSection>
+      <DocSection title={{ en: 'Every arm at five quarries whose fines were counted', es: 'Cada predictor en cinco canteras donde se contaron los finos' }} area="results" refs={SECTION_REFS['b-external']}>
+        <ExternalSites b={b} lang={lang} />
       </DocSection>
     </>
   );

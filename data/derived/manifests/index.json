@@ -1,19 +1,19 @@
 {
- "app_version": "0.14.000",
+ "app_version": "0.15.000",
  "benchmark": {
-  "bytes": 1109737,
-  "digest": "81324464da22316141e9131b3b6e1137d9871417d5634986611fde5373015d17",
+  "bytes": 1502799,
+  "digest": "34bc73e8a461b224ec916ed207fcf2ea8c16b01cdbdeaf5991e879ddd38cf5fb",
   "path": "benchmark.json",
   "verdict": "The learned tier generalises across sites: quantile-boosting explains 0.049 of the variance and exceeds a constant predictor by 0.266. Apart from arms whose source fitted them on this corpus, no arm has a site-resampled 95 percent interval above zero: with ten sites, none of them is distinguishable from predicting the corpus mean. The null's held-out predictions correlate with the measurements at -0.79: holding out a coarse site lowers the training mean, so any margin over the null under this protocol is larger than the skill it measures."
  },
  "cases": [
   {
    "artifact_path": "ctrl-degenerate/case.json",
-   "bytes": 97009,
+   "bytes": 97014,
    "case_id": "ctrl-degenerate",
    "category": "negative-control",
    "controls_passed": true,
-   "digest": "6abdae9b659ec6cacbc9003c601dc3c40390ee09611f73534796558071688dea",
+   "digest": "8ba2f3b9744e9059bc8ce6655369c1b65a8cb96c5625a17b637a8a78e6064d86",
    "lane": "live",
    "manifest_path": "manifests/ctrl-degenerate.json",
    "real_or_synthetic": "synthetic",
@@ -29,7 +29,7 @@
    "case_id": "ctrl-oracle",
    "category": "positive-control",
    "controls_passed": true,
-   "digest": "2730e77d04f0bfa1a5b20d3fd94387d3948b5ab612288d5df4453cf927af6890",
+   "digest": "b5adec1c09ca45347d1c513937b69c4935dacca14cea9785f7d3183ec15a765f",
    "lane": "live",
    "manifest_path": "manifests/ctrl-oracle.json",
    "real_or_synthetic": "synthetic",
@@ -41,11 +41,11 @@
   },
   {
    "artifact_path": "real-akdaglar/case.json",
-   "bytes": 175568,
+   "bytes": 175572,
    "case_id": "real-akdaglar",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "3c2a4061e76cb2fbf3ec6518f54e7ac1cc0847c8a078aca77920a39132ec6cde",
+   "digest": "ac2cf7d75d3cf69e047ff6ebe39517436cce48dfe0b2e90b69505bbcf0d3f677",
    "lane": "live",
    "manifest_path": "manifests/real-akdaglar.json",
    "real_or_synthetic": "real",
@@ -57,11 +57,11 @@
   },
   {
    "artifact_path": "real-dongri-buzurg/case.json",
-   "bytes": 105423,
+   "bytes": 105427,
    "case_id": "real-dongri-buzurg",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "a0f15ce68085bb096faf4501348974838ff2f3df06184c877a4904ffa2931b20",
+   "digest": "2ba3ab94d5270c8afef94c91a5ac111da888b5d06283de6698d60ac1b83731fd",
    "lane": "live",
    "manifest_path": "manifests/real-dongri-buzurg.json",
    "real_or_synthetic": "real",
@@ -77,7 +77,7 @@
    "case_id": "real-enusa",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "2bd7f732c94f51d18a5d14ec20e7ef9cf2a9fcb6eaef714d82b672eee7c0c07e",
+   "digest": "cc9cfdc92cf9bdcf2645b14afdba3257d0c5494ab30570ffea50b86ef83a891b",
    "lane": "live",
    "manifest_path": "manifests/real-enusa.json",
    "real_or_synthetic": "real",
@@ -89,11 +89,11 @@
   },
   {
    "artifact_path": "real-granite-ne/case.json",
-   "bytes": 60722,
+   "bytes": 60726,
    "case_id": "real-granite-ne",
    "category": "extrapolation-control",
    "controls_passed": true,
-   "digest": "b8810820ac490c1fa51b486e5cd93b4b69bec8874fd02815febbc7bd45d27df1",
+   "digest": "3507240f6ac051a05220971ab3454afd7e41479bffeb4dcef493bd7cd637be60",
    "lane": "live",
    "manifest_path": "manifests/real-granite-ne.json",
    "real_or_synthetic": "real",
@@ -105,11 +105,11 @@
   },
   {
    "artifact_path": "real-miami/case.json",
-   "bytes": 80169,
+   "bytes": 80173,
    "case_id": "real-miami",
    "category": "negative-control",
    "controls_passed": true,
-   "digest": "09e234ddc1a4aa6472769c4eb852c3051e02a609058c1cd19f4016da0e110822",
+   "digest": "1883633030f96cdd1ee56e8d80879656e9f21f877d500efd254cd1a3e807fee6",
    "lane": "live",
    "manifest_path": "manifests/real-miami.json",
    "real_or_synthetic": "real",
@@ -125,7 +125,7 @@
    "case_id": "real-mrica",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "45b90fb0920a39d47ca0f9bc5baf542a17dd668816b63a3ab1163b057cffc9c6",
+   "digest": "67cb93c900d9826c27cc2912f575e57cdb9a886bceffbb467dc1f787cbcde143",
    "lane": "live",
    "manifest_path": "manifests/real-mrica.json",
    "real_or_synthetic": "real",
@@ -141,7 +141,7 @@
    "case_id": "real-murgul",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "c73375131d62c84e909a0a24b31f0c9f4207b72723a17a4ea5a52891f227053e",
+   "digest": "9bc38ee270763f1902ff94be0f7b16b08b2d5b89f8bdb673975396c5cbb5ed76",
    "lane": "live",
    "manifest_path": "manifests/real-murgul.json",
    "real_or_synthetic": "real",
@@ -157,7 +157,7 @@
    "case_id": "real-ozmert",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "3a0edae7bdeae68b333567fabe7e99a0acbc7c77ea40d765055441db62e9bfba",
+   "digest": "c941bd8acaf6f8f22e5fdf782dc9086bd0a1c8e37e7dd107ecfbe5fcbc93cd8a",
    "lane": "live",
    "manifest_path": "manifests/real-ozmert.json",
    "real_or_synthetic": "real",
@@ -169,11 +169,11 @@
   },
   {
    "artifact_path": "real-reocin/case.json",
-   "bytes": 109707,
+   "bytes": 109711,
    "case_id": "real-reocin",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "40e4bd3c0ecbd55aa6a4e73825d92bbd4dfe1e40ef69f3813d17eac6fdc3ed4d",
+   "digest": "20a269fb81055a3d801f375ebebfd333c652fa70458920d70488b942280af2ca",
    "lane": "live",
    "manifest_path": "manifests/real-reocin.json",
    "real_or_synthetic": "real",
@@ -189,7 +189,7 @@
    "case_id": "real-reocin-ug",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "af3ec19cfdf4145e5c2d0471cbcee935279767cb8a370b6b3f58d377cf4d7056",
+   "digest": "aa77f1c82ddc0753a2154b4b876f2d3ea2e5a3a6ab86e1fa0c87099e61f44339",
    "lane": "live",
    "manifest_path": "manifests/real-reocin-ug.json",
    "real_or_synthetic": "real",
@@ -205,7 +205,7 @@
    "case_id": "real-soma",
    "category": "real-campaign",
    "controls_passed": true,
-   "digest": "47c91cfc9e9dc5e819965cdf17caf2d451261843cfe4708c36d5de202cdc4e3a",
+   "digest": "b4d4e762381400aab4fcad9e2372b801e4260e26c88b00000a0545eaf561394e",
    "lane": "live",
    "manifest_path": "manifests/real-soma.json",
    "real_or_synthetic": "real",
@@ -221,7 +221,7 @@
    "case_id": "synth-ibsd-capped",
    "category": "structural-control",
    "controls_passed": true,
-   "digest": "e8e713df993e8ba5fedf6b1b9cbe0182b9cf0bc831452e6c3e8291287359a1ed",
+   "digest": "ef6e0273dc683c21b9928aeb91178437ee13981b932c6125d1599a5bba638f88",
    "lane": "live",
    "manifest_path": "manifests/synth-ibsd-capped.json",
    "real_or_synthetic": "synthetic",
@@ -237,7 +237,7 @@
    "case_id": "synth-sweep-burden",
    "category": "parameter-sweep",
    "controls_passed": true,
-   "digest": "ad4b4e0cb49595f6e37b8eb79080aa2df52ffe534a5afd7b1aea6609eeed1e21",
+   "digest": "175ec66f30b49d109e007e91bb48832c3740541948ed505c10a1f007e7fd9446",
    "lane": "live",
    "manifest_path": "manifests/synth-sweep-burden.json",
    "real_or_synthetic": "synthetic",
@@ -253,7 +253,7 @@
    "case_id": "synth-sweep-powder",
    "category": "parameter-sweep",
    "controls_passed": true,
-   "digest": "f0a5bf1f3207c4fbcd3a6d1a78a98f66c8f63b1144003e7068fee67dab74e983",
+   "digest": "d1355318601e135dc94b6a58e3b6d0492b6745694a8fb8bf624666af95d64881",
    "lane": "live",
    "manifest_path": "manifests/synth-sweep-powder.json",
    "real_or_synthetic": "synthetic",
@@ -265,7 +265,7 @@
   }
  ],
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
- "engine_version": "0.10.000",
+ "engine_version": "0.11.000",
  "models": [
   {
    "arms": [
@@ -286,7 +286,7 @@
     "xgboost"
    ],
    "bytes": 512097,
-   "digest": "123073bd71b105bfbcb9b85e8770fe9699d579cd6c70d96d36c373d4634357f1",
+   "digest": "0c99fbf508766b827b1da7f469ee7a21684e882eb9b6bf114a390033566a08db",
    "path": "models/Akdaglar.json",
    "scope": "Akdaglar"
   },
@@ -309,7 +309,7 @@
     "xgboost"
    ],
    "bytes": 514299,
-   "digest": "3f94d31f977486c29eead048aee3a8a2a2929c426929312518180a33f4999997",
+   "digest": "13abd2b7484e35211253aa89f694070b298a11b58795142301581f6541ad5900",
    "path": "models/Dongri-Buzurg.json",
    "scope": "Dongri-Buzurg"
   },
@@ -332,7 +332,7 @@
     "xgboost"
    ],
    "bytes": 508924,
-   "digest": "0cbb70e8ed5fcca87967c7de96698e48bb3297036c901dd5e3dd74f36a40d09b",
+   "digest": "5d6cda572c51b339bd18d1424fdbf17a6b806b66897a6af7882e23f986902220",
    "path": "models/Enusa.json",
    "scope": "Enusa"
   },
@@ -355,7 +355,7 @@
     "xgboost"
    ],
    "bytes": 515665,
-   "digest": "e926eb9e61d2f84457f46ac7d82a15ba42df53f73adb00dd66918a27fcffcb47",
+   "digest": "ee93878528df96f3d7b47115b467265d5a98bff9211e0104e28e19a1f3384ddf",
    "path": "models/Miami.json",
    "scope": "Miami"
   },
@@ -378,7 +378,7 @@
     "xgboost"
    ],
    "bytes": 563199,
-   "digest": "0112eabf614d7641a2f7ffae7f129d1c8bc1ec326a4675ec674c403ff4119a96",
+   "digest": "8dd44f276bf298ef3c96b1ecf05a406ea34b6f440c99db0ae7c3576b7767961c",
    "path": "models/Mrica.json",
    "scope": "Mrica"
   },
@@ -401,7 +401,7 @@
     "xgboost"
    ],
    "bytes": 513181,
-   "digest": "af049e8c45e5a877a68c4878fbfbd3e5d6ae2f89f9886eda80718366b15d395d",
+   "digest": "ab5a526f7322c2aad436b22bac2163daed6e8a561df278c0c8d81bc1b3012c27",
    "path": "models/Murgul.json",
    "scope": "Murgul"
   },
@@ -424,7 +424,7 @@
     "xgboost"
    ],
    "bytes": 516349,
-   "digest": "306c139c8814035b50818ecade6befc9e7b34ee7277822d5e0e291d788249aef",
+   "digest": "cfc5d4629ef2fb6c8535e9f15526894755440fd02a6675f4bf0ee8ce8a6efae0",
    "path": "models/Ozmert.json",
    "scope": "Ozmert"
   },
@@ -447,7 +447,7 @@
     "xgboost"
    ],
    "bytes": 506949,
-   "digest": "6654388a7b044b82cde5acf5a90945d9838cbb3a9d361e129d5e448b072db662",
+   "digest": "cabc73fb78d3c41793e57b4ab336b5f3df9c9b0a6747742f6c7de47e97d0138d",
    "path": "models/Reocin.json",
    "scope": "Reocin"
   },
@@ -470,7 +470,7 @@
     "xgboost"
    ],
    "bytes": 521801,
-   "digest": "6897c6f49f5d894a7b34c34a637e1b9d1746e271210a1548e08a4cc645024705",
+   "digest": "514109b09b3ef1fb57f251099d0ed3dbe3087f52821e0c45781aaec31e7c9cb2",
    "path": "models/Reocin-UG.json",
    "scope": "Reocin-UG"
   },
@@ -493,7 +493,7 @@
     "xgboost"
    ],
    "bytes": 529167,
-   "digest": "9ba2df838abe53cba5072dc3b51e36ff93ebd45e6800c75eb055efb48e50f7fb",
+   "digest": "11d9e444ff3536f1ef35b9ac00a2194baadd028d2078998957b84b7207dd0492",
    "path": "models/Soma.json",
    "scope": "Soma"
   },
@@ -516,7 +516,7 @@
     "xgboost"
    ],
    "bytes": 532694,
-   "digest": "8910c31824c9d9c7b47344cdec66575036be4b5f14997910e7a1825d1feafcb7",
+   "digest": "3e591319f0218ae361dcb69766a97b9999c71bcf61761b4d4f1ae2661975cdb0",
    "path": "models/corpus.json",
    "scope": "corpus"
   }

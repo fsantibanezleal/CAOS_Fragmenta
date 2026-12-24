@@ -629,7 +629,7 @@
   "real_or_synthetic": "real",
   "reason": {
    "en": "The largest site in the corpus, 22 of the 97 blasts, which is why rows here are not independent draws and why the benchmark holds out whole sites. Sandstone at 16.9 GPa with the highest powder factors in the set.",
-   "es": "El sitio m\u00e1s grande del conjunto, 22 de los 97 tiros, raz\u00f3n por la cual las filas no son muestras independientes y el benchmark excluye sitios completos. Arenisca de 16,9 GPa con los mayores factores de carga del conjunto."
+   "es": "El sitio m\u00e1s grande del conjunto, 22 de las 97 voladuras, raz\u00f3n por la cual las filas no son muestras independientes y el benchmark excluye sitios completos. Arenisca de 16,9 GPa con los mayores factores de carga del conjunto."
   },
   "site": "Akdaglar",
   "title": {
@@ -638,7 +638,7 @@
   }
  },
  "controls": {},
- "digest": "3c2a4061e76cb2fbf3ec6518f54e7ac1cc0847c8a078aca77920a39132ec6cde",
+ "digest": "ac2cf7d75d3cf69e047ff6ebe39517436cce48dfe0b2e90b69505bbcf0d3f677",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -2161,7 +2161,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "123073bd71b105bfbcb9b85e8770fe9699d579cd6c70d96d36c373d4634357f1",
+  "digest": "0c99fbf508766b827b1da7f469ee7a21684e882eb9b6bf114a390033566a08db",
   "path": "models/Akdaglar.json",
   "scope": "Akdaglar"
  },
@@ -7650,11 +7650,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.14.000",
+  "app_version": "0.15.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.10.000"
+   "version": "0.11.000"
   },
   "held_out_site": "Akdaglar",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Akdaglar",

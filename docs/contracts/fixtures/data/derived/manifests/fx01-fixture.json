@@ -1,18 +1,18 @@
 {
- "app_version": "0.14.000",
+ "app_version": "0.15.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
-  "bytes": 73274,
+  "bytes": 73273,
   "format": "json",
   "path": "fx01-fixture/case.json"
  },
  "case_id": "fx01-fixture",
  "category": "real-campaign",
  "controls": {},
- "digest": "3d0d3878ea332eed92bd3019710d0a5487f6dec85ef577e48508d3bd05c6fbe6",
+ "digest": "5d964656aa88aa12e9ab13820e12fd0b60268ed2b7e2b693b645e28cceb1b490",
  "engine": {
   "package": "blastfrag",
-  "version": "0.10.000"
+  "version": "0.11.000"
  },
  "expected_band": {
   "en": "medium, 0.23 to 0.38 m measured",
@@ -24,7 +24,7 @@
   "pure_python": true,
   "reasons": [],
   "run_ms_budget": 1500.0,
-  "trace_bytes": 73274,
+  "trace_bytes": 73273,
   "trace_bytes_budget": 262144,
   "wheels": [
    "numpy"

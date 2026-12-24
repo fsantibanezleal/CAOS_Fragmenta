@@ -213,10 +213,10 @@ const CURVE_SHORT: Record<CurveId, Text> = {
 export const curveShort = (id: string, lang: Lang): string => CURVE_SHORT[id as CurveId]?.[lang] ?? id;
 
 const SUMMARY: Record<StepId, Text> = {
-  measure: bi('Each dot is one blast of the campaign, its mean fragment size read from the sieved muckpile.', 'Cada punto es un tiro de la campaña, con su tamaño medio de fragmento leído del material tamizado.'),
-  predict: bi('The Kuznetsov equation predicts each blast from its own design; the line marks a perfect prediction.', 'La ecuación de Kuznetsov predice cada tiro desde su propio diseño; la recta marca una predicción perfecta.'),
-  distribute: bi('One blast, three published curve shapes on the same sieve axis: they agree in the middle and part in the tails.', 'Un tiro, tres formas de curva publicadas sobre el mismo eje de tamices: coinciden al centro y difieren en las colas.'),
-  decide: bi('The same models scored twice: on a random split of blasts, and with the whole site held out.', 'Los mismos modelos puntuados dos veces: con una partición al azar de tiros, y con el sitio completo retenido.'),
+  measure: bi('Each dot is one blast of the campaign, its mean fragment size read from the sieved muckpile.', 'Cada punto es una voladura de la campaña, con su tamaño medio de fragmento leído del material tamizado.'),
+  predict: bi('The Kuznetsov equation predicts each blast from its own design; the line marks a perfect prediction.', 'La ecuación de Kuznetsov predice cada voladura desde su propio diseño; la recta marca una predicción perfecta.'),
+  distribute: bi('One blast, three published curve shapes on the same sieve axis: they agree in the middle and part in the tails.', 'Una voladura, tres formas de curva publicadas sobre el mismo eje de tamices: coinciden al centro y difieren en las colas.'),
+  decide: bi('The same models scored twice: on a random split of blasts, and with the whole site held out.', 'Los mismos modelos puntuados dos veces: con una partición al azar de voladuras, y con el sitio completo retenido.'),
 };
 export const summary = (step: StepId, lang: Lang): string => SUMMARY[step][lang];
 
@@ -237,7 +237,7 @@ export function headline(step: StepId, data: StoryData, selected: string, lang: 
     return t(
       lang,
       `${data.blasts.length} blasts at ${data.site} measured between ${sizeCm(Math.min(...sizes), lang)} and ${sizeCm(Math.max(...sizes), lang)} cm`,
-      `${data.blasts.length} tiros en ${data.site} medidos entre ${sizeCm(Math.min(...sizes), lang)} y ${sizeCm(Math.max(...sizes), lang)} cm`,
+      `${data.blasts.length} voladuras en ${data.site} medidas entre ${sizeCm(Math.min(...sizes), lang)} y ${sizeCm(Math.max(...sizes), lang)} cm`,
     );
   }
   if (step === 'predict') {
@@ -245,7 +245,7 @@ export function headline(step: StepId, data: StoryData, selected: string, lang: 
     return t(
       lang,
       `Kuznetsov explains ${score(r2, lang)} of the size variance on ${data.score?.nScored ?? 0} blasts`,
-      `Kuznetsov explica ${score(r2, lang)} de la varianza del tamaño en ${data.score?.nScored ?? 0} tiros`,
+      `Kuznetsov explica ${score(r2, lang)} de la varianza del tamaño en ${data.score?.nScored ?? 0} voladuras`,
     );
   }
   if (step === 'distribute') {
@@ -279,8 +279,8 @@ export function callouts(step: StepId, data: StoryData, selected: string, cursor
     const at = data.blasts[resolveCursor(step, data, cursor)];
     const mean = data.blasts.reduce((sum, blast) => sum + blast.measuredM, 0) / data.blasts.length;
     return [
-      { id: 'at', eyebrow: bi(`BLAST ${at.id}`, `TIRO ${at.id}`), value: sizeCm(at.measuredM, lang, 1), unit: CM, state: 'selected', source: caseSource, subject: at.id },
-      { id: 'mean', eyebrow: bi(`MEAN OF ${data.blasts.length} BLASTS`, `MEDIA DE ${data.blasts.length} TIROS`), value: sizeCm(mean, lang, 1), unit: CM, state: 'normal', source: bi(`Mean of the measured sizes of ${data.caseId}`, `Media de los tamaños medidos de ${data.caseId}`), subject: 'mean' },
+      { id: 'at', eyebrow: bi(`BLAST ${at.id}`, `VOLADURA ${at.id}`), value: sizeCm(at.measuredM, lang, 1), unit: CM, state: 'selected', source: caseSource, subject: at.id },
+      { id: 'mean', eyebrow: bi(`MEAN OF ${data.blasts.length} BLASTS`, `MEDIA DE ${data.blasts.length} VOLADURAS`), value: sizeCm(mean, lang, 1), unit: CM, state: 'normal', source: bi(`Mean of the measured sizes of ${data.caseId}`, `Media de los tamaños medidos de ${data.caseId}`), subject: 'mean' },
       data.nullMeanM === null
         ? { id: 'null', eyebrow: bi('NULL MODEL', 'MODELO NULO'), value: t(lang, 'not available', 'no disponible'), unit: CM, state: 'inactive', source: bi('The training mean is absent from the artifact', 'La media de entrenamiento falta en el artefacto'), subject: 'null' }
         : { id: 'null', eyebrow: bi('NULL MODEL', 'MODELO NULO'), value: sizeCm(data.nullMeanM, lang, 1), unit: CM, state: 'warning', source: bi('Training mean of the other sites, the prediction of the null model', 'Media de entrenamiento de los otros sitios, la predicción del modelo nulo'), subject: 'null' },
@@ -293,14 +293,14 @@ export function callouts(step: StepId, data: StoryData, selected: string, cursor
     const engine = bi('Engine blastfrag, Kuznetsov mean size', 'Motor blastfrag, tamaño medio de Kuznetsov');
     return [
       { id: 'predicted', eyebrow: bi(`PREDICTED, ${at.id}`, `PREDICHO, ${at.id}`), value: sizeCm(at.predictedM, lang, 1), unit: CM, state: at.predictedM === null ? 'inactive' : 'selected', source: engine, subject: `${at.id}:point` },
-      { id: 'error', eyebrow: bi(`ERROR, ${at.id}`, `ERROR, ${at.id}`), value: error === null ? t(lang, 'not available', 'no disponible') : signed(error, 1, lang), unit: CM, state: error === null ? 'inactive' : Math.abs(error) > 5 ? 'warning' : 'normal', source: bi('Predicted minus measured, same blast', 'Predicho menos medido, el mismo tiro'), subject: `${at.id}:foot`, trend: error === null ? 'flat' : error > 0 ? 'up' : 'down' },
-      { id: 'worst', eyebrow: bi('LARGEST MISS', 'MAYOR DESVÍO'), value: sizeCm(Math.abs((worst.predictedM as number) - worst.measuredM), lang, 1), unit: CM, state: 'warning', source: bi(`Blast ${worst.id}, absolute error`, `Tiro ${worst.id}, error absoluto`), subject: `${worst.id}:point` },
+      { id: 'error', eyebrow: bi(`ERROR, ${at.id}`, `ERROR, ${at.id}`), value: error === null ? t(lang, 'not available', 'no disponible') : signed(error, 1, lang), unit: CM, state: error === null ? 'inactive' : Math.abs(error) > 5 ? 'warning' : 'normal', source: bi('Predicted minus measured, same blast', 'Predicho menos medido, la misma voladura'), subject: `${at.id}:foot`, trend: error === null ? 'flat' : error > 0 ? 'up' : 'down' },
+      { id: 'worst', eyebrow: bi('LARGEST MISS', 'MAYOR DESVÍO'), value: sizeCm(Math.abs((worst.predictedM as number) - worst.measuredM), lang, 1), unit: CM, state: 'warning', source: bi(`Blast ${worst.id}, absolute error`, `Voladura ${worst.id}, error absoluto`), subject: `${worst.id}:point` },
     ];
   }
   if (step === 'distribute') {
     const curve = data.curves.find((c) => c.id === selected) ?? data.curves[0];
     const index = resolveCursor(step, data, cursor);
-    const engine = bi(`Engine blastfrag, ${curveShort(curve.id, 'en')} curve of blast ${data.repBlastId}`, `Motor blastfrag, curva ${curveShort(curve.id, 'es')} del tiro ${data.repBlastId}`);
+    const engine = bi(`Engine blastfrag, ${curveShort(curve.id, 'en')} curve of blast ${data.repBlastId}`, `Motor blastfrag, curva ${curveShort(curve.id, 'es')} de la voladura ${data.repBlastId}`);
     const measuredNote = data.repMeasuredM === null ? null : data.repMeasuredM;
     return [
       { id: 'x50', eyebrow: bi('MEDIAN SIZE', 'TAMAÑO MEDIANO'), value: sizeCm(curve.x50M, lang, 1), unit: CM, state: 'selected', source: engine, subject: `${curve.id}:x50` },

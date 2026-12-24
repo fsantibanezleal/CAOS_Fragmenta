@@ -26,7 +26,7 @@ export function EngineGeometry({ es, b }: TopicProps) {
       <p>
         {t(
           `The corpus publishes ratios and no dimensions, and the Kuznetsov equation needs rock volume and explosive mass per hole, so on ratios alone it could not run. The source prose gives a hole diameter in eight of its ten sites, and a diameter closes the system. The reconstruction resolves the geometry of ${count(sites.length ? resolved : undefined)} of the ${count(sites.length ? total : undefined)} blasts; the rest of this topic is how, and how that is checked.`,
-          `El corpus publica razones y ninguna dimensión, y la ecuación de Kuznetsov necesita volumen de roca y masa de explosivo por barreno, así que sobre razones no podía correr. La prosa de la fuente da un diámetro de perforación en ocho de los diez sitios, y un diámetro cierra el sistema. La reconstrucción resuelve la geometría de ${count(sites.length ? resolved : undefined)} de los ${count(sites.length ? total : undefined)} tiros; el resto de este tema es cómo, y cómo se comprueba.`,
+          `El corpus publica razones y ninguna dimensión, y la ecuación de Kuznetsov necesita volumen de roca y masa de explosivo por barreno, así que sobre razones no podía correr. La prosa de la fuente da un diámetro de perforación en ocho de los diez sitios, y un diámetro cierra el sistema. La reconstrucción resuelve la geometría de ${count(sites.length ? resolved : undefined)} de las ${count(sites.length ? total : undefined)} voladuras; el resto de este tema es cómo, y cómo se comprueba.`,
         )}{' '}
         <Cite id="hudaverdi2010" />
       </p>
@@ -40,7 +40,7 @@ export function EngineGeometry({ es, b }: TopicProps) {
       <p>
         {t(
           `A ninth site, Reocin underground, states no diameter but an 18 m bench height; inverting the chain returns the same diameter, 91.2 mm, on all six of its rows, a six-fold internal check rather than an assumption. The tenth, ${miami ? miami[0] : notAvailable()}, publishes nothing absolute: its ${count(miami?.[1].n_blasts)} blasts are not reconstructed, the engine raises rather than returning a pattern, and every arm that needs a volume abstains there with the reason.`,
-          `Un noveno sitio, Reocin subterránea, no declara diámetro pero sí una altura de banco de 18 m; invertir la cadena da el mismo diámetro, 91,2 mm, en sus seis filas, una comprobación interna de seis veces y no un supuesto. El décimo, ${miami ? miami[0] : notAvailable()}, no publica nada absoluto: sus ${count(miami?.[1].n_blasts)} tiros no se reconstruyen, el motor lanza un error en vez de devolver una malla y todo predictor que necesita volumen se abstiene allí con la razón.`,
+          `Un noveno sitio, Reocin subterránea, no declara diámetro pero sí una altura de banco de 18 m; invertir la cadena da el mismo diámetro, 91,2 mm, en sus seis filas, una comprobación interna de seis veces y no un supuesto. El décimo, ${miami ? miami[0] : notAvailable()}, no publica nada absoluto: sus ${count(miami?.[1].n_blasts)} voladuras no se reconstruyen, el motor lanza un error en vez de devolver una malla y todo predictor que necesita volumen se abstiene allí con la razón.`,
         )}
       </p>
       <Equation
@@ -78,7 +78,7 @@ export function EngineGeometry({ es, b }: TopicProps) {
                 <th>{t('site', 'sitio')}</th>
                 <th>{t('mine', 'mina')}</th>
                 <th>D, mm</th>
-                <th>{t('blasts', 'tiros')}</th>
+                <th>{t('blasts', 'voladuras')}</th>
               </tr>
             </thead>
             <tbody>

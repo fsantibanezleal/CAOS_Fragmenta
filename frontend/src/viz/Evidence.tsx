@@ -7,7 +7,7 @@
  * mark it does not belong to.
  */
 
-import { fitLabel, useShellLang } from '@fasl-work/caos-app-shell';
+import { textWidth, useShellLang } from '@fasl-work/caos-app-shell';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
@@ -19,7 +19,9 @@ import {
   uniformityIndex,
   type LiveBlast,
 } from '../engine/live';
+import { rowLabelLines } from '../lib/armNames';
 import { notAvailable, num } from '../lib/format';
+import { FittedReadout, rowLayout, thinTicks, useDrawnWidth } from './drawing';
 
 const FG = 'var(--color-fg, #222)';
 const MUTED = 'var(--color-fg-subtle, #8892a4)';
@@ -84,17 +86,34 @@ export function IntervalChart({
   decimals?: number;
   ariaLabel?: string;
 }) {
-  const es = useShellLang() === 'es';
-  const [hover, setHover] = useState<string | null>(null);
-  const W = 900;
-  const L = 270;
-  const R = 880;
-  const rowH = 34;
+  const lang = useShellLang();
+  const es = lang === 'es';
+  const [hover, setHover] = useState<number | null>(null);
+  const [ref, W] = useDrawnWidth();
+  const px = 11.5;
+  // A wider face than the one measured (the runner's DejaVu Sans) must still fit: the room carries a tenth of slack.
+  const labelsAt = (room: number) => rows.map((row) => rowLabelLines(row.id, row.label, lang, room / 1.1, px));
+  const columned = labelsAt(Math.min(270, W * 0.36));
+  const widest = Math.max(0, ...columned.flatMap((l) => l.lines.map((line) => textWidth(line, px) * 1.1)));
+  const { above, left: L, right: R } = rowLayout(W, widest);
+  const names = above ? labelsAt(W - 16) : columned;
   const top = 10;
-  const H = top + rows.length * rowH + 34;
+  // Each row: its height, and the middle of its marks.
+  let at = top;
+  const slots = names.map((name) => {
+    const head = above ? name.lines.length * 14 + 2 : 0;
+    const height = above ? head + 28 : 34;
+    const slot = { y: at, height, cy: at + head + (height - head) / 2 };
+    at += height;
+    return slot;
+  });
+  const bottom = at;
+  const H = bottom + 34;
   const x = (v: number) => L + ((Math.min(Math.max(v, range[0]), range[1]) - range[0]) / (range[1] - range[0])) * (R - L);
   const ticks = tickValues.filter((t) => t >= range[0] && t <= range[1]);
-  const active = rows.find((r) => r.id === hover);
+  const tickText = (t: number) => num(t, decimals);
+  // Above 560 px a grid line runs the whole height; with the labels above their rows it is cut to the marks of each row.
+  const spans: [number, number][] = above ? slots.map((s) => [s.cy - 13, s.cy + 13]) : [[top - 4, bottom]];
   const shape = (kind: MarkKind, cx: number, cy: number, clipped: boolean) => {
     const s = MARK_STYLE[kind];
     const fill = clipped ? 'none' : s.colour;
@@ -120,62 +139,71 @@ export function IntervalChart({
         ))}
         <li className="fr-fine">{es ? 'hueco: más allá del eje, valor exacto en la lectura' : 'hollow: beyond the axis, exact value in the readout'}</li>
       </ul>
-      <svg viewBox={`0 0 ${W} ${H}`} className="fr-svg" role="img" aria-label={ariaLabel ?? (es ? 'Puntaje de cada predictor por protocolo' : 'Every arm’s score by protocol')} onPointerLeave={() => setHover(null)}>
-        <line x1={x(reference)} y1={top - 4} x2={x(reference)} y2={top + rows.length * rowH} stroke={FG} strokeWidth={1.2} />
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={x(t)} y1={top - 4} x2={x(t)} y2={top + rows.length * rowH} stroke={BORDER} strokeDasharray={t === reference ? undefined : '2 4'} />
-            <text x={x(t)} y={top + rows.length * rowH + 18} fill={MUTED} fontSize={11} textAnchor="middle">{num(t, decimals)}</text>
-          </g>
-        ))}
-        {rows.map((row, i) => {
-          const cy = top + i * rowH + rowH / 2;
-          return (
-            <g key={row.id} onPointerEnter={() => setHover(row.id)} data-row={row.id}>
-              <rect x={0} y={cy - rowH / 2} width={W} height={rowH} fill={hover === row.id ? 'var(--color-accent-soft, rgba(79,142,247,0.08))' : 'transparent'} />
-              {(() => {
-                const fit = fitLabel(row.label, L - 18, 11.5, 1);
-                return (
-                  <text x={L - 12} y={cy + 4} fill={FG} fontSize={11.5} textAnchor="end">
-                    {fit.shortened ? <title>{row.label}</title> : null}
-                    {fit.lines[0]}
-                  </text>
-                );
-              })()}
-              {row.marks.map((mark) => {
-                if (mark.value === null || mark.value === undefined) return null;
-                const cyy = cy + MARK_STYLE[mark.kind].offset;
-                const clipped = mark.value < range[0] || mark.value > range[1];
-                return (
-                  <g key={mark.kind}>
-                    {mark.low !== undefined && mark.low !== null && mark.high !== undefined && mark.high !== null ? (
-                      <line x1={x(mark.low)} y1={cyy} x2={x(mark.high)} y2={cyy} stroke={MARK_STYLE[mark.kind].colour} strokeWidth={1.4} opacity={0.75} />
-                    ) : null}
-                    {shape(mark.kind, x(mark.value), cyy, clipped)}
-                  </g>
-                );
-              })}
+      <div ref={ref} className="fr-drawn">
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel ?? (es ? 'Puntaje de cada predictor por protocolo' : 'Every arm’s score by protocol')} onPointerLeave={() => setHover(null)}>
+          {rows.map((row, i) => (
+            <rect key={row.id} x={0} y={slots[i].y} width={W} height={slots[i].height} fill={hover === i ? 'var(--color-accent-soft, rgba(79,142,247,0.08))' : 'transparent'} onPointerEnter={() => setHover(i)} />
+          ))}
+          {spans.map(([y1, y2]) => (
+            <g key={y1} pointerEvents="none">
+              <line x1={x(reference)} y1={y1} x2={x(reference)} y2={y2} stroke={FG} strokeWidth={1.2} />
+              {ticks.map((t) => (
+                <line key={t} x1={x(t)} y1={y1} x2={x(t)} y2={y2} stroke={BORDER} strokeDasharray={t === reference ? undefined : '2 4'} />
+              ))}
             </g>
-          );
-        })}
-      </svg>
-      <Readout>
-        {active ? (
+          ))}
+          {thinTicks(ticks, x, tickText, 11).map((t) => (
+            <text key={t} x={x(t)} y={bottom + 18} fill={MUTED} fontSize={11} textAnchor="middle">{tickText(t)}</text>
+          ))}
+          {rows.map((row, i) => {
+            const { y, height, cy } = slots[i];
+            const name = names[i];
+            return (
+              <g key={row.id} onPointerEnter={() => setHover(i)} data-row={row.id}>
+                <rect x={0} y={y} width={W} height={height} fill="transparent" />
+                <text x={above ? 8 : L - 12} y={above ? y + 13 : cy + 4 - (name.lines.length - 1) * 7} fill={FG} fontSize={px} textAnchor={above ? 'start' : 'end'}>
+                  {name.title ? <title>{name.title}</title> : null}
+                  {name.lines.map((line, k) => (
+                    <tspan key={line} x={above ? 8 : L - 12} dy={k === 0 ? 0 : 14}>
+                      {line}
+                    </tspan>
+                  ))}
+                </text>
+                {row.marks.map((mark) => {
+                  if (mark.value === null || mark.value === undefined) return null;
+                  const cyy = cy + MARK_STYLE[mark.kind].offset;
+                  const clipped = mark.value < range[0] || mark.value > range[1];
+                  return (
+                    <g key={mark.kind}>
+                      {mark.low !== undefined && mark.low !== null && mark.high !== undefined && mark.high !== null ? (
+                        <line x1={x(mark.low)} y1={cyy} x2={x(mark.high)} y2={cyy} stroke={MARK_STYLE[mark.kind].colour} strokeWidth={1.4} opacity={0.75} />
+                      ) : null}
+                      {shape(mark.kind, x(mark.value), cyy, clipped)}
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <FittedReadout
+        active={hover}
+        idle={<span className="fr-fine">{es ? 'Pase el puntero sobre una fila para leer sus valores.' : 'Point at a row to read its values.'}</span>}
+        contents={rows.map((row) => (
           <>
-            <b>{active.label}</b>
-            {active.marks.map((m) => (
+            <b>{row.label}</b>
+            {row.marks.map((m) => (
               <span key={m.kind}>
                 {' · '}
                 {labels[m.kind]}: {fmt(m.value)}
                 {m.low !== undefined && m.low !== null ? ` (${fmt(m.low, 2)} ${es ? 'a' : 'to'} ${fmt(m.high, 2)})` : ''}
               </span>
             ))}
-            {active.note ? <span className="fr-fine"> · {active.note}</span> : null}
+            {row.note ? <span className="fr-fine"> · {row.note}</span> : null}
           </>
-        ) : (
-          <span className="fr-fine">{es ? 'Pase el puntero sobre una fila para leer sus valores.' : 'Point at a row to read its values.'}</span>
-        )}
-      </Readout>
+        ))}
+      />
     </div>
   );
 }
@@ -196,7 +224,9 @@ export function DrawHistogram({
   bin?: number;
 }) {
   const es = useShellLang() === 'es';
-  const [hover, setHover] = useState<number | null>(null);
+  // Over a bar, `bin`; over a value line, `mark`.
+  const [hover, setHover] = useState<{ bin: number } | { mark: number } | null>(null);
+  const [ref, W] = useDrawnWidth();
   const nBins = Math.round((range[1] - range[0]) / bin);
   const counts = useMemo(() => {
     const c = new Array(nBins).fill(0);
@@ -207,14 +237,17 @@ export function DrawHistogram({
     return c;
   }, [draws, nBins, range, bin]);
   const maxCount = Math.max(1, ...counts);
-  const W = 900;
-  const L = 50;
-  const R = 880;
+  const L = 14;
+  const R = W - 14;
   const T = 12;
   const B = 190;
   const x = (v: number) => L + ((v - range[0]) / (range[1] - range[0])) * (R - L);
   const y = (c: number) => B - (c / maxCount) * (B - T);
   const colour = { accent: ACCENT, warn: WARN, bad: BAD, good: GOOD };
+  const at = (value: number) => x(Math.min(Math.max(value, range[0]), range[1]));
+  const drawn = marks.map((m, i) => ({ ...m, i })).filter((m) => m.value !== null && m.value !== undefined);
+  const hoverBin = hover && 'bin' in hover ? hover.bin : null;
+  const active = hover === null ? null : 'bin' in hover ? hover.bin : nBins + hover.mark;
   return (
     <div className="fr-evidence">
       <ul className="fr-legend">
@@ -225,38 +258,70 @@ export function DrawHistogram({
           </li>
         ))}
       </ul>
-      <svg viewBox={`0 0 ${W} ${B + 30}`} className="fr-svg" role="img" aria-label={es ? 'Distribución de los sorteos' : 'Distribution of the draws'} onPointerLeave={() => setHover(null)}>
-        <line x1={L} y1={B} x2={R} y2={B} stroke={BORDER} />
-        {counts.map((c, k) => (
-          <rect
-            key={k}
-            x={x(range[0] + k * bin) + 1}
-            y={y(c)}
-            width={Math.max(1, x(range[0] + (k + 1) * bin) - x(range[0] + k * bin) - 2)}
-            height={B - y(c)}
-            fill={hover === k ? ACCENT : MUTED}
-            opacity={hover === k ? 0.9 : 0.55}
-            onPointerEnter={() => setHover(k)}
-          />
-        ))}
-        {marks.map((m) =>
-          m.value === null || m.value === undefined ? null : (
-            <line key={m.label} x1={x(Math.min(Math.max(m.value, range[0]), range[1]))} y1={T} x2={x(Math.min(Math.max(m.value, range[0]), range[1]))} y2={B} stroke={colour[m.colour]} strokeWidth={2.5} />
-          ),
-        )}
-        {[-1, -0.5, 0, 0.5, 1].map((t) => (
-          <text key={t} x={x(t)} y={B + 18} fill={MUTED} fontSize={11} textAnchor="middle">{num(t, 1)}</text>
-        ))}
-      </svg>
-      <Readout>
-        {hover !== null ? (
-          <>
-            {es ? 'Intervalo' : 'Bin'} {fmt(range[0] + hover * bin, 2)} {es ? 'a' : 'to'} {fmt(range[0] + (hover + 1) * bin, 2)}: <b>{counts[hover]}</b> {es ? `de ${draws.length} sorteos` : `of ${draws.length} draws`}
-          </>
-        ) : (
-          <span className="fr-fine">{es ? 'Pase el puntero sobre una barra para leer cuántos sorteos caen en ella.' : 'Point at a bar to read how many draws fall in it.'}</span>
-        )}
-      </Readout>
+      <div ref={ref} className="fr-drawn">
+        <svg width={W} height={B + 30} viewBox={`0 0 ${W} ${B + 30}`} role="img" aria-label={es ? 'Distribución de los sorteos' : 'Distribution of the draws'} onPointerLeave={() => setHover(null)}>
+          <line x1={L} y1={B} x2={R} y2={B} stroke={BORDER} />
+          {counts.map((c, k) => (
+            <rect
+              key={k}
+              x={x(range[0] + k * bin) + 1}
+              y={y(c)}
+              width={Math.max(1, x(range[0] + (k + 1) * bin) - x(range[0] + k * bin) - 2)}
+              height={B - y(c)}
+              fill={hoverBin === k ? ACCENT : MUTED}
+              opacity={hoverBin === k ? 0.9 : 0.55}
+              onPointerEnter={() => setHover({ bin: k })}
+              onPointerLeave={() => setHover(null)}
+            />
+          ))}
+          {drawn.map((m) => (
+            <line key={m.label} x1={at(m.value as number)} y1={T} x2={at(m.value as number)} y2={B} stroke={colour[m.colour]} strokeWidth={2.5} />
+          ))}
+          {/* The hit area of each value line, over the bars, 10 px wide. */}
+          {drawn.map((m) => (
+            <line
+              key={m.label}
+              x1={at(m.value as number)}
+              y1={T}
+              x2={at(m.value as number)}
+              y2={B}
+              stroke="transparent"
+              strokeWidth={10}
+              pointerEvents="stroke"
+              data-hit=""
+              onPointerEnter={() => setHover({ mark: m.i })}
+              onPointerLeave={() => setHover(null)}
+            />
+          ))}
+          {thinTicks([-1, -0.5, 0, 0.5, 1], x, (t) => num(t, 1), 11).map((t) => (
+            <text key={t} x={x(t)} y={B + 18} fill={MUTED} fontSize={11} textAnchor="middle">{num(t, 1)}</text>
+          ))}
+        </svg>
+      </div>
+      <FittedReadout
+        active={active}
+        idle={<span className="fr-fine">{es ? 'Pase el puntero sobre una barra o una línea para leerla.' : 'Point at a bar or a line to read it.'}</span>}
+        contents={[
+          ...counts.map((c, k) => (
+            <>
+              {es ? 'Intervalo' : 'Bin'} {fmt(range[0] + k * bin, 2)} {es ? 'a' : 'to'} {fmt(range[0] + (k + 1) * bin, 2)}: <b>{c}</b> {es ? `de ${draws.length} sorteos` : `of ${draws.length} draws`}
+            </>
+          )),
+          // Lines that fall on each other are named together.
+          ...marks.map((mark) => (
+            <>
+              {drawn
+                .filter((m) => mark.value !== null && mark.value !== undefined && Math.abs(at(m.value as number) - at(mark.value)) <= 5)
+                .map((m, k) => (
+                  <span key={m.label}>
+                    {k ? ' · ' : ''}
+                    <b>{m.label}</b>: {fmt(m.value)}
+                  </span>
+                ))}
+            </>
+          )),
+        ]}
+      />
     </div>
   );
 }

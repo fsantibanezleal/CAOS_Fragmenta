@@ -24,7 +24,7 @@ IMPUTED = "shrunk-anchor-imputed"
 PREDICTIVE = "anchor-predictive"
 
 GATES: dict[str, tuple[str, ...]] = {
-    "PI-001": (ENGINE + "test_the_engine_is_pinned_to_0_10_0_in_the_precompute_and_notebook_requirements",),
+    "PI-001": (ENGINE + "test_the_engine_is_pinned_to_0_11_0_in_the_precompute_and_notebook_requirements",),
     "PI-002": (
         NEW + "test_the_three_anchors_score_a_distribution_in_every_protocol_of_the_benchmark",
         NEW + "test_the_outcome_in_the_benchmark_is_the_engines_and_names_its_comparator_from_the_artifact",
@@ -69,7 +69,7 @@ def test_every_engine_0_8_gate_passes_on_the_clean_copy(repo: Path) -> None:
 
 
 def test_pi_001_an_engine_pin_that_is_not_0_8_0_is_found(repo: Path) -> None:
-    edit(repo, "requirements-precompute.txt", "blastfrag==0.10.0", "blastfrag==0.7.0")
+    edit(repo, "requirements-precompute.txt", "blastfrag==0.11.0", "blastfrag==0.7.0")
     outcomes, out = run_gates(repo, *GATES["PI-001"])
     Run(outcomes, out).must_fail(GATES["PI-001"][0], "0.7.0")
 

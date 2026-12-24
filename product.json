@@ -73,7 +73,8 @@
     "blastfrag.FanEnergy2023",
     "blastfrag.XpFrag2017",
     "blastfrag.load_fines_counted_sites",
-    "blastfrag.sieved_report"
+    "blastfrag.sieved_report",
+    "blastfrag.external_report"
   ],
   "showcase": {
     "story_routes": [

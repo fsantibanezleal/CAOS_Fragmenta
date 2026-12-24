@@ -145,7 +145,7 @@
   "real_or_synthetic": "real",
   "reason": {
    "en": "Nothing in the source fixes this site's absolute scale: no hole diameter, no bench height, no burden. Every model that needs a rock volume and a charge mass must ABSTAIN on these six blasts, with a reason. A number here would be an invention, and this case exists so that refusal is visible rather than assumed.",
-   "es": "Nada en la fuente fija la escala absoluta de este sitio: sin di\u00e1metro de perforaci\u00f3n, sin altura de banco, sin bordo. Todo modelo que necesite volumen de roca y masa de carga debe ABSTENERSE en estos seis tiros, con una raz\u00f3n. Un n\u00famero aqu\u00ed ser\u00eda una invenci\u00f3n, y este caso existe para que la negativa sea visible."
+   "es": "Nada en la fuente fija la escala absoluta de este sitio: sin di\u00e1metro de perforaci\u00f3n, sin altura de banco, sin bordo. Todo modelo que necesite volumen de roca y masa de carga debe ABSTENERSE en estas seis voladuras, con una raz\u00f3n. Un n\u00famero aqu\u00ed ser\u00eda una invenci\u00f3n, y este caso existe para que la negativa sea visible."
   },
   "site": "Miami",
   "title": {
@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "09e234ddc1a4aa6472769c4eb852c3051e02a609058c1cd19f4016da0e110822",
+ "digest": "1883633030f96cdd1ee56e8d80879656e9f21f877d500efd254cd1a3e807fee6",
  "distributions": {},
  "geometry_report": {
   "Miami": {
@@ -191,7 +191,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "e926eb9e61d2f84457f46ac7d82a15ba42df53f73adb00dd66918a27fcffcb47",
+  "digest": "ee93878528df96f3d7b47115b467265d5a98bff9211e0104e28e19a1f3384ddf",
   "path": "models/Miami.json",
   "scope": "Miami"
  },
@@ -1833,11 +1833,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.14.000",
+  "app_version": "0.15.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.10.000"
+   "version": "0.11.000"
   },
   "held_out_site": "Miami",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Miami",

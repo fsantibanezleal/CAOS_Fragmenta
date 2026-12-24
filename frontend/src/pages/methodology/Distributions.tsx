@@ -36,7 +36,7 @@ function CapParagraphs({ es, b }: { es: boolean; b: BenchmarkArtifact | null }) 
       />
       <p>
         {es
-          ? `En el corpus el límite actúa en ${f(moved.length, 0)} tiros (${moved.join(', ') || notAvailable()}), donde la predicción de Kuznetsov supera el bloque; ningún tamaño medido en ninguna parte lo supera. Con el sitio excluido lleva el predictor de Kuznetsov de ${f(classical?.r2_identity)} a ${f(capped?.r2_identity)}, con un intervalo que sigue cruzando el cero (${iv(capped?.supports.all.interval_95, 2, true)}). Ninguna curva medida valida la forma limitada; solo se puntúa su efecto en el tamaño medio.`
+          ? `En el corpus el límite actúa en ${f(moved.length, 0)} voladuras (${moved.join(', ') || notAvailable()}), donde la predicción de Kuznetsov supera el bloque; ningún tamaño medido en ninguna parte lo supera. Con el sitio excluido lleva el predictor de Kuznetsov de ${f(classical?.r2_identity)} a ${f(capped?.r2_identity)}, con un intervalo que sigue cruzando el cero (${iv(capped?.supports.all.interval_95, 2, true)}). Ninguna curva medida valida la forma limitada; solo se puntúa su efecto en el tamaño medio.`
           : `On the corpus the cap binds on ${f(moved.length, 0)} blasts (${moved.join(', ') || notAvailable()}), where the Kuznetsov prediction exceeds the block; no measured size anywhere exceeds it. Held out by site it moves the Kuznetsov predictor from ${f(classical?.r2_identity)} to ${f(capped?.r2_identity)}, with an interval that still spans zero (${iv(capped?.supports.all.interval_95)}). No measured curve validates the capped shape; only its effect on the mean size is scored.`}
       </p>
     </>
@@ -73,7 +73,7 @@ export default function Distributions({ b }: TopicData) {
       />
       <p>
         {es
-          ? 'La forma de tres parámetros, Swebrec, agrega un límite superior explícito, que aquí es el mayor entre bordo y espaciamiento, y una ondulación b que forma la rama de finos. Amoako y colegas escriben que es más adaptable y predice mejor los finos; Babaeian y colegas reportan una mina de bauxita, 24 tiros medidos por imágenes, donde la de dos parámetros quedó más cerca de la medición.'
+          ? 'La forma de tres parámetros, Swebrec, agrega un límite superior explícito, que aquí es el mayor entre bordo y espaciamiento, y una ondulación b que forma la rama de finos. Amoako y colegas escriben que es más adaptable y predice mejor los finos; Babaeian y colegas reportan una mina de bauxita, 24 voladuras medidas por imágenes, donde la de dos parámetros quedó más cerca de la medición.'
           : 'The three-parameter Swebrec form adds an explicit upper limit, here the larger of burden and spacing, and an undulation b that shapes the fines branch. Amoako and colleagues write that it is more adaptable and predicts fines better; Babaeian and colleagues report a bauxite mine, 24 blasts measured by image analysis, where the two-parameter form landed closer to the measurement.'}{' '}
         <Cite id="ouchterlony2005" />{' '}
         <Cite id="babaeian2019" />
@@ -101,7 +101,7 @@ export default function Distributions({ b }: TopicData) {
       <DistributionShapesDiagram />
       <Callout variant="honest" title={es ? 'Formas sin validar' : 'Unvalidated shapes'}>
         {es
-          ? 'Las tres formas comparten el tamaño medio de la ecuación de Kuznetsov y solo difieren en la forma, así que para el tamaño medio son un predictor, no tres, y el benchmark lo cuenta una vez. Ningún conjunto disponible para este trabajo trae una curva pasante medida, de modo que ninguna forma se valida aquí; lo que validaría es un conjunto de tiros con el diseño y la curva medida por tamizado o por imágenes calibradas.'
+          ? 'Las tres formas comparten el tamaño medio de la ecuación de Kuznetsov y solo difieren en la forma, así que para el tamaño medio son un predictor, no tres, y el benchmark lo cuenta una vez. Ningún conjunto disponible para este trabajo trae una curva pasante medida, de modo que ninguna forma se valida aquí; lo que validaría es un conjunto de voladuras con el diseño y la curva medida por tamizado o por imágenes calibradas.'
           : 'The three forms share the Kuznetsov equation’s mean size and differ only in shape, so for the mean size they are one predictor, not three, and the benchmark counts it once. No dataset available for this work carries a measured passing curve, so no shape is validated here; what would validate one is a set of blasts with both the design and a curve measured by sieving or calibrated image analysis.'}
       </Callout>
     </DocSection>

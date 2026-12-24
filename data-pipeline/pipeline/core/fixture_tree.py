@@ -113,7 +113,7 @@ def _artifact(source: dict, models_digest: str, version: str) -> dict:
         reason={
             "en": f"The provider tree's case: {N_BLASTS} blasts cut from the Murgul campaign, with the "
             "scores of the whole campaign. It stands in for a bake; it is not a result.",
-            "es": f"El caso del árbol de ejemplo: {N_BLASTS} tronaduras recortadas de la campaña de "
+            "es": f"El caso del árbol de ejemplo: {N_BLASTS} voladuras recortadas de la campaña de "
             "Murgul, con los puntajes de la campaña completa. Reemplaza una generación; no es un resultado.",
         },
     )
@@ -164,6 +164,20 @@ def _benchmark(source: dict, version: str) -> dict:
         for arm in sieved["arms"]:
             for site in arm["sites"]:
                 site["blasts"] = site["blasts"][:N_BLASTS]
+    external = b.get("external_methods")
+    if external is not None:
+        # Engine 0.11.0: both cases and every key stay. The report is large, so each case keeps one predictor
+        # with a calibration, on SITES_KEPT sites and N_BLASTS blasts, so the tree stays under its size limit.
+        for case in external["cases"]:
+            name = case["calibration"][0]["arm"]
+            case["arms"] = [arm for arm in case["arms"] if arm["arm"] == name]
+            case["calibration"] = case["calibration"][:1]
+            for arm in case["arms"]:
+                arm["sites"] = arm["sites"][:SITES_KEPT]
+                for site in arm["sites"]:
+                    site["blasts"] = site["blasts"][:N_BLASTS]
+            for step in case["calibration"][0]["by_k"]:
+                step["sites"] = step["sites"][:SITES_KEPT]
     b.pop("digest", None)
     b["digest"] = digest(b)
     return b

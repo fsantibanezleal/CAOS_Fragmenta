@@ -28,7 +28,7 @@ function Coverage({ arm, es }: { arm: SievedArm | undefined; es: boolean }) {
   const { predicted, n, missing_inputs: missing } = arm.corpus;
   const everywhere = Object.values(missing).filter((count) => count === n).length;
   return es ? (
-    <>{`El corpus de este producto no trae lo que el modelo necesita: responde ${predicted} de los ${n} tiros del corpus, y ${everywhere} de sus entradas faltan en todos ellos.`}</>
+    <>{`El corpus de este producto no trae lo que el modelo necesita: responde ${predicted} de las ${n} voladuras del corpus, y ${everywhere} de sus entradas faltan en todos ellos.`}</>
   ) : (
     <>{`The corpus of this product does not carry what the model needs: it answers ${predicted} of the ${n} corpus blasts, and ${everywhere} of its inputs are missing from every one of them.`}</>
   );
@@ -47,7 +47,7 @@ function WhereToMeetIt({ es }: { es: boolean }) {
         : ' page, where it is scored on the five sites whose fines were counted. The second is the Sieve-fitted models sub-tab of the Design group, in the '}
       <Link to="/app">App</Link>
       {es
-        ? ', donde usted escribe las entradas de un tiro propio y el navegador calcula la curva, sin imputar ningún dato que falte.'
+        ? ', donde usted escribe las entradas de una voladura propia y el navegador calcula la curva, sin imputar ningún dato que falte.'
         : ', where you type the inputs of a blast of your own and the browser computes the curve, imputing nothing that is missing.'}
     </p>
   );
@@ -62,7 +62,7 @@ export function FanEnergyPart({ b, es }: PartData) {
       <p>
         {t(
           `Sanchidrián and Ouchterlony published in 2023 a model for the size at any percentage passing, built on the observation that the size-energy lines of different percentages of one rock converge to a common point, like the ribs of a fan. Its parameters were fitted on ${fittedOn(arm)} sieved full-scale blasts, and this product uses them as printed, without refitting. The size is a product of the bench and spacing length, the jointing, and a power of the reduced energy, which is the explosive energy per unit of rock, raised by the cooperation of neighbouring holes and lowered by the strength of the rock; more reduced energy gives finer fragments:`,
-          `Sanchidrián y Ouchterlony publicaron en 2023 un modelo para el tamaño en cualquier porcentaje pasante, construido sobre la observación de que las rectas tamaño-energía de distintos porcentajes de una misma roca convergen en un punto común, como las varillas de un abanico. Sus parámetros se ajustaron sobre ${fittedOn(arm)} tiros tamizados a escala real, y este producto los usa tal como están impresos, sin reajustarlos. El tamaño es un producto de la longitud de banco y espaciamiento, las juntas y una potencia de la energía reducida, que es la energía del explosivo por unidad de roca, aumentada por la cooperación entre barrenos vecinos y disminuida por la resistencia de la roca; a mayor energía reducida, fragmentos más finos:`,
+          `Sanchidrián y Ouchterlony publicaron en 2023 un modelo para el tamaño en cualquier porcentaje pasante, construido sobre la observación de que las rectas tamaño-energía de distintos porcentajes de una misma roca convergen en un punto común, como las varillas de un abanico. Sus parámetros se ajustaron sobre ${fittedOn(arm)} voladuras tamizadas a escala real, y este producto los usa tal como están impresos, sin reajustarlos. El tamaño es un producto de la longitud de banco y espaciamiento, las juntas y una potencia de la energía reducida, que es la energía del explosivo por unidad de roca, aumentada por la cooperación entre barrenos vecinos y disminuida por la resistencia de la roca; a mayor energía reducida, fragmentos más finos:`,
         )}{' '}
         <Cite id="sanchidrian2023" />
       </p>
@@ -96,7 +96,7 @@ export function FanEnergyPart({ b, es }: PartData) {
       <p>
         {t(
           'The exponent of the energy, which sets how much finer a blast gets with more energy, depends on the percentage passing. The paper gives three forms of that dependence, printed as three parameter sets: par-12, par-13 and par-14, the last one letting the shape move with the reduced energy itself:',
-          'El exponente de la energía, que fija cuánto más fino queda un tiro con más energía, depende del porcentaje pasante. El artículo da tres formas de esa dependencia, impresas como tres juegos de parámetros: par-12, par-13 y par-14, el último dejando que la forma se mueva con la propia energía reducida:',
+          'El exponente de la energía, que fija cuánto más fino queda una voladura con más energía, depende del porcentaje pasante. El artículo da tres formas de esa dependencia, impresas como tres juegos de parámetros: par-12, par-13 y par-14, el último dejando que la forma se mueva con la propia energía reducida:',
         )}
       </p>
       <Equation
@@ -128,7 +128,7 @@ export function XpFragPart({ b, es }: PartData) {
       <p>
         {t(
           `xP-frag, of the same two authors in 2017, is the earlier of the two and works by dimensional analysis: the size at a fraction passing, made dimensionless by the bench and spacing length, is a product of the jointing, the shape of the pattern, the strength of the rock over the energy delivered and a delay function. Each factor has an exponent or a coefficient that is itself a function of the fraction passing. It was fitted on ${fittedOn(arm)} sieved blasts, not including El Aljibe, and is used here as printed:`,
-          `xP-frag, de los mismos dos autores en 2017, es el anterior de los dos y procede por análisis dimensional: el tamaño en una fracción pasante, hecho adimensional con la longitud de banco y espaciamiento, es un producto de las juntas, la forma de la malla, la resistencia de la roca sobre la energía entregada y una función del retardo. Cada factor tiene un exponente o un coeficiente que es a su vez función de la fracción pasante. Se ajustó sobre ${fittedOn(arm)} tiros tamizados, sin incluir El Aljibe, y aquí se usa tal como está impreso:`,
+          `xP-frag, de los mismos dos autores en 2017, es el anterior de los dos y procede por análisis dimensional: el tamaño en una fracción pasante, hecho adimensional con la longitud de banco y espaciamiento, es un producto de las juntas, la forma de la malla, la resistencia de la roca sobre la energía entregada y una función del retardo. Cada factor tiene un exponente o un coeficiente que es a su vez función de la fracción pasante. Se ajustó sobre ${fittedOn(arm)} voladuras tamizadas, sin incluir El Aljibe, y aquí se usa tal como está impreso:`,
         )}{' '}
         <Cite id="sanchidrian2017" />
       </p>

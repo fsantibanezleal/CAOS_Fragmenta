@@ -12,7 +12,7 @@ and the measurements, and say so where it matters.** Release 0.09.000 (shell 0.1
 units in CAOS_MANAGE `plans/fragmenta/plan.md` section 11 (every dependency at its current release, the charts on the shell's
 `UPlotChart`, the notebooks and the README by areas); the base changes it needed were made in the shell first (0.17.0, 0.18.0). The engine 0.5.0 integration (`features/engine-0-5/`) was specified on 2026-12-06 from a written brief and the entry review of that day:
 its requirements were fixed before its code, and its gates and plants were written with the code. The science is designed in the engine's own SDD
-(`docs/design/SDD.md` in CAOS_BlastFrag). The engine 0.10.0 integration (`features/engine-0-10/`, release 0.14.000), the two published models fitted on sieved blasts and the report on five external sites, was specified on 2026-12-22 before its code. The browser port of those two models and the Design group's sub-tab that runs them (`features/published-sieved-models/`, unit P2a of release 0.14.000) were specified on the same day, before their code. The layout of this area is in [`README.md`](README.md).
+(`docs/design/SDD.md` in CAOS_BlastFrag). The engine 0.10.0 integration (`features/engine-0-10/`, release 0.14.000), the two published models fitted on sieved blasts and the report on five external sites, was specified on 2026-12-22 before its code. The engine 0.11.0 integration (`features/engine-0-11/`, release 0.15.000), the report of every benchmark arm on the five external sites whose fines were counted, was specified on 2026-12-23 before its code. The browser port of those two models and the Design group's sub-tab that runs them (`features/published-sieved-models/`, unit P2a of release 0.14.000) were specified on the same day, before their code. The drawings, labels, readouts and method names of the app (`features/legible-drawings/`, release 0.15.000) were specified on 2026-12-23 before their code. How the product's own methods did at five quarries whose fines were counted (`features/external-quarries/`, unit P2 of release 0.15.000), on the Benchmark page and beside the Design answers, was specified on 2026-12-23 before its code. The layout of this area is in [`README.md`](README.md).
 
 ## Problem and non-goals
 
@@ -166,7 +166,7 @@ where none is recorded it says so.
 
 | component | package | version | use | alternative considered |
 |---|---|---|---|---|
-| engine | blastfrag | 0.10.0 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
+| engine | blastfrag | 0.11.0 | the predictors, the protocols, the benchmark and the portable model export, a separate PyPI package (ADR-0057) | none: the product declares no package of its own |
 | engine | numpy | 2.5.4 | arrays in the bake and in the runtime lane | none recorded |
 | engine | scikit-learn | 1.9.1 | the learned arms fitted in the bake | none recorded |
 | engine | xgboost | 3.4.1 | the gradient-boosted arm and the stacking base learner | none recorded |
@@ -238,7 +238,7 @@ network after the install. Training is not a stage of its own: the learned arms 
   size, measured on the committed files:
 
 <!-- facts:payload -->
-The committed artifacts come to about 8.5 MB: 5.7 MB of portable models, 1110 kB of benchmark, 1.7 MB of cases and the manifests.
+The committed artifacts come to about 8.9 MB: 5.7 MB of portable models, 1503 kB of benchmark, 1.7 MB of cases and the manifests.
 <!-- /facts -->
 
 - **Live, closed forms**: `frontend/src/engine/live.ts` recomputes the classical mean size, the regressions, the
@@ -461,7 +461,9 @@ Each claim names what the product adds, the evidence that can be re-run (the bak
   0.05 holds, the interval is above zero in both runs and the score is not below the scale-free anchor's; partial if the margin holds and one of the others fails; refuted otherwise.
 - **Measured outcome.** Supported (the numbers in the tables above, read from the benchmark). Every Miami answer is the in-situ block, the cap binds, and the error is that of predicting the block. With the arm in the
   ladder the unchanged criterion of the scale-free anchor picks it as its comparator, and that verdict reads refuted (0.236 against 0.420): the imputed-diameter arm supersedes the scale-free anchor, and the product states it
-  from the artifact. No mine outside the corpus without a published diameter exists to confirm the arm; the search is recorded as blocked on data and the pages state the limit.
+  from the artifact. No mine outside the corpus that publishes no diameter is held to confirm the arm; the search is recorded as blocked on data.
+  At five quarries outside the corpus whose fines were counted, with their printed diameter withheld, the arm uses its imputed one: mean absolute log error 0.166 at Barap and 0.946 to 1.046 at the other four, against 0.335 and 0.812 to 0.912 with the printed one (`external_methods`, `docs/methods/22_external-quarries.md`). Those numbers were seen before this line was written, confirm nothing, and the declared criterion was not evaluated on them; the pages state the limit.
+  The technical report gives the scores of every predictor on those quarries in its own subsection (`manuscripts/technical-report/sections/06q-external-tr.tex`).
 
 ### BS-6, the censored predictive of the shrunk anchors
 

@@ -14,7 +14,7 @@ import { count, mb, tr, type Bi, type TopicProps } from './shared';
 const STAGES: { id: string; does: Bi; refuses: Bi }[] = [
   {
     id: 'ingest',
-    does: { en: 'loads the case’s blasts through the engine’s contract, records provenance and flags', es: 'carga los tiros del caso por el contrato del motor, registra la procedencia y las marcas' },
+    does: { en: 'loads the case’s blasts through the engine’s contract, records provenance and flags', es: 'carga las voladuras del caso por el contrato del motor, registra la procedencia y las marcas' },
     refuses: { en: 'a row outside the contract bounds, and an out-of-envelope row unless the case opts in', es: 'una fila fuera de los límites del contrato, y una fila fuera de la envolvente salvo que el caso lo pida' },
   },
   {
@@ -25,7 +25,7 @@ const STAGES: { id: string; does: Bi; refuses: Bi }[] = [
   {
     id: 'dataset',
     does: { en: 'builds the case’s training rows: the corpus without the case’s own campaign for a real case', es: 'arma las filas de entrenamiento del caso: el corpus sin la campaña del propio caso en un caso real' },
-    refuses: { en: 'a training set that contains a blast of the case', es: 'un conjunto de entrenamiento que contenga un tiro del caso' },
+    refuses: { en: 'a training set that contains a blast of the case', es: 'un conjunto de entrenamiento que contenga una voladura del caso' },
   },
   {
     id: 'feature_extraction',
@@ -39,7 +39,7 @@ const STAGES: { id: string; does: Bi; refuses: Bi }[] = [
   },
   {
     id: 'infer',
-    does: { en: 'every arm over every blast and every design variant, each cell a number or an abstention with its reason', es: 'cada predictor sobre cada tiro y cada variante de diseño, cada celda un número o una abstención con su razón' },
+    does: { en: 'every arm over every blast and every design variant, each cell a number or an abstention with its reason', es: 'cada predictor sobre cada voladura y cada variante de diseño, cada celda un número o una abstención con su razón' },
     refuses: { en: 'a number where the model cannot answer', es: 'un número donde el modelo no puede responder' },
   },
   {

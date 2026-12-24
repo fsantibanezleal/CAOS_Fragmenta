@@ -398,13 +398,13 @@ def render_calibration(v: dict[str, Any]) -> reasons.Reason:
         f"rock factor. Gain over the back-solved factor by revealed count: {gains_en}."
     )
     es = (
-        f"La calibración del ancla contraída con los primeros tiros de una mina nueva queda "
+        f"La calibración del ancla contraída con las primeras voladuras de una mina nueva queda "
         f"{_VERDICT_ES_F[v['verdict']]} según su criterio, declarado después de la exploración que la "
-        f"encontró. Con tres tiros revelados, el error logarítmico absoluto medio del sitio mediano es "
+        f"encontró. Con tres voladuras reveladas, el error logarítmico absoluto medio del sitio mediano es "
         f"{at3(v['k3_anchor_median_site_mae_log'], True)}, frente a "
-        f"{at3(v['k3_comparator_median_site_mae_log'], True)} del factor de roca despejado de esos tiros "
+        f"{at3(v['k3_comparator_median_site_mae_log'], True)} del factor de roca despejado de esas voladuras "
         f"(se necesitaba 0,03 menos) y {at3(v['k3_pooled_median_site_mae_log'], True)} del factor de roca "
-        f"agrupado. Ganancia sobre el factor despejado según los tiros revelados: {gains_es}."
+        f"agrupado. Ganancia sobre el factor despejado según las voladuras reveladas: {gains_es}."
     )
     return reasons.pair(en, es)
 

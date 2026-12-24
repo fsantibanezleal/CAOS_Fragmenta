@@ -163,6 +163,7 @@ test('a planted wrong coverage is not on the page, and the page without the benc
 // ---------------------------------------------------------------------------------------------------- the manuscripts block
 
 import { manuscriptsOf } from '../src/data/manuscripts';
+import { nameArms } from '../src/lib/armNames';
 
 const productJson = JSON.parse(readFileSync(join(frontend, '..', 'product.json'), 'utf8')) as { manuscripts: { kind: string; title: string; concept_doi?: string }[] };
 
@@ -199,7 +200,7 @@ for (const lang of LANGS) {
     const pm = committed.verdict.proposed_methods!;
     for (const id of ['pooled-rock-factor', 'site-centred-residual'] as const) {
       const v = pm[id] as { statement: Record<Lang, string> };
-      assert.ok(text(block).includes(text(v.statement[lang])), `${id}: the artifact's statement`);
+      assert.ok(text(block).includes(text(nameArms(v.statement[lang], lang))), `${id}: the artifact's statement`);
       assert.match(block, new RegExp(`data-method="${id}"`));
     }
     assert.ok(count(block, /class="equation"/g) >= 2, 'one model equation per method');
@@ -213,13 +214,27 @@ test('the count of proposed methods and the censored predictive block are read f
   for (const lang of LANGS) {
     const html = render(lang, 'technical', committed);
     const v = committed.verdict.proposed_methods!['anchor-predictive'] as { statement: Record<Lang, string> };
-    assert.ok(text(html).includes(text(v.statement[lang])), 'the artifact statement of the predictive');
+    assert.ok(text(html).includes(text(nameArms(v.statement[lang], lang))), 'the artifact statement of the predictive');
     assert.match(html, /data-method="anchor-predictive"/);
     assert.ok(text(html).includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'), 'six, counted from the artifact');
     const planted = structuredClone(committed);
     delete (planted.verdict.proposed_methods as Record<string, unknown>)['anchor-predictive'];
     const without = render(lang, 'technical', planted);
     assert.ok(text(without).includes(lang === 'es' ? 'Los cinco métodos que propone este producto' : 'The five methods this product proposes'), 'five when the artifact has five outcomes');
-    assert.ok(!text(without).includes(text(v.statement[lang])), 'the statement is the artifact’s: removed with it');
+    assert.ok(!text(without).includes(text(nameArms(v.statement[lang], lang))), 'the statement is the artifact’s: removed with it');
   }
 });
+
+for (const lang of LANGS) {
+  test(`${lang}: the technical view states how the arm did at the quarries outside the corpus, with the link`, () => {
+    const html = render(lang, 'technical', committed);
+    const sentence = armSentence(committed.external_methods, 'printed', lang)!;
+    assert.ok(text(html).includes(sentence), sentence);
+    assert.match(html, /href="\/benchmark\?topic=arms"/);
+    const bare = structuredClone(committed);
+    delete bare.external_methods;
+    assert.ok(!text(render(lang, 'technical', bare)).includes(sentence));
+  });
+}
+
+import { armSentence } from '../src/lib/external';

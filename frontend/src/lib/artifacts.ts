@@ -124,6 +124,8 @@ export interface ArmMeta {
   id: string;
   tier: Tier;
   label: Record<Lang, string>;
+  /** At most 25 characters, unique: for a place that cannot hold the full label whole, which is then its title. */
+  short: Record<Lang, string>;
   /** One line on what it is. Shown on the method card, not only in a tooltip. */
   blurb: Record<Lang, string>;
   /** Whether it predicts a full size distribution or only a mean size. */
@@ -149,20 +151,22 @@ export const ARMS: ArmMeta[] = [
     id: 'null',
     tier: 'control',
     label: { en: 'Null: predict the mean', es: 'Nulo: predecir la media' },
+    short: { en: 'Null (mean)', es: 'Nulo (media)' },
     blurb: {
       en: 'Predicts the training mean for every blast. The comparison every other arm is measured against.',
-      es: 'Predice la media de entrenamiento para todo tiro. La comparación contra la que se mide todo lo demás.',
+      es: 'Predice la media de entrenamiento para toda voladura. La comparación contra la que se mide todo lo demás.',
     },
     distribution: false,
-    source: { en: 'the mean measured size of the training blasts', es: 'el tamaño medio medido de los tiros de entrenamiento' },
+    source: { en: 'the mean measured size of the training blasts', es: 'el tamaño medio medido de las voladuras de entrenamiento' },
   },
   {
     id: 'kuznetsov',
     tier: 'classical',
     label: { en: 'Kuznetsov mean size, site rock factor', es: 'Tamaño medio de Kuznetsov, factor de roca del sitio' },
+    short: { en: 'Kuznetsov, site factor', es: 'Kuznetsov, factor propio' },
     blurb: {
       en: 'The 1973 equation with the explosive-strength correction. Its rock factor is recovered from the published predictions for the blast’s own site. Needs a rock volume and a charge mass, so it abstains where the scale is unpublished.',
-      es: 'La ecuación de 1973 con la corrección por potencia del explosivo. Su factor de roca se recupera de las predicciones publicadas para el propio sitio del tiro. Necesita volumen de roca y masa de carga, así que se abstiene donde no se publica la escala.',
+      es: 'La ecuación de 1973 con la corrección por potencia del explosivo. Su factor de roca se recupera de las predicciones publicadas para el propio sitio de la voladura. Necesita volumen de roca y masa de carga, así que se abstiene donde no se publica la escala.',
     },
     distribution: false,
     source: { en: 'Hudaverdi, Kulatilake and Kuzu 2010, doi:10.1002/nag.957, Eq. 1', es: 'Hudaverdi, Kulatilake y Kuzu 2010, doi:10.1002/nag.957, Ec. 1' },
@@ -171,6 +175,7 @@ export const ARMS: ArmMeta[] = [
     id: 'kuznetsov-transfer',
     tier: 'classical',
     label: { en: 'Kuznetsov mean size, transferred rock factor', es: 'Tamaño medio de Kuznetsov, factor de roca transferido' },
+    short: { en: 'Kuznetsov, transferred', es: 'Kuznetsov, transferido' },
     blurb: {
       en: 'The same equation with the rock factor predicted from Young’s modulus by a line fitted over the training sites only, so nothing about the target site is used. A calibration of this product, not a published relation.',
       es: 'La misma ecuación con el factor de roca predicho desde el módulo de Young por una recta ajustada solo sobre los sitios de entrenamiento, así que no se usa nada del sitio objetivo. Una calibración de este producto, no una relación publicada.',
@@ -185,9 +190,10 @@ export const ARMS: ArmMeta[] = [
       en: 'Kuznetsov mean size, capped at the in-situ block',
       es: 'Tamaño medio de Kuznetsov, limitado al bloque in situ',
     },
+    short: { en: 'Kuznetsov, capped', es: 'Kuznetsov, limitado' },
     blurb: {
       en: 'The Kuznetsov mean size with the site factor, capped at the blast’s in-situ block size, because a blast breaks blocks and does not fuse them. A declared choice of the engine, not a published relation: it changes a prediction only where the Kuznetsov one exceeds the block, which on the corpus is three Reocin blasts.',
-      es: 'El tamaño medio de Kuznetsov con el factor del sitio, limitado al tamaño de bloque in situ del tiro, porque una voladura rompe bloques y no los une. Una elección declarada del motor, no una relación publicada: cambia una predicción solo donde la de Kuznetsov supera el bloque, que en el corpus son tres tiros de Reocin.',
+      es: 'El tamaño medio de Kuznetsov con el factor del sitio, limitado al tamaño de bloque in situ de la voladura, porque una voladura rompe bloques y no los une. Una elección declarada del motor, no una relación publicada: cambia una predicción solo donde la de Kuznetsov supera el bloque, que en el corpus son tres voladuras de Reocin.',
     },
     distribution: false,
     cappedFrom: 'kuznetsov',
@@ -197,6 +203,7 @@ export const ARMS: ArmMeta[] = [
     id: 'kuz-ram',
     tier: 'classical',
     label: { en: 'Kuz-Ram distribution', es: 'Distribución Kuz-Ram' },
+    short: { en: 'Kuz-Ram', es: 'Kuz-Ram' },
     blurb: {
       en: 'The Kuznetsov mean size with a two-parameter Rosin-Rammler curve around it, shaped by the Cunningham uniformity index. Same mean size as the Kuznetsov predictor; only the shape is added, and no measured curve validates it.',
       es: 'El tamaño medio de Kuznetsov con una curva Rosin-Rammler de dos parámetros, moldeada por el índice de uniformidad de Cunningham. Mismo tamaño medio que el predictor de Kuznetsov; solo agrega la forma, y ninguna curva medida la valida.',
@@ -209,6 +216,7 @@ export const ARMS: ArmMeta[] = [
     id: 'swebrec',
     tier: 'classical',
     label: { en: 'Three-parameter distribution', es: 'Distribución de tres parámetros' },
+    short: { en: 'Three-parameter curve', es: 'Curva de tres parámetros' },
     blurb: {
       en: 'Adds an explicit upper size limit, which bounds the coarse tail and reshapes the fines branch. Same mean size as the Kuznetsov predictor; no measured curve validates the shape.',
       es: 'Agrega un límite superior explícito, que acota la cola gruesa y reforma la rama de finos. Mismo tamaño medio que el predictor de Kuznetsov; ninguna curva medida valida la forma.',
@@ -221,6 +229,7 @@ export const ARMS: ArmMeta[] = [
     id: 'crush-zone',
     tier: 'semi-mechanistic',
     label: { en: 'Two-branch crush zone', es: 'Zona triturada de dos ramas' },
+    short: { en: 'Two-branch crush zone', es: 'Zona triturada, 2 ramas' },
     blurb: {
       en: 'Splits the curve: tensile fracturing makes the coarse fragments, compressive-shear fracturing around the hole makes the fines. Its branch constants are not published anywhere and are set here.',
       es: 'Separa la curva: la fractura por tracción produce los fragmentos gruesos y la fractura por corte alrededor del barreno produce los finos. Sus constantes de rama no están publicadas y aquí se fijan.',
@@ -233,9 +242,10 @@ export const ARMS: ArmMeta[] = [
     id: 'group-discriminant',
     tier: 'statistical',
     label: { en: 'Rock-stiffness router', es: 'Enrutador por rigidez de roca' },
+    short: { en: 'Rock-stiffness router', es: 'Enrutador por rigidez' },
     blurb: {
       en: 'Assigns a blast to the high or low modulus group, which decides which regression fires. Exact on all 109 labelled blasts. It predicts a group, not a size.',
-      es: 'Asigna un tiro al grupo de módulo alto o bajo, lo que decide qué regresión se usa. Exacto en los 109 tiros etiquetados. Predice un grupo, no un tamaño.',
+      es: 'Asigna una voladura al grupo de módulo alto o bajo, lo que decide qué regresión se usa. Exacto en las 109 voladuras etiquetadas. Predice un grupo, no un tamaño.',
     },
     distribution: false,
     source: { en: 'Hudaverdi et al. 2010, Eq. 8', es: 'Hudaverdi et al. 2010, Ec. 8' },
@@ -244,9 +254,10 @@ export const ARMS: ArmMeta[] = [
     id: 'published-regression',
     tier: 'statistical',
     label: { en: 'Published regression', es: 'Regresión publicada' },
+    short: { en: 'Published regression', es: 'Regresión publicada' },
     blurb: {
       en: 'Two power laws, one per stiffness group, with the exponents taken verbatim from the source. The source fitted them on these same 97 blasts, so every score it gets here is in sample; under leave-one-site-out its fair comparator is the refitted regression.',
-      es: 'Dos leyes de potencia, una por grupo de rigidez, con los exponentes tomados literalmente de la fuente. La fuente las ajustó sobre estos mismos 97 tiros, así que todo puntaje que obtiene aquí es dentro de la muestra; al excluir un sitio, su comparación justa es la regresión reajustada.',
+      es: 'Dos leyes de potencia, una por grupo de rigidez, con los exponentes tomados literalmente de la fuente. La fuente las ajustó sobre estas mismas 97 voladuras, así que todo puntaje que obtiene aquí es dentro de la muestra; al excluir un sitio, su comparación justa es la regresión reajustada.',
     },
     distribution: false,
     source: { en: 'Hudaverdi et al. 2010, Eqs. 9 and 10', es: 'Hudaverdi et al. 2010, Ecs. 9 y 10' },
@@ -255,6 +266,7 @@ export const ARMS: ArmMeta[] = [
     id: 'refitted-regression',
     tier: 'statistical',
     label: { en: 'Refitted regression', es: 'Regresión reajustada' },
+    short: { en: 'Refitted regression', es: 'Regresión reajustada' },
     blurb: {
       en: 'The same functional form, refitted to the training rows instead of taken as constants. It collapses when a whole site is held out, which is the point.',
       es: 'La misma forma funcional, reajustada a las filas de entrenamiento en vez de tomada como constantes. Se derrumba al excluir un sitio completo, y ese es el punto.',
@@ -266,6 +278,7 @@ export const ARMS: ArmMeta[] = [
     id: 'published-neural-net',
     tier: 'learned',
     label: { en: 'Published neural network', es: 'Red neuronal publicada' },
+    short: { en: 'Published network', es: 'Red publicada' },
     blurb: {
       en: 'Seven inputs, one hidden layer, trained per group by Levenberg-Marquardt, eight simulations averaged. Reproduced to its published specification; its published score is not reachable across seeds.',
       es: 'Siete entradas, una capa oculta, entrenada por grupo con Levenberg-Marquardt, ocho simulaciones promediadas. Reproducida según su especificación publicada; su puntaje publicado no se alcanza en ninguna semilla.',
@@ -277,6 +290,7 @@ export const ARMS: ArmMeta[] = [
     id: 'svr-rbf',
     tier: 'learned',
     label: { en: 'Support vector regression', es: 'Regresión por vectores de soporte' },
+    short: { en: 'Support vectors', es: 'Vectores de soporte' },
     blurb: {
       en: 'Radial kernel with the hyperparameters one 2025 study chose from a 2700-combination search. A second study chose a polynomial kernel and reported this arm as its worst.',
       es: 'Núcleo radial con los hiperparámetros que un estudio de 2025 eligió en una búsqueda de 2700 combinaciones. Otro estudio eligió núcleo polinomial y lo reportó como su peor modelo.',
@@ -291,6 +305,7 @@ export const ARMS: ArmMeta[] = [
     id: 'svr-poly',
     tier: 'learned',
     label: { en: 'Support vector regression, polynomial', es: 'Regresión por vectores de soporte, polinomial' },
+    short: { en: 'Support vectors, poly.', es: 'Vectores soporte, polin.' },
     blurb: {
       en: 'A degree-5 polynomial kernel, the kernel a second study chose and then reported as its own worst model. Kept in the benchmark so the failure of the learned tier cannot be blamed on one kernel choice.',
       es: 'Núcleo polinomial de grado 5, el que un segundo estudio eligió y luego reportó como su peor modelo. Se mantiene en el benchmark para que el fracaso del nivel aprendido no pueda atribuirse a la elección de un núcleo.',
@@ -305,6 +320,7 @@ export const ARMS: ArmMeta[] = [
     id: 'oracle',
     tier: 'control',
     label: { en: 'Oracle: return the measurement', es: 'Oráculo: devolver la medición' },
+    short: { en: 'Oracle', es: 'Oráculo' },
     blurb: {
       en: 'Returns the measured size itself. Not a model and not a prediction: it is the ceiling, and a check that the scoring harness is right. If it does not score perfectly, the scoring is broken.',
       es: 'Devuelve la medición misma. No es un modelo ni una predicción: es el techo, y una comprobación de que el andamiaje de puntuación está bien. Si no puntúa perfecto, lo que está roto es la puntuación.',
@@ -316,6 +332,7 @@ export const ARMS: ArmMeta[] = [
     id: 'random-forest',
     tier: 'learned',
     label: { en: 'Random forest', es: 'Bosque aleatorio' },
+    short: { en: 'Random forest', es: 'Bosque aleatorio' },
     blurb: {
       en: 'Seventy-six trees with the 2025 study final parameters. Strong on a random split and negative on an unseen site.',
       es: 'Setenta y seis árboles con los parámetros finales del estudio de 2025. Fuerte en una partición aleatoria y negativo en un sitio no visto.',
@@ -327,6 +344,7 @@ export const ARMS: ArmMeta[] = [
     id: 'xgboost',
     tier: 'learned',
     label: { en: 'Gradient boosting', es: 'Potenciación por gradiente' },
+    short: { en: 'Gradient boosting', es: 'Potenciación gradiente' },
     blurb: {
       en: 'Reproduced at the published learning rate of 0.5, which its own source reports as overfitting. Left visible rather than tuned away.',
       es: 'Reproducido con la tasa de aprendizaje publicada de 0,5, que su propia fuente reporta como sobreajuste. Se deja visible en vez de corregirlo.',
@@ -338,6 +356,7 @@ export const ARMS: ArmMeta[] = [
     id: 'stacking',
     tier: 'learned',
     label: { en: 'Stacking ensemble', es: 'Ensamble apilado' },
+    short: { en: 'Stacking ensemble', es: 'Ensamble apilado' },
     blurb: {
       en: 'The most recent published model on this corpus (2025): forest and boosting under a linear meta-learner fitted on their in-sample predictions, as published. Fitted that way it gives the boosting learner almost all the weight and behaves like it.',
       es: 'El modelo publicado más reciente sobre este corpus (2025): bosque y potenciación bajo un meta-modelo lineal ajustado sobre sus predicciones en muestra, como se publicó. Ajustado así, le da casi todo el peso al aprendiz de potenciación y se comporta como él.',
@@ -349,6 +368,7 @@ export const ARMS: ArmMeta[] = [
     id: 'gaussian-process',
     tier: 'learned',
     label: { en: 'Gaussian process regression', es: 'Regresión por procesos gaussianos' },
+    short: { en: 'Gaussian process', es: 'Proceso gaussiano' },
     blurb: {
       en: 'Gaussian process on the seven standardised inputs with a log target, its kernel chosen among five by cross-validation grouped by site inside the training rows. It returns a 90 percent interval from its own predictive variance. The setting of one 2018 study; the split that study used is not stated.',
       es: 'Proceso gaussiano sobre las siete entradas estandarizadas con objetivo logarítmico, con su núcleo elegido entre cinco por validación cruzada agrupada por sitio dentro de las filas de entrenamiento. Entrega un intervalo del 90 por ciento desde su propia varianza predictiva. El planteo de un estudio de 2018; la partición que usó ese estudio no se declara.',
@@ -360,6 +380,7 @@ export const ARMS: ArmMeta[] = [
     id: 'quantile-boosting',
     tier: 'learned',
     label: { en: 'Quantile gradient boosting', es: 'Potenciación por gradiente cuantílica' },
+    short: { en: 'Quantile boosting', es: 'Potenciación cuantílica' },
     blurb: {
       en: 'Gradient boosting with the pinball loss at the levels 0.05, 0.5 and 0.95 on the log size: the median is the point and the outer levels are the 90 percent interval. A small declared model, after one 2026 study that tuned a larger one.',
       es: 'Potenciación por gradiente con la pérdida de pinball en los niveles 0,05, 0,5 y 0,95 sobre el logaritmo del tamaño: la mediana es el punto y los niveles extremos son el intervalo del 90 por ciento. Un modelo pequeño declarado, según un estudio de 2026 que afinó uno mayor.',
@@ -371,9 +392,10 @@ export const ARMS: ArmMeta[] = [
     id: 'pooled-rock-factor',
     tier: 'statistical',
     label: { en: 'Partially pooled rock factor', es: 'Factor de roca parcialmente agrupado' },
+    short: { en: 'Pooled rock factor', es: 'Factor de roca agrupado' },
     blurb: {
       en: 'The Kuznetsov rock factor of each site pooled toward a line in the log of Young’s modulus, with the spreads integrated on a declared grid: exact inference, a 90 percent predictive interval, and a factor that updates with each blast of a new site revealed. The method this product proposes; it abstains where the geometry is unpublished.',
-      es: 'El factor de roca de Kuznetsov de cada sitio agrupado hacia una recta en el logaritmo del módulo de Young, con las dispersiones integradas sobre una grilla declarada: inferencia exacta, un intervalo predictivo del 90 por ciento y un factor que se actualiza con cada tiro revelado de un sitio nuevo. El método que propone este producto; se abstiene donde la geometría no está publicada.',
+      es: 'El factor de roca de Kuznetsov de cada sitio agrupado hacia una recta en el logaritmo del módulo de Young, con las dispersiones integradas sobre una grilla declarada: inferencia exacta, un intervalo predictivo del 90 por ciento y un factor que se actualiza con cada voladura revelada de un sitio nuevo. El método que propone este producto; se abstiene donde la geometría no está publicada.',
     },
     distribution: true,
     source: { en: 'Kuznetsov 1973 with Cunningham’s correction (Hudaverdi et al. 2010, Eq. 1); the pooling is the method of this product', es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1); el agrupamiento es el método de este producto' },
@@ -382,9 +404,10 @@ export const ARMS: ArmMeta[] = [
     id: 'site-centred-residual',
     tier: 'learned',
     label: { en: 'Site-centred residual learner', es: 'Aprendiz de residuo centrado por sitio' },
+    short: { en: 'Site-centred residual', es: 'Residuo centrado' },
     blurb: {
       en: 'The pooled rock factor as the anchor of each site plus a monotone gradient-boosted correction of the six non-modulus inputs, each centred on the mean of its own site, with the hyperparameters chosen by nested leave-one-site-out. The method this product proposes; it needs the mean design of the planned blasts of the site.',
-      es: 'El factor de roca agrupado como ancla de cada sitio más una corrección monótona por potenciación de los seis datos de entrada distintos del módulo, cada uno centrado en la media de su propio sitio, con los hiperparámetros elegidos por dejar un sitio fuera anidado. El método que propone este producto; necesita el diseño medio de los tiros planificados del sitio.',
+      es: 'El factor de roca agrupado como ancla de cada sitio más una corrección monótona por potenciación de los seis datos de entrada distintos del módulo, cada uno centrado en la media de su propio sitio, con los hiperparámetros elegidos por dejar un sitio fuera anidado. El método que propone este producto; necesita el diseño medio de las voladuras planificadas del sitio.',
     },
     distribution: true,
     source: { en: 'the pooled rock factor of this product plus a monotone histogram boosting correction (Friedman 2001)', es: 'el factor de roca agrupado de este producto más una corrección monótona por potenciación de histogramas (Friedman 2001)' },
@@ -393,9 +416,10 @@ export const ARMS: ArmMeta[] = [
     id: 'shrunk-anchor',
     tier: 'statistical',
     label: { en: 'Published-factor shrunk anchor', es: 'Ancla contraída, factor publicado' },
+    short: { en: 'Shrunk anchor, published', es: 'Ancla, factor publicado' },
     blurb: {
       en: 'The Kuznetsov equation with the site’s published rock factor entering at the site level only: the site’s level is the mean of its blasts, and inside the site the size answers to the in-situ block size and the bench-to-burden ratio through slopes fitted within sites, then shrunk toward the grand mean by a weight chosen by an inner leave-one-site-out. It reads the site’s published factor, so it knows something about the target site that the fitted arms never get; it needs the planned blasts of the site together and returns a 90 percent interval, the censored Student-t predictive centred on its point.',
-      es: 'La ecuación de Kuznetsov con el factor de roca publicado del sitio entrando solo a nivel de sitio: el nivel del sitio es la media de sus tiros, y dentro del sitio el tamaño responde al tamaño de bloque in situ y a la razón altura de banco a bordo mediante pendientes ajustadas dentro de los sitios, contraídas hacia la media global con un peso elegido por dejar un sitio fuera interno. Lee el factor publicado del sitio, así que sabe del sitio objetivo algo que los predictores ajustados nunca reciben; necesita los tiros planificados del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto.',
+      es: 'La ecuación de Kuznetsov con el factor de roca publicado del sitio entrando solo a nivel de sitio: el nivel del sitio es la media de sus voladuras, y dentro del sitio el tamaño responde al tamaño de bloque in situ y a la razón altura de banco a bordo mediante pendientes ajustadas dentro de los sitios, contraídas hacia la media global con un peso elegido por dejar un sitio fuera interno. Lee el factor publicado del sitio, así que sabe del sitio objetivo algo que los predictores ajustados nunca reciben; necesita las voladuras planificadas del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto.',
     },
     distribution: false,
     source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
@@ -404,9 +428,10 @@ export const ARMS: ArmMeta[] = [
     id: 'shrunk-anchor-transfer',
     tier: 'statistical',
     label: { en: 'Modulus-factor shrunk anchor', es: 'Ancla contraída, factor desde módulo' },
+    short: { en: 'Shrunk anchor, modulus', es: 'Ancla, factor de módulo' },
     blurb: {
       en: 'The same method with the rock factor predicted from Young’s modulus by a log-linear line over the training sites, so nothing is read of the target site beyond its inputs. For a training site the anchor comes from the line fitted on the other training sites, so the within-site fit sees the anchor error a new site would carry. It needs the planned blasts of the site together and returns a 90 percent interval, the censored Student-t predictive centred on its point.',
-      es: 'El mismo método con el factor de roca predicho desde el módulo de Young por una recta log-lineal sobre los sitios de entrenamiento, de modo que no se lee nada del sitio objetivo más allá de sus datos de entrada. Para un sitio de entrenamiento el ancla viene de la recta ajustada con los otros sitios de entrenamiento, así que el ajuste dentro del sitio ve el error de ancla que traería un sitio nuevo. Necesita los tiros planificados del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto.',
+      es: 'El mismo método con el factor de roca predicho desde el módulo de Young por una recta log-lineal sobre los sitios de entrenamiento, de modo que no se lee nada del sitio objetivo más allá de sus datos de entrada. Para un sitio de entrenamiento el ancla viene de la recta ajustada con los otros sitios de entrenamiento, así que el ajuste dentro del sitio ve el error de ancla que traería un sitio nuevo. Necesita las voladuras planificadas del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto.',
     },
     distribution: false,
     source: { en: ANCHOR_SOURCE.en, es: ANCHOR_SOURCE.es },
@@ -415,23 +440,25 @@ export const ARMS: ArmMeta[] = [
     id: 'scale-free-anchor',
     tier: 'statistical',
     label: { en: 'Scale-free Kuznetsov anchor', es: 'Ancla de Kuznetsov sin escala' },
+    short: { en: 'Scale-free anchor', es: 'Ancla sin escala' },
     blurb: {
       en: 'The Kuznetsov equation with the hole diameter taken out. With the pattern ratios fixed the mean size grows as the square root of the burden, so the diameter enters only as one constant of the site: the arm evaluates the equation at a hole diameter of one metre and replaces that constant by one learned over the training sites, adds the in-situ block size as a second length scale and shrinks both toward the grand mean by weights chosen by an inner leave-one-site-out. It reads no hole diameter, so it answers Miami, which publishes none, and it returns a 90 percent interval; it needs the planned blasts of the site together.',
-      es: 'La ecuación de Kuznetsov sin el diámetro del tiro. Con las razones del patrón fijas el tamaño medio crece como la raíz cuadrada del burden, así que el diámetro entra solo como una constante del sitio: el predictor evalúa la ecuación con un diámetro de tiro de un metro y reemplaza esa constante por una aprendida sobre los sitios de entrenamiento, suma el tamaño de bloque in situ como segunda escala de longitud y contrae ambos hacia la media global con pesos elegidos por dejar un sitio fuera interno. No lee ningún diámetro de tiro, así que responde Miami, que no publica ninguno, y entrega un intervalo de 90 por ciento; necesita los tiros planificados del sitio en conjunto.',
+      es: 'La ecuación de Kuznetsov sin el diámetro del barreno. Con las razones del patrón fijas el tamaño medio crece como la raíz cuadrada del burden, así que el diámetro entra solo como una constante del sitio: el predictor evalúa la ecuación con un diámetro de barreno de un metro y reemplaza esa constante por una aprendida sobre los sitios de entrenamiento, suma el tamaño de bloque in situ como segunda escala de longitud y contrae ambos hacia la media global con pesos elegidos por dejar un sitio fuera interno. No lee ningún diámetro de barreno, así que responde Miami, que no publica ninguno, y entrega un intervalo de 90 por ciento; necesita las voladuras planificadas del sitio en conjunto.',
     },
     distribution: false,
     source: {
       en: "Kuznetsov 1973 with Cunningham's correction (Hudaverdi et al. 2010, Eq. 1) at a unit hole diameter; the learned diameter constant, the block-size level and the nested shrinkage are the method of this product",
-      es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un diámetro de tiro unitario; la constante de diámetro aprendida, el nivel del tamaño de bloque y la contracción anidada son el método de este producto',
+      es: 'Kuznetsov 1973 con la corrección de Cunningham (Hudaverdi et al. 2010, Ec. 1) con un diámetro de barreno unitario; la constante de diámetro aprendida, el nivel del tamaño de bloque y la contracción anidada son el método de este producto',
     },
   },
   {
     id: 'shrunk-anchor-imputed',
     tier: 'statistical',
     label: { en: 'Shrunk anchor with an imputed diameter', es: 'Ancla contraída con diámetro imputado' },
+    short: { en: 'Shrunk anchor, imputed', es: 'Ancla, diámetro imputado' },
     blurb: {
       en: 'The modulus-factor shrunk anchor with the one number a blast without a hole diameter lacks put back. With the pattern ratios fixed the Kuznetsov size grows as the square root of the burden, so a missing diameter is exactly one constant per site: the arm replaces it by the mean, over the training sites that publish a diameter, of the log diameter, each site weighing one. A blast with geometry is resolved as before, so wherever the transfer anchor answers this arm gives the same size; a blast without geometry, such as every blast of Miami, is answered too, and there the in-situ block size binds. It needs the planned blasts of the site together and returns a 90 percent interval, the censored Student-t predictive centred on its point, wider for a blast whose diameter is imputed.',
-      es: 'El ancla contraída con factor desde módulo con el único número que le falta a un tiro sin diámetro de barreno puesto de vuelta. Con las razones del patrón fijas el tamaño de Kuznetsov crece como la raíz cuadrada del burden, así que un diámetro faltante es exactamente una constante por sitio: el predictor la reemplaza por la media, sobre los sitios de entrenamiento que publican un diámetro, del logaritmo del diámetro, pesando cada sitio uno. Un tiro con geometría se resuelve como antes, así que donde el ancla de transferencia responde este predictor da el mismo tamaño; un tiro sin geometría, como todos los de Miami, también se responde, y ahí manda el tamaño de bloque in situ. Necesita los tiros planificados del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto, más ancho para un tiro cuyo diámetro se imputa.',
+      es: 'El ancla contraída con factor desde módulo con el único número que le falta a una voladura sin diámetro de barreno puesto de vuelta. Con las razones del patrón fijas el tamaño de Kuznetsov crece como la raíz cuadrada del burden, así que un diámetro faltante es exactamente una constante por sitio: el predictor la reemplaza por la media, sobre los sitios de entrenamiento que publican un diámetro, del logaritmo del diámetro, pesando cada sitio uno. Una voladura con geometría se resuelve como antes, así que donde el ancla de transferencia responde este predictor da el mismo tamaño; una voladura sin geometría, como todas las de Miami, también se responde, y ahí manda el tamaño de bloque in situ. Necesita las voladuras planificadas del sitio en conjunto y entrega un intervalo de 90 por ciento, el predictivo t de Student censurado centrado en su punto, más ancho para una voladura cuyo diámetro se imputa.',
     },
     imputesFrom: 'shrunk-anchor-transfer',
     distribution: false,
@@ -458,7 +485,7 @@ export const ARM_BY_ID = new Map(ARMS.map((arm) => [arm.id, arm]));
 export const IN_SAMPLE_ARMS: Record<string, Record<Lang, string>> = {
   'published-regression': {
     en: 'in sample: its coefficients were fitted on these 97 blasts',
-    es: 'dentro de la muestra: sus coeficientes se ajustaron sobre estos 97 tiros',
+    es: 'dentro de la muestra: sus coeficientes se ajustaron sobre estas 97 voladuras',
   },
 };
 

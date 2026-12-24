@@ -14,6 +14,9 @@ Words whose unaccented form is also a real Spanish word are deliberately absent.
 conjunction, "esta" is a real determiner, "si" is a real conditional, "solo" takes no accent under
 current usage. Those cannot be decided by a list, so this guard does not pretend to.
 
+The same run refuses two words for a blast, "tiro" and "tronadura", in every file a Spanish reader can
+reach: the product writes "voladura" for the blast and "barreno" for the hole (TERM below says why).
+
     python scripts/check_spanish_accents.py
 """
 from __future__ import annotations
@@ -158,6 +161,22 @@ DECIMAL_POINT = re.compile(r"(?<![\w.,/])\d+\.\d+(?![\w/]|\.\d)")
 VERSION_BEFORE = re.compile(r"versi[oó]n\s+$", re.IGNORECASE)
 
 
+#: One Spanish word for one thing. "tiro" is a blast in some texts and one charged hole in others, so a
+#: sentence such as "los siete tiros de un sitio" is read two ways, and "tronadura" is a regional word for
+#: what the same page calls "voladura". The product writes "voladura" for the blast and "barreno" for the
+#: hole.
+TERM = re.compile(r"\b(?:tiros?|tronaduras?)\b", re.IGNORECASE)
+#: Whole files are read, not only the strings the patterns above find: the word exists in no other language
+#: used here.
+TERM_PLACES = (
+    "frontend/src/**", "data-pipeline/**", "data/derived/**", "docs/**", "notebooks/**",
+    "scripts/build_architecture_svgs.py", "README*", "product.json",
+)
+#: Folders whose sentences still have to be rewritten (none today).
+TERM_PENDING: tuple[str, ...] = ()
+TERM_SUFFIXES = {".ts", ".tsx", ".css", ".py", ".json", ".svg", ".md", ".ipynb", ".txt", ".html"}
+
+
 def tracked(pattern: str) -> list[Path]:
     out = subprocess.run(["git", "ls-files", pattern], cwd=ROOT, capture_output=True, text=True,
                          check=True).stdout
@@ -261,9 +280,28 @@ def problems_in(where: str, text: str) -> list[str]:
     return problems
 
 
+def term_problems_in(where: str, text: str) -> list[str]:
+    """Every use of a word the product does not write for a blast, as `where:line`."""
+    return [
+        f"{where}:{text.count(chr(10), 0, m.start()) + 1}: '{m.group(0)}' is a blast in some texts and a "
+        "hole in others; write 'voladura' for the blast or 'barreno' for the hole"
+        for m in TERM.finditer(text)
+    ]
+
+
+def term_problems() -> list[str]:
+    """The term over every tracked file a Spanish reader can reach."""
+    problems = []
+    for path in sorted({p for place in TERM_PLACES for p in tracked(place)}):
+        where = path.relative_to(ROOT).as_posix()
+        if path.suffix in TERM_SUFFIXES and path.exists() and not where.startswith(TERM_PENDING):
+            problems += term_problems_in(where, path.read_text(encoding="utf-8"))
+    return problems
+
+
 def main() -> int:
     strings = spanish_strings()
-    problems = [p for where, text in strings for p in problems_in(where, text)]
+    problems = [p for where, text in strings for p in problems_in(where, text)] + term_problems()
 
     for problem in problems:
         print(f"::error::{problem}")

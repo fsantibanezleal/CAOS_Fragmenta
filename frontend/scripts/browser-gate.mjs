@@ -34,7 +34,10 @@
 //     the Benchmark's published-reproductions sub-tab carries the width sweep, drawn (0.06.000);
 //   - every drawn view of the App measured as a figure is (no label outside its drawing, none on
 //     another), and the App again at 390 and 768 px in both languages: no table cut, no text cut
-//     without a title, no label fault in a drawing (0.07.000).
+//     without a title, no label fault in a drawing (0.07.000);
+//   - every text of every drawing in <main> drawn at 11 px or more, the documentation routes also at 390, 768, 1024
+//     and 1280 px, every value of a readout seen, no internal arm id printed, a value line of the histogram named under
+//     the pointer (0.15.000, docs/design/features/legible-drawings/).
 //
 // Usage:
 //   npm run build && npx vite preview --port 4173 &
@@ -42,7 +45,7 @@
 //   node scripts/browser-gate.mjs --url https://fragmenta.fasl-work.com --shots ./out
 //   GATE_FONTS=dejavu node scripts/browser-gate.mjs --url http://localhost:4173   (the runner's fonts)
 //   node scripts/browser-gate.mjs --url http://localhost:4173 --part 1/4   (with 2/4, 3/4 and 4/4 at the same time: the whole gate)
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { gatePart } from './gate-part.mjs';
 
@@ -106,6 +109,13 @@ const VIEWPORTS = [
 // favicon at all: every first visit logged a 404 and every tab showed a blank icon. The headless
 // build never asked for one, so nothing noticed until the gate ran on a full Chrome.
 const IGNORE = [/Download the React DevTools/i, /ResizeObserver loop/i];
+
+// The hyphenated arm ids, read from the product's catalogue: none may be printed (LD-007).
+const ARM_IDS = [...readFileSync(new URL('../src/lib/artifacts.ts', import.meta.url), 'utf8').matchAll(/id: '([a-z0-9-]+)',\r?\n\s+tier:/g)]
+  .map((m) => m[1])
+  .filter((id) => id.includes('-'))
+  .sort((a, b) => b.length - a.length);
+if (ARM_IDS.length < 10) throw new Error(`only ${ARM_IDS.length} hyphenated arm ids read from the catalogue`);
 
 let failures = 0;
 const report = [];
@@ -191,8 +201,166 @@ async function measureFigures(page, scope = 'figure svg, .arch-modal svg, [role=
         }
       }
     });
-    return { n: svgs.length, hits };
+    // LD-001: every drawn text of every drawing in <main> is at least 11 px on the screen.
+    const small = [];
+    for (const svg of document.querySelectorAll('main svg')) {
+      const r = svg.getBoundingClientRect();
+      if (r.width < 120 || r.height < 60) continue;
+      const under = [];
+      for (const t of svg.querySelectorAll('text')) {
+        if (!(t.textContent || '').trim() || !t.getClientRects().length || getComputedStyle(t).visibility === 'hidden') continue;
+        const ctm = t.getScreenCTM();
+        if (!ctm) continue;
+        const size = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(ctm.a, ctm.b);
+        if (size < 10.95) under.push({ size, s: t.textContent.trim().slice(0, 30) });
+      }
+      if (under.length) {
+        const least = under.reduce((a, b) => (a.size <= b.size ? a : b));
+        small.push(`${svg.getAttribute('aria-label') || 'a drawing'}: ${under.length} texts under 11 px, "${least.s}" at ${least.size.toFixed(1)} px`);
+      }
+    }
+    return { n: svgs.length, hits, small };
   }, scope);
+}
+
+/** LD-007: hyphenated arm ids printed in <main>, outside code, provenance cells and file names. */
+async function printedIds(page) {
+  return page.evaluate((ids) => {
+    const found = new Set();
+    const pattern = new RegExp(`(?<![A-Za-z0-9_/-])(${ids.join('|')})(?![A-Za-z0-9_-]|\\.[a-z]{2,5}\\b)`, 'g');
+    const walker = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (!el || el.closest('code, pre, [data-provenance], script, style, .katex') || !el.getClientRects().length) continue;
+      for (const m of node.textContent.matchAll(pattern)) {
+        // "crush-zone" before a noun is the English compound of the crush-zone model ("crush-zone composition", and a
+        // cited title), not the arm id.
+        if (m[1] === 'crush-zone' && /^\s+[a-z]/.test(node.textContent.slice(m.index + m[1].length))) continue;
+        found.add(`${m[1]} in "${node.textContent.trim().slice(0, 60)}"`);
+      }
+    }
+    return [...found];
+  }, ARM_IDS);
+}
+
+/**
+ * LD-008: the pointer goes over rows of every interval chart; every value of the readout is inside its visible box and
+ * the page keeps its height.
+ */
+async function checkReadouts(page, where) {
+  const charts = page.locator('main .fr-evidence:has(svg g[data-row])');
+  let rowsRead = 0;
+  for (let c = 0; c < (await charts.count()); c += 1) {
+    const chart = charts.nth(c);
+    const rows = chart.locator('svg g[data-row]');
+    const n = await rows.count();
+    for (const i of new Set([0, 1, Math.floor(n / 2), n - 1])) {
+      const row = rows.nth(i);
+      await row.scrollIntoViewIfNeeded();
+      const height = () => page.evaluate(() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));
+      await page.mouse.move(0, 0);
+      const before = await height();
+      const box = await row.locator('rect').first().boundingBox();
+      await page.mouse.move(box.x + Math.min(box.width / 2, 120), box.y + box.height / 2);
+      await page.waitForTimeout(150);
+      const got = await chart.evaluate((el, k) => {
+        const readout = el.querySelector('.fr-readout');
+        const outer = readout.getBoundingClientRect();
+        const marks = el.querySelectorAll('svg g[data-row]')[k].querySelectorAll(':scope > g').length;
+        const shown = [...readout.querySelectorAll('span, b')].filter(
+          (s) => getComputedStyle(s).visibility !== 'hidden' && (s.textContent || '').trim(),
+        );
+        const outside = shown.filter((s) =>
+          [...s.getClientRects()].some((r) => r.bottom > outer.bottom + 1 || r.right > outer.right + 1 || r.top < outer.top - 1),
+        );
+        const values = shown.filter((s) => s.tagName === 'SPAN' && /:\s/.test(s.textContent) && !s.querySelector('span')).length;
+        return { marks, values, outside: outside.map((s) => s.textContent.trim().slice(0, 40)), over: readout.scrollHeight - readout.clientHeight };
+      }, i);
+      const after = await height();
+      rowsRead += 1;
+      if (got.values < got.marks) fail(where, `the readout of row ${i} names ${got.values} of ${got.marks} values`);
+      else if (got.outside.length || got.over > 1) fail(where, `the readout hides ${got.over}px, row ${i}: ${got.outside.join(' | ')}`);
+      if (Math.abs(after - before) > 1) fail(where, `the page moved ${after - before}px when the pointer went over row ${i}`);
+    }
+  }
+  await page.mouse.move(0, 0);
+  if (rowsRead) pass(where, `${rowsRead} rows read, every value seen`);
+}
+
+/** LD-009: the pointer over each value line of the histogram puts that line's label in the readout. */
+async function checkHistogram(page, where) {
+  const svg = page.locator('main .fr-evidence svg[aria-label="Distribution of the draws"], main .fr-evidence svg[aria-label="Distribución de los sorteos"]').first();
+  if (!(await svg.count())) return;
+  await svg.scrollIntoViewIfNeeded();
+  const lines = await svg.evaluate((el) => {
+    const legend = [...el.closest('.fr-evidence').querySelectorAll('.fr-legend li')].map((li) => ({
+      stroke: li.querySelector('line')?.getAttribute('stroke'),
+      label: li.textContent.split(':')[0].trim(),
+    }));
+    return [...el.querySelectorAll('line[stroke-width="2.5"]')].map((line) => {
+      const r = line.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, label: legend.find((l) => l.stroke === line.getAttribute('stroke'))?.label };
+    });
+  });
+  if (!lines.length) return void fail(where, 'the histogram draws no value line');
+  const readout = () => svg.evaluate((el) => el.closest('.fr-evidence').querySelector('.fr-readout').innerText);
+  const bad = [];
+  for (const line of lines) {
+    // over a bar first: a readout that keeps the last bar is what this refutes
+    const bar = await svg.locator('rect').nth(1).boundingBox();
+    if (bar) await page.mouse.move(bar.x + bar.width / 2, bar.y + Math.max(1, bar.height / 2));
+    await page.mouse.move(line.x + 3, line.y);
+    await page.waitForTimeout(150);
+    const text = await readout();
+    if (!line.label || !text.includes(line.label)) bad.push(`${line.label}: the readout says "${text.slice(0, 50)}"`);
+    else if (/\b(Bin|Intervalo)\b/.test(text)) bad.push(`${line.label}: the readout speaks of a bin`);
+  }
+  await page.mouse.move(0, 0);
+  if (bad.length) fail(where, `value lines not named: ${bad.slice(0, 3).join(' | ')}`);
+  else pass(where, `${lines.length} value lines named under the pointer`);
+}
+
+/**
+ * The documentation sub-tabs of the open route: every top-level tab is opened, then every sub-tab visible under it, so
+ * no group or view is skipped (0.08.000: the walk opened only the first group). `doTab(label)` measures what is open.
+ */
+async function walkTabs(page, where, doTab) {
+  const tops = await page.evaluate(() => {
+    const top = [...document.querySelectorAll('.tabs')].find((el) => !el.parentElement?.closest('.tabs, .subtabs'));
+    const list = top?.querySelector(':scope > .tablist');
+    if (!list) return 0;
+    list.setAttribute('data-gate-top', '');
+    return list.querySelectorAll(':scope > [role="tab"]').length;
+  });
+  const subtabs = page.locator('.subtabs .subtablist [role="tab"]:visible');
+  let count = 0;
+  const walkSubtabs = async (prefix) => {
+    const n = await subtabs.count();
+    if (!n) {
+      count += 1;
+      await doTab(prefix || 'page');
+      return;
+    }
+    for (let i = 0; i < n; i += 1) {
+      const tab = subtabs.nth(i);
+      const label = `${prefix ? `${prefix} / ` : ''}${((await tab.textContent()) || `tab ${i + 1}`).trim()}`;
+      await tab.click();
+      await page.waitForTimeout(500);
+      if ((await tab.getAttribute('aria-selected')) !== 'true') fail(`${where} ${label}`, 'the sub-tab did not open on a click');
+      count += 1;
+      await doTab(label);
+    }
+  };
+  if (!tops) await walkSubtabs('');
+  for (let t = 0; t < tops; t += 1) {
+    const top = page.locator('[data-gate-top] > [role="tab"]').nth(t);
+    const topLabel = ((await top.textContent()) || `view ${t + 1}`).trim();
+    await top.click();
+    await page.waitForTimeout(500);
+    if ((await top.getAttribute('aria-selected')) !== 'true') fail(`${where} ${topLabel}`, 'the tab did not open on a click');
+    await walkSubtabs(topLabel);
+  }
+  return count;
 }
 
 /** The footer's wrapped height, in lines of its own text, and any separator left alone at a gap. */
@@ -613,24 +781,16 @@ for (const [w, h] of VIEWPORTS) {
           else if (footer.dangling.length) fail(where, `a footer separator stands alone: ${footer.dangling.join(' | ')}`);
           else pass(`${where} footer`, `one row, ${footer.height}px, every separator between two items`);
 
-          // A page's topics are the top-level tabs (`Tabs`, or the groups of `TabGroups`), each holding a sub-tab list or
-          // one panel; the Introduction's two views are top-level tabs too. Every top-level tab is opened, then every
-          // sub-tab visible under it, so no group or view is skipped (0.08.000: the walk opened only the first group).
-          const tops = await page.evaluate(() => {
-            const top = [...document.querySelectorAll('.tabs')].find((el) => !el.parentElement?.closest('.tabs, .subtabs'));
-            const list = top?.querySelector(':scope > .tablist');
-            if (!list) return 0;
-            list.setAttribute('data-gate-top', '');
-            return list.querySelectorAll(':scope > [role="tab"]').length;
-          });
-          const subtabs = page.locator('.subtabs .subtablist [role="tab"]:visible');
-          let count = 0;
           const seen = [];
           let sweepChecked = false;
+          let quarriesChecked = false;
           const doTab = async (label) => {
             const figures = await measureFigures(page, 'figure svg');
             seen.push(figures.n);
             if (figures.hits.length) fail(`${where} ${label}`, figures.hits.slice(0, 4).join(' | '));
+            if (figures.small.length) fail(`${where} ${label}`, figures.small.slice(0, 3).join(' | '));
+            const ids = await printedIds(page);
+            if (ids.length) fail(`${where} ${label}`, `an internal arm id is printed: ${ids.slice(0, 3).join(' | ')}`);
             const runTogether = await adjacentCitations(page);
             if (runTogether.length) fail(`${where} ${label}`, `citations with no space between: ${runTogether.slice(0, 3).join(' | ')}`);
             const info = await inspect(page);
@@ -661,6 +821,18 @@ for (const [w, h] of VIEWPORTS) {
               if (!sieved) fail(`${where} ${label}`, 'the five-site table of the sieve-fitted models does not declare 5 sites and 4 models');
               else pass(`${where} ${label} sieve-fitted table`, '5 sites, 4 models');
             }
+            // EQ-011 (features/external-quarries): every arm at the quarries outside the corpus, one row per arm and the null.
+            if (route.startsWith('/benchmark') && /every arm|cada predictor/i.test(label)) {
+              quarriesChecked = true;
+              const table = await page.evaluate(() => {
+                const el = document.querySelector('table[data-external-sites="5"]');
+                return el ? { arms: Number(el.getAttribute('data-external-arms')), rows: el.querySelectorAll('tbody tr').length } : null;
+              });
+              if (!table) fail(`${where} ${label}`, 'the table of every arm at the five external quarries is not drawn');
+              else if (!table.arms || table.rows !== table.arms + 1)
+                fail(`${where} ${label}`, `the external scores declare ${table.arms} arms and draw ${table.rows} rows, not the arms and the null`);
+              else pass(`${where} ${label} external quarries`, `${table.arms} arms and the null on 5 quarries`);
+            }
             for (const chart of info.charts) {
               const total = Object.values(chart.declared).reduce((a, b) => a + b, 0);
               if (!total) fail(`${where} ${label}`, `the ${chart.chart} chart declared nothing drawn`);
@@ -670,35 +842,11 @@ for (const [w, h] of VIEWPORTS) {
               await page.screenshot({ path: `${SHOTS}/${name}`, fullPage: true });
             }
           };
-          const walkSubtabs = async (prefix) => {
-            const n = await subtabs.count();
-            if (!n) {
-              count += 1;
-              await doTab(prefix || 'page');
-              return;
-            }
-            for (let i = 0; i < n; i += 1) {
-              const tab = subtabs.nth(i);
-              const label = `${prefix ? `${prefix} / ` : ''}${((await tab.textContent()) || `tab ${i + 1}`).trim()}`;
-              await tab.click();
-              await page.waitForTimeout(500);
-              if ((await tab.getAttribute('aria-selected')) !== 'true') fail(`${where} ${label}`, 'the sub-tab did not open on a click');
-              count += 1;
-              await doTab(label);
-            }
-          };
-          if (!tops) await walkSubtabs('');
-          for (let t = 0; t < tops; t += 1) {
-            const top = page.locator('[data-gate-top] > [role="tab"]').nth(t);
-            const topLabel = ((await top.textContent()) || `view ${t + 1}`).trim();
-            await top.click();
-            await page.waitForTimeout(500);
-            if ((await top.getAttribute('aria-selected')) !== 'true') fail(`${where} ${topLabel}`, 'the tab did not open on a click');
-            await walkSubtabs(topLabel);
-          }
+          const count = await walkTabs(page, where, doTab);
           // A renamed sub-tab must not skip the check silently.
           if (route.startsWith('/benchmark') && !sweepChecked)
             fail(where, 'no sub-tab named "Published reproductions" ("Reproducciones publicadas") to check the width sweep on');
+          if (route.startsWith('/benchmark') && !quarriesChecked) fail(where, 'no sub-tab named "Every arm" ("Cada predictor") to check the external quarries on');
           pass(`${where} figures`, `${count} panels, ${seen.reduce((a, b) => a + b, 0)} figures measured`);
           problems.length = 0;
         }
@@ -815,6 +963,7 @@ for (const [w, h] of VIEWPORTS) {
           // at the card's edge in Spanish ("dio clásico, limitado al bloque in situ") and ticks printed over one
           // another ("19 cm37 cm"), under a green gate. Canvas-drawn charts carry no text elements to measure.
           const drawn = await measureFigures(page, '[data-instrument] svg[data-chart]');
+          if (drawn.small.length) fail(`${where} drawings`, drawn.small.slice(0, 3).join(' | '));
           if (drawn.hits.length) fail(`${where} drawings`, `${drawn.hits.length} label fault(s): ${drawn.hits.slice(0, 3).join(' | ')}`);
           else if (drawn.n) pass(`${where} drawings`, `${drawn.n} measured`);
 
@@ -877,6 +1026,40 @@ for (const [w, h] of VIEWPORTS) {
           if (!before || after === before) fail(where, 'moving the design marker did not move the distribution');
           else pass(`${where} marker`, 'the distribution follows the marked design');
         }
+      }
+
+      // EQ-009 and EQ-011 (features/external-quarries): the view of every arm on the design says how the imputed anchor did at
+      // the quarries outside the corpus, links the section, and keeps every row of its chart inside the drawing.
+      try {
+        const where = `${w}x${h} ${theme} ${lang} quarries`;
+        await groupTabs.nth(TABS.indexOf('design')).click();
+        await page.waitForTimeout(700);
+        const surfaceTab = page.locator('[data-instrument] [role="tabpanel"] [role="tablist"] [role="tab"]').first();
+        if (await surfaceTab.count()) await surfaceTab.click();
+        await page.waitForTimeout(900);
+        const card = page.locator('figure[data-plot]').filter({ has: page.locator('[data-chart="whatif"]') });
+        const got = await card.first().evaluate(
+          (el) => {
+            const note = el.querySelector('.caos-plot-note')?.textContent ?? '';
+            const svg = el.querySelector('[data-chart="whatif"]');
+            const box = svg.getBoundingClientRect();
+            const texts = [...svg.querySelectorAll('text')].map((t) => t.getBoundingClientRect());
+            return {
+              sentence: /quarries outside the corpus|canteras fuera del corpus/.test(note),
+              link: !!el.querySelector('a[href$="/benchmark?topic=arms"][aria-label]'),
+              below: texts.filter((t) => t.bottom > box.bottom + 1).length,
+              height: Math.round(box.height),
+            };
+          },
+          null,
+          { timeout: 5000 },
+        );
+        if (!got.sentence) fail(where, 'the view of every arm on the design says nothing of the quarries outside the corpus');
+        else if (!got.link) fail(where, 'the view of every arm on the design has no link to the external quarries');
+        else if (got.below) fail(where, `${got.below} labels of the arms chart fall below its ${got.height}px drawing`);
+        else pass(where, `the sentence, the link and every row inside ${got.height}px`);
+      } catch (error) {
+        fail(`${w}x${h} ${theme} ${lang} quarries`, `the check could not run: ${String(error.message).split('\n')[0]}`);
       }
 
       // PM-003 and PM-004 (features/published-sieved-models): the Design group offers the sieve-fitted models for every blast;
@@ -1080,8 +1263,68 @@ for (const [w, h] of [
         else if (info.tablesCut.length) fail(where, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
         else if (info.truncated.length) fail(where, `text cut with no title: ${info.truncated.join(' | ')}`);
         else if (drawn.hits.length) fail(where, `${drawn.hits.length} label fault(s): ${drawn.hits.slice(0, 3).join(' | ')}`);
+        else if (drawn.small.length) fail(where, drawn.small.slice(0, 3).join(' | '));
         else pass(where, `${info.panels.length} views, ${drawn.n} drawings measured`);
       }
+    }
+    await context.close();
+  }
+}
+
+// LD-001 to LD-009: the documentation routes at a phone's, a tablet's and two laptop widths, both languages, light theme.
+for (const [w, h] of [
+  [390, 844],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+]) {
+  for (const lang of ['en', 'es']) {
+    if (!PART.takes()) continue;
+    const context = await browser.newContext({ viewport: { width: w, height: h }, locale: lang === 'es' ? 'es-CL' : 'en-GB' });
+    await context.addInitScript((l) => {
+      localStorage.setItem('caos.theme', 'light');
+      localStorage.setItem('caos.lang', l);
+    }, lang);
+    if (process.env.GATE_FONTS === 'dejavu') {
+      await context.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const style = document.createElement('style');
+          style.textContent =
+            ':root{--font-sans:"DejaVu Sans",sans-serif !important;--font-mono:"Courier New",monospace !important}';
+          document.head.appendChild(style);
+        });
+      });
+    }
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !IGNORE.some((r) => r.test(m.text()))) errors.push(m.text());
+    });
+    for (const route of ['/introduction', '/methodology/', '/implementation/', '/experiments', '/benchmark']) {
+      const where = `${w}x${h} light ${lang} doc ${route}`;
+      errors.length = 0;
+      await page.goto(BASE + route, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.waitForTimeout(1200);
+      let faults = 0;
+      const before = failures;
+      const count = await walkTabs(page, where, async (label) => {
+        const at = `${where} ${label}`;
+        const figures = await measureFigures(page, 'figure svg');
+        if (figures.hits.length) fail(at, figures.hits.slice(0, 3).join(' | '));
+        if (figures.small.length) fail(at, figures.small.slice(0, 3).join(' | '));
+        const info = await inspect(page);
+        if (info.overflowX || info.bodyOverflowX > 1) fail(at, `the page scrolls sideways by ${info.bodyOverflowX}px`);
+        if (info.truncated.length) fail(at, `text cut with no title: ${info.truncated.join(' | ')}`);
+        if (info.brokenPanels.length) fail(at, `panel error boundary fired: ${info.brokenPanels.join(', ')}`);
+        const ids = await printedIds(page);
+        if (ids.length) fail(at, `an internal arm id is printed: ${ids.slice(0, 3).join(' | ')}`);
+        if (w === 1280 || w === 390) await checkReadouts(page, at);
+        await checkHistogram(page, at);
+      });
+      faults = failures - before;
+      if (errors.length) fail(where, errors.slice(0, 2).join(' | '));
+      else if (!faults) pass(where, `${count} panels`);
     }
     await context.close();
   }

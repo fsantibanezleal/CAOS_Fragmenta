@@ -44,9 +44,9 @@ What it is not: no mechanistic simulation, no non-ideal detonation, no flyrock o
 downstream comminution model. Constants that no source prints are user parameters.`,
       body_es: `Fragmenta predice el tamaño medio de fragmento de una voladura de banco a partir de su diseño y de su
 roca, con diez predictores publicados que van de la ecuación de Kuznetsov de 1973 al ensamble apilado de
-2025, y mide cuánto vale cada predicción en una mina que el modelo no ha visto. Los datos son 97 tiros
+2025, y mide cuánto vale cada predicción en una mina que el modelo no ha visto. Los datos son 97 voladuras
 de banco publicados de diez campañas en cinco países, dos conjuntos de validación publicados y cinco
-tiros de campo.
+voladuras de campo.
 
 Cada predictor se puntúa de tres formas: cien particiones aleatorias 80/20, cien particiones tras
 colapsar los vectores de entrada repetidos, y diez retenciones de una campaña completa cada una, con un
@@ -84,8 +84,8 @@ y un archivo de modelos ajustados por alcance de entrenamiento, cada uno direcci
 listado con su resumen en un índice.
 
 En el navegador se recalculan dos carriles en vivo. Las formas cerradas están escritas en TypeScript y
-se prueban por paridad contra cada tiro horneado. Los modelos aprendidos ajustados se recorren desde su
-forma exportada y se prueban contra las predicciones de los modelos originales en cada tiro publicado:
+se prueban por paridad contra cada voladura horneada. Los modelos aprendidos ajustados se recorren desde su
+forma exportada y se prueban contra las predicciones de los modelos originales en cada voladura publicada:
 exactamente para los modelos de árboles, con una diferencia relativa de 1e-12 para la red y los núcleos.
 El despliegue copia los artefactos y verifica sus resúmenes; nunca entrena ni recalcula un benchmark.`,
     },
@@ -112,7 +112,7 @@ under the drawing.`,
       body_es: `La Introducción es la entrada: el sitio abre en su vista ejecutiva, el problema planteado para quien
 decide, y sigue su vista técnica. La App, en /app, es el banco de trabajo del shell para un caso
 seleccionado. El panel lleva el caso, sus
-variantes de diseño, el modelo y el tiro, y solo los controles del grupo abierto; el instrumento lleva
+variantes de diseño, el modelo y la voladura, y solo los controles del grupo abierto; el instrumento lleva
 seis espacios nombrados por la pregunta del lector: Predecir, Distribución, Diseño, Roca, Comparar las
 variantes y El caso. Diseño mapea el modelo seleccionado sobre el plano de bordo y espaciamiento y
 muestra cada modelo, aprendidos incluidos, sobre un diseño que usted cambia, con los modelos ajustados

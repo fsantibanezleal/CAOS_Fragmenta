@@ -9,6 +9,7 @@ import { FEATURES, RANGE } from '../engine/design';
 import type { LiveBlast } from '../engine/live';
 import { ARMS, ARM_BY_ID, FEATURE_LABEL, TIER_LABEL, TIER_ORDER } from '../lib/artifacts';
 import type { CaseArtifact, Lang } from '../lib/contract.types';
+import { WholeSelect } from '../lib/WholeSelect';
 import { provenanceOf, type Controls, type DesignView, type DistributionView, type GroupId, type Selection, type TieIn } from './model';
 import { SievedRail } from './sieved';
 import { rockSchemes } from './views';
@@ -23,7 +24,7 @@ export function ArmPicker({ artifact, armId, onArm }: { artifact: CaseArtifact; 
   return (
     <label className="fr-pick">
       <span>{t(lang, 'Model', 'Modelo')}</span>
-      <select data-control="arm" className="fr-select" value={armId} onChange={(e) => onArm(e.target.value)}>
+      <WholeSelect control="arm" value={armId} shown={ARM_BY_ID.get(armId)?.label[lang] ?? armId} onChange={onArm}>
         {TIER_ORDER.map((tier) => {
           const inTier = ARMS.filter((a) => a.tier === tier && available.has(a.id));
           if (!inTier.length) return null;
@@ -37,7 +38,7 @@ export function ArmPicker({ artifact, armId, onArm }: { artifact: CaseArtifact; 
             </optgroup>
           );
         })}
-      </select>
+      </WholeSelect>
     </label>
   );
 }
@@ -47,7 +48,7 @@ export function BlastPicker({ artifact, blastId, onBlast }: { artifact: CaseArti
   if (artifact.blasts.length < 2) return null;
   return (
     <label className="fr-pick">
-      <span>{t(lang, 'Blast', 'Tiro')}</span>
+      <span>{t(lang, 'Blast', 'Voladura')}</span>
       <select data-control="blast" className="fr-select" value={blastId} onChange={(e) => onBlast(e.target.value)}>
         {artifact.blasts.map((b) => (
           <option key={b.blast_id} value={b.blast_id}>
@@ -67,7 +68,7 @@ export function ScoreReadout({ sel }: { sel: Selection }) {
         { label: { en: 'Variance explained, R²id', es: 'Varianza explicada, R²id' }, value: score.r2_identity ?? null, unitless: true, format: { decimals: 3 }, better: 'higher', good: 0.3, bad: 0 },
         { label: { en: 'Squared correlation, r²', es: 'Correlación al cuadrado, r²' }, value: score.pearson_r2 ?? null, unitless: true, format: { decimals: 3 } },
         { label: { en: 'Root mean square error', es: 'Raíz del error cuadrático medio' }, value: score.rmse_m === null || score.rmse_m === undefined ? null : score.rmse_m * 100, unit: 'cm', format: { decimals: 1 } },
-        { label: { en: 'Scored blasts', es: 'Tiros puntuados' }, value: score.n_scored ?? 0, unitless: true, format: { decimals: 0 } },
+        { label: { en: 'Scored blasts', es: 'Voladuras puntuadas' }, value: score.n_scored ?? 0, unitless: true, format: { decimals: 0 } },
       ]
     : [{ label: { en: 'This case', es: 'Este caso' }, text: { en: 'not scoreable: no measured size', es: 'no puntuable: sin tamaño medido' } }];
   return (

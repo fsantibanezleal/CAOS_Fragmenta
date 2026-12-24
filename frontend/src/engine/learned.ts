@@ -315,18 +315,18 @@ function quantileLevel(spec: Kind<'quantile-boosting'>['models'][string], z32: n
 
 const SITE_MEAN_REASON = {
   en: 'the site-centred residual needs the mean design of the site’s planned blasts, and none was given',
-  es: 'el residuo centrado por sitio necesita el diseño medio de los tiros planificados del sitio, y no se dio ninguno',
+  es: 'el residuo centrado por sitio necesita el diseño medio de las voladuras planificadas del sitio, y no se dio ninguno',
 };
 
 const ANCHOR_SITE_MEAN_REASON = {
   en: 'the shrunk anchor needs site_mean, the site means of ln k1, ln XB and ln H/B of its blasts, and none was given',
-  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna',
+  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus voladuras, y no se dio ninguna',
 };
 
 /** The same reason for the imputed-diameter form of the shrunk anchor: it also says how its ln k1 enters (the engine's text). */
 const IMPUTED_SITE_MEAN_REASON = {
   en: 'the shrunk anchor needs site_mean, the site means of ln k1, ln XB and ln H/B of its blasts, and none was given; ln k1 of a blast without a published hole diameter is its scale-free term plus imputed_half_ln_d',
-  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus tiros, y no se dio ninguna; ln k1 de un tiro sin diámetro de barreno publicado es su término sin escala más imputed_half_ln_d',
+  es: 'el ancla contraída necesita site_mean, las medias del sitio de ln k1, ln XB y ln H/B de sus voladuras, y no se dio ninguna; ln k1 de una voladura sin diámetro de barreno publicado es su término sin escala más imputed_half_ln_d',
 };
 
 /** The reader abstains on a `predictive` object that leaves no room for a variance estimate (the engine never exports one). */
@@ -337,7 +337,7 @@ const PREDICTIVE_PARAMETERS_REASON = {
 
 const SCALE_FREE_SITE_MEAN_REASON = {
   en: 'the scale-free anchor needs site_mean, the four site means of the scale-free term, ln E, ln XB and ln H/B of its blasts, and none was given',
-  es: 'el ancla de Kuznetsov sin escala necesita site_mean, las cuatro medias del sitio del término sin escala, ln E, ln XB y ln H/B de sus tiros, y no se dio ninguna',
+  es: 'el ancla de Kuznetsov sin escala necesita site_mean, las cuatro medias del sitio del término sin escala, ln E, ln XB y ln H/B de sus voladuras, y no se dio ninguna',
 };
 
 const noRockFactor = (site: string | null | undefined, lang: Lang) =>
