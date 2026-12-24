@@ -194,9 +194,30 @@ level, the slope, the likeness and the scatter usually are. After one to three m
 interval of a single mine and does not improve the average score. After five or more it brings a small gain. The outcome
 of section 4 is about the method as a whole and says nothing about this part.
 
-It can also mislead. At a mine that scatters, three blasts that agree by luck are read as a quiet mine and the interval is too
-narrow. The notebook
-[the next blast of a mine](../../notebooks/en/07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb) measures it.
+It can also mislead: at a mine that scatters, three blasts that agree by luck are read as a quiet mine, and the interval is
+too narrow. The ten campaigns of the corpus show it, each with a prior learned from the other nine and three blasts revealed
+120 times. The table keeps the draws in which the largest of the three sizes was less than 1.25 times the smallest, and
+compares the method with the same mixture with its weights never revised.
+
+| Campaign | Standard deviation of $`\ln x_{50}`$ | Draws that agree | Inside the 90 percent interval | Inside, weights never revised | CRPS difference |
+|---|---|---|---|---|---|
+| Reocin-UG | 0.12 | 53 | 0.98 | 1.00 | +0.0025 |
+| Mrica | 0.15 | 46 | 0.83 | 1.00 | -0.0021 |
+| Akdaglar | 0.15 | 38 | 0.93 | 1.00 | -0.0008 |
+| Soma | 0.21 | 24 | 0.83 | 0.98 | +0.0019 |
+| Murgul | 0.21 | 13 | 1.00 | 1.00 | +0.0098 |
+| Enusa | 0.22 | 42 | 0.80 | 0.94 | +0.0033 |
+| Reocin | 0.27 | 13 | 0.43 | 0.86 | +0.0137 |
+| Ozmert | 0.35 | 7 | 0.50 | 0.68 | +0.0157 |
+| Dongri-Buzurg | 0.35 | 13 | 0.77 | 0.83 | +0.0064 |
+| Miami | 0.63 | 37 | 0.67 | 0.67 | +0.0053 |
+
+In those draws the reweighing helps at two campaigns and costs at eight. Ten campaigns teach a prior much less than 139
+mines, so the shipped prior may do better; nobody has measured it. If a pit is known to vary, two or three more measured
+blasts are worth more than a narrow interval.
+
+The notebook
+[the next blast of a mine](../../notebooks/en/07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb) computes this table.
 
 ## 7. In the App
 
