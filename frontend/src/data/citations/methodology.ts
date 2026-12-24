@@ -16,6 +16,15 @@ export const METHODOLOGY_CITATIONS: Citation[] = [
     doi: '10.2307/3002019',
   },
   {
+    id: 'dempster1977',
+    label: 'Dempster et al. 1977',
+    citation:
+      'Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM ' +
+      'algorithm. Journal of the Royal Statistical Society, Series B 39:1-22. The expectation maximisation that learns the ' +
+      'weights of the mine hypotheses.',
+    doi: '10.1111/j.2517-6161.1977.tb01600.x',
+  },
+  {
     id: 'babaeian2019',
     label: 'Babaeian et al. 2019',
     citation:
@@ -89,4 +98,5 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-scalefree': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
   'm-imputed': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
   'm-predictive': ['gneiting2007', 'satterthwaite1946'],
+  'm-mines': ['gelman2006', 'dempster1977', 'gneiting2007'],
 };

@@ -121,3 +121,74 @@ export function testSentence(report: MineHypothesesReport, n: number, lang: Lang
     ? `Con más de tres voladuras medidas la prueba declarada solo preguntó por el tamaño, desde cinco. ${size}. El intervalo contuvo el ${pct(test.coverage[i])} por ciento de las voladuras tras cinco.`
     : `Beyond three measured blasts the declared test asked only about the size, from five on. ${size}. The interval held ${pct(test.coverage[i])} percent of the blasts after five.`;
 }
+
+/* ------------------------------------------------------------------------------------------- */
+/* The declared test, question by question, for the pages                                         */
+/* ------------------------------------------------------------------------------------------- */
+
+/** What each question asked, in the order the pages list them. */
+export const QUESTIONS: { id: MineQuestion['id']; title: Bi }[] = [
+  { id: 'predictive', title: { en: 'the stated uncertainty, after one to three measured blasts', es: 'la incertidumbre declarada, tras una a tres voladuras medidas' } },
+  { id: 'none', title: { en: 'the rock and the country, with nothing measured', es: 'la roca y el país, sin nada medido' } },
+  { id: 'few', title: { en: 'the size, after one to three measured blasts', es: 'el tamaño, tras una a tres voladuras medidas' } },
+  { id: 'many', title: { en: 'the size, after five to twenty measured blasts', es: 'el tamaño, tras cinco a veinte voladuras medidas' } },
+];
+
+/** The methods of the test in words; a method without a name here would print its id, which a test refuses. */
+export const COMPARED: Record<string, Bi> = {
+  'mine-hypotheses': { en: 'the mine hypotheses', es: 'las hipótesis de mina' },
+  'mine-hypotheses-without-the-facts': { en: 'the same method without the rock and the country', es: 'el mismo método sin la roca ni el país' },
+  'mean-of-measured': { en: 'the mean of the measured sizes', es: 'la media de los tamaños medidos' },
+  'back-solved-rock-factor': { en: 'a rock factor solved backwards from the measured blasts', es: 'un factor de roca despejado de las voladuras medidas' },
+  'shrunk-anchor-imputed': { en: 'the shrunk Kuznetsov anchor with an imputed diameter', es: 'el ancla de Kuznetsov contraída con diámetro imputado' },
+  'random-forest': { en: 'a random forest', es: 'un bosque aleatorio' },
+  'random-forest-third': { en: 'a random forest that tries a third of the inputs per split', es: 'un bosque aleatorio que prueba un tercio de las entradas por corte' },
+  'gradient-boosting': { en: 'gradient boosting', es: 'la potenciación de gradiente' },
+  'gaussian-process': { en: 'a Gaussian process', es: 'un proceso gaussiano' },
+  'mean-rock-factor': { en: 'the mean rock factor of the other mines', es: 'el factor de roca medio de las otras minas' },
+  'random-forest-own-blasts': { en: 'a random forest that also trains on the measured blasts', es: 'un bosque aleatorio que también entrena con las voladuras medidas' },
+  'gaussian-process-own-blasts': { en: 'a Gaussian process that also trains on the measured blasts', es: 'un proceso gaussiano que también entrena con las voladuras medidas' },
+};
+export const compared = (id: string, lang: Lang): string => COMPARED[id]?.[lang] ?? id;
+
+/** The comparisons that decide a question: those whose interval has to sit below zero. */
+export const deciding = (q: MineQuestion) => q.comparisons.filter((c) => c.rule === 'interval below zero');
+
+/** The outcome of a question in one phrase, with both resamplings where they differ. */
+export function outcomeText(q: MineQuestion, lang: Lang): string {
+  const bySite = OUTCOME[q.outcome][lang];
+  const byPaper = OUTCOME[q.outcome_by_paper][lang];
+  if (bySite === byPaper) return lang === 'es' ? `${bySite}, se remuestreen minas o artículos` : `${bySite}, whether mines or papers are resampled`;
+  return lang === 'es' ? `${bySite} al remuestrear minas, ${byPaper} al remuestrear artículos` : `${bySite} with mines resampled, ${byPaper} with papers resampled`;
+}
+
+/** The methods that, told the same two facts and nothing measured, had a lower error than this one, lowest first. */
+export function betterWithNothing(test: MineTest): { id: string; error: number }[] {
+  const own = test.errors['mine-hypotheses'][0] as number;
+  return Object.entries(test.errors)
+    .map(([id, values]) => ({ id, error: values[0] }))
+    .filter((x): x is { id: string; error: number } => typeof x.error === 'number' && x.error < own)
+    .sort((a, b) => a.error - b.error);
+}
+
+/** What the test supports and what it does not, in one paragraph: the statement the Introduction and the pages share. */
+export function testStatement(report: MineHypothesesReport, lang: Lang): string {
+  const { test } = report;
+  const es = lang === 'es';
+  const { sites, blasts } = test.declared.test;
+  const q = (id: MineQuestion['id']) => question(test, id);
+  const held = q('predictive').coverage;
+  const refuted = q('few').outcome !== 'supported' && q('many').outcome !== 'supported';
+  const parts = es
+    ? [
+        `En una prueba declarada antes de puntuarla, sobre ${blasts} voladuras de ${sites} minas que el método no había visto, la incertidumbre que declara tras una a tres voladuras medidas quedó ${outcomeText(q('predictive'), lang)}${held === undefined ? '' : `, y sus intervalos contuvieron el ${num(held * 100, 1, lang)} por ciento de las voladuras`}.`,
+        `Lo que aportan la roca y el país sin nada medido quedó ${outcomeText(q('none'), lang)}.`,
+        refuted ? 'Que su tamaño sea mejor que la media de los tamaños medidos quedó refutado: sirve por su intervalo, no por su punto.' : `Que su tamaño sea mejor que la media de los tamaños medidos quedó ${OUTCOME[q('few').outcome].es} tras una a tres voladuras y ${OUTCOME[q('many').outcome].es} tras cinco o más.`,
+      ]
+    : [
+        `In a test declared before it was scored, on ${blasts} blasts of ${sites} mines the method had not seen, the uncertainty it states after one to three measured blasts was ${outcomeText(q('predictive'), lang)}${held === undefined ? '' : `, and its intervals held ${num(held * 100, 1, lang)} percent of the blasts`}.`,
+        `What the rock and the country add with nothing measured was ${outcomeText(q('none'), lang)}.`,
+        refuted ? 'That its size is better than the mean of the measured sizes was refuted: it is of use for its interval, not for its point.' : `That its size is better than the mean of the measured sizes was ${OUTCOME[q('few').outcome].en} after one to three blasts and ${OUTCOME[q('many').outcome].en} after five or more.`,
+      ];
+  return parts.join(' ');
+}

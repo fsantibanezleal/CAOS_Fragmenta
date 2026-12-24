@@ -194,12 +194,12 @@ test('a topic with several methods is one method section with one headed part ea
       es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
     },
     pooling: {
-      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors'],
-      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas'],
+      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors', 'mine hypotheses'],
+      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas', 'hipótesis de mina'],
     },
   };
   for (const lang of ['en', 'es'] as const) {
-    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 6]] as const) {
+    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 7]] as const) {
       const { html } = topicHtml(id, lang);
       assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
       assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);
@@ -304,6 +304,34 @@ test('the calibration by the first blasts states the weight the fit gives it, in
   assert.ok(es.includes(`ya es ${weight(1).replace('.', ',')} con una voladura revelada, y ${weight(5).replace('.', ',')} con cinco`));
 });
 
+test('the mine hypotheses part states the covariance, the weights and the mixture, in both languages', () => {
+  const report = benchmark.mine_hypotheses!;
+  const { prior } = report;
+  const combinations = prior.levels.length * prior.strengths.length * prior.like_designs.length * prior.scatters.length;
+  assert.equal(combinations, 450);
+  for (const lang of ['en', 'es'] as const) {
+    const html = topicHtml('pooling', lang).html;
+    const part = html.slice(html.indexOf(lang === 'es' ? '<h3>Las hipótesis de mina' : '<h3>The mine hypotheses'));
+    assert.ok(part.length < html.length, `${lang}: the part is on the page`);
+    for (const piece of ['\\sigma_a^2+\\sigma_s^2 z_i z_j', 'w^{(h)}\\propto\\pi^{(h)}', '\\sum_h w^{(h)}']) assert.ok(part.includes(piece), `${lang}: ${piece}`);
+    assert.equal(count(part, /class="equation"/g), 2, lang);
+    const text = textOf(part);
+    assert.ok(text.includes(`= ${combinations}`), `${lang}: how many hypotheses`);
+    assert.ok(text.includes(String(prior.meta.n_mines)), `${lang}: the mines it learned from`);
+    for (const name of ['three-alike', 'three-that-differ']) {
+      const x50 = (report.fixtures.find((f) => f.name === name)!.answer.x50_m * 100).toFixed(1);
+      assert.ok(text.includes(lang === 'es' ? x50.replace('.', ',') : x50), `${lang}: the answer of ${name}`);
+    }
+    assert.doesNotMatch(text, /NaN|undefined/);
+  }
+  assert.deepEqual(SECTION_REFS['m-mines'], ['gelman2006', 'dempster1977', 'gneiting2007']);
+  const bare = structuredClone(benchmark);
+  delete bare.mine_hypotheses;
+  const without = textOf(topicHtml('pooling', 'en', { b: bare, corpus }).html);
+  assert.doesNotMatch(without, /NaN|undefined/);
+  assert.match(without, /the benchmark carries nothing learned from other mines/);
+});
+
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {
   const defined = new Set(CITATIONS.map((c) => c.id));
   for (const t of TOPICS) {
@@ -328,7 +356,7 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
     distributions: ['Distributions.tsx'],
     router: ['Router.tsx'],
     learned: ['Network.tsx', 'Ensembles.tsx', 'GaussianProcess.tsx', 'QuantileBoosting.tsx'],
-    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx', 'ImputedAnchor.tsx', 'AnchorPredictive.tsx'],
+    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx', 'ImputedAnchor.tsx', 'AnchorPredictive.tsx', 'MineHypotheses.tsx'],
   };
   assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {
