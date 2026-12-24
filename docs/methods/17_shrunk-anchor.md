@@ -155,6 +155,11 @@ $`10^{-12}`$ (the engine's own anchored tests and, here, `tests/test_pipeline.py
 - The within-site slopes describe how these mines adapted their designs, not a causal response to a design
   change. A planned change inside the corpus range moves the prediction along $`\boldsymbol\gamma`$; outside it,
   nothing in the data speaks.
+- At five quarries outside the corpus whose fines were counted (description, not a test), with the hole diameter printed
+  and no measured blast, the transferred form (`shrunk-anchor` needs a published rock factor and answers none) is 2.3 to 2.5
+  times too coarse at four and 1.4 times too fine at Barap, and its 90 percent interval holds about half of the blasts at
+  the four. One measured blast brings its mean error from 0.754 to 0.279. The cause is not established. See
+  [the external quarries](22_external-quarries.md).
 
 ## 8. In this product
 

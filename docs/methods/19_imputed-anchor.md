@@ -80,8 +80,12 @@ the default run is the one its unchanged criterion gives against it. Neither cri
 ## 4. What it cannot be checked on
 
 The field holdout Granite-NE publishes a 250 mm hole diameter, so this arm equals `shrunk-anchor-transfer` there
-(mean absolute log error 0.107, against 0.024 for the Gaussian process). No mine outside the corpus without a
-published diameter is held for a confirmation; the search for one is recorded as blocked on data.
+(mean absolute log error 0.107, against 0.024 for the Gaussian process). No mine outside the corpus that publishes no
+diameter is held for a confirmation. The five quarries whose fines were counted print their diameters; with the diameter
+withheld they show what the imputation does there, with a mean absolute log error of 0.166 at Barap, 1.020 at Vandle,
+0.953 at Langasen, 0.946 at El Aljibe 2018 and 1.046 at El Aljibe 2022, against 0.335, 0.890, 0.819, 0.812 and 0.912 with
+the printed one. That is a description of numbers seen before this text was written, and the declared criterion of
+section 3 was not evaluated on them. See [the external quarries](22_external-quarries.md).
 
 ## 5. Running it elsewhere
 
@@ -98,3 +102,6 @@ relative $`10^{-12}`$ (`tests/test_engine_0_5.py`, `frontend/test/learned.test.t
   all 97 blasts comes from the shrunk anchor's skill on the 91 blasts with geometry plus an answer on Miami. It is
   the shrunk anchor made complete, not a new level model.
 - The within-site response is the shrunk anchor's, with the same limits: not a causal design response.
+- At the five quarries outside the corpus, with no measured blast, it is 2.3 to 2.5 times too coarse at four with the
+  printed diameter and 2.6 to 2.8 times with it withheld, and its 90 percent interval holds about half of the blasts at
+  those four. The cause is not established. See [the external quarries](22_external-quarries.md).

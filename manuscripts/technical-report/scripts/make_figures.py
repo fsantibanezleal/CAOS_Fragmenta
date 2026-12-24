@@ -486,6 +486,38 @@ def sieved(b: dict) -> None:
     save(fig, "fig-sieved")
 
 
+def external(b: dict) -> None:
+    """The anchor on the external quarries: error and share inside the interval against the measured blasts."""
+    ext = b["external_methods"]
+    anchor = {c["diameter"]: next(x for x in c["calibration"] if x["arm"] == "shrunk-anchor-imputed")
+              for c in ext["cases"]}
+    names = {"Barap": "Barap", "Vandle": "Vandle", "Langasen": "L\u00e5ng\u00e5sen", "ElAljibe2018": "El Aljibe 2018",
+             "ElAljibe2022": "El Aljibe 2022"}
+    steps = anchor["printed"]["by_k"]
+    k = [s["k"] for s in steps]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.4, 2.9))
+    left.plot(k, [s["mean"]["mae_log"] for s in steps], "o-", color=INK, ms=4, lw=1.0, label="anchor, diameter printed")
+    left.plot(k, [s["mean"]["mae_log"] for s in anchor["withheld"]["by_k"]], "s--", color=MID, ms=4, lw=1.0,
+              label="anchor, diameter withheld")
+    left.plot(k[1:], [s["mean"]["mae_log_revealed_mean"] for s in steps[1:]], "^:", color=INK, ms=4, lw=1.0,
+              label="mean of the measured sizes")
+    left.set_ylabel("mean absolute log error, mean of quarries")
+    left.legend(frameon=False)
+    styles = (("o", "-"), ("s", "--"), ("^", "-."), ("D", ":"), ("v", "-"))
+    for position, (site, (marker, line)) in enumerate(zip(ext["sites"], styles)):
+        right.plot(k, [s["sites"][position]["coverage_90"] for s in steps], marker=marker, ls=line,
+                   color=INK if position % 2 == 0 else MID, ms=4 if position != 3 else 3, lw=1.0, label=names[site["site"]])
+    right.axhline(0.9, color=LIGHT, lw=0.8)
+    right.set_ylim(0.15, 1.04)  # the legend sits under the lines, which start at 0.50
+    right.set_ylabel("share inside the 90 percent interval")
+    right.legend(frameon=False, loc="lower right", fontsize=6)
+    for ax in (left, right):
+        ax.set_xticks(k)
+        ax.set_xlabel("measured blasts of the quarry")
+    fig.tight_layout()
+    save(fig, "fig-external")
+
+
 def main() -> None:
     b = A.benchmark()
     pipeline(b)
@@ -506,6 +538,7 @@ def main() -> None:
     interval_arms(b)
     kshot(b)
     sieved(b)
+    external(b)
     print(f"wrote {len(list(A.FIGURES.glob('*.pdf')))} figures")
 
 
