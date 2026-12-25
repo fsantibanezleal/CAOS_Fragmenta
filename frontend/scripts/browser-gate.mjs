@@ -1381,6 +1381,24 @@ for (const [w, h] of [
         else pass(where, `${info.panels.length} views, ${drawn.n} drawings measured`);
       }
     }
+    // LD-010: the ranking of every case, not only of the one the App opens. A site whose scores run to three digits or
+    // that has a score "not available" needs more room: on 0.15.000 the table passed its card in 20 of 24 of them.
+    if (w === 390) {
+      const where = `${w}x${h} light ${lang} rankings`;
+      const index = await (await page.request.get(`${BASE}/data/manifests/index.json`)).json();
+      const cut = [];
+      let tables = 0;
+      for (const { case_id: id } of index.cases) {
+        await page.goto(`${BASE}/app?case=${id}`, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.waitForSelector('[data-instrument] [role="tabpanel"] [data-chart]', { timeout: 30000 }).catch(() => {});
+        await page.waitForTimeout(500);
+        tables += await page.locator('.fr-armtable table').count();
+        cut.push(...(await inspect(page)).tablesCut.map((c) => `${id}: ${c}`));
+      }
+      if (cut.length) fail(where, `a ranking is wider than its card: ${cut.slice(0, 6).join(' | ')}`);
+      else if (!tables) fail(where, 'no case drew a ranking');
+      else pass(where, `${tables} rankings of ${index.cases.length} cases inside their cards`);
+    }
     await context.close();
   }
 }

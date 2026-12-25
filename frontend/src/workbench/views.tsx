@@ -171,7 +171,7 @@ export function PredictGroup({
 }
 
 /** Every arm on this case at a glance, so the model picker is a filter rather than a hiding place. */
-function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; armId: string; onArm: (id: string) => void }) {
+export function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; armId: string; onArm: (id: string) => void }) {
   const lang = useShellLang();
   const scored = ARMS.filter((a) => artifact.scores[a.id]?.scoreable);
   // A curve-shape arm reuses another arm's mean size, so it scores identically and gets no row.
@@ -208,7 +208,8 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
             <th title={t(lang, 'Variance explained about the identity line', 'Varianza explicada respecto de la identidad')}>R²id</th>
             <th title={t(lang, 'Squared correlation, as the source papers report', 'Correlación al cuadrado, como la reportan las fuentes')}>r²</th>
             <th>RMSE</th>
-            <th title={t(lang, 'Blasts on which the model abstains', 'Voladuras en que el modelo se abstiene')}>{t(lang, 'refusals', 'rechazos')}</th>
+            {/* A soft hyphen: on a phone the word breaks in two, and the table stays inside its card. */}
+            <th title={t(lang, 'Blasts on which the model abstains', 'Voladuras en que el modelo se abstiene')}>{t(lang, 'refus\u00adals', 'recha\u00adzos')}</th>
           </tr>
         </thead>
         <tbody>
@@ -222,7 +223,7 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
                   </button>
                 </td>
                 <td className={(score.r2_identity ?? 0) > 0 ? 'fr-ok' : 'fr-bad'}>{formatScore(score.r2_identity)}</td>
-                <td>{formatScore(score.pearson_r2)}</td>
+                <td className={score.pearson_r2 == null ? 'fr-na' : undefined}>{formatScore(score.pearson_r2)}</td>
                 <td>{formatSize(score.rmse_m)}</td>
                 <td>{score.n_abstained ?? 0}</td>
               </tr>

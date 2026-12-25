@@ -1089,7 +1089,20 @@
 @media (max-width: 480px) {
   .fr-armtable .fr-table th,
   .fr-armtable .fr-table td {
-    padding-inline: 3px;
+    padding-inline: 2px;
+  }
+
+  .fr-armtable .fr-table th {
+    font-size: 11px;
+  }
+
+  /* A site whose scores run to three digits needs the room the shell keeps for the names, and "not available" on two lines. */
+  .fr-armtable .fr-table .caos-col-text {
+    min-width: 0;
+  }
+
+  .fr-armtable .fr-table td.fr-na {
+    white-space: normal;
   }
 }
 

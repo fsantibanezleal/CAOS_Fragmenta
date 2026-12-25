@@ -21,6 +21,7 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 ### Fixed
 
 - The Spanish verdict of the residual learner says its finding once and names its sets of blasts; the short description of the shrunk anchors says what the weight shrinks, the prediction of the whole site toward the mean of the others (#124).
+- On a phone the ranking of the predictors stays inside its card in every case. In 20 of the 24 pairs of case and language it was up to 46 px too wide with the runner's fonts; the browser gate now walks every case at that width.
 - The test of the portable models holds on any platform: a power law agrees with its portable form to 1e-12, not to the last bit, because exp and log differ in it between Windows and Linux.
 
 ## [0.15.000] - 2026-12-23

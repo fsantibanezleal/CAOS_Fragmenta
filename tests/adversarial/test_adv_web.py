@@ -480,6 +480,8 @@ BASE_PLANTS = [
     e("src/pages/benchmark/Live.tsx", "<Cite id=\"kulatilake2012\" />{' '}\n        <Cite id=\"sui2025\" />", "<Cite id=\"kulatilake2012\" /><Cite id=\"sui2025\" />"),
     e("src/workbench/views.tsx", "const tables = (\n    <>\n      <table className=\"fr-table caos-table\">", "const tables = (\n    <>\n      <table className=\"fr-table caos-table\" style={{ minWidth: 3000 }}>"),
     a("src/fragmenta.css", "\n.subtabs p { max-width: 240px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }\n"),
+    # LD-010: a score that is not available takes more room than a phone's card has; the case the App opens has none.
+    a("src/fragmenta.css", "\n@media (max-width: 480px) { .fr-armtable .fr-table td.fr-na { white-space: nowrap !important; padding-right: 120px !important; } }\n"),
     # ST-010: the arms that share the classical mean size get a row of their own, with its exact scores.
     e("src/workbench/views.tsx", ".filter((a) => !a.sharesMeanSizeWith && !foldedCaps.includes(a) && !sizeless.includes(a))", ".filter((a) => !foldedCaps.includes(a) && !sizeless.includes(a))"),
     # ST-011: the bench block is opaque, so no charge column can be seen, and the timing disclaimer is gone.
@@ -644,6 +646,11 @@ def test_st013_a_page_that_ignores_the_runners_fonts_is_found(console_run: GateR
     pattern = "asked for the runner's fonts and the page is set in"
     assert "checks passed" in fonts_clean_run.out and not fonts_clean_run.failed_with(pattern), fonts_clean_run.out[-1500:]
     caught(console_run, pattern)
+
+
+@needs_browser
+def test_ld010_a_ranking_wider_than_its_card_on_a_phone_in_a_case_the_app_does_not_open_is_found(planted_run: GateRun) -> None:
+    caught(planted_run, 'a ranking is wider than its card')
 
 
 # ---------------------------------------------------------------- BL-049: the live engine's reasons and the refusal list
