@@ -41,7 +41,7 @@ export function useShareReport(): ShareReport | null | undefined {
 }
 
 /** The size as the reader typed it, without a zero they did not type. */
-const sizeCm = (m: number, lang: Lang) => num(m * 100, Number.isInteger(Number((m * 100).toFixed(6))) ? 0 : 1, lang);
+const sizeCm = (m: number, lang: Lang) => num(m * 100, Math.abs(m * 100 - Math.round(m * 100)) < 1e-6 ? 0 : 1, lang);
 
 export function NextShareView({ sel, report, shares, state, inputs, lang }: { sel: Selection; report: MineHypothesesReport; shares: ShareReport; state: MineState; inputs: MineInputs; lang: Lang }) {
   const measured = useMemo(() => inputs.measured.map((blast, i) => ({ blast, passing: inputs.passing[i] })), [inputs]);

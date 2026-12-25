@@ -1,4 +1,4 @@
-"""The engine 0.13.0 integration: the next blast of a mine that measures only the percent of its pile under one size.
+"""The engine 0.13.0 integration: the next blast of a mine that measures only the percent under one size.
 
 The structural tests read the committed artifacts and fail on a bake of engine 0.12.0 (no ``share_passing``
 object, the engine stamp 0.12.000, contract 2.8.0). The product tests prove that the line and the test are the
@@ -126,7 +126,7 @@ def test_the_mine_hypotheses_did_not_move_from_release_0_16_000(benchmark):
     copied = {key: mines[key] for key in ("prior", "test", "sites")}
     text = json.dumps(copied, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    assert digest == FROZEN_MINES, "mine_hypotheses moved from release 0.16.000"
+    assert digest == FROZEN_MINES, "mine_hypotheses moved from the release before this engine"
 
 
 def test_the_benchmark_contract_is_2_9_0_with_share_passing_typed_optional_and_in_the_generated_types():

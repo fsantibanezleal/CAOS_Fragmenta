@@ -97,7 +97,7 @@ def test_sh_004_a_moved_mine_hypotheses_object_is_found(repo: Path) -> None:
         weights[next(iter(weights))][0] *= 1.000001
 
     mutate(repo, BENCHMARK, moved)
-    _refuse(repo, "SH-004", "mine_hypotheses moved from release 0.16.000")
+    _refuse(repo, "SH-004", "mine_hypotheses moved from the release before this engine")
 
 
 def test_sh_005_a_schema_without_share_passing_is_found(repo: Path) -> None:

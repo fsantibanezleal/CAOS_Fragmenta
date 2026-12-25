@@ -1,5 +1,5 @@
-"""The next blast of a mine that measures only the percent of its pile under one size: what the browser needs and
-what the declared test found.
+"""The next blast of a mine that measures only the percent of its pile under one size: what the browser needs
+and what the declared test found.
 
 The engine (``blastfrag.predict_passing``, 0.13.0) reads that percent as a mean size on the Rosin-Rammler line
 with one spread, runs the mine hypotheses on it and turns the answer back. A reader's mine is in no artifact,
@@ -107,7 +107,7 @@ def _answer(case: dict[str, Any], model: bf.MineHypotheses) -> bf.PassingPredict
 
 
 def fixtures() -> list[dict[str, Any]]:
-    """What the engine answers on every fixture: the share, its interval, the size it implies and the chances."""
+    """What the engine answers on every fixture: the share, its interval, the size and the chances."""
     model = bf.MineHypotheses()
     out = []
     for name, case in _cases():
