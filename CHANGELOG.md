@@ -17,6 +17,10 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 - The engine is `blastfrag` 0.13.0 (stamp 0.13.000). No score or prediction of an earlier field moved. The notebooks were run again on it.
 - Blasts that are left out for the same reason are named in one sentence.
 
+### Fixed
+
+- What a reader types of their mine, or of a sieve-fitted model, is part of the workbench's selection. Until 0.16.000 it was not, so a card left from an earlier mine could not be told from a current one; the shell's gate found it on the new choice of what each blast reports.
+
 ## [0.16.000] - 2026-12-24
 
 ### Added

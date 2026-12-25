@@ -329,7 +329,8 @@ export default function Workbench() {
               }
             : undefined
         }
-        controls={{ arm: armId, blast: blast?.blast_id ?? null, ...controls, design: current?.design ?? null, hole: current?.holeMm ?? null }}
+        // What the reader typed is part of the selection too, so a card of an earlier mine or of earlier inputs is known as stale.
+        controls={{ arm: armId, blast: blast?.blast_id ?? null, ...controls, design: current?.design ?? null, hole: current?.holeMm ?? null, sieved: sievedEdit, mine: mineEdit }}
         rail={railSections}
         railLabel={{ en: 'Case, model and controls', es: 'Caso, modelo y controles' }}
         // Focus mode (ADR-0070, shell 0.14.0): the Focus button in the rail head opens the open group in the full viewport

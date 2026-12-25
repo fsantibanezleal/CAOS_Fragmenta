@@ -1321,8 +1321,26 @@ for (const [w, h] of VIEWPORTS) {
         if (!(await reports.count())) {
           fail(where, 'the next blast does not ask what each blast reports');
         } else {
+          const selection = () => page.evaluate(() => document.querySelector('[data-case-workbench]')?.getAttribute('data-state-key') ?? null);
+          const keyBefore = await selection();
           await reports.selectOption('share');
           await page.waitForTimeout(700);
+          const keyAfter = await selection();
+          if (!keyAfter || keyAfter === keyBefore) fail(`${where} selection`, `the selection key stays ${keyBefore} when the blasts report a percent`);
+          else pass(`${where} selection`, 'what the blasts report is part of the selection');
+          const steps = await page.evaluate(async () => {
+            const host = document.querySelector('[data-chart="next-share"] .caos-chart');
+            const stop = host?.querySelector('[data-chart-focus]');
+            const read = [];
+            for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'ArrowRight']) {
+              stop?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+              await new Promise((r) => setTimeout(r, 80));
+              read.push((host?.querySelector('.caos-chart-readout')?.textContent ?? '').trim());
+            }
+            return read;
+          });
+          if (steps.some((s) => !s) || new Set(steps).size !== steps.length) fail(`${where} crosshair`, `the arrow keys read the same percent twice: ${steps.join(' | ')}`);
+          else pass(`${where} crosshair`, 'each arrow key reads another percent');
           const read = () =>
             page.evaluate(() => {
               const chart = document.querySelector('[data-chart="next-share"]');

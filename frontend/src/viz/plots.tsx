@@ -16,6 +16,7 @@ import { type ChartSeries, type ChartTick, tickLabelAt, UPlotChart, type UPlotCh
 import { useEffect, useRef } from 'react';
 
 import { num } from '../lib/format';
+import { chanceReadout } from '../lib/shareText';
 
 /** The product's series colours, in the order its charts have always drawn them (the shell's own rotation differs). */
 export const SERIES_COLOURS = ['--color-accent', '--color-good', '--color-warn', '--color-bad', '--color-accent-2', '--color-magenta'] as const;
@@ -267,10 +268,7 @@ export function ShareCurves({ shares, curves, measured, interval, target, height
   useEffect(() => {
     declare(host.current, 'share', { series: curves.length, points: shares.length, measured: measured.length, size_markers: target === null ? 0 : 1 });
   }, [curves.length, shares.length, measured.length, target]);
-  const readout = (i: number) =>
-    lang === 'es'
-      ? `${num(shares[i] * 100, 0, lang)} % o más de la pila bajo el tamaño: ${num(curves[0].values[i] * 100, 0, lang)} % de probabilidad`
-      : `${num(shares[i] * 100, 0, lang)} % or more of the pile under the size: ${num(curves[0].values[i] * 100, 0, lang)} % chance`;
+  const readout = (i: number) => chanceReadout(shares[i], curves[0].values[i], lang);
   return (
     <Box host={host}>
       <UPlotChart

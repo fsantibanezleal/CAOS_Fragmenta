@@ -15,7 +15,7 @@ import test from 'node:test';
 import { blankBlast, edited, emptyMine, exampleState, isWrong, pastedBlasts, percent, readMine, reporting, shareExampleState, type MineState } from '../src/engine/mineHypotheses';
 import { chanceOfAtLeast, meanMeasuredShare, position, predictNextShare, shareGrid, shareUnder, sizeOfShare, type NextShare, type ShareBlast } from '../src/engine/sharePassing';
 import type { BenchmarkArtifact, MineHypothesesReport, ShareReport } from '../src/lib/contract.types';
-import { shareQuestion, shareStatement, shareTestSentence } from '../src/lib/shareText';
+import { chanceReadout, shareQuestion, shareStatement, shareTestSentence } from '../src/lib/shareText';
 import { leftOut, noAnswer } from '../src/workbench/nextParts';
 
 const DERIVED = join(process.cwd(), '..', 'data', 'derived');
@@ -134,6 +134,17 @@ test('adversarial: the choice moved there and back leaves every cell as it was',
   assert.deepEqual(back, typed);
   const shares = edited(example(), { sieveCm: '75' });
   assert.deepEqual(reporting(reporting(shares, 'size', mines, report), 'share', mines, report), shares);
+});
+
+test('every step of the crosshair reads a percent of its own', () => {
+  const grid = shareGrid(line);
+  for (const lang of ['en', 'es'] as const) assert.equal(new Set(grid.map((p) => chanceReadout(p, 1, lang))).size, grid.length, lang);
+  assert.equal(chanceReadout(0.805, 0.664, 'en'), '80.5 % or more of the pile under the size: 66 % chance');
+});
+
+test('adversarial: percents read without a decimal repeat from one step to the next', () => {
+  const whole = shareGrid(line).map((p) => (p * 100).toFixed(0));
+  assert.ok(whole.some((v, i) => v === whole[i - 1]));
 });
 
 test('adversarial: nine pasted rows of percents give eight blasts', () => {

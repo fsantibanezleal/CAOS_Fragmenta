@@ -14,6 +14,12 @@ export const shareQuestion = (test: ShareTest, id: ShareQuestion['id']): ShareQu
 /** A share or a difference of shares as the pages print it. */
 export const points = (share: number, lang: Lang, digits = 1): string => num(share * 100, digits, lang);
 
+/** What the crosshair reads at one percent of the chart: with a decimal, because the chart steps by less than one percent and two steps must not read the same. */
+export const chanceReadout = (share: number, chance: number, lang: Lang): string =>
+  lang === 'es'
+    ? `${points(share, lang)} % o más de la pila bajo el tamaño: ${num(chance * 100, 0, lang)} % de probabilidad`
+    : `${points(share, lang)} % or more of the pile under the size: ${num(chance * 100, 0, lang)} % chance`;
+
 /** What each question asked, in the order the pages list them. */
 export const SHARE_QUESTIONS: { id: ShareQuestion['id']; title: Bi }[] = [
   { id: 'share', title: { en: 'the percent under the size, after one to three measured blasts', es: 'el porcentaje bajo el tamaño, tras una a tres voladuras medidas' } },
