@@ -414,15 +414,15 @@ def share_blocks(b: dict) -> dict[str, str]:
     pts = points
     pair = lambda v, d=1: f"{points(v[0], d)} to {points(v[1], d)}"  # noqa: E731
     out = {"share-line": (
-        f"Every blast gets the mean of {curves} mines and quarries whose papers print two or more points of their curves, $`v`$ = {f(line['spread'])}, a uniformity index of {f(1 / line['spread'], 2)}. "
+        f"Every blast gets the mean of {curves} mines and quarries whose papers print two or more points of their curves, $`\\psi`$ = {f(line['spread'])}, a uniformity index of {f(1 / line['spread'], 2)}. "
         f"Between those mines the spread has a standard deviation of {f(line['spread_sd_between_mines'], 2)}, and between the blasts of one mine {f(line['spread_sd_within_a_mine'], 2)}. "
         f"A percent is read between {pts(low)} and {pts(high)}, because the line has no size for exactly 0 or 100.")}
     at = (0.5, 0.7, 0.8, 0.9, 0.95, 0.99)
     sd = math.hypot(line["spread_sd_between_mines"], line["spread_sd_within_a_mine"])
     out["share-added"] = "\n".join([
         "| predicted percent under the size | " + " | ".join(pts(p, 0) for p in at) + " |", "|---|" + "---|" * len(at),
-        "| standard deviation added | " + " | ".join(f(sd * abs(math.log(-math.log1p(-p) / math.log(2))), 2) for p in at) + " |"])
-    rows = ["| percents measured | size, cm | percent predicted | 9 of 10 times | chance of 80 percent or more |", "|---|---|---|---|---|"]
+        "| standard deviation of the added error | " + " | ".join(f(sd * abs(math.log(-math.log1p(-p) / math.log(2))), 2) for p in at) + " |"])
+    rows = ["| percents measured | size, cm | percent predicted | 90 percent interval | chance of 80 percent or more |", "|---|---|---|---|---|"]
     for name in ("shares-alike", "shares-that-differ", "nothing-measured"):
         x = next(v for v in report["fixtures"] if v["name"] == name)
         answer = x["answer"]
@@ -439,7 +439,7 @@ def share_blocks(b: dict) -> dict[str, str]:
     spread = next(q for q in test["questions"] if q["id"] == "predictive")
     floor, ceiling = spread["coverage_rule"]
     rows += ["", f"The error of the method is {pts(test['error'])} points, on {declared['test']['blasts']} blasts of {declared['test']['sites']} mines from {declared['test']['papers']} papers, in {declared['test']['clusters']} clusters. "
-             "The first question is decided by its first two rows, whose intervals had to lie below zero; the other rows asked for a lower mean. The second asked for both of its intervals below zero and for "
+             "The question on the percent is decided by its first two rows, whose intervals had to lie below zero; the other rows asked for a lower mean. The question on the uncertainty, the main claim of the declaration, asked for both of its intervals below zero and for "
              f"stated 90 percent intervals that hold between {pts(floor, 0)} and {pts(ceiling, 0)} percent of the blasts; they held {pts(spread['coverage'])}.",
              "", f"The declaration has the SHA-256 digest `{declared['sha256']}`."]
     out["share-questions"] = "\n".join(rows)
@@ -453,7 +453,7 @@ def share_blocks(b: dict) -> dict[str, str]:
         f"| percent of the blasts inside the tested interval | {cells(test['coverage'])} |"])
     rows = ["| where | mines | held by the interval as tested, percent | held by the interval that answers now, percent | CRPS as tested, points | CRPS now, points |", "|---|---|---|---|---|---|"]
     rows += [f"| {SHARE_AFTER[w['id']]} | {w['sites']} | {pts(w['coverage_as_tested'])} | {pts(w['coverage'])} | {pts(w['crps_as_tested'])} | {pts(w['crps'])} |" for w in test["after_the_test"]["where"]]
-    out["share-after"] = "\n".join([*rows, "", f"Measured after the test and no part of it. In both columns a pile entirely under the size is read as {pts(high)} percent."])
+    out["share-after"] = "\n".join([*rows, "", f"Measured after the test and no part of it. In both columns a pile entirely under the size is read as {pts(high)} percent. From 8 draws of the measured blasts per mine, where the test took 40."])
     return out
 
 
