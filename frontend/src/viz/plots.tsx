@@ -245,7 +245,7 @@ export function ShareCurves({ shares, curves, measured, interval, target, height
     ...curves.map((c, i) => ({ id: c.id, label: c.label, values: c.values.map((v) => v * 100), ...styleOf(c.id === 'none' ? 1 : i, c.dashed) })),
     {
       id: 'interval',
-      label: { en: '9 of 10 times', es: '9 de 10 veces' },
+      label: { en: '90 percent interval', es: 'intervalo de 90 por ciento' },
       values: shares.map((s) => (s >= interval[0] && s <= interval[1] ? 0 : null)),
       width: 7,
       color: styleOf(4).color,

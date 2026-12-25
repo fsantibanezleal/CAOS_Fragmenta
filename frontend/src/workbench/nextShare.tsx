@@ -81,8 +81,8 @@ function ChanceCard({ sel, shares, state, inputs, measured, own, none, lang }: P
       provenance={provenanceOfMine(state, n)}
       dataKey={sel.stateKey}
       note={{
-        en: `The chance that at least each percent of the pile is under the size: the solid line with your measured blasts, the dashed one with none of them. The bar along the axis is where the percent falls 9 of 10 times; points are the percents you measured, whatever their design. A pile entirely under the size is read as ${points(end, 'en')} percent.`,
-        es: `La probabilidad de que al menos cada porcentaje de la pila quede bajo el tamaño: la línea continua con sus voladuras medidas, la segmentada sin ninguna. La barra sobre el eje es donde cae el porcentaje 9 de 10 veces; los puntos son los porcentajes que midió, con el diseño que tuvieran. Una pila que queda entera bajo el tamaño se lee como ${points(end, 'es')} por ciento.`,
+        en: `The chance that at least each percent of the pile is under the size: the solid line with your measured blasts, the dashed one with none of them. The bar along the axis is the 90 percent interval the method states, whose width no declared test covers; points are the percents you measured, whatever their design. A pile entirely under the size is read as ${points(end, 'en')} percent.`,
+        es: `La probabilidad de que al menos cada porcentaje de la pila quede bajo el tamaño: la línea continua con sus voladuras medidas, la segmentada sin ninguna. La barra sobre el eje es el intervalo de 90 por ciento que declara el método, cuyo ancho no cubre ninguna prueba declarada; los puntos son los porcentajes que midió, con el diseño que tuvieran. Una pila que queda entera bajo el tamaño se lee como ${points(end, 'es')} por ciento.`,
       }}
     >
       <Stage label={title}>
@@ -154,7 +154,7 @@ function ShareCard({ sel, shares, state, inputs, measured, own, none, lang }: Pr
             </thead>
             <tbody>
               {row('passing', t(lang, `under ${sizeCm(inputs.sieveM as number, lang)} cm, %`, `bajo ${sizeCm(inputs.sieveM as number, lang)} cm, %`), (a) => p(a.passing))}
-              {row('interval', t(lang, '9 of 10 times, %', '9 de 10 veces, %'), (a) => `${p(a.interval_90[0])} ${t(lang, 'to', 'a')} ${p(a.interval_90[1])}`)}
+              {row('interval', t(lang, '90 percent interval, %', 'intervalo de 90 por ciento, %'), (a) => `${p(a.interval_90[0])} ${t(lang, 'to', 'a')} ${p(a.interval_90[1])}`)}
               {target !== null
                 ? row('chance', t(lang, `chance of ${num(target * 100, 0, lang)} or more, %`, `probabilidad de ${num(target * 100, 0, lang)} o más, %`), (a) => num(chanceOfAtLeast(shares.line, a, target) * 100, 0, lang))
                 : null}
@@ -171,7 +171,7 @@ function ShareCard({ sel, shares, state, inputs, measured, own, none, lang }: Pr
         {own?.ok ? <p className="fr-note" data-share-test={n}>{shareTestSentence(shares, n, lang)}</p> : null}
         {state.loaded ? (
           <p className="fr-note" data-mine-example>
-            {t(lang, 'An example with invented numbers for an andesite quarry in Indonesia. Type your own in the rail, or paste spreadsheet rows: burden, spacing, bench height, powder factor, percent.', 'Un ejemplo con números inventados para una cantera de andesita en Indonesia. Escriba las suyas en el panel, o pegue filas de una planilla: bordo, espaciamiento, altura de banco, factor de carga, porcentaje.')}
+            {t(lang, 'An example with invented numbers for an andesite quarry in Indonesia. Type your own in the rail, or paste spreadsheet rows: burden, spacing, bench height, powder factor, percent.', 'Un ejemplo con números inventados para una cantera de andesita en Indonesia. Escriba sus voladuras en el panel, o pegue filas de una planilla: bordo, espaciamiento, altura de banco, factor de carga, porcentaje.')}
           </p>
         ) : null}
       </div>

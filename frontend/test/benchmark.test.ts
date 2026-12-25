@@ -936,7 +936,7 @@ test('adversarial: a planted outcome turns every sentence of the mine section, a
     const without = mineBlock(lang, bare);
     assert.match(textOf(without), lang === 'es' ? /no trae la prueba declarada/ : /carries no declared test/);
     assert.doesNotMatch(without, /<table|\d[.,]\d/);
-    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|NaN|undefined/i);
+    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|\bNaN\b|undefined|\$\{/i);
   }
   for (const q of benchmark.mine_hypotheses!.test.questions) for (const c of q.comparisons) assert.ok(!source.includes(Math.abs(c.difference).toFixed(4)), `the difference ${c.difference} is typed`);
 });
@@ -993,7 +993,7 @@ test('adversarial: a planted outcome turns every sentence of the share section, 
     const without = shareBlock(lang, bare);
     assert.match(textOf(without), lang === 'es' ? /no trae la prueba declarada/ : /carries no declared test/);
     assert.doesNotMatch(without, /<table|\d[.,]\d/);
-    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|NaN|undefined/i);
+    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|\bNaN\b|undefined|\$\{/i);
   }
   const { test: declared } = benchmark.share_passing!;
   const figures = [declared.error, ...declared.questions.flatMap((q) => q.comparisons.map((c) => Math.abs(c.difference))), declared.questions[1].coverage as number, ...declared.after_the_test.where.map((w) => w.coverage)];

@@ -42,17 +42,17 @@ export default function SharePassing({ b, embedded, last }: TopicData & PartProp
         )}
       </p>
       <Equation
-        tex={String.raw`\ln x_{50}=\ln s-v\,g(p),\qquad g(p)=\ln\frac{-\ln(1-p)}{\ln 2}`}
+        tex={String.raw`\ln x_{50}=\ln s-\psi\,g(p),\qquad g(p)=\ln\frac{-\ln(1-p)}{\ln 2}`}
         caption={t(
-          'From a percent to a size. p is the share of the pile under the size s, x_50 the mean size, and v the spread of the size curve, the inverse of the uniformity index of Rosin and Rammler, for whom a curve is a straight line in these coordinates. The same line read the other way gives the share back.',
-          'De un porcentaje a un tamaño. p es la parte de la pila bajo el tamaño s, x_50 el tamaño medio y v la dispersión de la curva de tamaños, el inverso del índice de uniformidad de Rosin y Rammler, para quienes una curva es una recta en estas coordenadas. La misma recta leída al revés devuelve la parte.',
+          'From a percent to a size. p is the share of the pile under the size s, x_50 the mean size, and ψ the spread of the size curve, the inverse of the uniformity index of Rosin and Rammler, for whom a curve is a straight line in these coordinates. The same line read the other way gives the share back.',
+          'De un porcentaje a un tamaño. p es la parte de la pila bajo el tamaño s, x_50 el tamaño medio y ψ la dispersión de la curva de tamaños, el inverso del índice de uniformidad de Rosin y Rammler, para quienes una curva es una recta en estas coordenadas. La misma recta leída al revés devuelve la parte.',
         )}
       />
       <p>
         {line
           ? t(
-              `A mine that reports one percent does not know its v. The method gives every blast the mean of ${curves} other mines whose papers print two or more points of their curves, ${num(line.spread, 3, lang)}, a uniformity index of ${num(1 / line.spread, 2, lang)}. Each measured percent becomes a mean size, the mine hypotheses answer with a mean size and a distribution, with nothing in them changed, and the answer goes back to a percent at the same size on the same line. A percent is read between ${points(line.readable[0], 'en')} and ${points(line.readable[1], 'en')}: a pile without a single block is a measured blast like any other, and the line has no size for exactly 100.`,
-              `Una mina que informa un solo porcentaje no conoce su v. El método da a cada voladura la media de otras ${curves} minas cuyos artículos imprimen dos o más puntos de sus curvas, ${num(line.spread, 3, lang)}, un índice de uniformidad de ${num(1 / line.spread, 2, lang)}. Cada porcentaje medido pasa a ser un tamaño medio, las hipótesis de mina responden con un tamaño medio y una distribución, sin cambiar nada en ellas, y la respuesta vuelve a un porcentaje al mismo tamaño y sobre la misma recta. Un porcentaje se lee entre ${points(line.readable[0], 'es')} y ${points(line.readable[1], 'es')}: una pila sin un solo bloque es una voladura medida como cualquier otra, y la recta no tiene un tamaño para el 100 exacto.`,
+              `A mine that reports one percent does not know its ψ. The method gives every blast the mean of ${curves} other mines whose papers print two or more points of their curves, ${num(line.spread, 3, lang)}, a uniformity index of ${num(1 / line.spread, 2, lang)}. Each measured percent becomes a mean size, the mine hypotheses answer with a mean size and a distribution, with nothing in them changed, and the answer goes back to a percent at the same size on the same line. A percent is read between ${points(line.readable[0], 'en')} and ${points(line.readable[1], 'en')}: a pile without a single block is a measured blast like any other, and the line has no size for exactly 100.`,
+              `Una mina que informa un solo porcentaje no conoce su ψ. El método da a cada voladura la media de otras ${curves} minas cuyos artículos imprimen dos o más puntos de sus curvas, ${num(line.spread, 3, lang)}, un índice de uniformidad de ${num(1 / line.spread, 2, lang)}. Cada porcentaje medido pasa a ser un tamaño medio, las hipótesis de mina responden con un tamaño medio y una distribución, sin cambiar nada en ellas, y la respuesta vuelve a un porcentaje al mismo tamaño y sobre la misma recta. Un porcentaje se lee entre ${points(line.readable[0], 'es')} y ${points(line.readable[1], 'es')}: una pila sin un solo bloque es una voladura medida como cualquier otra, y la recta no tiene un tamaño para el 100 exacto.`,
             )
           : `${notAvailable()}: ${t('the benchmark carries no line between a percent and a size', 'el benchmark no trae la recta entre un porcentaje y un tamaño')}.`}{' '}
         <Cite id="amoako2022" /> <Cite id="kuznetsov1973" />
@@ -68,8 +68,8 @@ export default function SharePassing({ b, embedded, last }: TopicData & PartProp
         <>
           <p>
             {t(
-              `On those curves σ_b is ${num(line.spread_sd_between_mines, 2, lang)} and σ_w ${num(line.spread_sd_within_a_mine, 2, lang)}. Where half the pile passes, the percent and the mean size say the same thing and nothing is added; near 100 percent a percent says little about the size, and the interval has to say so:`,
-              `En esas curvas σ_b es ${num(line.spread_sd_between_mines, 2, lang)} y σ_w ${num(line.spread_sd_within_a_mine, 2, lang)}. Donde pasa la mitad de la pila, el porcentaje y el tamaño medio dicen lo mismo y no se suma nada; cerca del 100 por ciento un porcentaje dice poco del tamaño, y el intervalo tiene que decirlo:`,
+              `On those curves σ_b is ${num(line.spread_sd_between_mines, 2, lang)} and σ_w ${num(line.spread_sd_within_a_mine, 2, lang)}. Where half the pile passes, the percent and the mean size say the same thing and nothing is added; near 100 percent a percent says little about the size, and the interval has to say so. What is added is the square of this, a variance:`,
+              `En esas curvas σ_b es ${num(line.spread_sd_between_mines, 2, lang)} y σ_w ${num(line.spread_sd_within_a_mine, 2, lang)}. Donde pasa la mitad de la pila, el porcentaje y el tamaño medio dicen lo mismo y no se suma nada; cerca del 100 por ciento un porcentaje dice poco del tamaño, y el intervalo tiene que decirlo. Lo que se suma es el cuadrado de esto, una varianza:`,
             )}
           </p>
           <div className="fr-scroll-x" data-table="share-added">
@@ -82,7 +82,7 @@ export default function SharePassing({ b, embedded, last }: TopicData & PartProp
               </thead>
               <tbody>
                 <tr>
-                  <td>{t('standard deviation added to the logarithm of the size', 'desviación estándar que se suma al logaritmo del tamaño')}</td>
+                  <td>{t('standard deviation of the added error, in the logarithm of the size', 'desviación estándar del error que se suma, en el logaritmo del tamaño')}</td>
                   {AT.map((p) => <td key={p}>{num(added(p), 2, lang)}</td>)}
                 </tr>
               </tbody>
@@ -102,8 +102,8 @@ export default function SharePassing({ b, embedded, last }: TopicData & PartProp
       <Callout variant={embedded && !last ? 'note' : 'honest'} title={t('What the evidence supports and what it does not', 'Qué sostiene la evidencia y qué no')}>
         {report
           ? t(
-              `${shareStatement(report, 'en')} The gain over the usual practice is real and small beside what is left: ${points(report.test.error, 'en', 0)} points of error is a lot for a mine that plans its crusher by it. The method answers for the kind of mine it was tested on, and its percents were read almost always on photographs, which miss the fines and what lies under the surface of the pile. The measured percents and the answer have to be of one size; two sizes per blast would say how steep the curve is, and this method does not read them.`,
-              `${shareStatement(report, 'es')} La ganancia sobre la práctica usual es real y es poca al lado de lo que queda: ${points(report.test.error, 'es', 0)} puntos de error es mucho para una mina que planifica su chancadora con ese número. El método responde por la clase de mina en que se probó, y sus porcentajes se leyeron casi siempre en fotografías, que no ven los finos ni lo que hay bajo la superficie de la pila. Los porcentajes medidos y la respuesta tienen que ser de un mismo tamaño; dos tamaños por voladura dirían qué tan empinada es la curva, y este método no los lee.`,
+              `${shareStatement(report, 'en')} The gain over the usual practice is small beside what is left: ${points(report.test.error, 'en', 0)} points of error is a lot for a mine that plans its crusher by it. The method answers for the kind of mine it was tested on, and its percents were read almost always on photographs, which miss the fines and what lies under the surface of the pile. The measured percents and the answer have to be of one size; two sizes per blast would say how steep the curve is, and this method does not read them.`,
+              `${shareStatement(report, 'es')} La ganancia sobre la práctica usual es poca al lado de lo que queda: ${points(report.test.error, 'es', 0)} puntos de error es mucho para una mina que planifica su chancadora con ese número. El método responde por la clase de mina en que se probó, y sus porcentajes se leyeron casi siempre en fotografías, que no ven los finos ni lo que hay bajo la superficie de la pila. Los porcentajes medidos y la respuesta tienen que ser de un mismo tamaño; dos tamaños por voladura dirían qué tan empinada es la curva, y este método no los lee.`,
             )
           : `${notAvailable()}: ${t('the benchmark carries no declared test of the percent under one size', 'el benchmark no trae la prueba declarada del porcentaje bajo un tamaño')}.`}{' '}
         <Cite id="gneiting2007" />

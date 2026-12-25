@@ -482,8 +482,8 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
             <Cite id="kuznetsov1973" />
           </p>
           <Equation
-            tex={String.raw`\ln x_{50}=\ln s-v\,g(p),\quad g(p)=\ln\frac{-\ln(1-p)}{\ln 2},\qquad v^{(h)}_{\text{answer}}=v^{(h)}+\big(\sigma_b^2+\sigma_w^2\big)\,g(\hat p)^2`}
-            caption={es ? 'p es la parte de la pila bajo el tamaño s y v la dispersión de la curva, la media de las otras minas; la varianza de cada hipótesis crece en la varianza de esa dispersión entre minas, σ_b², y entre las voladuras de una mina, σ_w², por el cuadrado de g en la parte predicha.' : 'p is the share of the pile under the size s and v the spread of the curve, the mean of the other mines; the variance of each hypothesis grows by the variance of that spread between mines, σ_b², and between the blasts of one mine, σ_w², times the square of g at the predicted share.'}
+            tex={String.raw`\begin{gathered}\ln x_{50}=\ln s-\psi\,g(p)\\[4pt] g(p)=\ln\frac{-\ln(1-p)}{\ln 2}\\[4pt] v^{(h)}_{\text{answer}}=v^{(h)}\\ {}+\big(\sigma_b^2+\sigma_w^2\big)\,g(\hat p)^2\end{gathered}`}
+            caption={es ? 'p es la parte de la pila bajo el tamaño s y ψ la dispersión de la curva, la media de las otras minas; la varianza v de cada hipótesis h crece en la varianza de esa dispersión entre minas, σ_b², y entre las voladuras de una mina, σ_w², por el cuadrado de g en la parte predicha.' : 'p is the share of the pile under the size s and ψ the spread of the curve, the mean of the other mines; the variance v of each hypothesis h grows by the variance of that spread between mines, σ_b², and between the blasts of one mine, σ_w², times the square of g at the predicted share.'}
           />
           <p className="fr-proposed-verdict">{benchmark?.share_passing ? shareStatement(benchmark.share_passing, lang) : notAvailable()}</p>
         </div>

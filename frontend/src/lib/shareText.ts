@@ -101,18 +101,23 @@ export function shareStatement(report: ShareReport, lang: Lang): string {
   const share = shareQuestion(test, 'share');
   const spread = shareQuestion(test, 'predictive');
   const gain = (method: string) => p(-comparison(share, method).difference);
+  const cunningham = comparison(share, 'back-solved-rock-factor-cunningham');
+  /** The comparison the rule did not decide on: said when its interval includes zero, since the statement counts the two that did. */
+  const open = share.outcome === 'supported' && cunningham.interval[1] >= 0;
   const held = p(spread.coverage as number);
   const floor = p((spread.coverage_rule as number[])[0]).replace(/[.,]0$/, '');
   const wide = afterwards(test);
   const parts = es
     ? [
         `En una prueba declarada antes de puntuarla, sobre ${blasts} voladuras de ${sites} minas que el método no había visto, ${there} de ellas en ${country}, la pregunta por el porcentaje que predice tras una a tres voladuras medidas quedó ${shareOutcomeText(share, lang)}${share.outcome === 'supported' ? `: yerra en ${p(test.error)} puntos en promedio, ${gain('mean-of-measured')} menos que la media de los porcentajes medidos y ${gain('back-solved-rock-factor')} menos que un factor de roca despejado de ellos` : ''}.`,
-        `La pregunta por su incertidumbre, tal como se probó, quedó ${shareOutcomeText(spread, lang)}: su intervalo contuvo el ${held} por ciento de las voladuras y la regla pedía al menos ${floor}.`,
+        open ? `Frente a ese factor de roca con el índice de uniformidad de Cunningham, la ganancia, ${p(-cunningham.difference)} puntos, no es segura.` : '',
+        `La pregunta por su incertidumbre, la principal de la declaración, tal como se probó, quedó ${shareOutcomeText(spread, lang)}: su intervalo contuvo el ${held} por ciento de las voladuras y la regla pedía al menos ${floor}.`,
         wide ? `El intervalo que responde ahora es más ancho; después de la prueba contuvo el ${p(wide.coverage)} por ciento en esas mismas minas, y ninguna prueba declarada lo cubre.` : '',
       ]
     : [
         `In a test declared before it was scored, on ${blasts} blasts of ${sites} mines the method had not seen, ${there} of them in ${country}, the question on the percent it predicts after one to three measured blasts was ${shareOutcomeText(share, lang)}${share.outcome === 'supported' ? `: it misses by ${p(test.error)} points on average, ${gain('mean-of-measured')} less than the mean of the measured percents and ${gain('back-solved-rock-factor')} less than a rock factor solved from them` : ''}.`,
-        `The question on its uncertainty, as it was tested, was ${shareOutcomeText(spread, lang)}: its interval held ${held} percent of the blasts and the rule asked for at least ${floor}.`,
+        open ? `Against that rock factor with Cunningham’s uniformity index the gain, ${p(-cunningham.difference)} points, is not certain.` : '',
+        `The question on its uncertainty, the main one of the declaration, as it was tested, was ${shareOutcomeText(spread, lang)}: its interval held ${held} percent of the blasts and the rule asked for at least ${floor}.`,
         wide ? `The interval that answers now is wider; it held ${p(wide.coverage)} percent at the same mines after the test, and no declared test covers it.` : '',
       ];
   return parts.filter(Boolean).join(' ');

@@ -176,6 +176,10 @@ def share_macros(report: dict) -> dict[str, str]:
     if abs(three[0] - (test["error"] - share["mean-of-measured"]["difference"])) > 0.005:
         raise SystemExit("the error of the mean of the measured percents does not follow from the test's difference")
     out["ShareCoverage"] = points(questions["predictive"]["coverage"])
+    unseen = [s["error"] for s in test["by_site"] if not s["partly_read"]]
+    out["ShareUnseen"] = str(len(unseen))
+    for stem, method in (("Mean", "mean-of-measured"), ("Factor", "back-solved-rock-factor")):
+        out[f"ShareUnseen{stem}"] = points(sum(e["mine-hypotheses"] - e[method] for e in unseen) / len(unseen), 2)
     for stem, c in (("Mean", share["mean-of-measured"]), ("Factor", share["back-solved-rock-factor"]),
                     ("Index", share["back-solved-rock-factor-cunningham"])):
         out[f"ShareLess{stem}"] = points(c["difference"], 2)

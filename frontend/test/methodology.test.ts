@@ -356,7 +356,7 @@ test('the share part states the line, the added variance and the limits, in both
   const { line } = report;
   for (const lang of ['en', 'es'] as const) {
     const part = partOf(topicHtml('pooling', lang).html, lang === 'es' ? '<h3>El porcentaje bajo un tamaño' : '<h3>The percent under one size');
-    for (const piece of ['\\ln x_{50}=\\ln s-v\\,g(p)', '\\sigma_b^2+\\sigma_w^2', 'g(\\hat p)^2']) assert.ok(part.includes(piece), `${lang}: ${piece}`);
+    for (const piece of ['\\ln x_{50}=\\ln s-\\psi\\,g(p)', '\\sigma_b^2+\\sigma_w^2', 'g(\\hat p)^2']) assert.ok(part.includes(piece), `${lang}: ${piece}`);
     assert.equal(count(part, /class="equation"/g), 2, lang);
     const text = textOf(part);
     const fmt = (v: number, d: number) => (lang === 'es' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));

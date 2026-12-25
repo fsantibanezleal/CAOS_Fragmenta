@@ -208,3 +208,11 @@ test('adversarial: a planted outcome turns the sentence and the statement of the
   shareQuestion(byCluster.test, 'share').outcome_by_cluster = 'refuted';
   assert.match(shareStatement(byCluster, 'en'), /supported with mines resampled, refuted with clusters of mines resampled/);
 });
+
+test('adversarial: the gain the test leaves open is said while its interval includes zero, and not once it lies below', () => {
+  const open = { en: /Cunningham’s uniformity index the gain, 0\.5 points, is not certain/, es: /índice de uniformidad de Cunningham, la ganancia, 0,5 puntos, no es segura/ };
+  for (const lang of ['en', 'es'] as const) assert.match(shareStatement(report, lang), open[lang]);
+  const settled = structuredClone(report);
+  for (const c of shareQuestion(settled.test, 'share').comparisons) if (c.method === 'back-solved-rock-factor-cunningham') c.interval = [-0.012, -0.001];
+  for (const lang of ['en', 'es'] as const) assert.doesNotMatch(shareStatement(settled, lang), /Cunningham/);
+});

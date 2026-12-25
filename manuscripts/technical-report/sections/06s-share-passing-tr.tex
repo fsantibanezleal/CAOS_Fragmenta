@@ -2,22 +2,22 @@
 Many mines never report a mean size: they report, for each blast, the percent of the pile under the size their crusher or their loader takes.
 The last method reads that share at the measured blasts and predicts it for the next one with the mine hypotheses of Section~\ref{sec:mine-hypotheses-method}, unchanged.
 
-On the Rosin-Rammler curve of Equation~\ref{eq:rr} the logarithm of a size is a line in a function of the share $p$ that passes it, so a share measured at a known size $s$ is a mean size once the spread $\psi$, the inverse of the uniformity index, is known,
+On the Rosin-Rammler curve of Equation~\ref{eq:rr} the logarithm of a size is a line in a function $\eta$ of the share $p$ that passes it, so a share measured at a known size $x_c$, the opening of the crusher for instance, is a mean size once the spread $\psi$, the inverse of the uniformity index~\cite{amoako2022}, is known,
 \begin{equation}\label{eq:share-tr-read}
-\ln x_{50}=\ln s-\psi\,g(p),\qquad g(p)=\ln\frac{-\ln(1-p)}{\ln 2}.
+\ln x_{50}=\ln x_c-\psi\,\eta(p),\qquad \eta(p)=\ln\frac{-\ln(1-p)}{\ln 2}.
 \end{equation}
 One share does not tell $\psi$; it is \shareSpread{}, the mean of the \shareCurves{} mines behind the prior whose papers print two or more points of their curves (a uniformity index of \shareIndex{}).
 Shares are read inside the range from 0.5 to \shareReadAs{} percent, so that a pile without blocks still has a size.
-The measured shares enter Equation~\ref{eq:mine-tr-predict} as those sizes, and the mixture of Equation~\ref{eq:mine-tr-mixture} goes back to a share at $s$ on the same line, with its quantiles and with the probability of reaching a target share.
+The measured shares enter Equation~\ref{eq:mine-tr-predict} as those sizes, and the mixture of Equation~\ref{eq:mine-tr-mixture} goes back to a share at $x_c$ on the same line, with its quantiles and with the probability of reaching a target share.
 Curves differ in steepness, by a standard deviation of \shareSpreadBetween{} between mines and of \shareSpreadWithin{} between the blasts of one, so the variance of every hypothesis is raised at the predicted share $\hat p$,
 \begin{equation}\label{eq:share-tr-widen}
-v^{(h)}\leftarrow v^{(h)}+\bigl(\shareSpreadBetween{}^2+\shareSpreadWithin{}^2\bigr)\,g(\hat p)^2,
+v^{(h)}\leftarrow v^{(h)}+\bigl(\shareSpreadBetween{}^2+\shareSpreadWithin{}^2\bigr)\,\eta(\hat p)^2,
 \end{equation}
 which does not move $\hat p$.
 The browser computes the answer from the prior and the constants of the benchmark artifact, and the port reproduces the fixtures of the engine to a relative $10^{-9}$.
 
-The method without the term of Equation~\ref{eq:share-tr-widen}, the prior, the list of mines, two questions and their rules were fixed and hashed on 25 December 2026, before any share was scored, and the test was run once on \shareBlasts{} blasts of \shareSites{} mines from \sharePapers{} papers, none of them behind the prior.
-At two of the mines part of the data had been seen by mistake before the declaration, which says so; without them the differences that decide the first question keep their sign.
+The method without the term of Equation~\ref{eq:share-tr-widen}, the prior, the list of mines, two questions and their rules were fixed and hashed on 25 December 2026, before any share was scored, with the uncertainty named as the main claim and the predicted share as the other question, and the test was run once on \shareBlasts{} blasts of \shareSites{} mines from \sharePapers{} papers, none of them behind the prior.
+At two of the mines part of the data had been seen by mistake before the declaration, which says so; without them every difference that decides a question keeps its sign.
 Errors are absolute errors of the share in points of percent and the CRPS is that of the share, over the blasts not revealed in 40 draws, averaged per mine over one, two and three revealed blasts and then over mines.
 
 \begin{table}[tbp]\centering
@@ -27,8 +27,8 @@ Errors are absolute errors of the share in points of percent and the CRPS is tha
 
 Table~\ref{tab:share-tr-questions} gives the outcomes.
 The predicted share is supported with mines and with clusters resampled: its error is \shareError{} points, \shareLessMean{} against the mean of the measured shares (\shareLessMeanInterval{}) and \shareLessFactor{} against the rock factor solved from them (\shareLessFactorInterval{}).
-Against that rock factor with Cunningham's uniformity index the difference is \shareLessIndex{} and its interval includes zero, which the rule allowed.
-The stated uncertainty is refuted: its distribution scores better than a normal at either practice, and its 90 percent interval held \shareCoverage{} percent of the blasts where the rule asked for 80.
+Against that rock factor with Cunningham's uniformity index~\cite{amoako2022} the difference is \shareLessIndex{} and its interval includes zero, which the rule allowed.
+The stated uncertainty, the main claim, is refuted: its distribution scores better than a normal at either practice, and its 90 percent interval held \shareCoverage{} percent of the blasts where the rule asked for 80.
 
 \begin{table}[tbp]\centering
 \caption{The share passing one size by number of measured blasts of the new mine: mean absolute error and CRPS in points of percent, and the percent of the blasts inside the interval as it was tested.}\label{tab:share-tr-measured}
@@ -38,16 +38,17 @@ The stated uncertainty is refuted: its distribution scores better than a normal 
 Table~\ref{tab:share-tr-measured} gives the scores as a mine measures its blasts; the method has the lowest error at each number of them, and at single mines the error runs from \shareErrorLow{} to \shareErrorHigh{} points.
 
 \begin{table}[tbp]\centering
-\caption{The interval as it was tested and with the term of Equation~\ref{eq:share-tr-widen}, both after the test and with a pile without blocks counted as \shareReadAs{} percent: the percent of the blasts inside and the CRPS in points of percent.}\label{tab:share-tr-after}
+\caption{The interval as it was tested and with the term of Equation~\ref{eq:share-tr-widen}, both after the test and with a pile without blocks counted as \shareReadAs{} percent: the percent of the blasts inside and the CRPS in points of percent. From 8 draws of the measured blasts per mine, where the test took 40.}\label{tab:share-tr-after}
 \fittable{\input{generated/share_after.tex}}
 \end{table}
 
 Two causes of the narrow interval were found once the mines were open.
 Seven mines print piles without a single block, which no continuous distribution reaches; counted as \shareReadAs{} percent, the tested interval holds \shareTestedAgain{} percent.
 The other cause is the steepness of the curves.
-Table~\ref{tab:share-tr-after} gives the interval with the term that adds it: \shareWidened{} percent at the mines of the test and \shareWidenedOpen{} and \shareWidenedHigh{} at mines the method learned from, each predicted from the mines of the other papers.
+Table~\ref{tab:share-tr-after} gives the interval with the term that adds it: \shareWidened{} percent at the mines of the test, \shareWidenedOpen{} near the 80 percent size at the \shareCurves{} mines whose curves gave that term, and \shareWidenedHigh{} near the 95 percent size at the \shareHighMines{} of them read that far, each predicted from the mines of the other papers.
 The CRPS hardly moves.
-No declared test covers this interval, and a simulation in the product's notebook on this method puts its lower end five to seven points too low when the measured shares already carry the steepness of the mine.
+No declared test covers this interval.
+A simulation in the product's notebook on this method puts its lower end five to seven points too low, because the measured shares already carry the steepness of the mine and the term adds it again, and its upper end up to two points too low, which that does not explain.
 
-Of the \shareSites{} mines \shareCountrySites{} are in Indonesia and none is a metal mine, and at all but one the share was read on photographs of the pile.
+Of the \shareSites{} mines \shareCountrySites{} are in Indonesia and none is a metal mine, thirteen of the \sharePapers{} papers come from the journal of one university, and at all but one mine the share was read on photographs of the pile.
 The outcome speaks for coal overburden and quarries measured in that way, after one to three measured blasts.
