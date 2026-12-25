@@ -19,7 +19,8 @@ Three kinds of gate are held here:
 The Node tests need node and ``npm ci`` in ``frontend/``; the browser tests need, besides, a Playwright browser. Each
 skips with that precondition when it is absent (CI's checks job has none of them; the template allows it). To keep a
 run affordable the gate copy is cut to the 1600x900 viewport in the light theme and drops the phone and tablet sweep
-(``subset_gate``); the rules are measured at that size and the full matrix is the deploy's. Nothing here writes into
+(``subset_gate``), except in the build of the tab strip, which keeps the phone for the plant that only a phone shows
+(LD-010); the rules are measured at that size and the full matrix is the deploy's. Nothing here writes into
 the real tree."""
 from __future__ import annotations
 
@@ -369,12 +370,12 @@ def append(repo: Path, rel: str, text: str) -> None:
     path.write_bytes(path.read_bytes() + text.encode("utf-8"))
 
 
-def subset_gate(repo: Path) -> None:
-    """Cut the gate copy to one viewport (1600x900, the footer's), the light theme and no phone or tablet sweep: the rules
-    are the same code, measured at one size, so a run costs minutes and not an hour."""
+def subset_gate(repo: Path, phone: bool = False) -> None:
+    """Cut the gate copy to one viewport (1600x900, the footer's), the light theme and no tablet sweep, nor the phone's
+    unless ``phone``: the rules are the same code, measured at one size, so a run costs minutes and not an hour."""
     edit(repo, GATE, "const VIEWPORTS = [\n  [1280, 800],\n  [1600, 900],\n  [2560, 1440],\n];", "const VIEWPORTS = [[1600, 900]];")
     edit(repo, GATE, "for (const theme of ['light', 'dark']) {", "for (const theme of ['light']) {")
-    edit(repo, GATE, "for (const [w, h] of [\n  [390, 844],\n  [768, 1024],\n]) {", "for (const [w, h] of []) {")
+    edit(repo, GATE, "for (const [w, h] of [\n  [390, 844],\n  [768, 1024],\n]) {", f"for (const [w, h] of {'[[390, 844]]' if phone else '[]'}) {{")
 
 
 class GateRun:
@@ -428,12 +429,12 @@ def build_and_gate(site: Path, env_extra: dict[str, str] | None = None) -> GateR
         log.close()
 
 
-def run_site(base_copy: Path, tmp_path_factory: pytest.TempPathFactory, name: str, plants, env_extra=None) -> GateRun:
+def run_site(base_copy: Path, tmp_path_factory: pytest.TempPathFactory, name: str, plants, env_extra=None, phone=False) -> GateRun:
     site = tmp_path_factory.mktemp(name) / "repo"
     shutil.copytree(base_copy, site)
     link_node_modules(site / "frontend")
     try:
-        subset_gate(site)
+        subset_gate(site, phone)
         for plant in plants:
             plant(site)
         return build_and_gate(site, env_extra)
@@ -480,8 +481,6 @@ BASE_PLANTS = [
     e("src/pages/benchmark/Live.tsx", "<Cite id=\"kulatilake2012\" />{' '}\n        <Cite id=\"sui2025\" />", "<Cite id=\"kulatilake2012\" /><Cite id=\"sui2025\" />"),
     e("src/workbench/views.tsx", "const tables = (\n    <>\n      <table className=\"fr-table caos-table\">", "const tables = (\n    <>\n      <table className=\"fr-table caos-table\" style={{ minWidth: 3000 }}>"),
     a("src/fragmenta.css", "\n.subtabs p { max-width: 240px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }\n"),
-    # LD-010: a score that is not available takes more room than a phone's card has; the case the App opens has none.
-    a("src/fragmenta.css", "\n@media (max-width: 480px) { .fr-armtable .fr-table td.fr-na { white-space: nowrap !important; padding-right: 120px !important; } }\n"),
     # ST-010: the arms that share the classical mean size get a row of their own, with its exact scores.
     e("src/workbench/views.tsx", ".filter((a) => !a.sharesMeanSizeWith && !foldedCaps.includes(a) && !sizeless.includes(a))", ".filter((a) => !foldedCaps.includes(a) && !sizeless.includes(a))"),
     # ST-011: the bench block is opaque, so no charge column can be seen, and the timing disclaimer is gone.
@@ -498,9 +497,12 @@ CONSOLE_PLANTS = [
     # ST-013: the page is set in a font of its own, whatever the runner asked for.
     a("src/fragmenta.css", "\nbody { font-family: Georgia, serif !important; }\n"),
 ]
+# The tab plant's build also keeps the phone sweep, which the other builds drop, for the one plant that only a phone shows.
 TAB_PLANTS = [
     # ST-005: every tab of a strip on a row of its own.
     a("src/fragmenta.css", "\n[role='tablist'] { display: block !important; }\n[role='tab'] { display: block !important; }\n"),
+    # LD-010: a score that is not available takes more room than a phone's card has; the case the App opens has none.
+    a("src/fragmenta.css", "\n@media (max-width: 480px) { .fr-armtable .fr-table td.fr-na { white-space: nowrap !important; padding-right: 120px !important; } }\n"),
 ]
 DEJAVU = {"GATE_FONTS": "dejavu"}
 
@@ -542,7 +544,7 @@ def fonts_clean_run(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -
 
 @pytest.fixture(scope="module")
 def tabs_run(base_copy: Path, tmp_path_factory: pytest.TempPathFactory) -> GateRun:
-    return run_site(base_copy, tmp_path_factory, "gate-tabs", TAB_PLANTS)
+    return run_site(base_copy, tmp_path_factory, "gate-tabs", TAB_PLANTS, phone=True)
 
 
 @needs_browser
@@ -649,8 +651,8 @@ def test_st013_a_page_that_ignores_the_runners_fonts_is_found(console_run: GateR
 
 
 @needs_browser
-def test_ld010_a_ranking_wider_than_its_card_on_a_phone_in_a_case_the_app_does_not_open_is_found(planted_run: GateRun) -> None:
-    caught(planted_run, 'a ranking is wider than its card')
+def test_ld010_a_ranking_wider_than_its_card_on_a_phone_in_a_case_the_app_does_not_open_is_found(tabs_run: GateRun) -> None:
+    caught(tabs_run, 'a ranking is wider than its card')
 
 
 # ---------------------------------------------------------------- BL-049: the live engine's reasons and the refusal list
