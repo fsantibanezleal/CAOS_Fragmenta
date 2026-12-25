@@ -49,6 +49,9 @@
     ],
     "BS-6": [
       "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
+    ],
+    "BS-7": [
+      "07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb"
     ]
   },
   "contracts": {
@@ -74,7 +77,8 @@
       "04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb",
       "05-learned-arms/02-every-arm-and-why-each-one-refuses.ipynb",
       "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb",
-      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
+      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb",
+      "07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb"
     ],
     "readiness": [
       "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb"
@@ -122,6 +126,9 @@
       "04-benchmark-protocol/04-the-site-held-out-protocol-and-its-pre-declared-criterion.ipynb",
       "05-learned-arms/03-reproducing-the-published-network.ipynb",
       "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb"
+    ],
+    "mine_hypotheses": [
+      "07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb"
     ]
   },
   "packages": {
@@ -134,7 +141,8 @@
       "06-design-response/03-learned-arms-served-live-from-a-portable-document.ipynb",
       "05-learned-arms/04-two-published-predictors-that-give-an-interval.ipynb",
       "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb",
-      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb"
+      "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb",
+      "07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb"
     ]
   }
 }

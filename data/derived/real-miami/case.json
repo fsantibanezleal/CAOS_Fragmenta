@@ -160,7 +160,7 @@
    "passed": true
   }
  },
- "digest": "1883633030f96cdd1ee56e8d80879656e9f21f877d500efd254cd1a3e807fee6",
+ "digest": "55a96fff6c51dc908df0362c58242cd31455ea75e56cb9476bacc45452f9fb37",
  "distributions": {},
  "geometry_report": {
   "Miami": {
@@ -191,7 +191,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "ee93878528df96f3d7b47115b467265d5a98bff9211e0104e28e19a1f3384ddf",
+  "digest": "0a6072a1bea596178b5fda5f06f1521c13bdaf86c40305fc86232ff5e326cd27",
   "path": "models/Miami.json",
   "scope": "Miami"
  },
@@ -1833,11 +1833,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.15.000",
+  "app_version": "0.16.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.11.000"
+   "version": "0.12.000"
   },
   "held_out_site": "Miami",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Miami",

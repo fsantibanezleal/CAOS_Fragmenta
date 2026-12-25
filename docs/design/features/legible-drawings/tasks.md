@@ -7,4 +7,5 @@
 5. Short names, whole labels and the model select (LD-005, LD-006).
 6. `frontend/src/lib/armNames.ts` applied to every printed text that can carry an id (LD-007).
 7. The readouts and the histogram (LD-008, LD-009).
+   Added 2026-12-24: the ranking table on a phone in every case (LD-010), after the header "refusals" pushed it out of its card.
 8. The browser gate (native and DejaVu), the shell gate, `npm test`, the build, the guards and the changelog bullets.

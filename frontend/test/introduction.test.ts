@@ -210,18 +210,26 @@ for (const lang of LANGS) {
   });
 }
 
-test('the count of proposed methods and the censored predictive block are read from the artifact, and a benchmark without its outcome says five, in both languages', () => {
+test('the count of proposed methods and the censored predictive block are read from the artifact, and a benchmark without its outcome says one less, in both languages', () => {
   for (const lang of LANGS) {
     const html = render(lang, 'technical', committed);
     const v = committed.verdict.proposed_methods!['anchor-predictive'] as { statement: Record<Lang, string> };
     assert.ok(text(html).includes(text(nameArms(v.statement[lang], lang))), 'the artifact statement of the predictive');
     assert.match(html, /data-method="anchor-predictive"/);
-    assert.ok(text(html).includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'), 'six, counted from the artifact');
+    assert.ok(text(html).includes(lang === 'es' ? 'Los siete métodos que propone este producto' : 'The seven methods this product proposes'), 'seven, counted from the artifact');
     const planted = structuredClone(committed);
     delete (planted.verdict.proposed_methods as Record<string, unknown>)['anchor-predictive'];
     const without = render(lang, 'technical', planted);
-    assert.ok(text(without).includes(lang === 'es' ? 'Los cinco métodos que propone este producto' : 'The five methods this product proposes'), 'five when the artifact has five outcomes');
+    assert.ok(text(without).includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'), 'six when the artifact has six outcomes');
     assert.ok(!text(without).includes(text(nameArms(v.statement[lang], lang))), 'the statement is the artifact’s: removed with it');
+    // The mine hypotheses are counted from their own object, and their paragraph is what the declared test found.
+    const found = testStatement(committed.mine_hypotheses!, lang);
+    assert.ok(text(html).includes(found), found);
+    const noMines = structuredClone(committed);
+    delete noMines.mine_hypotheses;
+    const fewer = text(render(lang, 'technical', noMines));
+    assert.ok(fewer.includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'));
+    assert.ok(!fewer.includes(found));
   }
 });
 
@@ -238,3 +246,4 @@ for (const lang of LANGS) {
 }
 
 import { armSentence } from '../src/lib/external';
+import { testStatement } from '../src/lib/mineText';

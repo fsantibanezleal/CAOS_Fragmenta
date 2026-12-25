@@ -794,7 +794,7 @@ export interface components {
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.7.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites.
+         * @description Contract 2 (artifact), catalog row benchmark 2.8.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method.
          */
         Benchmark: {
             /** @constant */
@@ -1041,6 +1041,8 @@ export interface components {
             published_sieved?: components["schemas"]["sievedReport"];
             /** @description How every benchmark predictor did at five external quarries whose fines were counted: the engine's `blastfrag.external/v1` document, copied by the bake with every reason in both languages. Optional: a benchmark baked before engine 0.11.0 has none. */
             external_methods?: components["schemas"]["externalReport"];
+            /** @description The next blast of a mine with its uncertainty: the engine's prior, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.12.0 has none. */
+            mine_hypotheses?: components["schemas"]["mineReport"];
         };
         /**
          * Readiness
@@ -2733,6 +2735,344 @@ export interface components {
                 components["schemas"]["externalCase"],
                 components["schemas"]["externalCase"]
             ];
+        };
+        /** @description One blast of a mine as the engine's blast_from_dimensions takes it; null is an input nobody gave and stays unknown. */
+        mineBlast: {
+            /** @description Burden, in metres. */
+            burden_m: number;
+            /** @description Spacing, in metres. */
+            spacing_m: number;
+            /** @description Bench height, in metres. */
+            bench_height_m: number;
+            /** @description Powder factor, in kg/m3. */
+            powder_factor_kg_m3: number;
+            /** @description Hole diameter, in millimetres. */
+            hole_diameter_mm: number | null;
+            /** @description Stemming length, in metres. */
+            stemming_m: number | null;
+            /** @description In-situ block size, in metres. */
+            in_situ_block_m: number | null;
+            /** @description Young's modulus, in GPa. */
+            E_GPa: number | null;
+            /** @description The measured mean size, in metres; null for the planned blast. */
+            x50_m: number | null;
+        };
+        /** @description The weight of every value of the four tables of hypotheses; each table adds to one. */
+        mineBeliefs: {
+            /** @description How far the mine sits from the others, over prior.levels. */
+            level: number[];
+            /** @description How strongly its sizes answer to the design, over prior.strengths. */
+            strength: number[];
+            /** @description What blasts of like design share, over prior.like_designs. */
+            "like design": number[];
+            /** @description How much single blasts differ, over prior.scatters. */
+            scatter: number[];
+        };
+        /** @description The engine's prior document (blastfrag.mine-prior/v1), copied: what 139 mines and quarries taught it. No row of a source is in it. */
+        minePrior: {
+            /** @constant */
+            schema: "blastfrag.mine-prior/v1";
+            /** @description Standard deviations of the level of a mine, in ln x50. */
+            levels: number[];
+            /** @description Standard deviations of a mine's own slope on the design term. */
+            strengths: number[];
+            /** @description Standard deviation of the residual blasts of like design share, and the distance between designs over which it fades; the first pair is no such residual. */
+            like_designs: [
+                number,
+                number
+            ][];
+            /** @description Standard deviations of the size of one blast around everything else. */
+            scatters: number[];
+            /** @description The learned weights, before any blast of the mine is measured. */
+            weights: components["schemas"]["mineBeliefs"];
+            /** @description The names of the first ten coefficients, in order. */
+            shared: string[];
+            /** @description The kind (deposit, country) and the name of every level that was learned; they follow the shared coefficients. */
+            groups: [
+                string,
+                string
+            ][];
+            /** @description The shared coefficients, then the level of each group. */
+            coefficients: number[];
+            /** @description The upper triangle of the coefficients' covariance, row by row. */
+            covariance_upper: number[];
+            /** @description Standard deviation of the levels of each kind: what a family or a country nobody has seen adds. */
+            spreads: {
+                /** @description Of the deposit families. */
+                deposit: number;
+                /** @description Of the countries. */
+                country: number;
+            };
+            /** @description Mean of Kuznetsov's design term over the blasts of the prior. */
+            kz_mean: number;
+            /** @description Means of the eight logged inputs: burden, S/B, H/B, B/D, T/B, powder factor, block size, modulus. */
+            ln_mean: number[];
+            /** @description Standard deviations of the same eight. */
+            ln_sd: number[];
+            /** @description What the prior was learned from. */
+            meta: {
+                /** @description Mines and quarries. */
+                n_mines: number;
+                /** @description Their measured blasts. */
+                n_blasts: number;
+                /** @description The papers, theses and data sets they were read from. */
+                n_sources: number;
+                /** @description SHA-256 of the table of blasts it was learned from. */
+                table_sha256: components["schemas"]["sha256"];
+                /** @description The day it was learned. */
+                learned: string;
+                /** @description Mines per deposit family; none is of no family. */
+                mines_by_deposit: {
+                    [key: string]: number;
+                };
+                /** @description Mines per country. */
+                mines_by_country: {
+                    [key: string]: number;
+                };
+            };
+        };
+        /** @description One comparison of the declared test, with the rule it had to meet. */
+        mineComparison: {
+            /**
+             * @description The mean absolute error of ln x50, or the continuous ranked probability score.
+             * @enum {unknown}
+             */
+            score: "error" | "crps";
+            /** @description The method compared with. */
+            method: string;
+            /** @description The declared rule. */
+            rule: string;
+            /** @description The mine hypotheses minus the other method, averaged over sites; below zero is better. */
+            difference: number;
+            /** @description Its 90 percent interval with sites resampled. */
+            interval: [
+                number,
+                number
+            ];
+            /** @description Its 90 percent interval with papers resampled. */
+            interval_by_paper: [
+                number,
+                number
+            ];
+            /** @description Sites where the mine hypotheses scored lower. */
+            lower_at?: number;
+            /** @description Whether the rule was met. */
+            holds: boolean;
+        };
+        /** @description One question of the declared test, with its outcome. */
+        mineQuestion: {
+            /**
+             * @description predictive: the stated uncertainty after one to three measured blasts; none: the two facts with nothing measured; few and many: the size after one to three and after five to twenty.
+             * @enum {unknown}
+             */
+            id: "predictive" | "none" | "few" | "many";
+            /** @description The numbers of measured blasts it covers. */
+            measured: number[];
+            /** @description Its sites. */
+            sites: number;
+            /**
+             * @description The outcome with sites resampled, the declared one.
+             * @enum {unknown}
+             */
+            outcome: "supported" | "partial" | "refuted";
+            /**
+             * @description The outcome with papers resampled.
+             * @enum {unknown}
+             */
+            outcome_by_paper: "supported" | "partial" | "refuted";
+            /** @description Share of the blasts inside the stated 90 percent intervals. */
+            coverage?: number;
+            /** @description The range the coverage had to fall in. */
+            coverage_rule?: [
+                number,
+                number
+            ];
+            /** @description Every comparison of the question. */
+            comparisons: components["schemas"]["mineComparison"][];
+        };
+        /** @description Mean absolute error of ln x50 by method; null where the site has too few blasts. */
+        mineSiteErrors: {
+            [key: string]: number;
+        } | null;
+        /** @description One site of the declared test. */
+        mineSite: {
+            /** @description The site as its source names it. */
+            site: string;
+            /** @description Its deposit family. */
+            deposit: string | null;
+            /** @description Its country. */
+            country: string | null;
+            /** @description Its measured blasts. */
+            blasts: number;
+            /**
+             * @description The percentage passing its source prints; a site with 80 counts in no outcome.
+             * @enum {integer}
+             */
+            size: 50 | 80;
+            /** @description The method's error with none of its blasts measured. */
+            nothing_measured: number;
+            after_1?: components["schemas"]["mineSiteErrors"];
+            after_5?: components["schemas"]["mineSiteErrors"];
+        };
+        /** @description One difference of the released prior's rehearsal; it carries no outcome. */
+        mineRehearsalComparison: {
+            /**
+             * @description After one to three, or five to twenty measured blasts.
+             * @enum {unknown}
+             */
+            question: "few" | "many";
+            /**
+             * @description The score compared.
+             * @enum {unknown}
+             */
+            score: "error" | "crps";
+            /** @description The method compared with. */
+            method: string;
+            /** @description The mine hypotheses minus the other method. */
+            difference: number;
+            /** @description Its 90 percent interval with sites resampled. */
+            interval: [
+                number,
+                number
+            ];
+            /** @description Its 90 percent interval with papers resampled. */
+            interval_by_paper: [
+                number,
+                number
+            ];
+            /** @description Its sites. */
+            sites: number;
+        };
+        /** @description The shipped prior's own figures: learned again after the test, every site predicted from the mines of the other papers. Not a test: its form was chosen on 95 of these sites. */
+        mineRehearsal: {
+            /** @description How the sites were held out. */
+            protocol: string;
+            /** @description Sites at each number of measured blasts. */
+            sites: number[];
+            /** @description Mean absolute error of ln x50, by method: mine-hypotheses, mean-of-measured (the mean of the blasts measured), back-solved-rock-factor (the factor solved backwards from them) and, in the errors, the others the test scored. */
+            errors: {
+                [key: string]: (number | null)[];
+            };
+            /** @description Coverage of the 90 percent interval. */
+            coverage: number[];
+            /** @description Continuous ranked probability score of ln x50, by method: mine-hypotheses, mean-of-measured (the mean of the blasts measured), back-solved-rock-factor (the factor solved backwards from them) and, in the errors, the others the test scored. */
+            crps: {
+                [key: string]: (number | null)[];
+            };
+            /** @description The differences with their intervals. */
+            comparisons: components["schemas"]["mineRehearsalComparison"][];
+        };
+        /** @description The engine's document of the declared test (blastfrag.mine-hypotheses-test/v1), copied: run once on 37 sites no training data contained. */
+        mineTest: {
+            /** @constant */
+            schema: "blastfrag.mine-hypotheses-test/v1";
+            /** @description What was fixed before any size of the test sites was scored. */
+            declared: {
+                /** @description The day. */
+                on: string;
+                /** @description SHA-256 of the declaration. */
+                sha256: components["schemas"]["sha256"];
+                /** @description The blasts the tested prior was learned from. */
+                training: {
+                    /** @description Blasts. */
+                    blasts: number;
+                    /** @description Sites. */
+                    sites: number;
+                };
+                /** @description The test sites. */
+                test: {
+                    /** @description Sites. */
+                    sites: number;
+                    /** @description Blasts. */
+                    blasts: number;
+                    /** @description Papers they come from. */
+                    papers: number;
+                    /** @description Sites where the sizes of two blasts had been seen before the declaration. */
+                    sites_partly_read: number;
+                };
+                /** @description Draws of the measured blasts per site. */
+                draws: number;
+                /** @description Resamples behind each interval. */
+                resamples: number;
+                /** @description Level of the intervals. */
+                level: number;
+            };
+            /** @description The numbers of measured blasts scored. */
+            measured: number[];
+            /** @description Sites at each of them. */
+            sites: number[];
+            /** @description Mean absolute error of ln x50, by method: mine-hypotheses, mean-of-measured (the mean of the blasts measured), back-solved-rock-factor (the factor solved backwards from them) and, in the errors, the others the test scored. */
+            errors: {
+                [key: string]: (number | null)[];
+            };
+            /** @description Coverage of the 90 percent interval at each number of measured blasts. */
+            coverage: number[];
+            /** @description Continuous ranked probability score of ln x50, by method: mine-hypotheses, mean-of-measured (the mean of the blasts measured), back-solved-rock-factor (the factor solved backwards from them) and, in the errors, the others the test scored. */
+            crps: {
+                [key: string]: (number | null)[];
+            };
+            /** @description The four declared questions. */
+            questions: components["schemas"]["mineQuestion"][];
+            /** @description Every site scored. */
+            by_site: components["schemas"]["mineSite"][];
+            /** @description The figures of the prior that ships. */
+            released_prior: components["schemas"]["mineRehearsal"];
+        };
+        /** @description One prediction of the engine: the mine, its measured blasts, the plan and the answer. The browser port must reproduce it. */
+        mineFixture: {
+            /** @description The fixture's name; the first two are the examples the App opens with. */
+            name: string;
+            /** @description What the mine works: a family of the prior, or null. */
+            deposit: string | null;
+            /** @description Its country in English, or null when nobody gave one. */
+            country: string | null;
+            /**
+             * @description How its sizes are measured.
+             * @enum {unknown}
+             */
+            size_class: "photographs" | "fines-counted";
+            /** @description The measured blasts. */
+            measured: components["schemas"]["mineBlast"][];
+            /** @description The planned blast. */
+            plan: components["schemas"]["mineBlast"];
+            /** @description What the engine answers. */
+            answer: {
+                /** @description The mean size, in metres. */
+                x50_m: number;
+                /** @description Its 90 percent interval, in metres. */
+                interval_90_m: [
+                    number,
+                    number
+                ];
+                /** @description Sizes, in metres. */
+                cdf_at_m: number[];
+                /** @description The chance of a mean size below each. */
+                cdf: number[];
+                /** @description The weights after the measured blasts. */
+                beliefs: components["schemas"]["mineBeliefs"];
+            };
+        };
+        /** @description The next blast of a mine: what the browser reads to compute the engine's mine hypotheses, the declared test of the method, the two facts of the sites with a case, and the fixtures that hold the port to the engine. The product computes no score of it. */
+        mineReport: {
+            /** @constant */
+            schema: "fragmenta.mine-hypotheses/v1";
+            /** @description Version of the engine that wrote the prior, the test and the answers. */
+            engine_version: components["schemas"]["version"];
+            /** @description What the other mines taught. */
+            prior: components["schemas"]["minePrior"];
+            /** @description What the declared test found. */
+            test: components["schemas"]["mineTest"];
+            /** @description By site of a case. */
+            sites: {
+                [key: string]: {
+                    /** @description Its deposit family; null when it is of none. */
+                    deposit: string | null;
+                    /** @description Its country; null when its source names none. */
+                    country: string | null;
+                };
+            };
+            /** @description Predictions of the engine the port reproduces. */
+            fixtures: components["schemas"]["mineFixture"][];
         };
         entry: {
             /** @description The catalog row id. */

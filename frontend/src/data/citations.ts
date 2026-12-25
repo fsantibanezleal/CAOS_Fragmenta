@@ -1,6 +1,6 @@
 /**
  * Every source this product cites, each with a DOI resolved against Crossref on 2026-10-04 (the five sources of the
- * published sieve-fitted models and their sites on 2026-12-23).
+ * published sieve-fitted models and their sites on 2026-12-23, that of the EM algorithm on 2026-12-24).
  *
  * Inline `<Cite>` at the point of use plus a per-section `<Refs>` list scoped to that section, never a
  * bibliography dump at the bottom that nobody can connect to a claim.

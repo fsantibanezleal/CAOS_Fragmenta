@@ -441,6 +441,7 @@ test('every field in every shipped artifact is named in the generated TypeScript
   // shapes inline, `engine: { package: string; version: string }`, and a line-anchored match reports
   // every one of those as missing. That nearly sent a correct mirror off to be "fixed".
   const declared = new Set([...mirror.matchAll(/([a-z_][a-z0-9_]*)\??\s*:/gi)].map((m) => m[1]));
+  for (const m of mirror.matchAll(/^\s*"([^"\n]+ [^"\n]+)"\??:/gm)) declared.add(m[1]);
 
   // Paths whose keys are DATA, not schema: an arm id, a blast id, a variant id, a control name, a
   // protocol name. No interface can name them, and `*` matches exactly one such level.
@@ -477,6 +478,11 @@ test('every field in every shipped artifact is named in the generated TypeScript
     // Engine 0.8.0, the censored predictive of the shrunk anchors: the candidate arms of the comparator rule and the curves keyed by a k or a site.
     'benchmark.extensions.anchor_predictive.candidates', 'benchmark.extensions.anchor_predictive.k_shot.*.median_site_mae_log',
     'benchmark.extensions.anchor_predictive.k_shot.*.per_site', 'benchmark.extensions.anchor_predictive.k_shot.*.per_site.*',
+    // Engine 0.12.0, the mine hypotheses: the maps keyed by a country, a family, a corpus site or a method of its test.
+    'benchmark.mine_hypotheses.prior.meta.mines_by_country', 'benchmark.mine_hypotheses.prior.meta.mines_by_deposit',
+    'benchmark.mine_hypotheses.sites', 'benchmark.mine_hypotheses.test.errors', 'benchmark.mine_hypotheses.test.crps',
+    'benchmark.mine_hypotheses.test.by_site.after_1', 'benchmark.mine_hypotheses.test.by_site.after_5',
+    'benchmark.mine_hypotheses.test.released_prior.errors', 'benchmark.mine_hypotheses.test.released_prior.crps',
     // Engine 0.10.0, the published models fitted on sieved blasts: the maps keyed by an input (a meta key of the blast).
     'benchmark.published_sieved.sites.derived', 'benchmark.published_sieved.arms.corpus.missing_inputs',
     'benchmark.published_sieved.fixtures.meta',

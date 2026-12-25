@@ -655,7 +655,7 @@
  * ------------------------------------------------------------------------------------------- */
 
 .fr-list {
-  font-size: 0.86rem;
+  font-size: max(0.9rem, 14px);
 }
 
 .fr-symbols {
@@ -1089,7 +1089,21 @@
 @media (max-width: 480px) {
   .fr-armtable .fr-table th,
   .fr-armtable .fr-table td {
-    padding-inline: 3px;
+    padding-inline: 2px;
+  }
+
+  .fr-armtable .fr-table th {
+    font-size: 11px;
+  }
+
+  /* A site whose scores run to three digits needs the room the shell keeps for the names, and "not available" on two lines. */
+  .fr-armtable .fr-table th:first-child,
+  .fr-armtable .fr-table td:first-child {
+    min-width: 0;
+  }
+
+  .fr-armtable .fr-table td.fr-na {
+    white-space: normal;
   }
 }
 
@@ -1131,6 +1145,42 @@
 .fr-sv-table th {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* The answer of the next blast is a short table in a tall card: on a large screen its rows and its type grow with the card, so it
+ * reads from where such a screen is read and does not leave most of the card empty (ADR-0071 rule 8, the shell's G6). */
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .fr-nb-answer {
+    font-size: 1rem;
+  }
+
+  .fr-nb-answer th {
+    font-size: 0.9rem;
+  }
+
+  .fr-nb-answer td,
+  .fr-nb-answer th {
+    padding: 0.7rem 0.75rem;
+  }
+}
+
+@media (min-width: 2400px) and (min-height: 1300px) {
+  .fr-nb-answer {
+    font-size: 1.2rem;
+  }
+
+  .fr-nb-answer th {
+    font-size: 1rem;
+  }
+
+  .fr-nb-answer td,
+  .fr-nb-answer th {
+    padding: 1.2rem 1rem;
+  }
+
+  .fr-nb-answer ~ .fr-note {
+    font-size: 1rem;
+  }
 }
 
 .fr-sv-lacks {
@@ -1185,7 +1235,7 @@
   justify-content: space-between;
   gap: 1px;
   min-width: 0;
-  font-size: 0.65rem;
+  font-size: 11px;
   line-height: 1.1;
   color: var(--color-fg-subtle);
   overflow-wrap: anywhere;
@@ -1200,7 +1250,7 @@
 
 .fr-sv-unit {
   flex: none;
-  font-size: 0.62rem;
+  font-size: 11px;
   color: var(--color-fg-faint);
 }
 
@@ -1224,6 +1274,47 @@
 .fr-sv-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* The next blast of a mine: its measured blasts are five narrow columns, one row per blast, so the eight rows it holds fit the rail
+ * without a scroll (ADR-0071 rule 6). */
+.fr-nb-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.fr-nb-actions > .fr-sv-btn[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.fr-nb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px 3px;
+}
+
+.fr-nb-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--color-fg-subtle);
+}
+
+.fr-nb-head small {
+  font-size: 11px;
+  color: var(--color-fg-faint);
+}
+
+.fr-nb-cell {
+  width: auto;
+  text-align: right;
+}
+
+.fr-sv-input[aria-invalid='true'] {
+  border-color: var(--color-bad);
 }
 
 /* A link among a card's chips reads at the size of the chips, not of the page text. */

@@ -75,6 +75,7 @@ export function IntervalChart({
   ticks: tickValues = [-1, -0.5, 0, 0.5, 1],
   reference = 0,
   decimals = 1,
+  measure,
   ariaLabel,
 }: {
   rows: IntervalRow[];
@@ -84,6 +85,8 @@ export function IntervalChart({
   ticks?: number[];
   reference?: number;
   decimals?: number;
+  /** The measure on the horizontal axis, printed under its ticks. */
+  measure: string;
   ariaLabel?: string;
 }) {
   const lang = useShellLang();
@@ -108,7 +111,7 @@ export function IntervalChart({
     return slot;
   });
   const bottom = at;
-  const H = bottom + 34;
+  const H = bottom + 44;
   const x = (v: number) => L + ((Math.min(Math.max(v, range[0]), range[1]) - range[0]) / (range[1] - range[0])) * (R - L);
   const ticks = tickValues.filter((t) => t >= range[0] && t <= range[1]);
   const tickText = (t: number) => num(t, decimals);
@@ -155,6 +158,7 @@ export function IntervalChart({
           {thinTicks(ticks, x, tickText, 11).map((t) => (
             <text key={t} x={x(t)} y={bottom + 18} fill={MUTED} fontSize={11} textAnchor="middle">{tickText(t)}</text>
           ))}
+          <text x={R} y={bottom + 36} fill={FG} fontSize={11} textAnchor="end" data-axis-title>{measure}</text>
           {rows.map((row, i) => {
             const { y, height, cy } = slots[i];
             const name = names[i];

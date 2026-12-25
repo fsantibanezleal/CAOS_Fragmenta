@@ -52,6 +52,8 @@ const AXES = {
   nullModel: { en: 'null model', es: 'modelo nulo' },
   fragmentSize: { en: 'fragment size', es: 'tamaño de fragmento' },
   percentPassing: { en: 'percent passing', es: 'porcentaje pasante' },
+  meanSize: { en: 'mean size', es: 'tamaño medio' },
+  likelihood: { en: 'how likely', es: 'qué tan probable' },
 } as const;
 
 /** The box of a chart: the card the product has always drawn it in; filling, it takes the height its stage gives it. */
@@ -146,6 +148,72 @@ export function SizeCurves({ sizesM, curves, percentiles = [], measured = [], si
         series={series}
         marks={sizeMarkers.map((m) => ({ x: m.sizeM * 1000, label: m.label }))}
         yMarks={percentiles.map((p) => ({ y: p.fraction * 100, label: bi(p.label), tone: 'neutral' as const }))}
+        readout={readout}
+        hint={HINTS.curve}
+      />
+    </Box>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------- */
+/* How likely each size is                                                                       */
+/* ------------------------------------------------------------------------------------------- */
+
+export interface LikelihoodCurvesProps {
+  sizesM: number[];
+  /** The density of the logarithm of the size, one value per size. */
+  curves: (Omit<CurveSpec, 'values'> & { values: number[] })[];
+  /** The chance of each size or less under the first curve, read under the plot. */
+  below: number[];
+  /** The sizes that were measured, drawn on the axis. */
+  measuredM: number[];
+  /** The 90 percent interval of the first curve, drawn as a bar along the axis. */
+  intervalM: [number, number];
+  marks: { sizeM: number; label: BiText }[];
+  height: number | 'fill';
+}
+
+/** The predictive distribution of a mean size against the size in centimetres, on a log axis, with the measured sizes on it. */
+export function LikelihoodCurves({ sizesM, curves, below, measuredM, intervalM, marks, height }: LikelihoodCurvesProps) {
+  const lang = useShellLang();
+  const host = useRef<HTMLDivElement | null>(null);
+  const top = Math.max(...curves.flatMap((c) => c.values));
+  const series: ChartSeries[] = [
+    ...curves.map((c, i) => ({ id: c.id, label: c.label, values: c.values, ...styleOf(c.id === 'none' ? 1 : i, c.dashed) })),
+    {
+      id: 'interval',
+      label: { en: '9 of 10 times', es: '9 de 10 veces' },
+      values: sizesM.map((s) => (s >= intervalM[0] && s <= intervalM[1] ? 0 : null)),
+      width: 7,
+      color: styleOf(4).color,
+    },
+    ...(measuredM.length
+      ? [
+          {
+            id: 'measured',
+            label: { en: 'measured blasts', es: 'voladuras medidas' },
+            values: measuredM.map(() => 0),
+            x: measuredM.map((m) => m * 100),
+            mode: 'points' as const,
+            size: 9,
+            color: '--color-bad' as const,
+          },
+        ]
+      : []),
+  ];
+  useEffect(() => {
+    declare(host.current, 'likelihood', { series: curves.length, points: sizesM.length, measured: measuredM.length, size_markers: marks.length });
+  }, [curves.length, sizesM.length, measuredM.length, marks.length]);
+  const readout = (i: number) =>
+    `${sizeText(sizesM[i])} · ${pick({ en: 'chance of this size or less', es: 'probabilidad de este tamaño o menos' }, lang)} ${num(below[i] * 100, 0, lang)} %`;
+  return (
+    <Box host={host}>
+      <UPlotChart
+        height={height}
+        x={{ values: sizesM.map((s) => s * 100), log: true, label: AXES.meanSize, unit: 'cm' }}
+        y={{ label: AXES.likelihood, range: [-0.05 * top, 1.05 * top], format: { decimals: 1 } }}
+        series={series}
+        marks={marks.map((m) => ({ x: m.sizeM * 100, label: m.label }))}
         readout={readout}
         hint={HINTS.curve}
       />

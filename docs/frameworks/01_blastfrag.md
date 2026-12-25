@@ -3,7 +3,7 @@
 The engine: every model, the corpora with their integrity gate, the geometry reconstruction, the split
 protocols, the metrics, the benchmark, the diagnostics and the portable export. A separate repository
 ([CAOS_BlastFrag](https://github.com/fsantibanezleal/CAOS_BlastFrag)), published on PyPI with trusted
-publishing, MIT licence, pinned here at 0.11.0.
+publishing, MIT licence, pinned here at 0.12.0.
 
 | | |
 |---|---|

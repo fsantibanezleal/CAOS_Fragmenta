@@ -82,7 +82,7 @@ export default function Arms({ b }: TopicData) {
             'La varianza explicada por cada predictor bajo las cuatro puntuaciones: la mediana de cien sorteos aleatorios 80/20, de cien sorteos deduplicados, y la puntuación agrupada con un sitio excluido sobre todas las voladuras y sobre las voladuras con geometría. La barra es el percentil 5 al 95 de los sorteos o el intervalo al 95 por ciento por remuestreo de sitios; el cero es predecir la media.',
           )}
         >
-          <IntervalChart rows={rows} labels={labels} />
+          <IntervalChart rows={rows} labels={labels} measure={t('variance explained about the identity line, R²id', 'varianza explicada respecto de la recta identidad, R²id')} />
         </Figure>
         <div className="fr-scroll-x">
           <table className="fr-table fr-table-wide">
@@ -92,7 +92,7 @@ export default function Arms({ b }: TopicData) {
                 <th>{t('random', 'aleatorio')}</th>
                 <th>{t('deduplicated', 'deduplicado')}</th>
                 <th>{t('site held out, all', 'sitio excluido, todos')}</th>
-                <th>{t('abst.', 'abst.')}</th>
+                <th title={t('held-out blasts the arm gives no size for', 'voladuras retenidas a las que el predictor no da un tamaño')}>{t('refusals', 'rechazos')}</th>
                 <th>{t('with geometry', 'con geometría')}</th>
                 <th title={t('the rows every size-predicting arm answered', 'las filas que respondió todo predictor que entrega un tamaño')}>{t('common rows', 'filas comunes')}</th>
                 <th>RMSE</th>
