@@ -1,5 +1,5 @@
 {
- "app_version": "0.17.000",
+ "app_version": "0.18.000",
  "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
  "corpus_rows": [
   {
@@ -160,7 +160,7 @@
    "slope": 0.5029089801679779
   }
  },
- "digest": "c2bce3a13cdfa70d62c806d4c56ee7fd628169ca9c2f4ec3686932c0335972c7",
+ "digest": "740e46a6e4ec1a61325556669ec1aad90d3ba0c69c477916cd0eac6964beb2c0",
  "duplicate_groups": [
   [
    "En1",
@@ -168,7 +168,7 @@
   ]
  ],
  "engine_schema": "blastfrag.benchmark/v3.2",
- "engine_version": "0.13.000",
+ "engine_version": "0.14.000",
  "extensions": {
   "anchor_predictive": {
    "arm": "shrunk-anchor-imputed",
@@ -5556,7 +5556,7 @@
     "diameter": "withheld"
    }
   ],
-  "engine_version": "0.13.000",
+  "engine_version": "0.14.000",
   "excluded": [
    {
     "doi": "10.11660/slfdxb.20200110",
@@ -5735,7 +5735,7 @@
  ],
  "kill_criterion": "The learned tier counts as generalising across sites only if the best learned arm's variance explained under leave-one-site-out is BOTH positive and at least 0.10 above the null model's. Both halves are required: a margin over a null that is itself deeply negative is not skill, it is two models failing by different amounts.",
  "mine_hypotheses": {
-  "engine_version": "0.13.000",
+  "engine_version": "0.14.000",
   "fixtures": [
    {
     "answer": {
@@ -10704,7 +10704,7 @@
     "variant": null
    }
   ],
-  "engine_version": "0.13.000",
+  "engine_version": "0.14.000",
   "excluded": [
    {
     "doi": "10.11660/slfdxb.20200110",
@@ -11255,7 +11255,7 @@
  "schema": "fragmenta.benchmark/v3",
  "seed": 0,
  "share_passing": {
-  "engine_version": "0.13.000",
+  "engine_version": "0.14.000",
   "fixtures": [
    {
     "answer": {
@@ -11788,6 +11788,1536 @@
   "Akdaglar",
   "Dongri-Buzurg"
  ],
+ "size_curve": {
+  "engine_version": "0.14.000",
+  "fixtures": [
+   {
+    "answer": {
+     "chance": [
+      {
+       "chance": 0.4840259855334779,
+       "share": 0.2,
+       "size_m": 0.15
+      },
+      {
+       "chance": 0.6687727202816405,
+       "share": 0.5,
+       "size_m": 0.4
+      },
+      {
+       "chance": 0.08199536606756312,
+       "share": 0.8,
+       "size_m": 0.6
+      },
+      {
+       "chance": 0.8772408098559085,
+       "share": 0.8,
+       "size_m": 0.8
+      },
+      {
+       "chance": 0.9406967216305131,
+       "share": 0.9,
+       "size_m": 1.2
+      }
+     ],
+     "coarse": {
+      "curves": 3,
+      "value": 0.7494346902158899,
+      "variance": 0.037182022867838796
+     },
+     "filled": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "fine": {
+      "curves": 3,
+      "value": 0.8060815192554172,
+      "variance": 0.038612127284212976
+     },
+     "interval_90_m": [
+      [
+       0.043108641500758355,
+       0.1582881807560437
+      ],
+      [
+       0.09726682892356013,
+       0.2349181720415011
+      ],
+      [
+       0.18987904114359364,
+       0.34655689578821164
+      ],
+      [
+       0.2864290728546018,
+       0.4941809118966885
+      ],
+      [
+       0.41084244391596425,
+       0.639489627666508
+      ],
+      [
+       0.5624269424681692,
+       0.8869964707905412
+      ],
+      [
+       0.6992085802983354,
+       1.224246415397939
+      ]
+     ],
+     "shares": [
+      0.1,
+      0.2,
+      0.35,
+      0.5,
+      0.65,
+      0.8,
+      0.9
+     ],
+     "size_m": [
+      0.082682350481854,
+      0.15139794594482073,
+      0.25727442766338166,
+      0.3774908708832771,
+      0.5152550161292916,
+      0.7097186376215413,
+      0.9282273849303763
+     ]
+    },
+    "country": "Ghana",
+    "deposit": "crystalline",
+    "measured": [
+     {
+      "E_GPa": null,
+      "bench_height_m": 10.0,
+      "burden_m": 5.0,
+      "curve": [
+       [
+        0.2,
+        0.17
+       ],
+       [
+        0.5,
+        0.42
+       ],
+       [
+        0.8,
+        0.8
+       ]
+      ],
+      "hole_diameter_mm": 165.0,
+      "in_situ_block_m": null,
+      "powder_factor_kg_m3": 0.62,
+      "spacing_m": 5.8,
+      "stemming_m": 4.0
+     },
+     {
+      "E_GPa": null,
+      "bench_height_m": 10.0,
+      "burden_m": 5.0,
+      "curve": [
+       [
+        0.2,
+        0.16
+       ],
+       [
+        0.5,
+        0.4
+       ],
+       [
+        0.8,
+        0.76
+       ]
+      ],
+      "hole_diameter_mm": 165.0,
+      "in_situ_block_m": null,
+      "powder_factor_kg_m3": 0.66,
+      "spacing_m": 5.8,
+      "stemming_m": 4.0
+     },
+     {
+      "E_GPa": null,
+      "bench_height_m": 10.0,
+      "burden_m": 5.0,
+      "curve": [
+       [
+        0.2,
+        0.15
+       ],
+       [
+        0.5,
+        0.39
+       ],
+       [
+        0.8,
+        0.73
+       ]
+      ],
+      "hole_diameter_mm": 165.0,
+      "in_situ_block_m": null,
+      "powder_factor_kg_m3": 0.7,
+      "spacing_m": 5.8,
+      "stemming_m": 4.0
+     }
+    ],
+    "name": "curves-alike",
+    "plan": {
+     "E_GPa": null,
+     "bench_height_m": 10.0,
+     "burden_m": 5.0,
+     "hole_diameter_mm": 165.0,
+     "in_situ_block_m": null,
+     "powder_factor_kg_m3": 0.8,
+     "spacing_m": 5.8,
+     "stemming_m": 4.0
+    },
+    "size_class": "photographs"
+   },
+   {
+    "answer": {
+     "chance": [
+      {
+       "chance": 0.5069283762608028,
+       "share": 0.2,
+       "size_m": 0.15
+      },
+      {
+       "chance": 0.5228312819442704,
+       "share": 0.5,
+       "size_m": 0.4
+      },
+      {
+       "chance": 0.1511020590194981,
+       "share": 0.8,
+       "size_m": 0.6
+      },
+      {
+       "chance": 0.46010114790337264,
+       "share": 0.8,
+       "size_m": 0.8
+      },
+      {
+       "chance": 0.5825885392529788,
+       "share": 0.9,
+       "size_m": 1.2
+      }
+     ],
+     "coarse": {
+      "curves": 3,
+      "value": 0.8763124969103172,
+      "variance": 0.037182022867838796
+     },
+     "filled": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "fine": {
+      "curves": 3,
+      "value": 0.854552588045247,
+      "variance": 0.038612127284212976
+     },
+     "interval_90_m": [
+      [
+       0.034335595365235734,
+       0.1760720879362322
+      ],
+      [
+       0.07598110602615613,
+       0.28567724712417314
+      ],
+      [
+       0.1444046375163383,
+       0.4605973420580666
+      ],
+      [
+       0.21987326191018716,
+       0.6812388977035605
+      ],
+      [
+       0.3248045848125668,
+       0.9522929835556062
+      ],
+      [
+       0.47071104032662675,
+       1.3899596861980708
+      ],
+      [
+       0.6273049559752281,
+       1.9585059859055391
+      ]
+     ],
+     "shares": [
+      0.1,
+      0.2,
+      0.35,
+      0.5,
+      0.65,
+      0.8,
+      0.9
+     ],
+     "size_m": [
+      0.07813428523359003,
+      0.1483699145435062,
+      0.2602971510170991,
+      0.3908334893165916,
+      0.5623185079183026,
+      0.8176917499970213,
+      1.1191609345463966
+     ]
+    },
+    "country": "Ghana",
+    "deposit": "crystalline",
+    "measured": [
+     {
+      "E_GPa": null,
+      "bench_height_m": 10.0,
+      "burden_m": 5.0,
+      "curve": [
+       [
+        0.2,
+        0.24
+       ],
+       [
+        0.5,
+        0.44
+       ],
+       [
+        0.8,
+        0.71
+       ]
+      ],
+      "hole_diameter_mm": 165.0,
+      "in_situ_block_m": null,
+      "powder_factor_kg_m3": 0.62,
+      "spacing_m": 5.8,
+      "stemming_m": 4.0
+     },
+     {
+      "E_GPa": null,
+      "bench_height_m": 10.0,
+      "burden_m": 5.0,
+      "curve": [
+       [
+        0.2,
+        0.09
+       ],
+       [
+        0.5,
+        0.31
+       ],
+       [
+        0.8,
+        0.92
+       ]
+      ],
+      "hole_diameter_mm": 165.0,
+      "in_situ_block_m": null,
+      "powder_factor_kg_m3": 0.66,
+      "spacing_m": 5.8,
+      "stemming_m": 4.0
+     },
+     {
+      "E_GPa": null,
+      "bench_height_m": 10.0,
+      "burden_m": 5.0,
+      "curve": [
+       [
+        0.2,
+        0.17
+       ],
+       [
+        0.5,
+        0.52
+       ],
+       [
+        0.8,
+        1.1
+       ]
+      ],
+      "hole_diameter_mm": 165.0,
+      "in_situ_block_m": null,
+      "powder_factor_kg_m3": 0.7,
+      "spacing_m": 5.8,
+      "stemming_m": 4.0
+     }
+    ],
+    "name": "curves-that-differ",
+    "plan": {
+     "E_GPa": null,
+     "bench_height_m": 10.0,
+     "burden_m": 5.0,
+     "hole_diameter_mm": 165.0,
+     "in_situ_block_m": null,
+     "powder_factor_kg_m3": 0.8,
+     "spacing_m": 5.8,
+     "stemming_m": 4.0
+    },
+    "size_class": "photographs"
+   }
+  ],
+  "schema": "fragmenta.size-curve/v1",
+  "shape": {
+   "coarse": {
+    "between": 0.0383991021854464,
+    "covariance": -0.02164393188536357,
+    "mean": 0.7197348275263072,
+    "within": 0.029379028561007013
+   },
+   "fine": {
+    "between": 0.08234220675074395,
+    "covariance": 0.002667645373667309,
+    "mean": 0.7197723643438291,
+    "within": 0.0297589902814487
+   },
+   "read": [
+    0.05,
+    0.98
+   ],
+   "shares": [
+    0.1,
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    0.9
+   ]
+  },
+  "test": {
+   "after_the_test": {
+    "bounds_below_zero": [
+     {
+      "below_zero": {
+       "clusters": 13,
+       "mines": 40,
+       "papers": 26
+      },
+      "claim": "predictive",
+      "method": "mean-of-measured-curves",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 40,
+       "mines": 40,
+       "papers": 40
+      },
+      "claim": "predictive",
+      "method": "back-solved-rock-factor-cunningham",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 40,
+       "mines": 40,
+       "papers": 40
+      },
+      "claim": "predictive",
+      "method": "back-solved-rock-factor-measured-index",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 0,
+       "mines": 0,
+       "papers": 0
+      },
+      "claim": "size",
+      "method": "mean-of-measured-curves",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 40,
+       "mines": 40,
+       "papers": 40
+      },
+      "claim": "size",
+      "method": "back-solved-rock-factor-cunningham",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 20,
+       "mines": 0,
+       "papers": 32
+      },
+      "claim": "size",
+      "method": "back-solved-rock-factor-measured-index",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 40,
+       "mines": 40,
+       "papers": 40
+      },
+      "claim": "coarse-end",
+      "method": "mean-of-measured-curves",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 40,
+       "mines": 40,
+       "papers": 40
+      },
+      "claim": "coarse-end",
+      "method": "back-solved-rock-factor-cunningham",
+      "seeds": 40
+     },
+     {
+      "below_zero": {
+       "clusters": 40,
+       "mines": 40,
+       "papers": 40
+      },
+      "claim": "coarse-end",
+      "method": "back-solved-rock-factor-measured-index",
+      "seeds": 40
+     }
+    ],
+    "ends": [
+     {
+      "comparisons": [
+       {
+        "difference": 0.00243,
+        "holds": false,
+        "interval": [
+         -0.02669,
+         0.04372
+        ],
+        "interval_by_paper": [
+         -0.0271,
+         0.04509
+        ],
+        "lower_at": 10,
+        "method": "mean-of-measured-curves",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 14
+       },
+       {
+        "difference": -0.11164,
+        "holds": false,
+        "interval": [
+         -0.23653,
+         0.01102
+        ],
+        "interval_by_paper": [
+         -0.24035,
+         0.02143
+        ],
+        "lower_at": 7,
+        "method": "back-solved-rock-factor-cunningham",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 14
+       },
+       {
+        "difference": -0.01235,
+        "holds": false,
+        "interval": [
+         -0.03344,
+         0.0074
+        ],
+        "interval_by_paper": [
+         -0.03187,
+         0.00857
+        ],
+        "lower_at": 8,
+        "method": "back-solved-rock-factor-measured-index",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 14
+       }
+      ],
+      "id": "fines",
+      "shares": [
+       0.1,
+       0.2
+      ]
+     },
+     {
+      "comparisons": [
+       {
+        "difference": -0.02055,
+        "holds": true,
+        "interval": [
+         -0.0364,
+         -0.00581
+        ],
+        "interval_by_paper": [
+         -0.0372,
+         -0.00447
+        ],
+        "lower_at": 11,
+        "method": "mean-of-measured-curves",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 19
+       },
+       {
+        "difference": -0.01284,
+        "holds": false,
+        "interval": [
+         -0.03016,
+         0.0039
+        ],
+        "interval_by_paper": [
+         -0.02794,
+         0.00179
+        ],
+        "lower_at": 10,
+        "method": "back-solved-rock-factor-cunningham",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 19
+       },
+       {
+        "difference": -0.00381,
+        "holds": false,
+        "interval": [
+         -0.0182,
+         0.01052
+        ],
+        "interval_by_paper": [
+         -0.01597,
+         0.00761
+        ],
+        "lower_at": 9,
+        "method": "back-solved-rock-factor-measured-index",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 19
+       }
+      ],
+      "id": "middle",
+      "shares": [
+       0.35,
+       0.5,
+       0.65
+      ]
+     },
+     {
+      "comparisons": [
+       {
+        "difference": -0.01639,
+        "holds": true,
+        "interval": [
+         -0.0306,
+         -0.00299
+        ],
+        "interval_by_paper": [
+         -0.02902,
+         -0.00371
+        ],
+        "lower_at": 10,
+        "method": "mean-of-measured-curves",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 16
+       },
+       {
+        "difference": -0.03361,
+        "holds": true,
+        "interval": [
+         -0.04551,
+         -0.02206
+        ],
+        "interval_by_paper": [
+         -0.04601,
+         -0.02107
+        ],
+        "lower_at": 15,
+        "method": "back-solved-rock-factor-cunningham",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 16
+       },
+       {
+        "difference": -0.03259,
+        "holds": true,
+        "interval": [
+         -0.06468,
+         -0.00615
+        ],
+        "interval_by_paper": [
+         -0.06325,
+         -0.00459
+        ],
+        "lower_at": 11,
+        "method": "back-solved-rock-factor-measured-index",
+        "rule": "interval below zero",
+        "score": "crps",
+        "sites": 16
+       }
+      ],
+      "id": "coarse",
+      "shares": [
+       0.8,
+       0.9
+      ]
+     }
+    ],
+    "fourth_practice": {
+     "at_sieved_quarries": {
+      "blasts": 26,
+      "by_site": [
+       {
+        "blasts": 7,
+        "crps": {
+         "mean-of-measured-curves": 0.15455,
+         "mean-rock-factor": 0.15458,
+         "size-curve": 0.19001
+        },
+        "doi": "10.1007/s00603-016-1094-x",
+        "site": "Barap"
+       },
+       {
+        "blasts": 4,
+        "crps": {
+         "mean-of-measured-curves": 0.13667,
+         "mean-rock-factor": 0.14212,
+         "size-curve": 0.13007
+        },
+        "doi": "10.1007/s00603-016-1094-x",
+        "site": "Vandle"
+       },
+       {
+        "blasts": 4,
+        "crps": {
+         "mean-of-measured-curves": 0.15784,
+         "mean-rock-factor": 0.09603,
+         "size-curve": 0.1338
+        },
+        "doi": "10.1007/s00603-016-1094-x",
+        "site": "Langasen"
+       },
+       {
+        "blasts": 11,
+        "crps": {
+         "mean-of-measured-curves": 0.28544,
+         "mean-rock-factor": 0.16947,
+         "size-curve": 0.19701
+        },
+        "doi": "10.1007/s00603-022-02856-1",
+        "site": "ElAljibe2022"
+       }
+      ],
+      "coverage": {
+       "mean-of-measured-curves": 0.88512,
+       "mean-rock-factor": 0.91517,
+       "size-curve": 0.96036
+      },
+      "crps": {
+       "mean-of-measured-curves": 0.18362,
+       "mean-rock-factor": 0.14055,
+       "size-curve": 0.16272
+      },
+      "error": {
+       "mean-of-measured-curves": 0.25005,
+       "mean-rock-factor": 0.1968,
+       "size-curve": 0.23382
+      },
+      "lower_at": 1,
+      "measured": [
+       1,
+       2
+      ],
+      "shares": [
+       0.2,
+       0.35,
+       0.5,
+       0.65,
+       0.8
+      ],
+      "sites": 4,
+      "what": "the four quarries whose fines were sieved and whose papers print the curve of every blast, none of them behind the two spreads, each scored with a prior learned from the open mines without it; computed after the test, and no claim"
+     },
+     "comparisons": [
+      {
+       "crps": {
+        "mean-rock-factor": 0.24854,
+        "size-curve": 0.24648
+       },
+       "difference": -0.00206,
+       "id": "whole",
+       "interval": [
+        -0.01182,
+        0.00785
+       ],
+       "interval_by_paper": [
+        -0.01111,
+        0.00641
+       ],
+       "lower_at": 10,
+       "score": "crps",
+       "sites": 19
+      },
+      {
+       "crps": {
+        "mean-rock-factor": 0.20889,
+        "size-curve": 0.20594
+       },
+       "difference": -0.00295,
+       "id": "coarse",
+       "interval": [
+        -0.01407,
+        0.00873
+       ],
+       "interval_by_paper": [
+        -0.01324,
+        0.00571
+       ],
+       "lower_at": 8,
+       "score": "crps",
+       "sites": 16
+      }
+     ],
+     "coverage": 0.903,
+     "id": "mean-rock-factor",
+     "what": "the rock factor solved from the measured blasts with the mean shape of their curves, named in the declaration for its size alone and scored here as a distribution",
+     "where_the_method_was_chosen": {
+      "crps": {
+       "mean-rock-factor": 0.24025,
+       "size-curve": 0.21491
+      },
+      "difference": -0.02534,
+      "id": "whole",
+      "interval": [
+       -0.03433,
+       -0.01673
+      ],
+      "interval_by_paper": [
+       -0.03472,
+       -0.0161
+      ],
+      "lower_at": 43,
+      "score": "crps",
+      "sites": 61
+     }
+    },
+    "groups": [
+     {
+      "coverage": 0.845,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.29106,
+       "back-solved-rock-factor-measured-index": 0.26591,
+       "mean-of-measured-curves": 0.27627,
+       "size-curve": 0.25617
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.40135,
+       "back-solved-rock-factor-measured-index": 0.35709,
+       "mean-of-measured-curves": 0.37025,
+       "mean-rock-factor": 0.3474,
+       "size-curve": 0.34552
+      },
+      "id": "one-curve",
+      "sites": 19,
+      "what": "one measured curve"
+     },
+     {
+      "coverage": 0.85,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.29127,
+       "back-solved-rock-factor-measured-index": 0.255,
+       "mean-of-measured-curves": 0.23012,
+       "size-curve": 0.2196
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.39498,
+       "back-solved-rock-factor-measured-index": 0.33808,
+       "mean-of-measured-curves": 0.30012,
+       "mean-rock-factor": 0.30309,
+       "size-curve": 0.298
+      },
+      "id": "two-curves",
+      "sites": 13,
+      "what": "two measured curves"
+     },
+     {
+      "coverage": 0.845,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.27275,
+       "back-solved-rock-factor-measured-index": 0.2412,
+       "mean-of-measured-curves": 0.21266,
+       "size-curve": 0.21097
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.36871,
+       "back-solved-rock-factor-measured-index": 0.31907,
+       "mean-of-measured-curves": 0.27524,
+       "mean-rock-factor": 0.27727,
+       "size-curve": 0.28193
+      },
+      "id": "three-curves",
+      "sites": 13,
+      "what": "three measured curves"
+     },
+     {
+      "coverage": 0.883,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.25738,
+       "back-solved-rock-factor-measured-index": 0.22316,
+       "mean-of-measured-curves": 0.22176,
+       "size-curve": 0.20781
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.34942,
+       "back-solved-rock-factor-measured-index": 0.29512,
+       "mean-of-measured-curves": 0.29582,
+       "mean-rock-factor": 0.27852,
+       "size-curve": 0.28482
+      },
+      "id": "not-opened",
+      "sites": 12,
+      "what": "the mines of which nothing had been scored"
+     },
+     {
+      "coverage": 0.762,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.33331,
+       "back-solved-rock-factor-measured-index": 0.32588,
+       "mean-of-measured-curves": 0.32643,
+       "size-curve": 0.31278
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.46528,
+       "back-solved-rock-factor-measured-index": 0.44763,
+       "mean-of-measured-curves": 0.44337,
+       "mean-rock-factor": 0.42607,
+       "size-curve": 0.41456
+      },
+      "id": "one-share-before",
+      "sites": 7,
+      "what": "the mines of which one share per blast had been scored the same day"
+     },
+     {
+      "coverage": 0.821,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.28407,
+       "back-solved-rock-factor-measured-index": 0.26285,
+       "mean-of-measured-curves": 0.26522,
+       "size-curve": 0.25262
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.39364,
+       "back-solved-rock-factor-measured-index": 0.35529,
+       "mean-of-measured-curves": 0.35293,
+       "mean-rock-factor": 0.34319,
+       "size-curve": 0.34001
+      },
+      "id": "design-printed",
+      "sites": 13,
+      "what": "the mines whose design is printed whole"
+     },
+     {
+      "coverage": 0.876,
+      "crps": {
+       "back-solved-rock-factor-cunningham": 0.28813,
+       "back-solved-rock-factor-measured-index": 0.25701,
+       "mean-of-measured-curves": 0.2497,
+       "size-curve": 0.23317
+      },
+      "error": {
+       "back-solved-rock-factor-cunningham": 0.38879,
+       "back-solved-rock-factor-measured-index": 0.34268,
+       "mean-of-measured-curves": 0.34422,
+       "mean-rock-factor": 0.31053,
+       "size-curve": 0.31662
+      },
+      "id": "design-filled",
+      "sites": 6,
+      "what": "the mines with a filled input"
+     }
+    ],
+    "what": "the same scores by group, computed once the outcomes were known; none of them is a claim"
+   },
+   "by_site": [
+    {
+     "blasts": 3,
+     "country": "Indonesia",
+     "coverage": 0.917,
+     "crps": {
+      "back-solved-rock-factor-cunningham": 0.1717,
+      "back-solved-rock-factor-measured-index": 0.17112,
+      "mean-of-measured-curves": 0.17985,
+      "size-curve": 0.19447
+     },
+     "deposit": "carbonate",
+     "design_filled": true,
+     "error": {
+      "back-solved-rock-factor-cunningham": 0.20782,
+      "back-solved-rock-factor-measured-index": 0.212,
+      "mean-of-measured-curves": 0.27601,
+      "size-curve": 0.26234
+     },
+     "one_share_scored_before": false,
+     "site": "balangan-coal"
+    },
+    {
+     "blasts": 7,
+     "country": "Nigeria",
+     "coverage": 0.791,
+     "crps": {
+      "back-solved-rock-factor-cunningham": 0.41008,
+      "back-solved-rock-factor-measured-index": 0.31147,
+      "mean-of-measured-curves": 0.29266,
+      "size-curve": 0.30014
+     },
+     "deposit": "carbonate",
+     "design_filled": true,
+     "error": {
+      "back-solved-rock-factor-cunningham": 0.57457,
+      "back-solved-rock-factor-measured-index": 0.45465,
+      "mean-of-measured-curves": 0.42201,
+      "size-curve": 0.41764
+     },
+     "one_share_scored_before": false,
+     "site": "akoko-edo-quarry"
+    }
+   ],
+   "claims": [
+    {
+     "comparisons": [
+      {
+       "difference": -0.01384,
+       "holds": true,
+       "interval": [
+        -0.02665,
+        -0.00024
+       ],
+       "interval_by_paper": [
+        -0.02685,
+        1e-05
+       ],
+       "lower_at": 12,
+       "method": "mean-of-measured-curves",
+       "rule": "interval below zero",
+       "score": "crps",
+       "sites": 19
+      },
+      {
+       "difference": -0.03887,
+       "holds": true,
+       "interval": [
+        -0.07065,
+        -0.00929
+       ],
+       "interval_by_paper": [
+        -0.07009,
+        -0.0079
+       ],
+       "lower_at": 12,
+       "method": "back-solved-rock-factor-cunningham",
+       "rule": "interval below zero",
+       "score": "crps",
+       "sites": 19
+      },
+      {
+       "difference": -0.01452,
+       "holds": true,
+       "interval": [
+        -0.02913,
+        -0.00118
+       ],
+       "interval_by_paper": [
+        -0.02749,
+        -0.00139
+       ],
+       "lower_at": 12,
+       "method": "back-solved-rock-factor-measured-index",
+       "rule": "interval below zero",
+       "score": "crps",
+       "sites": 19
+      }
+     ],
+     "coverage": 0.839,
+     "coverage_rule": [
+      0.8,
+      0.97
+     ],
+     "id": "predictive",
+     "outcome": "supported",
+     "outcome_by_paper": "not supported"
+    },
+    {
+     "comparisons": [
+      {
+       "difference": -0.01756,
+       "holds": false,
+       "interval": [
+        -0.03578,
+        0.00149
+       ],
+       "interval_by_paper": [
+        -0.03615,
+        0.0026
+       ],
+       "lower_at": 12,
+       "method": "mean-of-measured-curves",
+       "rule": "interval below zero",
+       "score": "error",
+       "sites": 19
+      },
+      {
+       "difference": -0.05949,
+       "holds": true,
+       "interval": [
+        -0.10049,
+        -0.02142
+       ],
+       "interval_by_paper": [
+        -0.10035,
+        -0.01959
+       ],
+       "lower_at": 14,
+       "method": "back-solved-rock-factor-cunningham",
+       "rule": "interval below zero",
+       "score": "error",
+       "sites": 19
+      },
+      {
+       "difference": -0.01868,
+       "holds": false,
+       "interval": [
+        -0.03961,
+        0.00064
+       ],
+       "interval_by_paper": [
+        -0.03641,
+        -0.00011
+       ],
+       "lower_at": 13,
+       "method": "back-solved-rock-factor-measured-index",
+       "rule": "interval below zero",
+       "score": "error",
+       "sites": 19
+      },
+      {
+       "difference": -0.02128,
+       "holds": true,
+       "interval": [
+        -0.03847,
+        -0.0052
+       ],
+       "interval_by_paper": [
+        -0.03773,
+        -0.00475
+       ],
+       "lower_at": 13,
+       "method": "random-forest",
+       "rule": "difference below zero",
+       "score": "error",
+       "sites": 19
+      },
+      {
+       "difference": -0.01913,
+       "holds": true,
+       "interval": [
+        -0.03539,
+        -0.00329
+       ],
+       "interval_by_paper": [
+        -0.03466,
+        -0.00291
+       ],
+       "lower_at": 14,
+       "method": "random-forest-third",
+       "rule": "difference below zero",
+       "score": "error",
+       "sites": 19
+      },
+      {
+       "difference": -0.01388,
+       "holds": true,
+       "interval": [
+        -0.03208,
+        0.00308
+       ],
+       "interval_by_paper": [
+        -0.03175,
+        0.00417
+       ],
+       "lower_at": 14,
+       "method": "gradient-boosting",
+       "rule": "difference below zero",
+       "score": "error",
+       "sites": 19
+      },
+      {
+       "difference": -0.00026,
+       "holds": true,
+       "interval": [
+        -0.01637,
+        0.01548
+       ],
+       "interval_by_paper": [
+        -0.01395,
+        0.01293
+       ],
+       "lower_at": 10,
+       "method": "mean-rock-factor",
+       "rule": "difference below zero",
+       "score": "error",
+       "sites": 19
+      }
+     ],
+     "id": "size",
+     "outcome": "partial",
+     "outcome_by_paper": "not supported"
+    },
+    {
+     "comparisons": [
+      {
+       "difference": -0.01639,
+       "holds": true,
+       "interval": [
+        -0.0306,
+        -0.00299
+       ],
+       "interval_by_paper": [
+        -0.02902,
+        -0.00371
+       ],
+       "lower_at": 10,
+       "method": "mean-of-measured-curves",
+       "rule": "interval below zero",
+       "score": "crps",
+       "sites": 16
+      },
+      {
+       "difference": -0.03361,
+       "holds": true,
+       "interval": [
+        -0.04551,
+        -0.02206
+       ],
+       "interval_by_paper": [
+        -0.04601,
+        -0.02107
+       ],
+       "lower_at": 15,
+       "method": "back-solved-rock-factor-cunningham",
+       "rule": "interval below zero",
+       "score": "crps",
+       "sites": 16
+      },
+      {
+       "difference": -0.03259,
+       "holds": true,
+       "interval": [
+        -0.06468,
+        -0.00615
+       ],
+       "interval_by_paper": [
+        -0.06325,
+        -0.00459
+       ],
+       "lower_at": 11,
+       "method": "back-solved-rock-factor-measured-index",
+       "rule": "interval below zero",
+       "score": "crps",
+       "sites": 16
+      }
+     ],
+     "id": "coarse-end",
+     "outcome": "supported",
+     "outcome_by_paper": "supported"
+    }
+   ],
+   "coverage": {
+    "back-solved-rock-factor-cunningham": {
+     "by_share": [
+      0.77437,
+      0.78359,
+      0.85848,
+      0.91241,
+      0.88058,
+      0.87614,
+      0.94385
+     ],
+     "curve": 0.87764
+    },
+    "back-solved-rock-factor-measured-index": {
+     "by_share": [
+      0.85252,
+      0.87398,
+      0.88751,
+      0.91241,
+      0.88036,
+      0.86875,
+      0.88291
+     ],
+     "curve": 0.89598
+    },
+    "mean-of-measured-curves": {
+     "by_share": [
+      0.87942,
+      0.84899,
+      0.83902,
+      0.89518,
+      0.87745,
+      0.8337,
+      0.95904
+     ],
+     "curve": 0.88959
+    },
+    "size-curve": {
+     "by_share": [
+      0.85166,
+      0.76244,
+      0.77832,
+      0.82977,
+      0.82107,
+      0.83174,
+      0.94086
+     ],
+     "curve": 0.83851
+    }
+   },
+   "crps": {
+    "back-solved-rock-factor-cunningham": {
+     "by_share": [
+      0.50993,
+      0.44133,
+      0.31522,
+      0.23699,
+      0.23685,
+      0.24797,
+      0.20945
+     ],
+     "curve": 0.28535
+    },
+    "back-solved-rock-factor-measured-index": {
+     "by_share": [
+      0.40866,
+      0.35784,
+      0.29128,
+      0.23699,
+      0.23427,
+      0.24021,
+      0.25014
+     ],
+     "curve": 0.26101
+    },
+    "mean-of-measured-curves": {
+     "by_share": [
+      0.39864,
+      0.35281,
+      0.31659,
+      0.2581,
+      0.2474,
+      0.24582,
+      0.17199
+     ],
+     "curve": 0.26032
+    },
+    "size-curve": {
+     "by_share": [
+      0.37292,
+      0.35942,
+      0.29933,
+      0.23458,
+      0.22774,
+      0.22354,
+      0.15856
+     ],
+     "curve": 0.24648
+    }
+   },
+   "declared": {
+    "draws": 10,
+    "level": 0.9,
+    "on": "2026-12-25",
+    "prior": "the released one",
+    "resamples": 10000,
+    "sha256": "d98e06c5b72f420770285c9882f75455e6437c58360f67c7203f8c32b05c614b",
+    "test": {
+     "blasts": 125,
+     "clusters": 17,
+     "countries": {
+      "Algeria": 1,
+      "Ghana": 2,
+      "Indonesia": 8,
+      "Nigeria": 2,
+      "Portugal": 3,
+      "Turkey": 3
+     },
+     "deposits": {
+      "carbonate": 7,
+      "clastic": 6,
+      "crystalline": 6
+     },
+     "design_partly_filled": 6,
+     "one_share_scored_before": 7,
+     "papers": 18,
+     "sites": 19
+    }
+   },
+   "error": {
+    "back-solved-rock-factor-cunningham": {
+     "by_share": [
+      0.68705,
+      0.61526,
+      0.44154,
+      0.32474,
+      0.32764,
+      0.34133,
+      0.29625
+     ],
+     "curve": 0.39211
+    },
+    "back-solved-rock-factor-measured-index": {
+     "by_share": [
+      0.55135,
+      0.50334,
+      0.40416,
+      0.32474,
+      0.31237,
+      0.31838,
+      0.33866
+     ],
+     "curve": 0.35131
+    },
+    "gradient-boosting": {
+     "by_share": [
+      0.53526,
+      0.46086,
+      0.42859,
+      0.33834,
+      0.32733,
+      0.3213,
+      0.2459
+     ],
+     "curve": 0.3465
+    },
+    "mean-of-measured-curves": {
+     "by_share": [
+      0.54052,
+      0.47869,
+      0.44711,
+      0.35449,
+      0.32614,
+      0.32442,
+      0.22434
+     ],
+     "curve": 0.35018
+    },
+    "mean-rock-factor": {
+     "by_share": [
+      0.52948,
+      0.47893,
+      0.40486,
+      0.32474,
+      0.30965,
+      0.29163,
+      0.21643
+     ],
+     "curve": 0.33288
+    },
+    "random-forest": {
+     "by_share": [
+      0.54568,
+      0.47705,
+      0.4386,
+      0.34909,
+      0.3385,
+      0.32682,
+      0.25271
+     ],
+     "curve": 0.3539
+    },
+    "random-forest-third": {
+     "by_share": [
+      0.5416,
+      0.46951,
+      0.43853,
+      0.34669,
+      0.33509,
+      0.32621,
+      0.2498
+     ],
+     "curve": 0.35175
+    },
+    "size-curve": {
+     "by_share": [
+      0.50797,
+      0.48404,
+      0.4044,
+      0.31899,
+      0.30316,
+      0.30109,
+      0.21198
+     ],
+     "curve": 0.33262
+    }
+   },
+   "first_run": {
+    "blasts_read_otherwise": 6,
+    "largest_change_of_ln_x50": 0.021,
+    "main_comparison": {
+     "difference": -0.01386,
+     "holds": true,
+     "interval": [
+      -0.02667,
+      -0.00026
+     ],
+     "interval_by_paper": [
+      -0.02687,
+      -1e-05
+     ],
+     "lower_at": 12,
+     "method": "mean-of-measured-curves",
+     "rule": "interval below zero",
+     "score": "crps",
+     "sites": 19
+    },
+    "outcomes": {
+     "coarse-end": "supported",
+     "predictive": "supported",
+     "size": "partial"
+    },
+    "outcomes_by_paper": {
+     "coarse-end": "supported",
+     "predictive": "supported",
+     "size": "not supported"
+    },
+    "what": "the same test as it ran first: where a paper prints no mean size it was read from the two points nearest to half the pile and not from the two that enclose it, as the declaration says; every figure of this document comes from the reading the declaration states"
+   },
+   "schema": "blastfrag.curve-test/v1",
+   "shares": [
+    0.1,
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    0.9
+   ],
+   "sites_by_share": [
+    9,
+    14,
+    15,
+    18,
+    17,
+    16,
+    9
+   ]
+  },
+  "usual": {
+   "bench_height_over_burden": 2.687904430064709,
+   "burden_m": 3.8125,
+   "burden_over_diameter": 27.63157894736842,
+   "spacing_over_burden": 1.1538461538461537,
+   "stemming_over_burden": 0.8943661971830985
+  }
+ },
  "verdict": {
   "arms_with_interval_above_zero": [],
   "arms_with_positive_variance_explained_across_sites": [

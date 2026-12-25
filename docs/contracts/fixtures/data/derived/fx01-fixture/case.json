@@ -106,7 +106,7 @@
   }
  },
  "controls": {},
- "digest": "2ee1b98fd6cf669cd86f2af33123253940e7eb77f900d6ae65d7eaf288e850fc",
+ "digest": "c92516329866c4fd7698d0574e1937265a4e9c1b640c1820c715b062b6e2cc3d",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1655,7 +1655,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "53fd239f0954a248749f915805bfd7b86748d58cc9b46c44c77dcaab1cdb7f2c",
+  "digest": "509301f568b0a6382e62254efe0795d0d1e06b2a7465a4963ceab55da03cebf2",
   "path": "models/Fixture.json",
   "scope": "Fixture"
  },
@@ -2457,11 +2457,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.17.000",
+  "app_version": "0.18.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.13.000"
+   "version": "0.14.000"
   },
   "held_out_site": "Murgul",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Murgul",
