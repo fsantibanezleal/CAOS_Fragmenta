@@ -926,6 +926,8 @@ test('adversarial: a planted outcome turns every sentence of the mine section, a
     const turned = textOf(mineBlock(lang, planted));
     assert.ok(real.includes(lang === 'es' ? 'sirve por su intervalo, no por su punto' : 'of use for its interval, not for its point'));
     assert.ok(!turned.includes(lang === 'es' ? 'sirve por su intervalo' : 'of use for its interval'), turned.slice(0, 400));
+    const asked = benchmark.mine_hypotheses!.test.questions.find((q) => q.id === 'predictive')!.sites; // the sites that can answer the question, not all the sites of the test
+    assert.ok(real.includes(lang === 'es' ? `${asked} de ellas con las tres voladuras` : `${asked} of them with the three blasts`));
     assert.match(turned, lang === 'es' ? /tras una a tres voladuras medidas quedó refutada/ : /after one to three measured blasts was refuted/);
     const without = mineBlock(lang, bare);
     assert.match(textOf(without), lang === 'es' ? /no trae la prueba declarada/ : /carries no declared test/);
