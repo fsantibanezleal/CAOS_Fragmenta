@@ -57,7 +57,7 @@ def _differences(a, b, path: str = "") -> list[str]:
 
 
 def test_every_artifact_carries_the_stamp_of_the_pinned_engine(benchmark, mines):
-    # The release of this feature was on engine 0.12.0; the pin has since moved on (0.13.0).
+    # The release of this feature was on engine 0.12.0; the pin has since moved on (0.14.0).
     stamp = bf.__version__
     assert benchmark["engine_version"] == stamp
     assert mines["engine_version"] == stamp
@@ -123,7 +123,7 @@ def test_every_real_site_has_its_facts_and_the_prior_knows_them(mines):
 def test_the_benchmark_contract_is_2_8_0_with_mine_hypotheses_typed_optional_and_in_the_generated_types():
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert MINES in schema["properties"] and MINES not in schema["required"]
-    # 2.8.0 added the object; the contract has since moved on (2.9.0, engine 0.13.0), so the gate holds the
+    # 2.8.0 added the object; the contract has since moved on (2.10.0, engine 0.14.0), so the gate holds the
     # version that added it, not the current one.
     assert "mine_hypotheses (2.8.0)" in schema["description"]
     block = schema["$defs"]["mineReport"]

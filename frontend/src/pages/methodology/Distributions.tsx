@@ -1,6 +1,6 @@
 /**
  * Topic 3, classical: from the mean size to a passing curve (Rosin-Rammler, Swebrec, the crush-zone composition), the
- * in-situ block cap the engine declares, and the timing revision of 2005. No dataset available carries a measured curve,
+ * in-situ block cap the engine declares, and the timing revision of 2005. The corpus prints no size curve,
  * so no shape is validated here; the cap's effect on the mean size is read from the committed benchmark.
  */
 
@@ -101,8 +101,8 @@ export default function Distributions({ b }: TopicData) {
       <DistributionShapesDiagram />
       <Callout variant="honest" title={es ? 'Formas sin validar' : 'Unvalidated shapes'}>
         {es
-          ? 'Las tres formas comparten el tamaño medio de la ecuación de Kuznetsov y solo difieren en la forma, así que para el tamaño medio son un predictor, no tres, y el benchmark lo cuenta una vez. Ningún conjunto disponible para este trabajo trae una curva pasante medida, de modo que ninguna forma se valida aquí; lo que validaría es un conjunto de voladuras con el diseño y la curva medida por tamizado o por imágenes calibradas.'
-          : 'The three forms share the Kuznetsov equation’s mean size and differ only in shape, so for the mean size they are one predictor, not three, and the benchmark counts it once. No dataset available for this work carries a measured passing curve, so no shape is validated here; what would validate one is a set of blasts with both the design and a curve measured by sieving or calibrated image analysis.'}
+          ? 'Las tres formas comparten el tamaño medio de la ecuación de Kuznetsov y solo difieren en la forma, así que para el tamaño medio son un predictor, no tres, y el benchmark lo cuenta una vez. El corpus del benchmark no imprime ninguna curva de tamaños, y las curvas medidas de otras minas en que se apoya la curva de tamaños completa no se usaron para puntuar estas formas, de modo que ninguna se valida aquí; lo que validaría es un conjunto de voladuras con el diseño y la curva medida por tamizado o por imágenes calibradas.'
+          : 'The three forms share the Kuznetsov equation’s mean size and differ only in shape, so for the mean size they are one predictor, not three, and the benchmark counts it once. The corpus of the benchmark prints no size curve, and the measured curves of other mines that the whole size curve rests on were not used to score these shapes, so none is validated here; what would validate one is a set of blasts with both the design and a curve measured by sieving or calibrated image analysis.'}
       </Callout>
     </DocSection>
   );

@@ -218,7 +218,7 @@
   }
  },
  "controls": {},
- "digest": "d1640e406e538ab6f295d2534e55e86b7708d7456c36f8d8ce5637c8288bc2b5",
+ "digest": "7b203b29d1e46f5cc5ffa7af23b9754009cf8a6f7345ec27a67e45139b75245b",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1754,7 +1754,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "924ef202be634c11a6433dd62bd8f227159ca28e57fb35a97888459ce6d2f603",
+  "digest": "29e5b6567e8b0f33d3d214e270ddec88738e9c8057baa9d5a03ab087772cc154",
   "path": "models/Ozmert.json",
   "scope": "Ozmert"
  },
@@ -3535,11 +3535,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.17.000",
+  "app_version": "0.18.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.13.000"
+   "version": "0.14.000"
   },
   "held_out_site": "Ozmert",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Ozmert",

@@ -851,11 +851,12 @@ def main() -> None:
     m("externalSites", str(len(ext["sites"])))
     m("externalArms", str(len(cases["printed"]["arms"])))
 
-    # ---------------------------------------------------------------- the mine hypotheses and the percent under one size, each with its declared test
-    mines, shares = b["mine_hypotheses"], b["share_passing"]
-    for name, (columns, header, rows) in (mine_tables.tables(mines) | mine_tables.share_tables(shares)).items():
+    # ---------------------------------------------------------------- the mine hypotheses, the percent under one size and the whole size curve, each with its declared test
+    mines, shares, curve = b["mine_hypotheses"], b["share_passing"], b["size_curve"]
+    drawn = mine_tables.tables(mines) | mine_tables.share_tables(shares) | mine_tables.curve_tables(curve)
+    for name, (columns, header, rows) in drawn.items():
         write(f"{name}.tex", tabular(columns, header, rows))
-    for name, value in (mine_tables.macros(mines) | mine_tables.share_macros(shares)).items():
+    for name, value in (mine_tables.macros(mines) | mine_tables.share_macros(shares) | mine_tables.curve_macros(curve)).items():
         m(name[0].lower() + name[1:], value)
 
     # ---------------------------------------------------------------- numbers.tex

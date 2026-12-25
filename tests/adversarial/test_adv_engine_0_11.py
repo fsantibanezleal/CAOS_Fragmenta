@@ -21,7 +21,7 @@ SCHEMA = "docs/contracts/schemas/benchmark.schema.json"
 EXTERNAL = "external_methods"
 
 GATES: dict[str, tuple[str, ...]] = {
-    "XR-001": (ENGINE + "test_the_engine_is_pinned_to_0_13_0_in_the_precompute_and_notebook_requirements",),
+    "XR-001": (ENGINE + "test_the_engine_is_pinned_to_0_14_0_in_the_precompute_and_notebook_requirements",),
     "XR-002": (NEW + "test_external_methods_is_the_engines_report_number_by_number",),
     "XR-003": (
         NEW + "test_every_reason_of_external_methods_is_bilingual_and_the_spanish_keeps_every_number_and_name",
@@ -52,7 +52,7 @@ def test_every_engine_0_11_gate_passes_on_the_clean_copy(repo: Path) -> None:
 
 
 def test_xr_001_an_engine_pin_that_is_not_0_11_0_is_found(repo: Path) -> None:
-    edit(repo, "requirements-precompute.txt", "blastfrag==0.13.0", "blastfrag==0.10.0")
+    edit(repo, "requirements-precompute.txt", "blastfrag==0.14.0", "blastfrag==0.10.0")
     outcomes, out = run_gates(repo, *GATES["XR-001"])
     Run(outcomes, out).must_fail(GATES["XR-001"][0], "0.10.0")
 

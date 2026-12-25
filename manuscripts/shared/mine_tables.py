@@ -1,6 +1,6 @@
-"""The tables and number macros of the mine hypotheses and of the percent under one size, the same in both manuscripts.
+"""The tables and number macros of the mine hypotheses, of the percent under one size and of the whole size curve, the same in both manuscripts.
 
-Read from the ``mine_hypotheses`` and ``share_passing`` objects of ``data/derived/benchmark.json``. Each manuscript's ``make_tables.py``
+Read from the ``mine_hypotheses``, ``share_passing`` and ``size_curve`` objects of ``data/derived/benchmark.json``. Each manuscript's ``make_tables.py``
 writes them with its own file names; nothing is typed.
 """
 
@@ -194,4 +194,118 @@ def share_macros(report: dict) -> dict[str, str]:
         out[f"Share{stem}"] = points(fixtures[name]["passing"])
         out[f"Share{stem}Interval"] = spanned(fixtures[name]["interval_90"], 1)
         out[f"Share{stem}Chance"] = points(fixtures[name]["chance"][fixtures[name]["at_least"].index(0.8)], 0)
+    return out
+
+
+# ---- the whole size curve: the ``size_curve`` object of the same document
+
+CURVE_AGAINST = {
+    "mean-of-measured-curves": "the mean of the measured curves",
+    "back-solved-rock-factor-cunningham": "the solved rock factor, Cunningham's index",
+    "back-solved-rock-factor-measured-index": "the solved rock factor, the measured index",
+    "mean-rock-factor": "the solved rock factor, the mean measured shape",
+    "random-forest": "a random forest, the measured shape",
+    "random-forest-third": "a random forest, a third of the inputs per split",
+    "gradient-boosting": "gradient boosting, the measured shape",
+}
+CURVE_CLAIMS = {
+    "predictive": "The distribution over the whole curve",
+    "size": "The size over the whole curve",
+    "coarse-end": "The distribution at 80 and 90 percent",
+}
+CURVE_STATED = ("size-curve", *list(CURVE_AGAINST)[:3])
+
+
+def printed(value: float, digits: int = 3, *, signed: bool = False) -> str:
+    """Half up from the printed decimals, with more of them where fewer would hide on which side of zero it lies."""
+    for places in range(digits, 6):
+        text = str(Decimal(str(value)).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP))
+        if value == 0 or float(text) != 0:
+            break
+    if text.startswith("-"):
+        return "$-$" + text[1:]
+    return "$+$" + text if signed and value > 0 else text
+
+
+def ends(pair: list[float]) -> str:
+    return f"{printed(pair[0], 4, signed=True)} to {printed(pair[1], 4, signed=True)}"
+
+
+def curve_weight(side: dict, curves: int) -> float:
+    """What ``curves`` measured curves count for against the mean of the other mines."""
+    return curves * side["between"] / (curves * side["between"] + side["within"])
+
+
+def curve_tables(report: dict) -> dict[str, tuple[str, list[str], list[list[str]]]]:
+    """Name of the table -> its column specification, its header and its rows."""
+    shape, test = report["shape"], report["test"]
+    spreads = [[name, *(printed(shape[side][k]) for k in ("mean", "between", "within", "covariance")),
+                *(printed(curve_weight(shape[side], n), 2) for n in (1, 3))]
+               for side, name in (("coarse", "above the mean size, $\\mathrm c$"), ("fine", "under it, $\\mathrm f$"))]
+    claims = []
+    for q in test["claims"]:
+        title = f"{CURVE_CLAIMS[q['id']]}: {OUTCOMES[q['outcome']]} with mines resampled, {q['outcome_by_paper']} with papers"
+        claims.append([f"\\multicolumn{{5}}{{l}}{{\\emph{{{title}}}}}"])
+        for c in q["comparisons"]:
+            claims.append(["\\quad " + CURVE_AGAINST[c["method"]], "CRPS" if c["score"] == "crps" else "error",
+                           printed(c["difference"], 4), ends(c["interval"]), ends(c["interval_by_paper"])])
+    shares = [["mines", *(str(n) for n in test["sites_by_share"]), str(test["declared"]["test"]["sites"])]]
+    for method in CURVE_STATED:
+        score = test["crps"][method]
+        shares.append([CURVE_AGAINST.get(method, "the method"), *(printed(v) for v in score["by_share"]), printed(score["curve"])])
+    held = test["coverage"]["size-curve"]
+    shares.append(["inside its interval, percent", *(points(v, 0) for v in held["by_share"]), points(held["curve"], 0)])
+    return {
+        "curve_spreads": ("lrrrrrr", ["Side", "$m_s$", "$b_s^2$", "$w_s^2$", "$c_s$", "$\\lambda_{s1}$", "$\\lambda_{s3}$"], spreads),
+        "curve_claims": ("llrll", ["Against", "Score", "Difference", "Interval, mines", "Interval, papers"], claims),
+        "curve_shares": ("l" + "r" * (len(test["shares"]) + 1), ["Share passing, percent", *(points(p, 0) for p in test["shares"]), "All"], shares),
+    }
+
+
+def curve_macros(report: dict) -> dict[str, str]:
+    """The numbers the prose quotes, by a letters-only stem that starts with ``Curve``."""
+    test, after = report["test"], report["test"]["after_the_test"]
+    declared = test["declared"]["test"]
+    claims = {q["id"]: {c["method"]: c for c in q["comparisons"]} for q in test["claims"]}
+    main = claims["predictive"]
+    mean = main["mean-of-measured-curves"]
+    firm = next(b for b in after["bounds_below_zero"] if (b["claim"], b["method"]) == ("predictive", "mean-of-measured-curves"))
+    groups = {g["id"]: g for g in after["groups"]}
+    fines = next(c for e in after["ends"] if e["id"] == "fines" for c in e["comparisons"] if c["method"] == "mean-of-measured-curves")
+    fourth = after["fourth_practice"]
+    whole = next(c for c in fourth["comparisons"] if c["id"] == "whole")
+    chosen, sieved = fourth["where_the_method_was_chosen"], fourth["at_sieved_quarries"]
+    if len({c["lower_at"] for c in main.values()}) != 1:
+        raise SystemExit("the prose says that the method is lower at the same number of mines against each of the three practices")
+    if not mean["interval"][1] < 0 < mean["interval_by_paper"][1] or whole["interval"][1] < 0:
+        raise SystemExit("the prose says that the main claim holds with mines, not with papers, and that the fourth practice is level")
+    own, rule = "size-curve", "mean-rock-factor"
+    unseen, held = groups["not-opened"], sorted(points(test["coverage"][m]["curve"], 0) for m in main)
+    if not all(unseen["crps"][own] < unseen["crps"]["mean-of-measured-curves"] <= unseen["crps"][m] for m in main):
+        raise SystemExit("the prose says that the guard is met and that the mean of the measured curves is the closest rival there")
+    out = {
+        "CurveSites": str(declared["sites"]), "CurveBlasts": str(declared["blasts"]), "CurvePapers": str(declared["papers"]),
+        "CurveClusters": str(declared["clusters"]), "CurveSeen": str(declared["one_share_scored_before"]),
+        "CurveFilled": str(declared["design_partly_filled"]), "CurveCountrySites": str(max(declared["countries"].values())),
+        "CurveDigest": test["declared"]["sha256"][:16], "CurveCrps": printed(test["crps"][own]["curve"]),
+        "CurveCrpsLong": printed(test["crps"][own]["curve"], 4), "CurveError": printed(test["error"][own]["curve"]),
+        "CurveCoverage": points(test["coverage"][own]["curve"]), "CurveLessMeanAt": str(mean["lower_at"]),
+        "CurveLessMeanPapersEnd": printed(mean["interval_by_paper"][1], 4, signed=True),
+        "CurveSeeds": str(firm["seeds"]), "CurveSeedsMines": str(firm["below_zero"]["mines"]), "CurveSeedsPapers": str(firm["below_zero"]["clusters"]),
+        "CurveReread": str(test["first_run"]["blasts_read_otherwise"]), "CurveCoarseMines": str(chosen["sites"]),
+        "CurveFines": printed(fines["difference"], 4, signed=True), "CurveFinesInterval": ends(fines["interval"]), "CurveFinesSites": str(fines["sites"]),
+        "CurveFourth": printed(whole["crps"][rule], 4), "CurveLessFourth": printed(whole["difference"], 4), "CurveLessFourthInterval": ends(whole["interval"]),
+        "CurveOpen": printed(chosen["crps"][own]), "CurveOpenFourth": printed(chosen["crps"][rule]),
+        "CurveLessOpen": printed(chosen["difference"], 4), "CurveLessOpenInterval": ends(chosen["interval"]),
+        "CurveSieved": printed(sieved["crps"][own]), "CurveSievedFourth": printed(sieved["crps"][rule]), "CurveSievedMean": printed(sieved["crps"]["mean-of-measured-curves"]),
+        "CurveSievedSites": str(sieved["sites"]), "CurveSievedBlasts": str(sieved["blasts"]), "CurveSievedBehind": str(sieved["sites"] - sieved["lower_at"]),
+        "CurveThreeSites": str(groups["three-curves"]["sites"]), "CurveCoverageRivals": f"{held[0]} to {held[-1]}",
+        "CurveUnseenSites": str(unseen["sites"]), "CurveUnseen": printed(unseen["crps"][own]), "CurveUnseenMean": printed(unseen["crps"]["mean-of-measured-curves"]),
+    }
+    for stem, method in (("Mean", "mean-of-measured-curves"), ("Cunningham", "back-solved-rock-factor-cunningham"), ("Index", "back-solved-rock-factor-measured-index")):
+        out[f"CurveLess{stem}"] = printed(main[method]["difference"], 4)
+        out[f"CurveLess{stem}Interval"] = ends(main[method]["interval"])
+    for stem, group in (("One", "one-curve"), ("Three", "three-curves")):
+        out[f"Curve{stem}"] = printed(groups[group]["crps"][own])
+        out[f"Curve{stem}Mean"] = printed(groups[group]["crps"]["mean-of-measured-curves"])
     return out

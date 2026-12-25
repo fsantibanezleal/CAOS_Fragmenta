@@ -1,7 +1,7 @@
 """The engine 0.13.0 integration: the next blast of a mine that measures only the percent under one size.
 
 The structural tests read the committed artifacts and fail on a bake of engine 0.12.0 (no ``share_passing``
-object, the engine stamp 0.12.000, contract 2.8.0). The product tests prove that the line and the test are the
+object, contract 2.8.0). The product tests prove that the line and the test are the
 engine's own, that every fixture is the engine's answer, and that the mine hypotheses the object stands on are
 those of release 0.16.000. That no other score moved is held by ``test_engine_0_11.py``.
 """
@@ -58,9 +58,9 @@ def _differences(a, b, path: str = "") -> list[str]:
     return [] if a == b else [f"{path}: {a!r} is not {b!r}"]
 
 
-def test_every_artifact_carries_the_engine_stamp_0_13_000(benchmark, shares):
-    stamp = ".".join(("0", "13", "000"))  # the stamp of engine 0.13.0, never a literal
-    assert bf.__version__ == stamp
+def test_every_artifact_carries_the_stamp_of_the_pinned_engine(benchmark, shares):
+    # The release of this feature was on engine 0.13.0; the pin has since moved on (0.14.0).
+    stamp = bf.__version__
     assert benchmark["engine_version"] == stamp
     assert shares["engine_version"] == stamp
     assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == stamp
@@ -132,7 +132,9 @@ def test_the_mine_hypotheses_did_not_move_from_release_0_16_000(benchmark):
 def test_the_benchmark_contract_is_2_9_0_with_share_passing_typed_optional_and_in_the_generated_types():
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert SHARES in schema["properties"] and SHARES not in schema["required"]
-    assert "benchmark 2.9.0" in schema["description"]
+    # 2.9.0 added the object; the contract has since moved on (2.10.0, engine 0.14.0), so the gate holds the
+    # version that added it, not the current one.
+    assert "share_passing (2.9.0)" in schema["description"]
     block = schema["$defs"]["shareReport"]
     assert block["additionalProperties"] is False
     assert set(block["required"]) == {"schema", "engine_version", "line", "test", "fixtures"}
@@ -142,7 +144,6 @@ def test_the_benchmark_contract_is_2_9_0_with_share_passing_typed_optional_and_i
             for key, field in definition.get("properties", {}).items():
                 assert "description" in field or "const" in field or "$ref" in field, (name, key)
     catalog = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8")
-    assert re.search(r"^\| benchmark \| 2\.9\.0 \| data-pipeline", catalog, re.M)
     assert re.search(r"^\| benchmark \| 2\.9\.0 \| 2026-12-25 \|", catalog, re.M)
     types = (ROOT / "frontend" / "src" / "lib" / "contract.gen.ts").read_text(encoding="utf-8")
     assert "share_passing?:" in types and "shareReport:" in types

@@ -194,12 +194,12 @@ test('a topic with several methods is one method section with one headed part ea
       es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
     },
     pooling: {
-      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors', 'mine hypotheses', 'percent under one size'],
-      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas', 'hipótesis de mina', 'porcentaje bajo un tamaño'],
+      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors', 'mine hypotheses', 'percent under one size', 'whole size curve'],
+      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas', 'hipótesis de mina', 'porcentaje bajo un tamaño', 'curva de tamaños completa'],
     },
   };
   for (const lang of ['en', 'es'] as const) {
-    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 8]] as const) {
+    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 9]] as const) {
       const { html } = topicHtml(id, lang);
       assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
       assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);
@@ -389,6 +389,50 @@ test('adversarial: a planted line turns the share part, and without the report i
   assert.match(without, /carries no line between a percent and a size/);
 });
 
+test('the size curve part states both spreads, what a curve changes in them and the limits, in both languages', () => {
+  const report = benchmark.size_curve!;
+  const { shape, usual } = report;
+  for (const lang of ['en', 'es'] as const) {
+    const part = partOf(topicHtml('pooling', lang).html, lang === 'es' ? '<h3>La curva de tamaños completa' : '<h3>The whole size curve');
+    for (const piece of ['\\ln x_p=\\ln x_{50}+\\psi\\,g(p)', '\\frac{k\\,\\sigma_b^2}{k\\,\\sigma_b^2+\\sigma_w^2}', '+2\\,g(p)\\,c']) assert.ok(part.includes(piece), `${lang}: ${piece}`);
+    assert.equal(count(part, /class="equation"/g), 3, lang);
+    const text = textOf(part);
+    const fmt = (v: number, d: number) => (lang === 'es' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+    for (const [id, s] of [['coarse', shape.coarse], ['fine', shape.fine]] as const) {
+      const row = new RegExp(`<tr data-side="${id}">([\\s\\S]*?)</tr>`).exec(part);
+      assert.ok(row, `${lang}: ${id}`);
+      const cells = [...row[1].matchAll(/<td>([^<]*)<\/td>/g)].map((m) => m[1].replace('\u2212', '-'));
+      // The share of a mine's own spread the answer takes, worked here from the engine's variances: k b2 / (k b2 + w2).
+      const taken = (k: number) => fmt(((k * s.between) / (k * s.between + s.within)) * 100, 0);
+      assert.deepEqual(cells.slice(1), [fmt(s.mean, 3), fmt(s.between, 3), fmt(s.within, 3), fmt(s.covariance, 3), taken(1), taken(3)], `${lang}: ${id}`);
+    }
+    assert.ok(text.includes(fmt(usual.spacing_over_burden, 2)) && text.includes(fmt(usual.bench_height_over_burden, 1)), `${lang}: the usual proportions`);
+    for (const name of ['curves-alike', 'curves-that-differ']) {
+      const { answer } = report.fixtures.find((x) => x.name === name)!;
+      assert.ok(text.includes(`${fmt(answer.size_m[answer.shares.indexOf(0.8)] * 100, 0)} cm`), `${lang}: the answer of ${name}`);
+    }
+    assert.match(text, lang === 'es' ? /no es una banda que contenga la curva entera/ : /not a band that holds the whole curve/);
+    assert.match(text, lang === 'es' ? /lo que un programa lee en fotografías/ : /what software reads on photographs/);
+    assert.doesNotMatch(text, /NaN|undefined/);
+  }
+  assert.deepEqual(SECTION_REFS['m-curve'], ['amoako2022', 'kuznetsov1973', 'gneiting2007', 'ouchterlony2017', 'sanchidrian2022']);
+});
+
+test('adversarial: planted spreads turn the size curve part, and without the report it claims nothing', () => {
+  const planted = structuredClone(benchmark);
+  Object.assign(planted.size_curve!.shape.coarse, { mean: 0.987, between: 0.03, within: 0.01 });
+  for (const lang of ['en', 'es'] as const) {
+    const text = textOf(partOf(topicHtml('pooling', lang, { b: planted, corpus }).html, lang === 'es' ? '<h3>La curva de tamaños completa' : '<h3>The whole size curve'));
+    assert.ok(text.includes(lang === 'es' ? '0,987 0,030 0,010' : '0.987 0.030 0.010'), lang);
+    assert.match(text, / 75 90 /, `${lang}: three quarters after one curve, nine tenths after three`);
+  }
+  const bare = structuredClone(benchmark);
+  delete bare.size_curve;
+  const without = textOf(partOf(topicHtml('pooling', 'en', { b: bare, corpus }).html, '<h3>The whole size curve'));
+  assert.doesNotMatch(without, /NaN|undefined|supported/);
+  assert.match(without, /carries no spreads of the size curve/);
+});
+
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {
   const defined = new Set(CITATIONS.map((c) => c.id));
   for (const t of TOPICS) {
@@ -413,7 +457,7 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
     distributions: ['Distributions.tsx'],
     router: ['Router.tsx'],
     learned: ['Network.tsx', 'Ensembles.tsx', 'GaussianProcess.tsx', 'QuantileBoosting.tsx'],
-    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx', 'ImputedAnchor.tsx', 'AnchorPredictive.tsx', 'MineHypotheses.tsx', 'SharePassing.tsx'],
+    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx', 'ImputedAnchor.tsx', 'AnchorPredictive.tsx', 'MineHypotheses.tsx', 'SharePassing.tsx', 'SizeCurve.tsx'],
   };
   assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {

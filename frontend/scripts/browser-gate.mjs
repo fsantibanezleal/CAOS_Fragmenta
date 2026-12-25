@@ -41,6 +41,9 @@
 //   - the same view for a mine that measures only the percent of its pile under one size: the two examples, a percent that is
 //     not one, eight blasts, the size left out and nothing typed, and every value of the rail's fields seen whole
 //     (0.17.000, docs/design/features/share-passing/);
+//   - the same view for a mine that keeps the size curve of its piles: the two examples, sizes that do not grow with the percent,
+//     eight blasts, the three panels of the rail, a spacing nobody typed, no powder factor and nothing typed
+//     (0.18.000, docs/design/features/size-curve/);
 //   - every text of every drawing in <main> drawn at 11 px or more, the documentation routes also at 390, 768, 1024
 //     and 1280 px, every value of a readout seen, no internal arm id printed, a value line of the histogram named under
 //     the pointer (0.15.000, docs/design/features/legible-drawings/).
@@ -1438,6 +1441,151 @@ for (const [w, h] of VIEWPORTS) {
         }
       } catch (err) {
         fail(`${w}x${h} ${theme} ${lang} percent`, `the walk of the percent reading stopped: ${String(err?.message ?? err).split('\n')[0]}`);
+      }
+
+      // SZ-010 and SZ-012 (features/size-curve): the same view for a mine that keeps the size curve of its piles. It opens on an
+      // example of its own; three curves that differ must widen the interval; sizes that do not grow with the percent must not be used;
+      // eight blasts must fit; a length nobody typed is filled and named; without the plan's powder factor nothing is answered.
+      try {
+        const where = `${w}x${h} ${theme} ${lang} curve`;
+        const reports = page.locator('select[data-control="mine-reports"]');
+        if (!(await reports.locator('option[value="curve"]').count())) {
+          fail(where, 'the next blast does not offer to read a size curve');
+        } else {
+          const selection = () => page.evaluate(() => document.querySelector('[data-case-workbench]')?.getAttribute('data-state-key') ?? null);
+          const keyBefore = await selection();
+          await reports.selectOption('curve');
+          await page.waitForTimeout(700);
+          const keyAfter = await selection();
+          if (!keyAfter || keyAfter === keyBefore) fail(`${where} selection`, `the selection key stays ${keyBefore} when the blasts report a curve`);
+          else pass(`${where} selection`, 'what the blasts report is part of the selection');
+          const steps = await page.evaluate(async () => {
+            const host = document.querySelector('[data-chart="next-curve"] .caos-chart');
+            const stop = host?.querySelector('[data-chart-focus]');
+            const read = [];
+            for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'ArrowRight']) {
+              stop?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+              await new Promise((r) => setTimeout(r, 80));
+              read.push((host?.querySelector('.caos-chart-readout')?.textContent ?? '').trim());
+            }
+            return read;
+          });
+          if (steps.some((s) => !s) || new Set(steps).size !== steps.length) fail(`${where} crosshair`, `the arrow keys read the same size twice: ${steps.join(' | ')}`);
+          else pass(`${where} crosshair`, 'each arrow key reads another size');
+          const read = () =>
+            page.evaluate(() => {
+              const chart = document.querySelector('[data-chart="next-curve"]');
+              const n = (el, name) => (el ? Number(el.getAttribute(name)) : null);
+              const numbers = (text) => (text ?? '').replace(/,/g, '.').match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
+              const cell = (name) => document.querySelector(`[data-curve-cell="${name}"]`);
+              return {
+                lines: n(chart, 'data-lines'),
+                measured: n(chart, 'data-measured'),
+                size: numbers(cell('80 own')?.firstChild?.textContent)[0],
+                interval: numbers(cell('80 own')?.querySelector('small')?.textContent),
+                open: numbers(cell('80 none')?.querySelector('small')?.textContent),
+                half: numbers(cell('50 own')?.firstChild?.textContent)[0],
+                chance: numbers(cell('chance own')?.textContent)[0],
+                sentence: (document.querySelector('[data-curve-test]')?.textContent ?? '').length,
+                filled: n(document.querySelector('[data-curve-filled]'), 'data-curve-filled') ?? 0,
+                example: !!document.querySelector('[data-mine-example]'),
+                rows: document.querySelectorAll('[data-mine-key="coarse_cm"]').length,
+                incomplete: document.querySelectorAll('[data-mine-incomplete]').length,
+                refusal: !!document.querySelector('[data-mine-none]') && !!document.querySelector('[data-mine-waiting]'),
+                answers: document.querySelectorAll('[data-curve-answer], [data-share-answer], [data-mine-answer]').length,
+              };
+            });
+          const fits = async (state, answered = true) => {
+            const info = await inspect(page);
+            const chart = await page.evaluate(() => {
+              const el = document.querySelector('[data-chart="next-curve"] .caos-chart');
+              return el && { drawn: el.getAttribute('data-drawn'), cut: el.getAttribute('data-ticks-cut'), repeat: el.getAttribute('data-ticks-repeat') };
+            });
+            if (info.tablesCut.length) fail(`${where} ${state} fit`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
+            else if (info.truncated.length) fail(`${where} ${state} fit`, `text cut with no title: ${info.truncated.join(' | ')}`);
+            else if (info.railControlsBelowFold > 0) fail(`${where} ${state} fit`, `${info.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else if (info.fieldsCut.length) fail(`${where} ${state} fit`, `a field does not show its whole value: ${info.fieldsCut.join(' | ')}`);
+            else if (answered && (chart?.drawn !== '1' || chart.cut !== '0' || chart.repeat !== '0')) fail(`${where} ${state} fit`, `the chart declares ${JSON.stringify(chart)}: not drawn, or tick labels cut or repeated`);
+            else pass(`${where} ${state} fit`, answered ? 'tables, text, fields, rail and the axes of the chart fit' : 'text, fields and rail fit');
+          };
+          const act = async (id) => {
+            await page.locator(`[data-mine-action="${id}"]`).click();
+            await page.waitForTimeout(500);
+          };
+          const panel = async (name) => {
+            await page.locator('[data-rail] [role="tab"]').filter({ hasText: name }).first().click();
+            await page.waitForTimeout(400);
+          };
+          const wide = (r) => r.interval[1] / r.interval[0];
+          const alike = await read();
+          if (alike.lines !== 2 || alike.measured !== 3 || alike.answers !== 1 || alike.rows !== 3) fail(where, `the example draws ${alike.lines} lines and ${alike.measured} measured curves, with ${alike.answers} answers and ${alike.rows} rows, not 2, 3, 1 and 3`);
+          else if (!(alike.interval[0] < alike.size && alike.size < alike.interval[1] && alike.half < alike.size)) fail(where, `the size ${alike.size} at 80 percent is outside its own interval ${alike.interval.join(' to ')}, or under the ${alike.half} of half the pile`);
+          else if (!(wide(alike) < alike.open[1] / alike.open[0])) fail(where, 'three measured curves that agree leave the interval as wide as none');
+          else if (!(alike.chance > 0 && alike.chance < 100)) fail(where, `the chance of the size the reader needs reads ${alike.chance}`);
+          else if (!alike.example || alike.filled !== 0) fail(where, `the example is not said to be invented, or ${alike.filled} lengths of it are filled`);
+          else if (alike.sentence < 80) fail(where, 'the sentence of the declared test is missing beside the answer');
+          else pass(where, `two lines, three measured curves, ${alike.size} cm at 80 percent in ${alike.interval.join(' to ')}, and what the test found`);
+          await fits('example');
+          if (w >= 2400) {
+            const cover = await page.evaluate(() => {
+              const table = document.querySelector('[data-curve-answer]')?.getBoundingClientRect();
+              const body = document.querySelector('[data-curve-answer]')?.closest('.caos-plot-body')?.getBoundingClientRect();
+              return table && body ? (table.width * table.height) / (body.width * body.height) : 0;
+            });
+            if (cover < 0.3) fail(`${where} card`, `the answer covers ${(100 * cover).toFixed(0)} percent of its card (floor 30)`);
+            else pass(`${where} card`, `the answer covers ${(100 * cover).toFixed(0)} percent of its card`);
+          }
+          await act('differ');
+          const differ = await read();
+          if (!(wide(differ) > wide(alike))) fail(`${where} differ`, `three curves that differ leave the interval at ${differ.interval.join(' to ')}, against ${alike.interval.join(' to ')}`);
+          else pass(`${where} differ`, `the interval widens from ${alike.interval.join(' to ')} to ${differ.interval.join(' to ')}`);
+          await fits('differ');
+          await page.locator('[data-mine-blast="2"][data-mine-key="coarse_cm"]').fill('5');
+          await page.waitForTimeout(500);
+          const refused = await read();
+          if (refused.measured !== 2 || refused.incomplete !== 1) fail(`${where} order`, `a size at the higher percent under the mean size leaves ${refused.measured} blasts in use, not 2, or it is not named`);
+          else pass(`${where} order`, 'sizes that do not grow with the percent are named and not used');
+          await act('alike');
+          for (let i = 3; i < 8; i++) await act('add');
+          for (let i = 3; i < 8; i++)
+            for (const [key, value] of Object.entries({ powder_factor_kg_m3: '0.665', fine_cm: '16.25', x50_cm: '40.75', coarse_cm: '78.25' })) await page.locator(`[data-mine-blast="${i}"][data-mine-key="${key}"]`).fill(value);
+          await page.waitForTimeout(500);
+          const eight = await read();
+          if (eight.rows !== 8 || eight.measured !== 8 || eight.incomplete !== 0) fail(`${where} eight`, `${eight.measured} of ${eight.rows} whole blasts are used`);
+          else pass(`${where} eight`, 'eight curves are used');
+          await fits('eight');
+          // The pattern of the mine and the plan have panels of their own, and this mode puts three more fields in the first.
+          await panel(/^(Mine|Mina)$/);
+          await fits('mine panel');
+          await page.locator('[data-mine-input="mine_spacing_m"]').fill('');
+          await panel(/^Plan$/);
+          await fits('plan panel');
+          await page.locator('[data-mine-input="spacing_m"]').fill('');
+          await page.waitForTimeout(500);
+          const filled = await read();
+          if (filled.answers !== 1 || filled.filled !== 1) fail(`${where} filled`, `without the spacing the view gives ${filled.answers} answers and names ${filled.filled} filled lengths, not 1 and 1`);
+          else pass(`${where} filled`, 'a spacing nobody typed is filled and named');
+          await fits('filled');
+          await page.locator('[data-mine-input="powder_factor_kg_m3"]').fill('');
+          await page.waitForTimeout(500);
+          const bare = await read();
+          if (bare.lines !== 0 || bare.answers !== 0 || !bare.refusal) fail(`${where} no powder factor`, `with no powder factor the view still draws ${bare.lines} lines and gives ${bare.answers} answers`);
+          else pass(`${where} no powder factor`, 'with no powder factor nothing is answered, and the view says what it needs');
+          await fits('no powder factor', false);
+          await panel(/^(Blasts|Medidas)$/);
+          await act('clear');
+          const cleared = await read();
+          if (cleared.lines !== 0 || cleared.answers !== 0 || !cleared.refusal || (await reports.inputValue()) !== 'curve') fail(`${where} clear`, `Clear left ${cleared.lines} lines and ${cleared.answers} answers, or changed what the blasts report`);
+          else pass(`${where} clear`, 'with nothing typed nothing is answered, and the blasts still report a curve');
+          await act('alike');
+          await reports.selectOption('size');
+          await page.waitForTimeout(500);
+          const back = await page.evaluate(() => ({ own: document.querySelectorAll('[data-mine-answer]').length, curve: document.querySelectorAll('[data-curve-answer], [data-chart="next-curve"]').length }));
+          if (back.own !== 1 || back.curve !== 0) fail(`${where} back`, `going back to mean sizes shows ${back.own} answers in size and ${back.curve} pieces of the other view`);
+          else pass(`${where} back`, 'going back to mean sizes gives the size again');
+        }
+      } catch (err) {
+        fail(`${w}x${h} ${theme} ${lang} curve`, `the walk of the curve reading stopped: ${String(err?.message ?? err).split('\n')[0]}`);
       }
 
       // Idle at rest: nothing may redraw while nobody is touching the page. Measured on the response surface, the App's 2D canvas:

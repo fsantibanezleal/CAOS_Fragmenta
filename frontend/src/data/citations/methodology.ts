@@ -100,4 +100,5 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-predictive': ['gneiting2007', 'satterthwaite1946'],
   'm-mines': ['kuznetsov1973', 'dempster1977', 'gneiting2007'],
   'm-share': ['amoako2022', 'kuznetsov1973', 'gneiting2007'],
+  'm-curve': ['amoako2022', 'kuznetsov1973', 'gneiting2007', 'ouchterlony2017', 'sanchidrian2022'],
 };

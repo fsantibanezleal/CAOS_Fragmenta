@@ -457,6 +457,121 @@ def share_blocks(b: dict) -> dict[str, str]:
     return out
 
 
+CURVE_CLAIMS = {
+    "predictive": "the size at every percent, with its uncertainty",
+    "size": "the size itself, without its uncertainty",
+    "coarse-end": "the size at 80 and 90 percent, with its uncertainty",
+}
+CURVE_METHODS = {
+    "size-curve": "this method",
+    "mean-of-measured-curves": "the mean of the measured curves",
+    "back-solved-rock-factor-cunningham": "a rock factor solved from the measured blasts, with Cunningham's uniformity index",
+    "back-solved-rock-factor-measured-index": "the same rock factor with the uniformity measured on the curves",
+    "mean-rock-factor": "the same rock factor with the mean shape of the measured curves",
+    "random-forest": "a random forest, with the measured shape",
+    "random-forest-third": "a random forest that tries a third of the inputs per split, with the measured shape",
+    "gradient-boosting": "gradient boosting, with the measured shape",
+}
+CURVE_GROUPS = {
+    "one-curve": "one measured curve",
+    "two-curves": "two",
+    "three-curves": "three",
+    "not-opened": "the mines of which nothing had been scored",
+    "one-share-before": "those of which one percent per blast had been scored the same day",
+    "design-printed": "the mines whose pattern is printed whole",
+    "design-filled": "those whose pattern was filled",
+}
+
+
+def printed(v: float, digits: int = 3) -> str:
+    """A score from its printed decimals, half up as the App rounds it, with more decimals where fewer would hide its side of zero."""
+    for d in (digits, 4, 5):
+        text = str(Decimal(str(v)).quantize(Decimal(1).scaleb(-d), ROUND_HALF_UP))
+        if v == 0 or float(text) != 0:
+            break
+    return text
+
+
+def curve_blocks(b: dict) -> dict[str, str]:
+    """The whole size curve (engine 0.14.0), every figure and outcome read from `size_curve`."""
+    report = b.get("size_curve")
+    if not report:
+        return {}
+    shape, usual, test = report["shape"], report["usual"], report["test"]
+    declared, after = test["declared"], test["after_the_test"]
+    seen = declared["test"]
+    span = lambda v: f"{printed(v[0])} to {printed(v[1])}"  # noqa: E731
+    cells = lambda row: " | ".join(printed(v) for v in row)  # noqa: E731
+    percent = lambda v: str(round(v * 100))  # noqa: E731
+    #: How far the answer goes from the mean of the other mines to the mean of `k` measured curves.
+    taken = lambda s, k: percent(k * s["between"] / (k * s["between"] + s["within"]))  # noqa: E731
+    out = {"curve-spreads": "\n".join([
+        "| | mean $`m`$ | $`\\sigma_b^2`$, between mines | $`\\sigma_w^2`$, between blasts | $`c`$ | one curve counts for | three count for |", "|---|---|---|---|---|---|---|",
+        *(f"| {name} | {cells(shape[key][k] for k in ('mean', 'between', 'within', 'covariance'))} | {taken(shape[key], 1)} percent | {taken(shape[key], 3)} percent |"
+          for key, name in (("coarse", "over the mean size, $`\\psi_c`$"), ("fine", "under it, $`\\psi_f`$")))])}
+    out["curve-usual"] = "\n".join([
+        "| ratio | median over the mines |", "|---|---|", f"| spacing over burden | {f(usual['spacing_over_burden'], 2)} |", f"| bench height over burden | {f(usual['bench_height_over_burden'], 2)} |",
+        f"| burden over hole diameter | {f(usual['burden_over_diameter'], 1)} |", f"| stemming over burden | {f(usual['stemming_over_burden'], 2)} |", f"| burden | {f(usual['burden_m'], 2)} m |"])
+    shown = (0.2, 0.5, 0.8)
+    rows = ["| measured, cm at 20, 50 and 80 percent | " + " | ".join(f"{percent(p)} percent under, cm" for p in shown) + " | chance that 80 percent is under 80 cm |", "|---|" + "---|" * (len(shown) + 1)]
+    for name in ("curves-alike", "curves-that-differ", "nothing-measured"):
+        x = next(v for v in report["fixtures"] if v["name"] == name)
+        answer = x["answer"]
+        at = [answer["shares"].index(p) for p in shown]
+        chance = next(c["chance"] for c in answer["chance"] if (c["share"], c["size_m"]) == (0.8, 0.8))
+        measured = "; ".join(", ".join(percent(size) for _, size in m["curve"]) for m in x["measured"]) or "none"
+        sizes = " | ".join(f"{percent(answer['size_m'][i])} ({percent(answer['interval_90_m'][i][0])} to {percent(answer['interval_90_m'][i][1])})" for i in at)
+        rows.append(f"| {measured} | {sizes} | {percent(chance)} percent |")
+    out["curve-examples"] = "\n".join(rows)
+    rows = ["| claim | mines resampled | papers resampled | against | score | difference | 90 percent interval, mines | 90 percent interval, papers | lower at |", "|---|---|---|---|---|---|---|---|---|"]
+    for q in sorted(test["claims"], key=lambda q: ("predictive", "coarse-end", "size").index(q["id"])):
+        for i, c in enumerate(q["comparisons"]):
+            first = f"| {CURVE_CLAIMS[q['id']]} | {q['outcome']} | {q['outcome_by_paper']} |" if i == 0 else "| | | |"
+            rows.append(f"{first} {CURVE_METHODS[c['method']]} | {'CRPS' if c['score'] == 'crps' else 'error'} | {printed(c['difference'])} | {span(c['interval'])} | {span(c['interval_by_paper'])} | {c['lower_at']} of {c['sites']} |")
+    main = next(q for q in test["claims"] if q["id"] == "predictive")
+    floor, ceiling = main["coverage_rule"]
+    rows += ["", f"{seen['blasts']} blasts of {seen['sites']} mines from {seen['papers']} papers, the two papers of one author taken as one, {seen['clusters']} in all. The CRPS, the continuous ranked probability score, judges the whole distribution, and lower is better. That of the method over the whole curve is {printed(test['crps']['size-curve']['curve'])} and its error "
+             f"{printed(test['error']['size-curve']['curve'])}, a factor of {f(math.exp(test['error']['size-curve']['curve']), 2)}. The main claim, the first, also asked for stated 90 percent intervals that hold between {percent(floor)} and {percent(ceiling)} percent of the sizes; they held {percent(main['coverage'])}.",
+             "", f"The declaration has the SHA-256 digest `{declared['sha256']}`."]
+    out["curve-claims"] = "\n".join(rows)
+    first = test["first_run"]
+    changed = [CURVE_CLAIMS[q["id"]] for q in test["claims"] if (q["outcome"], q["outcome_by_paper"]) != (first["outcomes"][q["id"]], first["outcomes_by_paper"][q["id"]])]
+    assert len(changed) == 1 and first["outcomes_by_paper"]["predictive"] != main["outcome_by_paper"], "the sentence below states one change, that of the main claim"
+    out["curve-first-run"] = (
+        f"The declaration reads a mean size nobody printed on the line through the two points that enclose half the pile. The first run read {first['blasts_read_otherwise']} of the {seen['blasts']} from the two points nearest to it, both on one side. "
+        f"An independent review of the engine found it. With the declared reading the logarithms of those sizes move by {printed(first['largest_change_of_ln_x50'])} at most and one outcome changes: the main claim with papers resampled was {first['outcomes_by_paper']['predictive']} in the first run, "
+        f"where that interval ended at {printed(first['main_comparison']['interval_by_paper'][1])}, and is {main['outcome_by_paper']} now, where it ends at {printed(main['comparisons'][0]['interval_by_paper'][1])}.")
+    firm = next(x for x in after["bounds_below_zero"] if (x["claim"], x["method"]) == ("predictive", "mean-of-measured-curves"))
+    out["curve-firmness"] = (
+        f"Against the mean of the measured curves the upper end of the interval falls below zero in {firm['below_zero']['mines']} of {firm['seeds']} repetitions of the resampling with mines, in {firm['below_zero']['clusters']} with clusters of papers and in {firm['below_zero']['papers']} with papers one by one.")
+    order = ("size-curve", "mean-of-measured-curves", "back-solved-rock-factor-cunningham", "back-solved-rock-factor-measured-index")
+    out["curve-by-share"] = "\n".join([
+        "| percent of the pile | " + " | ".join(percent(p) for p in test["shares"]) + " | whole curve |", "|---|" + "---|" * (len(test["shares"]) + 1),
+        "| mines | " + " | ".join(str(n) for n in test["sites_by_share"]) + f" | {seen['sites']} |",
+        *(f"| CRPS, {CURVE_METHODS[m]} | {cells(test['crps'][m]['by_share'])} | {printed(test['crps'][m]['curve'])} |" for m in order),
+        f"| percent of the sizes inside this method's interval | {' | '.join(percent(v) for v in test['coverage']['size-curve']['by_share'])} | {percent(test['coverage']['size-curve']['curve'])} |"])
+    ranked = sorted(test["error"], key=lambda m: test["error"][m]["curve"])
+    out["curve-errors"] = "\n".join(["| error of the logarithm of the size, whole curve | |", "|---|---|", *(f"| {CURVE_METHODS[m]} | {printed(test['error'][m]['curve'])} |" for m in ranked)])
+    rows = ["| group | mines | " + " | ".join(CURVE_METHODS[m] for m in order) + " |", "|---|---|" + "---|" * len(order)]
+    rows += [f"| {CURVE_GROUPS[g['id']]} | {g['sites']} | {cells(g['crps'][m] for m in order)} |" for g in after["groups"]]
+    out["curve-groups"] = "\n".join([*rows, "", "CRPS of the logarithm of the size over the whole curve, computed once the outcomes were known. None of it is a claim."])
+    fourth = after["fourth_practice"]
+    rows = ["| where | mines | this method | the fourth practice | difference | 90 percent interval, mines | lower at |", "|---|---|---|---|---|---|---|"]
+    where = {"whole": "the mines of the test, whole curve", "coarse": "the mines of the test, at 80 and 90 percent"}
+    for name, c in [*((where[c["id"]], c) for c in fourth["comparisons"]), ("the mines the method was chosen on, each predicted from the others", fourth["where_the_method_was_chosen"])]:
+        rows.append(f"| {name} | {c['sites']} | {printed(c['crps']['size-curve'])} | {printed(c['crps']['mean-rock-factor'])} | {printed(c['difference'])} | {span(c['interval'])} | {c['lower_at']} of {c['sites']} |")
+    q = fourth["at_sieved_quarries"]
+    mine, theirs = q["crps"]["size-curve"], q["crps"]["mean-rock-factor"]
+    rows.append(f"| the quarries that sieved their fines, 20 to 80 percent, one or two curves | {q['sites']} | {printed(mine)} | {printed(theirs)} | {printed(round(mine - theirs, 5))} | not computed on {q['sites']} | {q['lower_at']} of {q['sites']} |")
+    out["curve-fourth"] = "\n".join([*rows, "", f"CRPS, scored after the test. The intervals of the fourth practice held {percent(fourth['coverage'])} percent of the sizes at the mines of the test."])
+    names = {"Barap": "B\u00e5rarp", "Vandle": "V\u00e4ndle", "Langasen": "L\u00e5ng\u00e5sen", "ElAljibe2022": "El Aljibe"}
+    shown_here = ("size-curve", "mean-of-measured-curves", "mean-rock-factor")
+    out["curve-sieved"] = "\n".join(["| CRPS | " + " | ".join(names[s["site"]] for s in q["by_site"]) + " | mean |", "|---|" + "---|" * (len(q["by_site"]) + 1),
+        "| blasts | " + " | ".join(str(s["blasts"]) for s in q["by_site"]) + f" | {q['blasts']} in all |",
+        *(f"| {CURVE_METHODS[m]} | {cells(s['crps'][m] for s in q['by_site'])} | {printed(q['crps'][m])} |" for m in shown_here)])
+    return out
+
+
 def proposed_blocks(b: dict) -> dict[str, str]:
     """The fact blocks of the proposed methods and the interval arms (engine 0.5.0)."""
     ext = _e(b)
@@ -556,6 +671,7 @@ def proposed_blocks(b: dict) -> dict[str, str]:
         out["verdict-predictive"] = predictive
     out.update(mine_blocks(b))
     out.update(share_blocks(b))
+    out.update(curve_blocks(b))
     return out
 
 
@@ -570,7 +686,8 @@ def proposed_page(b: dict, head: str) -> str:
              "(for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are "
              "in the calibration table, and the predictive is judged below by the score of its distribution. "
              "[The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms, and so does that of "
-             "[the percent under one size](../methods/24_share-passing-one-size.md), which answers a mine that measures only that percent.", ""]
+             "[the percent under one size](../methods/24_share-passing-one-size.md), which answers a mine that measures only that percent, and of "
+             "[the whole size curve](../methods/25_whole-size-curve.md), which answers a mine that measures the curve of each blast.", ""]
     for title, key in (("The partially pooled rock factor against its criterion", "verdict-pooled"),
                        ("The site-centred residual learner against its criterion", "verdict-residual"),
                        ("Calibration of the arms that return an interval", "interval-arms"),
@@ -580,6 +697,11 @@ def proposed_page(b: dict, head: str) -> str:
                        ("The percent under one size against its declared test", "share-questions"),
                        ("The percent under one size, by number of measured blasts", "share-by-measured"),
                        ("The percent under one size, measured after the test", "share-after"),
+                       ("The whole size curve against its declared test", "curve-claims"),
+                       ("The whole size curve, by percent of the pile", "curve-by-share"),
+                       ("The whole size curve and the practice scored after the test", "curve-fourth"),
+                       ("The whole size curve at the quarries that sieved their fines", "curve-sieved"),
+                       ("The whole size curve, by group of mines", "curve-groups"),
                        ("The k-shot curve", "k-shot"),
                        ("The prior sweep", "prior-sweep"),
                        ("The predictive check", "ppc"),

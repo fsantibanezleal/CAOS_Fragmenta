@@ -1,0 +1,133 @@
+\section{The whole size curve of the next blast}\label{sec:size-curve}
+A crusher stops on the blocks of a pile, a loader digs its middle, and a leach pad lives off its fines.
+A mine that photographs its piles has the whole curve of each one, and the two methods before this one read one number of it.
+This section predicts, for any share $p$ between 10 and 90 percent, the size $x_p$ that such a share of the next pile passes, with a distribution at each.
+The mean size is that of the mine hypotheses of Section~\ref{sec:mine-hypotheses} with nothing changed in them, and what is new is the shape: what a mine's own curves say of it, and how much of it stays unknown.
+
+\subsection{Two spreads}
+A Rosin-Rammler curve is a straight line in the position $\eta(p)$ of \eqref{eq:share-line}, with one spread $\psi$ for blocks and fines alike.
+The curves that image analysis draws bend, and the spread under the mean size is not the one above it.
+We keep the line and let it bend once, at the mean size,
+\begin{equation}\label{eq:curve-line}
+\ln x_p=\ln x_{50}+\psi_s\,\eta(p),\qquad s=\begin{cases}\mathrm c & p>1/2,\\ \mathrm f & p<1/2,\end{cases}
+\end{equation}
+with a coarse spread $\psi_{\mathrm c}$ and a fine spread $\psi_{\mathrm f}$.
+Each is the inverse of a uniformity index, so a small spread is a steep curve whose pieces have almost one size.
+Where the two are equal the curve is Rosin-Rammler's again, so a mine whose piles do not bend loses nothing by the second one.
+Both sides hang from the mean size and nothing else joins them: a curve printed only above its mean size informs the coarse spread and leaves the fine one as the other mines have it.
+A measured curve is read at 10, 20, 35, 50, 65, 80 and 90 percent, at those that its printed points enclose, on the line between the two points around each; points under 5 and over 98 percent are left out.
+The spread of a side is the least-squares slope through the mean size,
+\begin{equation}\label{eq:curve-slope}
+\hat\psi_{sj}=\frac{\sum_{p\in s}\eta(p)\,\bigl(\ln x_{p,j}-\ln x_{50,j}\bigr)}{\sum_{p\in s}\eta(p)^2}.
+\end{equation}
+
+\subsection{What the curves of the mine change}\label{sec:curve-shrink}
+The spreads of other mines come from the \NCurveCoarseMines{} mines and quarries behind the released prior whose papers print two or more points of their curves; 55 of them print one under the mean size.
+On each side the spread of a mine is taken as drawn around their mean $m_s$ with variance $b_s^2$ and that of each of its blasts as drawn around the mine's with variance $w_s^2$.
+After $k$ measured curves whose spreads average $\bar\psi_s$, the best linear prediction of the spread of the next blast is
+\begin{equation}\label{eq:curve-shrink}
+\tilde\psi_s=m_s+\lambda_{sk}\,(\bar\psi_s-m_s),\qquad \lambda_{sk}=\frac{k\,b_s^2}{k\,b_s^2+w_s^2},
+\end{equation}
+the same weight as in the partial pooling of Section~\ref{sec:pooled-rock-factor}, and the variance of its error is that of the blast plus what is left of the mine,
+\begin{equation}\label{eq:curve-left}
+u_{sk}=w_s^2+\frac{b_s^2\,w_s^2}{k\,b_s^2+w_s^2}.
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{The spreads of the size curve at the mines behind the prior: their mean, their variance between mines and between the blasts of one, their covariance inside a mine with what the design leaves unexplained of $\ln x_{50}$, and the weight $\lambda_{sk}$ of one and of three measured curves.}\label{tab:curve-spreads}
+\fittable{\input{generated/tab_curve_spreads.tex}}
+\end{table}
+
+Table~\ref{tab:curve-spreads} has the numbers.
+The two sides start at the same mean and differ in how much mines differ, twice as much in the fines, so one curve counts for more there.
+
+The size at $p$ adds the error of the spread, times $\eta(p)$, to that of the mean size.
+Each hypothesis of the mixture \eqref{eq:mine-mixture} is moved by $\tilde\psi_s\,\eta(p)$ and gets the variance
+\begin{equation}\label{eq:curve-variance}
+v^{(h)}_p=\max\bigl\{v^{(h)}+\eta(p)^2\,u_{sk}+2\,\eta(p)\,c_s,\;10^{-4}\bigr\},
+\end{equation}
+where $c_s$ is the covariance of the table.
+It is negative on the coarse side: a pile coarser than its design says is a little less spread above its mean size.
+The floor is there because $c_s$ is one number for all mines and the variance of a very regular one can be smaller than what the last term takes away.
+At half the pile the answer is that of the mine hypotheses, and it widens toward both ends.
+What a planner asks is most often whether a share of the next pile will pass the opening of a crusher or a screen.
+With $\mu^{(h)}$ and $w^{(h)}$ the means and the weights of the mixture, the chance that the share $p$ passes the size $x_0$ is
+\begin{equation}\label{eq:curve-chance}
+\Pr(x_p\le x_0)=\sum_hw^{(h)}\,\Phi\Bigl(\frac{\ln x_0-\mu^{(h)}-\tilde\psi_s\,\eta(p)}{\sqrt{v^{(h)}_p}}\Bigr),
+\end{equation}
+and the ends of an interval are the sizes at which it is 0.05 and 0.95.
+A design that leaves out its burden, its spacing or its bench height is completed with the usual ratios of the \NMinePriorSites{} mines behind the prior, and what is filled enters the design term and is never taken for a printed input.
+
+\subsection{Criterion}\label{sec:curve-criterion}
+The method, its eight numbers, the prior, the list of mines, three claims and the rule of each were fixed and hashed on 25 December 2026 (SHA-256 beginning \texttt{\NCurveDigest}), before any curve was scored.
+There are \NCurveSites{} mines, \NCurveBlasts{} blasts and \NCurvePapers{} papers, none of them behind the prior or the spreads; the two papers of one author count as one, which leaves \NCurveClusters{} clusters.
+At \NCurveSeen{} of the mines one share of each blast had been scored the same day, in the test of Section~\ref{sec:share-passing}, and at \NCurveFilled{} the design is not printed whole and was filled, at most of them the burden, the spacing and the bench height.
+The score of a distribution is the CRPS of $\ln x_p$ and that of a size its absolute error, lower being better in both, averaged over up to ten draws of the measured blasts, the blasts left out, the shares, one to three measured curves, and the mines.
+
+Three practices are the rivals: the mean of the measured curves; the rock factor of the Kuznetsov equation solved from the measured mean sizes, with the uniformity index of Cunningham's formula \citep{amoako2022}; and the same with the index measured on the curves.
+Each states a normal whose spread is that of the rule inside the mines behind the prior, times $\sqrt{1+1/k}$.
+The main claim is about the distribution over the whole curve: it is supported if the CRPS is lower than that of each practice with every 90 percent interval of the difference below zero, and if the 90 percent interval of the method holds between 0.80 and 0.97 of the sizes.
+The second claim asks the same of the error of the size, and also a lower mean, without an interval, than four more rules: the solved rock factor with the mean shape of the measured curves, two random forests and gradient boosting.
+It is supported in part when every mean is lower and one of the three intervals is below zero.
+The third repeats the first at 80 and 90 percent only.
+A guard asks that every mean difference of the main claim be below zero also at the mines of which no share had been scored.
+
+\subsection{Results}
+\begin{table}[t]
+\centering
+\caption{The declared test of the whole size curve, at \NCurveSites{} mines the method had not learned from: differences in the CRPS or in the error of $\ln x_p$ (below zero the method is better), with 90 percent intervals from resampling mines and papers, and the outcome under each.}\label{tab:curve-claims}
+\fittable{\input{generated/tab_curve_claims.tex}}
+\end{table}
+
+Table~\ref{tab:curve-claims} gives the outcomes.
+The main claim is supported with mines resampled, narrowly, and it is not supported with papers resampled.
+The CRPS is \NCurveCrps{}: \NCurveLessMean{} against the mean of the measured curves (\NCurveLessMeanInterval{}), \NCurveLessCunningham{} against the rock factor with Cunningham's index (\NCurveLessCunninghamInterval{}) and \NCurveLessIndex{} with the measured one (\NCurveLessIndexInterval{}).
+With papers resampled the interval of the first ends at \NCurveLessMeanPapersEnd{}, on the wrong side of zero by less than the resampling can tell: of \NCurveSeeds{} repetitions of it, \NCurveSeedsPapers{} end below zero, and with mines resampled all \NCurveSeedsMines{} do.
+The method scores lower at \NCurveLessMeanAt{} of the \NCurveSites{} mines against each of the three.
+Its interval held \NCurveCoverage{} percent of the sizes, inside what the rule asked and short of the 90 it states, where those of the three practices held \NCurveCoverageRivals{}: what is supported is the size and its uncertainty judged together, not the interval.
+The guard is met: at the \NCurveUnseenSites{} mines of which nothing had been scored the CRPS is \NCurveUnseen{} against \NCurveUnseenMean{} for the mean of the measured curves and higher for the other two.
+
+The size itself is supported only in part, and not with papers resampled: its error is \NCurveError{}, a factor of 1.4, every mean is lower, and with mines resampled only the interval against Cunningham's index lies below zero among the three practices.
+At 80 and 90 percent the distribution is supported with mines and with papers resampled.
+
+\begin{table}[t]
+\centering
+\caption{The CRPS of $\ln x_p$ by share passing at the mines of the test, for the method and the three practices of the declaration, and the percent of the sizes inside the 90 percent interval of the method. A mine enters a column when its curves reach that share.}\label{tab:curve-shares}
+\fittable{\input{generated/tab_curve_shares.tex}}
+\end{table}
+
+Table~\ref{tab:curve-shares} says where the gain is.
+It is in the middle and in the blocks.
+At 10 and 20 percent the method is level with the mean of the measured curves (\NCurveFines{}, \NCurveFinesInterval{}, at \NCurveFinesSites{} mines), and the interval is at its narrowest against what it should hold at 20 and 35 percent.
+
+\subsection{Two faults of the test}
+Two things have to be said about this test.
+It was scored twice.
+In the first run the mean size of \NCurveReread{} of the \NCurveBlasts{} blasts, whose papers print none, was read from the two points nearest to half the pile and not from the two that enclose it, as the declaration says.
+A reader who had not written the code found it, and the test was scored again with the declared reading.
+Those sizes move by about two percent at most, and one outcome changes: with papers resampled the first run supported the main claim.
+
+The second is a rival that was not asked for its uncertainty.
+The strongest simple rule is a rock factor solved from the measured blasts with the mean shape of their curves, which moves the mean of the curves by what the Kuznetsov equation says of the change of design.
+The declaration named it for its size and not for its distribution.
+Given a normal like the other three after the test, it is level with the method at these mines: \NCurveFourth{} against \NCurveCrpsLong{}, a difference of \NCurveLessFourth{} (\NCurveLessFourthInterval{}).
+At the \NCurveCoarseMines{} mines the spreads were read from, each predicted from the mines of the other papers, it is behind (\NCurveOpenFourth{} against \NCurveOpen{}; \NCurveLessOpen{}, \NCurveLessOpenInterval{}), but the method was chosen there.
+
+Four quarries whose fines were sieved print the curve of every blast \citep{ouchterlony2017,sanchidrian2022}, and none of those curves is behind the spreads.
+They are not a test, because they were scored after it and their mean sizes are in the released prior, so each was scored with a prior that leaves it out.
+On \NCurveSievedBlasts{} blasts after one or two measured curves, from 20 to 80 percent, the same rule is ahead, \NCurveSievedFourth{} against \NCurveSieved{}, and lower at \NCurveSievedBehind{} of the \NCurveSievedSites{}; the mean of the measured curves has \NCurveSievedMean{}.
+Two causes can be read.
+The mean sizes of these quarries follow the Kuznetsov equation closely, so the rule is ahead at half the pile too, where the shape plays no part.
+And at two of the four the fines have a longer tail than the photographed mines show, so moving their spreads toward those mines is the wrong way.
+
+So the supported claim holds against the three practices it names, and whether the method is better than this one is open.
+A mine that sieves its piles should score both on its own blasts.
+
+\subsection{Limits}
+All \NCurveSites{} mines were measured by image analysis, which misses fines and what lies under the surface, so the method predicts what the photographs will say.
+\NCurveCountrySites{} of the mines are in Indonesia and none is of the altered deposits.
+It was tested from 10 to 90 percent after one to three measured curves.
+With one curve the CRPS is \NCurveOne{} against \NCurveOneMean{} for the mean of the measured curves; at the \NCurveThreeSites{} mines with blasts enough for three it is \NCurveThree{} against \NCurveThreeMean{}, so by the third curve most of the gain over that mean is gone; the gain over the two rock factors is not.
+The answer is not one statement on the whole curve: every share has a distribution of its own, and an interval at each of them does not say how often the whole pile stays inside.
+The predicted sizes grow with the share, and the ends of their intervals can cross at a mine whose fine spread is very small, that is whose fines have almost one size.

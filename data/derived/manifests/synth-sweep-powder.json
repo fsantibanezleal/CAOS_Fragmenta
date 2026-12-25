@@ -1,5 +1,5 @@
 {
- "app_version": "0.17.000",
+ "app_version": "0.18.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 108580,
@@ -9,10 +9,10 @@
  "case_id": "synth-sweep-powder",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "de01dbf210899c308ff3bccb5a18454467c49fe424efcb18514d3712c3aaebfe",
+ "digest": "fdb78991cc751445a9f2c57d590f93452f6abc49ffd8f32dc8cad1d97d09f7e5",
  "engine": {
   "package": "blastfrag",
-  "version": "0.13.000"
+  "version": "0.14.000"
  },
  "expected_band": {
   "en": "monotonic: finer as the powder factor rises",

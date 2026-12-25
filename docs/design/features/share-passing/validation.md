@@ -4,7 +4,7 @@ Each requirement of [`requirements.md`](requirements.md) has one row: what is pl
 
 | requirement | adversarial check | gate |
 |---|---|---|
-| SH-001 | The pin changed back to 0.12.0 in a throwaway copy: the gate fails naming the file. | `tests/adversarial/test_adv_engine_0_13.py::test_sh_001_an_engine_pin_that_is_not_0_13_0_is_found` |
+| SH-001 | The pin changed back to 0.12.0 in a throwaway copy: the gate fails naming the file. | `tests/adversarial/test_adv_engine_0_13.py::test_sh_001_an_engine_pin_that_is_not_the_release_s_is_found` |
 | SH-002 | The refuted question of the test turned into a supported one, and the spread of the line moved by one part in a million: the gate fails naming each. | `tests/adversarial/test_adv_engine_0_13.py::test_sh_002_an_outcome_that_is_not_the_engines_is_found` `tests/adversarial/test_adv_engine_0_13.py::test_sh_002_a_spread_that_drifted_from_the_engine_is_found` |
 | SH-003 | An answer moved by one part in a million, and the fixture of the pile without blocks removed: the gate fails naming each. | `tests/adversarial/test_adv_engine_0_13.py::test_sh_003_an_answer_that_drifted_from_the_engine_is_found` `tests/adversarial/test_adv_engine_0_13.py::test_sh_003_a_branch_without_a_fixture_is_found` |
 | SH-004 | One weight of the prior in `mine_hypotheses` moved by one part in a million: the gate fails naming it. | `tests/adversarial/test_adv_engine_0_13.py::test_sh_004_a_moved_mine_hypotheses_object_is_found` |

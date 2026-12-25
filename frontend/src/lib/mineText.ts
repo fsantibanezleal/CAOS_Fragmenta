@@ -43,6 +43,8 @@ export const INPUT: Record<PatternKey | RockKey | ResultKey, { label: Bi; unit: 
   bench_height_m: { label: { en: 'Bench height', es: 'Altura de banco' }, unit: 'm', head: 'H' },
   powder_factor_kg_m3: { label: { en: 'Powder factor', es: 'Factor de carga' }, unit: 'kg/m³', head: 'q' },
   x50_cm: { label: { en: 'Measured mean size', es: 'Tamaño medio medido' }, unit: 'cm', head: 'x50' },
+  fine_cm: { label: { en: 'Size at the lower percent', es: 'Tamaño en el porcentaje menor' }, unit: 'cm', head: 'fine' },
+  coarse_cm: { label: { en: 'Size at the higher percent', es: 'Tamaño en el porcentaje mayor' }, unit: 'cm', head: 'coarse' },
   passing_pct: { label: { en: 'Percent under the size', es: 'Porcentaje bajo el tamaño' }, unit: '%', head: 'p' },
   hole_diameter_mm: { label: { en: 'Hole diameter', es: 'Diámetro del barreno' }, unit: 'mm', head: 'D' },
   stemming_m: { label: { en: 'Stemming', es: 'Taco' }, unit: 'm', head: 'T' },

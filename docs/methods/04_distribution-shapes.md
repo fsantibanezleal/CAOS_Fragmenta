@@ -123,7 +123,7 @@ nothing in the prediction.
 
 ## 7. Where the shapes fail, and what would validate them
 
-No dataset available for this work carries a measured passing curve, so no shape is validated here.
+The corpus of the benchmark prints no size curve, so no shape is validated here. The measured curves of other mines that the whole size curve rests on ([method page 25](25_whole-size-curve.md)) were not used to score these shapes.
 Every P80 on the site, including the design-response map on Experiments, is therefore a model output
 and labelled as one. What would
 validate one is a set of blasts with both the design and a curve measured by sieving or by calibrated

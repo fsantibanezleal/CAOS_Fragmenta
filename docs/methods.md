@@ -27,6 +27,7 @@ benchmark, and its sources.
 | 22 | [The product's predictors at five quarries whose fines were counted](methods/22_external-quarries.md) | every predictor above, outside the benchmark's protocols |
 | 23 | [The mine hypotheses](methods/23_mine-hypotheses.md) | the next blast of a mine that is in no table, from a few measured blasts or none; a declared test of its own |
 | 24 | [The percent under one size](methods/24_share-passing-one-size.md) | the next blast of a mine that measures only the percent of its pile under its crusher's or its loader's size; a declared test of its own |
+| 25 | [The whole size curve](methods/25_whole-size-curve.md) | the next blast of a mine that photographs its piles and keeps the size curve of each one: the size every percent will pass, with its interval; a declared test of its own |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure

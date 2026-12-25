@@ -1,0 +1,65 @@
+\subsection{The whole size curve}\label{sec:size-curve-method}
+A crusher cares for the blocks of the next pile, a loader for its middle and a leach pad for its fines, and a mine that photographs its piles has the whole curve of each one.
+The last method predicts the size $x_p$ that any share $p$ between 10 and 90 percent of the next pile passes, with a distribution at each, from the curves measured at the mine and the mine hypotheses of Section~\ref{sec:mine-hypotheses-method}, unchanged.
+
+In the position $\eta(p)$ of Equation~\ref{eq:share-tr-read} a Rosin-Rammler curve is a straight line, and the measured ones bend.
+The method lets the line bend once, at the mean size,
+\begin{equation}\label{eq:curve-tr-line}
+\ln x_p=\ln x_{50}+\psi_s\,\eta(p),\qquad s=\mathrm c\ (p>1/2)\ \text{or}\ \mathrm f\ (p<1/2),
+\end{equation}
+with one spread for the sizes above the mean and one for those under it, each the least-squares slope through the mean size of the curve read at 10, 20, 35, 65, 80 and 90 percent.
+A spread of the mine is drawn around the mean $m_s$ of the other mines with variance $b_s^2$, and that of a blast around the mine's with variance $w_s^2$, so after $k$ curves that reach that side and whose spreads average $\bar\psi_s$ the next blast has
+\begin{equation}\label{eq:curve-tr-shrink}
+\tilde\psi_s=m_s+(\bar\psi_s-m_s)\,\frac{k\,b_s^2}{k\,b_s^2+w_s^2},\qquad
+u_{sk}=w_s^2+\frac{b_s^2\,w_s^2}{k\,b_s^2+w_s^2},
+\end{equation}
+where $u_{sk}$ is the variance of what stays unknown.
+Every hypothesis of Equation~\ref{eq:mine-tr-mixture} is moved by $\tilde\psi_s\,\eta(p)$ and its variance becomes
+\begin{equation}\label{eq:curve-tr-variance}
+v^{(h)}_p=\max\bigl\{v^{(h)}+\eta(p)^2\,u_{sk}+2\,\eta(p)\,c_s,\;10^{-4}\bigr\},
+\end{equation}
+with $c_s$ the covariance, inside a mine, of the spread with what the design leaves unexplained of $\ln x_{50}$.
+
+\begin{table}[tbp]\centering
+\caption{The spreads of the size curve at the mines behind the prior: their mean, their variance between mines and between the blasts of one, their covariance with what the design leaves unexplained of $\ln x_{50}$, and the weight of one and of three measured curves.}\label{tab:curve-tr-spreads}
+\fittable{\input{generated/curve_spreads.tex}}
+\end{table}
+
+Table~\ref{tab:curve-tr-spreads} has the constants, read at \curveCoarseMines{} mines above the mean size and 55 under it.
+A design without its burden, its spacing or its bench height is completed with the usual ratios of the mines behind the prior and carries the names of what was filled.
+The browser computes the curve, its intervals and the chance of meeting a size from the constants of the benchmark artifact, and the port reproduces the fixtures of the engine to a relative $10^{-9}$.
+
+The method, its constants, the prior, the list of mines, three claims and the rule of each were fixed and hashed on 25 December 2026, before any curve was scored: \curveBlasts{} blasts of \curveSites{} mines from \curvePapers{} papers, none of them behind the prior or the spreads, with the two papers of one author taken as one (\curveClusters{} in all).
+At \curveSeen{} of the mines one share of each blast had been scored the same day in the test of Section~\ref{sec:share-passing-method}, and at \curveFilled{} the design is not printed whole and was filled.
+Each rival states a normal as wide as its own rule scatters inside the mines behind the spreads, times $\sqrt{1+1/k}$.
+Scores are of $\ln x_p$, averaged over up to ten draws of one to three measured blasts, the blasts left out, the shares and the mines.
+
+\begin{table}[tbp]\centering
+\caption{The declared test of the whole size curve: differences in the CRPS or in the error of $\ln x_p$ (below zero the method is better), with 90 percent intervals from resampling mines and papers, and the outcome under each.}\label{tab:curve-tr-claims}
+\fittable{\input{generated/curve_claims.tex}}
+\end{table}
+
+Table~\ref{tab:curve-tr-claims} gives the outcomes.
+The main claim, the distribution over the whole curve, is supported with mines resampled and not with papers resampled: the CRPS is \curveCrps{}, \curveLessMean{} against the mean of the measured curves (\curveLessMeanInterval{}), \curveLessCunningham{} against the solved rock factor with Cunningham's uniformity index~\cite{amoako2022} (\curveLessCunninghamInterval{}) and \curveLessIndex{} with the measured index (\curveLessIndexInterval{}).
+With papers resampled the first interval ends at \curveLessMeanPapersEnd{}.
+The 90 percent interval held \curveCoverage{} percent of the sizes, inside the range the rule asked, where those of the three practices held \curveCoverageRivals{}, so what is supported is the size and its uncertainty judged together.
+The declaration also asked for lower means at the \curveUnseenSites{} mines of which nothing had been scored, and they are lower: \curveUnseen{} against \curveUnseenMean{} for the mean of the measured curves.
+The size itself, which also had to show a lower mean than four more rules, has an error of \curveError{} and is supported in part with mines and not with papers.
+At 80 and 90 percent the distribution is supported both ways.
+
+\begin{table}[tbp]\centering
+\caption{The CRPS of $\ln x_p$ by share passing at the mines of the test, and the percent of the sizes inside the 90 percent interval of the method. A mine enters a column when its curves reach that share.}\label{tab:curve-tr-shares}
+\fittable{\input{generated/curve_shares.tex}}
+\end{table}
+
+Table~\ref{tab:curve-tr-shares} puts the gain in the middle and in the blocks; at 10 and 20 percent the method is level with the mean of the measured curves (\curveFines{}, \curveFinesInterval{}).
+
+Two faults of the test are on record.
+Its first run read the mean size of \curveReread{} blasts otherwise than the declaration says; a reader who had not written the code found it, the test was scored again as declared, and one outcome changed, the main claim with papers resampled, which the first run had supported.
+And the declaration named the strongest simple rule, the solved rock factor with the mean shape of the measured curves, for its size alone.
+Scored as a distribution after the test it is level with the method: \curveFourth{} against \curveCrpsLong{}, a difference of \curveLessFourth{} (\curveLessFourthInterval{}).
+At \curveSievedSites{} quarries that sieved their fines and print the curve of every blast~\cite{ouchterlony2017,sanchidrian2022} it is ahead, \curveSievedFourth{} against \curveSieved{} on \curveSievedBlasts{} blasts, scored after the test with a prior that leaves each quarry out.
+The mean sizes there follow the Kuznetsov equation closely, so the rule is ahead at half the pile too, and at two of the four the fines have a longer tail than the photographed mines show, so the method moves their spreads the wrong way.
+Whether the method is better than that rule is open.
+
+All \curveSites{} mines were measured on photographs of the pile, \curveCountrySites{} of them are in Indonesia, and with a third measured curve most of the gain over the mean of the measured curves is gone (\curveThree{} against \curveThreeMean{} at \curveThreeSites{} mines).

@@ -1,5 +1,5 @@
 {
- "app_version": "0.17.000",
+ "app_version": "0.18.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 60726,
@@ -16,10 +16,10 @@
    "unstamped": []
   }
  },
- "digest": "c156b67b63815cb04dd8f6a13830a3f9a42c79d1f657bac2f10f9e31fdc41b6a",
+ "digest": "84824aea4dad9a18bdc84d13a0dc99b38a592e231638a8f63a3a08b91055a649",
  "engine": {
   "package": "blastfrag",
-  "version": "0.13.000"
+  "version": "0.14.000"
  },
  "expected_band": {
   "en": "fine, 0.146 to 0.200 m measured, every prediction stamped extrapolated",

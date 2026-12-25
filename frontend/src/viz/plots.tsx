@@ -16,6 +16,7 @@ import { type ChartSeries, type ChartTick, tickLabelAt, UPlotChart, type UPlotCh
 import { useEffect, useRef } from 'react';
 
 import { num } from '../lib/format';
+import { curveReadout } from '../lib/curveText';
 import { chanceReadout } from '../lib/shareText';
 
 /** The product's series colours, in the order its charts have always drawn them (the shell's own rotation differs). */
@@ -277,6 +278,68 @@ export function ShareCurves({ shares, curves, measured, interval, target, height
         y={{ label: AXES.atLeast, unit: '%', range: [-3, 103], format: { decimals: 0 } }}
         series={series}
         marks={target === null ? [] : [{ x: target * 100, label: { en: 'your minimum', es: 'su mínimo' } }]}
+        readout={readout}
+        hint={HINTS.curve}
+      />
+    </Box>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------- */
+/* A predicted size curve, with its interval                                                      */
+/* ------------------------------------------------------------------------------------------- */
+
+export interface ForecastCurvesProps {
+  sizesM: number[];
+  /** The share of the pile under each size, 0 to 1; null where the curve does not reach. */
+  curves: { id: string; label: BiText; values: (number | null)[]; dashed?: boolean }[];
+  /** The two ends of the 90 percent interval of the first curve, read percent by percent. */
+  ends: { low: (number | null)[]; high: (number | null)[] };
+  /** The sizes that were measured, each at its share. */
+  measured: { passing: number; sizeM: number }[];
+  /** The share the reader asks for and the size it should pass. */
+  target: { share: number | null; sizeM: number | null };
+  height: number | 'fill';
+}
+
+/** The percent of the pile under each size, in centimetres on a log axis, with the interval of the size at each percent. */
+export function ForecastCurves({ sizesM, curves, ends, measured, target, height }: ForecastCurvesProps) {
+  const lang = useShellLang();
+  const host = useRef<HTMLDivElement | null>(null);
+  const percent = (values: (number | null)[]) => values.map((v) => (v === null ? null : v * 100));
+  const end = { width: 1, color: styleOf(4).color };
+  const series: ChartSeries[] = [
+    ...curves.map((c, i) => ({ id: c.id, label: c.label, values: percent(c.values), width: c.dashed ? 2 : 3, ...styleOf(c.id === 'none' ? 1 : i, c.dashed) })),
+    { id: 'low', label: { en: 'finer end, 9 in 10', es: 'extremo fino, 9 de 10' }, values: percent(ends.low), ...end },
+    { id: 'high', label: { en: 'coarser end, 9 in 10', es: 'extremo grueso, 9 de 10' }, values: percent(ends.high), ...end },
+    ...(measured.length
+      ? [
+          {
+            id: 'measured',
+            label: { en: 'measured sizes', es: 'tamaños medidos' },
+            values: measured.map((m) => m.passing * 100),
+            x: measured.map((m) => m.sizeM * 100),
+            mode: 'points' as const,
+            size: 8,
+            color: '--color-bad' as const,
+          },
+        ]
+      : []),
+  ];
+  const marks = target.sizeM === null ? [] : [{ x: target.sizeM * 100, label: { en: 'your size', es: 'su tamaño' } }];
+  useEffect(() => {
+    declare(host.current, 'forecast', { series: curves.length, points: sizesM.length, measured: measured.length, size_markers: marks.length });
+  }, [curves.length, sizesM.length, measured.length, marks.length]);
+  const readout = (i: number) => curveReadout({ sizesM, own: curves[0].values, ...ends }, i, lang);
+  return (
+    <Box host={host}>
+      <UPlotChart
+        height={height}
+        x={{ values: sizesM.map((s) => s * 100), log: true, label: AXES.fragmentSize, unit: 'cm' }}
+        y={{ label: AXES.percentPassing, unit: '%', range: [0, 100], format: { decimals: 0 } }}
+        series={series}
+        marks={marks}
+        yMarks={target.share === null || target.sizeM === null ? [] : [{ y: target.share * 100, tone: 'neutral' as const }]}
         readout={readout}
         hint={HINTS.curve}
       />

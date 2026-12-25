@@ -3,7 +3,7 @@
 ```bash
 pip install -r requirements-precompute.txt      # xgboost==3.4.1 among the exact pins
 # or, outside this product:
-pip install "blastfrag[learned]==0.13.0"
+pip install "blastfrag[learned]==0.14.0"
 ```
 
 ```python

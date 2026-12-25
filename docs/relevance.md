@@ -61,6 +61,7 @@ campaigns ([results/03](results/03_protocol-sensitivity.md)).
 | Live lanes and portable models | let a user test a design on every arm, with parity to the bake | instrument |
 | Mine hypotheses | how sure to be about the next blast of a mine, from its first measured blasts and from other mines | method of the product, outside the three protocols |
 | Percent under one size | the same question for a mine that measures only the percent its crusher or its loader takes | method of the product, outside the three protocols |
+| Whole size curve | the size at every percent of the next pile, for a mine that keeps the curves of its piles | method of the product, outside the three protocols |
 
 ### 2.1 Classical mean size, site factor (`kuznetsov`)
 
@@ -129,7 +130,7 @@ corpus only the recovered and transfer routes are usable.
 These shapes turn the mean into those numbers, and the App's "Against a target" view compares the
 P80 with a specification.
 
-**Evidence.** None on this corpus: no available dataset carries a measured passing curve. The shapes
+**Evidence.** None on this corpus, which prints no size curve. The measured curves of section 2.17 were not used to score them. The shapes
 are declared unvalidated on every page that shows one ([methods/04](methods/04_distribution-shapes.md)
 section 7), and the benchmark counts them once, through the mean size they share.
 
@@ -365,18 +366,64 @@ The declaration has the SHA-256 digest `7a991b04dfe78ca5a165e61add09f2beedefbadb
 one that answers now is wider and has no declared test ([methods/24](methods/24_share-passing-one-size.md), section 5). Almost all of the test is
 from Indonesian coal and quarry blasts measured on photographs, and none of it from a metal mine.
 
+### 2.17 Whole size curve
+
+**Role.** Answer what a crusher, a loader and a leach pad each ask of the next pile: the size at 80 percent, at half and at 20, with an interval at each, for a mine
+that photographs its piles and keeps their curves. The distribution shapes above need a rock factor and an index from somebody; this method takes them from the mine's own curves and from
+those of other mines.
+
+**Evidence.** A declared test at mines none of which helped to learn the method:
+
+<!-- facts:curve-claims -->
+| claim | mines resampled | papers resampled | against | score | difference | 90 percent interval, mines | 90 percent interval, papers | lower at |
+|---|---|---|---|---|---|---|---|---|
+| the size at every percent, with its uncertainty | supported | not supported | the mean of the measured curves | CRPS | -0.014 | -0.027 to -0.0002 | -0.027 to 0.00001 | 12 of 19 |
+| | | | a rock factor solved from the measured blasts, with Cunningham's uniformity index | CRPS | -0.039 | -0.071 to -0.009 | -0.070 to -0.008 | 12 of 19 |
+| | | | the same rock factor with the uniformity measured on the curves | CRPS | -0.015 | -0.029 to -0.001 | -0.027 to -0.001 | 12 of 19 |
+| the size at 80 and 90 percent, with its uncertainty | supported | supported | the mean of the measured curves | CRPS | -0.016 | -0.031 to -0.003 | -0.029 to -0.004 | 10 of 16 |
+| | | | a rock factor solved from the measured blasts, with Cunningham's uniformity index | CRPS | -0.034 | -0.046 to -0.022 | -0.046 to -0.021 | 15 of 16 |
+| | | | the same rock factor with the uniformity measured on the curves | CRPS | -0.033 | -0.065 to -0.006 | -0.063 to -0.005 | 11 of 16 |
+| the size itself, without its uncertainty | partial | not supported | the mean of the measured curves | error | -0.018 | -0.036 to 0.001 | -0.036 to 0.003 | 12 of 19 |
+| | | | a rock factor solved from the measured blasts, with Cunningham's uniformity index | error | -0.059 | -0.100 to -0.021 | -0.100 to -0.020 | 14 of 19 |
+| | | | the same rock factor with the uniformity measured on the curves | error | -0.019 | -0.040 to 0.001 | -0.036 to -0.0001 | 13 of 19 |
+| | | | a random forest, with the measured shape | error | -0.021 | -0.038 to -0.005 | -0.038 to -0.005 | 13 of 19 |
+| | | | a random forest that tries a third of the inputs per split, with the measured shape | error | -0.019 | -0.035 to -0.003 | -0.035 to -0.003 | 14 of 19 |
+| | | | gradient boosting, with the measured shape | error | -0.014 | -0.032 to 0.003 | -0.032 to 0.004 | 14 of 19 |
+| | | | the same rock factor with the mean shape of the measured curves | error | -0.0003 | -0.016 to 0.015 | -0.014 to 0.013 | 10 of 19 |
+
+125 blasts of 19 mines from 18 papers, the two papers of one author taken as one, 17 in all. The CRPS, the continuous ranked probability score, judges the whole distribution, and lower is better. That of the method over the whole curve is 0.246 and its error 0.333, a factor of 1.39. The main claim, the first, also asked for stated 90 percent intervals that hold between 80 and 97 percent of the sizes; they held 84.
+
+The declaration has the SHA-256 digest `d98e06c5b72f420770285c9882f75455e6437c58360f67c7203f8c32b05c614b`.
+<!-- /facts -->
+
+<!-- facts:curve-fourth -->
+| where | mines | this method | the fourth practice | difference | 90 percent interval, mines | lower at |
+|---|---|---|---|---|---|---|
+| the mines of the test, whole curve | 19 | 0.246 | 0.249 | -0.002 | -0.012 to 0.008 | 10 of 19 |
+| the mines of the test, at 80 and 90 percent | 16 | 0.206 | 0.209 | -0.003 | -0.014 to 0.009 | 8 of 16 |
+| the mines the method was chosen on, each predicted from the others | 61 | 0.215 | 0.240 | -0.025 | -0.034 to -0.017 | 43 of 61 |
+| the quarries that sieved their fines, 20 to 80 percent, one or two curves | 4 | 0.163 | 0.141 | 0.022 | not computed on 4 | 1 of 4 |
+
+CRPS, scored after the test. The intervals of the fourth practice held 90 percent of the sizes at the mines of the test.
+<!-- /facts -->
+
+**Holds / does not hold.** The size with its uncertainty is the part to use, most of all for the blocks. What the test supports is the size and its interval judged together: the intervals held 84 percent and those of the practices 88 to 90. The gain over the mean of the measured curves is small, comes with the first curve, does not hold when papers are
+resampled, and is not in the fines. A planner who solves the rock factor from their blasts and keeps the mean shape of their curves does as well at these mines,
+and did better at four quarries that sieved their fines ([methods/25](methods/25_whole-size-curve.md), section 5). The curves are what software reads on photographs, never a sieve.
+
 ## 3. What would change these verdicts
 
 - **More sites.** With ten campaigns no non-in-sample arm separates from the corpus mean. Each added
   campaign narrows the site-resampled intervals; this is the single change that could make a transfer
   claim possible.
-- **Measured passing curves.** A set of blasts with both the design and a sieved or calibrated
-  image-analysis curve would validate (or reject) the distribution shapes.
+- **Measured size curves for the shapes.** Scoring the distribution shapes on blasts with both the design and a sieved or
+  photographed curve would validate or reject them. The mines of the whole size curve carry such curves, and that comparison has not been made.
 - **Joint data.** Rock-mass descriptions and joint spacing and orientation per blast would let the
   rating schemes be scored instead of only compared.
 - **More mines with their first blasts measured.** The mine hypotheses can only be tested again on sites it has not learned
-  from, and every transcribed site is now in its prior. The wider interval of the percent under one size needs the same: mines
-  that print that percent, outside Indonesia, and metal mines among them.
+  from, and every transcribed site is now in its prior or has been scored. The wider interval of the percent under one size needs the same: mines
+  that print that percent, outside Indonesia, and metal mines among them. So does the whole size curve, against the solved rock factor
+  with the measured shape first of all.
 - **A mechanistic tier.** No discrete-element or hybrid stress engine was available for this work; one
   with reference output would add the only arm that does not learn from these rows at all.
 

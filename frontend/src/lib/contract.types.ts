@@ -90,6 +90,13 @@ export type ShareReport = Schemas['shareReport'];
 export type ShareLine = Schemas['shareLine'];
 export type ShareTest = Schemas['shareTest'];
 export type ShareQuestion = Schemas['shareQuestion'];
+/** The same for a mine that measures the size curve of its blasts (benchmark 2.10.0, optional). */
+export type CurveReport = Schemas['curveReport'];
+export type CurveShape = Schemas['curveShape'];
+export type SideSpread = Schemas['curveSpread'];
+export type UsualRatios = Schemas['curveUsual'];
+export type CurveTest = Schemas['curveTest'];
+export type CurveClaim = Schemas['curveClaim'];
 
 type Reproduction = Schemas['Benchmark']['published_reproduction'];
 /**

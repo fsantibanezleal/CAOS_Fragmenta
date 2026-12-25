@@ -55,6 +55,9 @@
     ],
     "BS-8": [
       "07-learning-at-a-new-mine/06-the-percent-under-one-size.ipynb"
+    ],
+    "BS-9": [
+      "07-learning-at-a-new-mine/07-the-whole-size-curve.ipynb"
     ]
   },
   "contracts": {
@@ -136,6 +139,9 @@
     ],
     "share_passing": [
       "07-learning-at-a-new-mine/06-the-percent-under-one-size.ipynb"
+    ],
+    "size_curve": [
+      "07-learning-at-a-new-mine/07-the-whole-size-curve.ipynb"
     ]
   },
   "packages": {
@@ -150,7 +156,8 @@
       "07-learning-at-a-new-mine/03-does-a-pooled-rock-factor-calibrate-a-new-mine.ipynb",
       "07-learning-at-a-new-mine/04-a-learned-correction-inside-a-campaign.ipynb",
       "07-learning-at-a-new-mine/05-the-next-blast-of-a-mine.ipynb",
-      "07-learning-at-a-new-mine/06-the-percent-under-one-size.ipynb"
+      "07-learning-at-a-new-mine/06-the-percent-under-one-size.ipynb",
+      "07-learning-at-a-new-mine/07-the-whole-size-curve.ipynb"
     ]
   }
 }

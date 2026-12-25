@@ -22,7 +22,7 @@ SCHEMA = "docs/contracts/schemas/benchmark.schema.json"
 MINES = "mine_hypotheses"
 
 GATES: dict[str, tuple[str, ...]] = {
-    "MH-001": (ENGINE + "test_the_engine_is_pinned_to_0_13_0_in_the_precompute_and_notebook_requirements",),
+    "MH-001": (ENGINE + "test_the_engine_is_pinned_to_0_14_0_in_the_precompute_and_notebook_requirements",),
     "MH-002": (NEW + "test_the_prior_and_the_test_are_the_engines_documents",),
     "MH-003": (NEW + "test_every_fixture_is_the_engines_answer_and_every_branch_has_one",),
     "MH-004": (NEW + "test_every_real_site_has_its_facts_and_the_prior_knows_them",),
@@ -47,7 +47,7 @@ def test_every_engine_0_12_gate_passes_on_the_clean_copy(repo: Path) -> None:
 
 
 def test_mh_001_an_engine_pin_that_is_not_0_12_0_is_found(repo: Path) -> None:
-    edit(repo, "requirements-precompute.txt", "blastfrag==0.13.0", "blastfrag==0.11.0")
+    edit(repo, "requirements-precompute.txt", "blastfrag==0.14.0", "blastfrag==0.11.0")
     _refuse(repo, "MH-001", "requirements-precompute.txt")
 
 

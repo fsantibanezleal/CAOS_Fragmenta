@@ -18,7 +18,7 @@ A changed design has not been fired.
 ## 2. In Python: the engine
 
 ```bash
-pip install "blastfrag[learned]==0.13.0"
+pip install "blastfrag[learned]==0.14.0"
 python docs/frameworks/01_blastfrag/example.py      # the whole walk-through, runnable
 ```
 

@@ -2,9 +2,9 @@
 
 # The proposed methods and the interval arms
 
-Benchmark baked with engine `blastfrag` 0.13.000 and application 0.17.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
+Benchmark baked with engine `blastfrag` 0.14.000 and application 0.18.000, 100 draws per random protocol, 2000 site resamples per interval, seed 0, corpus digest `9a72094d641a2557`.
 
-Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval (for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are in the calibration table, and the predictive is judged below by the score of its distribution. [The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms, and so does that of [the percent under one size](../methods/24_share-passing-one-size.md), which answers a mine that measures only that percent.
+Two methods of the product, the partially pooled rock factor and the site-centred residual learner, each judged by a criterion declared as data before its first scored run, and two published interval methods, the Gaussian process and quantile boosting, scored on the same protocols by the same coverage. The method pages are [the pooled rock factor](../methods/13_pooled-rock-factor.md), [the site-centred residual](../methods/14_site-centred-residual.md), [the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval (for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are in the calibration table, and the predictive is judged below by the score of its distribution. [The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms, and so does that of [the percent under one size](../methods/24_share-passing-one-size.md), which answers a mine that measures only that percent, and of [the whole size curve](../methods/25_whole-size-curve.md), which answers a mine that measures the curve of each blast.
 
 ## The partially pooled rock factor against its criterion
 
@@ -157,6 +157,73 @@ The declaration has the SHA-256 digest `7a991b04dfe78ca5a165e61add09f2beedefbadb
 | those of them measured that far, at the size 95 percent is under | 32 | 85.5 | 94.7 | 5.8 | 5.8 |
 
 Measured after the test and no part of it. In both columns a pile entirely under the size is read as 99.5 percent. From 8 draws of the measured blasts per mine, where the test took 40.
+
+## The whole size curve against its declared test
+
+| claim | mines resampled | papers resampled | against | score | difference | 90 percent interval, mines | 90 percent interval, papers | lower at |
+|---|---|---|---|---|---|---|---|---|
+| the size at every percent, with its uncertainty | supported | not supported | the mean of the measured curves | CRPS | -0.014 | -0.027 to -0.0002 | -0.027 to 0.00001 | 12 of 19 |
+| | | | a rock factor solved from the measured blasts, with Cunningham's uniformity index | CRPS | -0.039 | -0.071 to -0.009 | -0.070 to -0.008 | 12 of 19 |
+| | | | the same rock factor with the uniformity measured on the curves | CRPS | -0.015 | -0.029 to -0.001 | -0.027 to -0.001 | 12 of 19 |
+| the size at 80 and 90 percent, with its uncertainty | supported | supported | the mean of the measured curves | CRPS | -0.016 | -0.031 to -0.003 | -0.029 to -0.004 | 10 of 16 |
+| | | | a rock factor solved from the measured blasts, with Cunningham's uniformity index | CRPS | -0.034 | -0.046 to -0.022 | -0.046 to -0.021 | 15 of 16 |
+| | | | the same rock factor with the uniformity measured on the curves | CRPS | -0.033 | -0.065 to -0.006 | -0.063 to -0.005 | 11 of 16 |
+| the size itself, without its uncertainty | partial | not supported | the mean of the measured curves | error | -0.018 | -0.036 to 0.001 | -0.036 to 0.003 | 12 of 19 |
+| | | | a rock factor solved from the measured blasts, with Cunningham's uniformity index | error | -0.059 | -0.100 to -0.021 | -0.100 to -0.020 | 14 of 19 |
+| | | | the same rock factor with the uniformity measured on the curves | error | -0.019 | -0.040 to 0.001 | -0.036 to -0.0001 | 13 of 19 |
+| | | | a random forest, with the measured shape | error | -0.021 | -0.038 to -0.005 | -0.038 to -0.005 | 13 of 19 |
+| | | | a random forest that tries a third of the inputs per split, with the measured shape | error | -0.019 | -0.035 to -0.003 | -0.035 to -0.003 | 14 of 19 |
+| | | | gradient boosting, with the measured shape | error | -0.014 | -0.032 to 0.003 | -0.032 to 0.004 | 14 of 19 |
+| | | | the same rock factor with the mean shape of the measured curves | error | -0.0003 | -0.016 to 0.015 | -0.014 to 0.013 | 10 of 19 |
+
+125 blasts of 19 mines from 18 papers, the two papers of one author taken as one, 17 in all. The CRPS, the continuous ranked probability score, judges the whole distribution, and lower is better. That of the method over the whole curve is 0.246 and its error 0.333, a factor of 1.39. The main claim, the first, also asked for stated 90 percent intervals that hold between 80 and 97 percent of the sizes; they held 84.
+
+The declaration has the SHA-256 digest `d98e06c5b72f420770285c9882f75455e6437c58360f67c7203f8c32b05c614b`.
+
+## The whole size curve, by percent of the pile
+
+| percent of the pile | 10 | 20 | 35 | 50 | 65 | 80 | 90 | whole curve |
+|---|---|---|---|---|---|---|---|---|
+| mines | 9 | 14 | 15 | 18 | 17 | 16 | 9 | 19 |
+| CRPS, this method | 0.373 | 0.359 | 0.299 | 0.235 | 0.228 | 0.224 | 0.159 | 0.246 |
+| CRPS, the mean of the measured curves | 0.399 | 0.353 | 0.317 | 0.258 | 0.247 | 0.246 | 0.172 | 0.260 |
+| CRPS, a rock factor solved from the measured blasts, with Cunningham's uniformity index | 0.510 | 0.441 | 0.315 | 0.237 | 0.237 | 0.248 | 0.209 | 0.285 |
+| CRPS, the same rock factor with the uniformity measured on the curves | 0.409 | 0.358 | 0.291 | 0.237 | 0.234 | 0.240 | 0.250 | 0.261 |
+| percent of the sizes inside this method's interval | 85 | 76 | 78 | 83 | 82 | 83 | 94 | 84 |
+
+## The whole size curve and the practice scored after the test
+
+| where | mines | this method | the fourth practice | difference | 90 percent interval, mines | lower at |
+|---|---|---|---|---|---|---|
+| the mines of the test, whole curve | 19 | 0.246 | 0.249 | -0.002 | -0.012 to 0.008 | 10 of 19 |
+| the mines of the test, at 80 and 90 percent | 16 | 0.206 | 0.209 | -0.003 | -0.014 to 0.009 | 8 of 16 |
+| the mines the method was chosen on, each predicted from the others | 61 | 0.215 | 0.240 | -0.025 | -0.034 to -0.017 | 43 of 61 |
+| the quarries that sieved their fines, 20 to 80 percent, one or two curves | 4 | 0.163 | 0.141 | 0.022 | not computed on 4 | 1 of 4 |
+
+CRPS, scored after the test. The intervals of the fourth practice held 90 percent of the sizes at the mines of the test.
+
+## The whole size curve at the quarries that sieved their fines
+
+| CRPS | Bårarp | Vändle | Långåsen | El Aljibe | mean |
+|---|---|---|---|---|---|
+| blasts | 7 | 4 | 4 | 11 | 26 in all |
+| this method | 0.190 | 0.130 | 0.134 | 0.197 | 0.163 |
+| the mean of the measured curves | 0.155 | 0.137 | 0.158 | 0.285 | 0.184 |
+| the same rock factor with the mean shape of the measured curves | 0.155 | 0.142 | 0.096 | 0.169 | 0.141 |
+
+## The whole size curve, by group of mines
+
+| group | mines | this method | the mean of the measured curves | a rock factor solved from the measured blasts, with Cunningham's uniformity index | the same rock factor with the uniformity measured on the curves |
+|---|---|---|---|---|---|
+| one measured curve | 19 | 0.256 | 0.276 | 0.291 | 0.266 |
+| two | 13 | 0.220 | 0.230 | 0.291 | 0.255 |
+| three | 13 | 0.211 | 0.213 | 0.273 | 0.241 |
+| the mines of which nothing had been scored | 12 | 0.208 | 0.222 | 0.257 | 0.223 |
+| those of which one percent per blast had been scored the same day | 7 | 0.313 | 0.326 | 0.333 | 0.326 |
+| the mines whose pattern is printed whole | 13 | 0.253 | 0.265 | 0.284 | 0.263 |
+| those whose pattern was filled | 6 | 0.233 | 0.250 | 0.288 | 0.257 |
+
+CRPS of the logarithm of the size over the whole curve, computed once the outcomes were known. None of it is a claim.
 
 ## The k-shot curve
 

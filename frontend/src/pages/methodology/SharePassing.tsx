@@ -2,7 +2,7 @@
  * The percent of the pile under one size, the eighth method this product proposes (engine 0.13.0): the next blast of a mine that
  * reports one number per blast and never a mean size. The line between a percent and a size, what the spread of the curves adds to
  * the interval, two answered examples and the outcome of the declared test come from the benchmark's `share_passing`; the App's
- * "The next blast" view runs the method on the reader's own blasts. One `method` section of the pooling topic, its last part.
+ * "The next blast" view runs the method on the reader's own blasts. One part of the pooling topic's `method` section.
  */
 
 import { Callout, Cite, Equation, useShellLang } from '@fasl-work/caos-app-shell';
@@ -102,8 +102,8 @@ export default function SharePassing({ b, embedded, last }: TopicData & PartProp
       <Callout variant={embedded && !last ? 'note' : 'honest'} title={t('What the evidence supports and what it does not', 'Qué sostiene la evidencia y qué no')}>
         {report
           ? t(
-              `${shareStatement(report, 'en')} The gain over the usual practice is small beside what is left: ${points(report.test.error, 'en', 0)} points of error is a lot for a mine that plans its crusher by it. The method answers for the kind of mine it was tested on, and its percents were read almost always on photographs, which miss the fines and what lies under the surface of the pile. The measured percents and the answer have to be of one size; two sizes per blast would say how steep the curve is, and this method does not read them.`,
-              `${shareStatement(report, 'es')} La ganancia sobre la práctica usual es poca al lado de lo que queda: ${points(report.test.error, 'es', 0)} puntos de error es mucho para una mina que planifica su chancadora con ese número. El método responde por la clase de mina en que se probó, y sus porcentajes se leyeron casi siempre en fotografías, que no ven los finos ni lo que hay bajo la superficie de la pila. Los porcentajes medidos y la respuesta tienen que ser de un mismo tamaño; dos tamaños por voladura dirían qué tan empinada es la curva, y este método no los lee.`,
+              `${shareStatement(report, 'en')} The gain over the usual practice is small beside what is left: ${points(report.test.error, 'en', 0)} points of error is a lot for a mine that plans its crusher by it. The method answers for the kind of mine it was tested on, and its percents were read almost always on photographs, which miss the fines and what lies under the surface of the pile. The measured percents and the answer have to be of one size; two sizes per blast would say how steep the curve is, and the next method reads them.`,
+              `${shareStatement(report, 'es')} La ganancia sobre la práctica usual es poca al lado de lo que queda: ${points(report.test.error, 'es', 0)} puntos de error es mucho para una mina que planifica su chancadora con ese número. El método responde por la clase de mina en que se probó, y sus porcentajes se leyeron casi siempre en fotografías, que no ven los finos ni lo que hay bajo la superficie de la pila. Los porcentajes medidos y la respuesta tienen que ser de un mismo tamaño; dos tamaños por voladura dirían qué tan empinada es la curva, y el método siguiente los lee.`,
             )
           : `${notAvailable()}: ${t('the benchmark carries no declared test of the percent under one size', 'el benchmark no trae la prueba declarada del porcentaje bajo un tamaño')}.`}{' '}
         <Cite id="gneiting2007" />

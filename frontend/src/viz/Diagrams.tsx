@@ -493,8 +493,8 @@ export function DistributionShapesDiagram() {
   // The notes band under the plot, wrapped to the drawn width with a tenth of slack for a wider face.
   const notes = splitLines(
     t(
-      'Horizontal axis: mesh size, logarithmic, 3 mm to 4.4 m. Vertical: fraction passing, 0 to 1. No measured passing curve exists for any blast held for this work, so neither shape is validated here.',
-      'Eje horizontal: tamaño de malla, logarítmico, de 3 mm a 4,4 m. Vertical: fracción pasante, de 0 a 1. Ninguna voladura disponible para este trabajo tiene una curva pasante medida, así que ninguna de las dos formas se valida aquí.',
+      'Horizontal axis: mesh size, logarithmic, 3 mm to 4.4 m. Vertical: fraction passing, 0 to 1. The corpus prints no measured size curve, so neither shape is validated here.',
+      'Eje horizontal: tamaño de malla, logarítmico, de 3 mm a 4,4 m. Vertical: fracción pasante, de 0 a 1. El corpus no imprime ninguna curva de tamaños medida, así que ninguna de las dos formas se valida aquí.',
     ),
     (W - 24) / 1.1,
     11,

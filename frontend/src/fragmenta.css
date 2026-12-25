@@ -1181,6 +1181,10 @@
   .fr-nb-answer ~ .fr-note {
     font-size: 1rem;
   }
+
+  .fr-nb-curve td > small {
+    font-size: 0.95rem;
+  }
 }
 
 .fr-sv-lacks {
@@ -1292,6 +1296,17 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px 3px;
+}
+
+/* A mine that reports curves types its pattern once, so its rows hold the powder factor and three sizes. */
+.fr-nb-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fr-nb-curve td > small {
+  display: block;
+  font-size: 11px;
+  color: var(--color-fg-subtle);
 }
 
 .fr-nb-head {

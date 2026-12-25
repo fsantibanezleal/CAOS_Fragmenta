@@ -206,6 +206,11 @@ def _benchmark(source: dict, version: str) -> dict:
         # Engine 0.13.0: the line and the test's outcomes stay; the two examples stay with them.
         shares["fixtures"] = shares["fixtures"][:2]
         shares["test"]["by_site"] = shares["test"]["by_site"][:SITES_KEPT]
+    curves = b.get("size_curve")
+    if curves is not None:
+        # Engine 0.14.0: the spreads, the usual ratios and the test's outcomes stay, with the two examples.
+        curves["fixtures"] = curves["fixtures"][:2]
+        curves["test"]["by_site"] = curves["test"]["by_site"][:SITES_KEPT]
     b.pop("digest", None)
     b["digest"] = digest(b)
     return b

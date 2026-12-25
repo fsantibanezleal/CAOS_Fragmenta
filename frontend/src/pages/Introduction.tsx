@@ -20,6 +20,7 @@ import { f, facts, iv, useBenchmark } from '../lib/facts';
 import { notAvailable } from '../lib/format';
 import { PROPOSED_ARMS, siteIntervalScore } from '../lib/intervals';
 import { testStatement } from '../lib/mineText';
+import { curveStatement } from '../lib/curveText';
 import { shareStatement } from '../lib/shareText';
 import { PREDICTIVE_ID, countWord, proposedMethodCount } from '../lib/predictive';
 import { useFieldConfirmation } from '../lib/fieldConfirmation';
@@ -486,6 +487,20 @@ function ProposedSection({ benchmark }: { benchmark: BenchmarkArtifact | null | 
             caption={es ? 'p es la parte de la pila bajo el tamaño s y ψ la dispersión de la curva, la media de las otras minas; la varianza v de cada hipótesis h crece en la varianza de esa dispersión entre minas, σ_b², y entre las voladuras de una mina, σ_w², por el cuadrado de g en la parte predicha.' : 'p is the share of the pile under the size s and ψ the spread of the curve, the mean of the other mines; the variance v of each hypothesis h grows by the variance of that spread between mines, σ_b², and between the blasts of one mine, σ_w², times the square of g at the predicted share.'}
           />
           <p className="fr-proposed-verdict">{benchmark?.share_passing ? shareStatement(benchmark.share_passing, lang) : notAvailable()}</p>
+        </div>
+        <div data-method="size-curve">
+          <h3>{es ? 'La curva de tamaños completa' : 'The whole size curve'}</h3>
+          <p>
+            {es
+              ? 'Responde a la mina que fotografía sus pilas y guarda la curva de cada una. Toma el tamaño medio de las hipótesis de mina y le da dos dispersiones, una para los bloques y otra para los finos, que parten de lo que muestran otras minas y se mueven hacia las curvas propias a medida que se miden: el tamaño bajo el que quedará cada porcentaje de la próxima pila, un intervalo en cada uno y la probabilidad de cumplir un tamaño. Si falta una longitud de la malla la completa con las proporciones usuales, y lo dice. Corre en la App, en la misma vista que las hipótesis de mina.'
+              : 'It answers the mine that photographs its piles and keeps the curve of each one. It takes the mean size from the mine hypotheses and gives it two spreads, one for the blocks and one for the fines, which start from what other mines show and move towards the mine’s own curves as they are measured: the size every percent of the next pile will pass, an interval at each and the chance of meeting a size. Where a length of the pattern is missing it fills it from the usual proportions, and says so. It runs in the App, in the same view as the mine hypotheses.'}{' '}
+            <Cite id="kuznetsov1973" />
+          </p>
+          <Equation
+            tex={String.raw`\begin{gathered}\ln x_p=\ln x_{50}+\psi\,g(p)\\[4pt] \hat\psi=m+(\bar\psi-m)\,\frac{k\,\sigma_b^2}{k\,\sigma_b^2+\sigma_w^2}\end{gathered}`}
+            caption={es ? 'x_p es el tamaño bajo el que queda la parte p de la pila, y g(p) el logaritmo de -ln(1 - p)/ln 2. La dispersión ψ, una sobre el tamaño medio y otra bajo él, parte de m, la media de las otras minas, y tras k curvas medidas se acerca a la media ψ̄ de las propias, tanto más cuanto más difieren las minas entre sí, σ_b², que las voladuras de una mina, σ_w².' : 'x_p is the size that a share p of the pile passes, and g(p) the logarithm of -ln(1 - p)/ln 2. The spread ψ, one over the mean size and one under it, starts at m, the mean of the other mines, and after k measured curves moves towards the mean ψ̄ of the mine’s own, the further the more mines differ from each other, σ_b², than the blasts of one mine, σ_w².'}
+          />
+          <p className="fr-proposed-verdict">{benchmark?.size_curve ? curveStatement(benchmark.size_curve, lang) : notAvailable()}</p>
         </div>
         <div data-method="pooled-rock-factor">
           <h3>{es ? 'El factor de roca parcialmente agrupado' : 'The partially pooled rock factor'}</h3>

@@ -51,7 +51,7 @@ export default function Verdict({ b }: TopicData) {
         <ul className="fr-list">
           <li>{t('The target is a continuous size, so there is no confusion matrix or ROC curve: the measure is variance explained with its interval, the error and the bias.', 'El objetivo es un tamaño continuo, así que no hay matriz de confusión ni curvas ROC: la medida es la varianza explicada con su intervalo, el error y el sesgo.')}</li>
           <li>{t('The measurement method differs between campaigns and the source states it for only three; part of what separates the campaigns may be how each was measured.', 'El método de medición difiere entre campañas y la fuente lo declara solo para tres; parte de lo que separa a las campañas puede ser cómo se midió cada una.')}</li>
-          <li>{t('Full distributions are not scored: no available set carries a measured curve.', 'Las distribuciones completas no se puntúan: ningún conjunto disponible trae una curva medida.')}</li>
+          <li>{t('Full distributions are not scored on the corpus, which prints no size curve. The whole size curve, a method of its own, was tested at other mines.', 'Las distribuciones completas no se puntúan en el corpus, que no imprime ninguna curva de tamaños. La curva de tamaños completa, un método aparte, se probó en otras minas.')}</li>
           <li>{t('The learned arms are reproductions with published parameters; a new hyperparameter search on this corpus would fall outside what this benchmark measures.', 'Los predictores aprendidos son reproducciones con parámetros publicados; un ajuste nuevo de hiperparámetros sobre este corpus quedaría fuera de lo que este benchmark mide.')}</li>
         </ul>
       </DocSection>

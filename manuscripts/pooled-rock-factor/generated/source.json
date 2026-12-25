@@ -1,6 +1,6 @@
 {
   "source": "data/derived/benchmark.json",
-  "sha256": "9ae41ccb4369304fa83073be4b046b33f6d61c78957d6c32a09d49a7fce4cac6",
+  "sha256": "106b1695fa6d363c2ba5095f6a8ff74fc8d9a2098902563fce9f85887a9350b4",
   "schema": "fragmenta.benchmark/v3",
   "dataset_digest": null
 }

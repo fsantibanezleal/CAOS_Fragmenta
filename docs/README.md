@@ -29,8 +29,8 @@ product is built on, and how to use them on other data.
   here is validated for a new mine.
 - Not a model of non-ideal detonation, initiation timing, flyrock, ground vibration or downstream
   comminution. The initiation sequence is drawn on the bench view and enters no prediction.
-- Not a source of validated passing curves. No dataset available for this work carries a measured
-  curve, so the curve shapes are presented as models, not as validated predictions.
+- Not a validation of the distribution shapes. The corpus of the benchmark prints no size curve, so the shapes built on a predicted mean size are
+  presented as models. What was tested against measured curves is another method, [the whole size curve](methods/25_whole-size-curve.md), at other mines.
 
 ## The result, in one paragraph
 

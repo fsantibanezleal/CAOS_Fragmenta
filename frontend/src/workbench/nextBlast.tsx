@@ -5,7 +5,8 @@
  * interval and the whole distribution (`src/engine/mineHypotheses.ts`, a port held to the engine by the benchmark's
  * fixtures), beside the same answer with nothing measured, so that what the measured blasts are worth can be seen. What the
  * declared test supports of it, and what it does not, is read from the benchmark and stands beside the answer. A mine that
- * reports the percent of its pile under one size says so at the head of its blasts, and `./nextShare.tsx` answers.
+ * reports the percent of its pile under one size, or three sizes of its curve, says so at the head of its blasts, and
+ * `./nextShare.tsx` or `./nextCurve.tsx` answers.
  */
 
 import { PlotCard, Stage, useShellLang, ViewsRow } from '@fasl-work/caos-app-shell';
@@ -19,8 +20,10 @@ import {
   densityGridM,
   edited,
   emptyMine,
+  exampleOf,
   exampleState,
   isWrong,
+  LENGTH_KEYS,
   meanMeasuredM,
   MOST_BLASTS,
   pastedBlasts,
@@ -29,9 +32,8 @@ import {
   provenanceOfMine,
   readMine,
   reporting,
-  RESULT_KEY,
   ROCK_KEYS,
-  shareExampleState,
+  ROW_KEYS,
   withPasted,
   type BlastText,
   type MineState,
@@ -39,12 +41,13 @@ import {
   type Reported,
 } from '../engine/mineHypotheses';
 import { loadBenchmark } from '../lib/artifacts';
-import type { Lang, MineHypothesesReport, ShareReport } from '../lib/contract.types';
+import type { CurveReport, Lang, MineHypothesesReport, ShareReport } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
 import { type Bi, countriesOf, countryName, FAMILIES, familiesOf, INPUT, NO_COUNTRY, NO_FAMILY, readings, testSentence } from '../lib/mineText';
 import { WholeSelect } from '../lib/WholeSelect';
 import { LikelihoodCurves } from '../viz/plots';
 import type { Selection } from './model';
+import { NextCurveView } from './nextCurve';
 import { type CardProps, LeftOut, noAnswer, NOTHING, withBlasts } from './nextParts';
 import { NextShareView } from './nextShare';
 
@@ -80,11 +83,12 @@ interface RailProps {
   sel: Selection;
   report: MineHypothesesReport | null | undefined;
   shares: ShareReport | null | undefined;
+  curves: CurveReport | null | undefined;
   state: MineState;
   onState: (next: MineState) => void;
 }
 
-function NumberField({ id, value, label, unit, line, onChange }: { id: string; value: string; label: string; unit: string; line?: boolean; onChange: (text: string) => void }) {
+function NumberField({ id, value, label, unit, line, hint, onChange }: { id: string; value: string; label: string; unit: string; line?: boolean; hint?: string; onChange: (text: string) => void }) {
   const wrong = isWrong(value, id);
   return (
     <label className={line ? 'fr-sv-field fr-sv-line' : 'fr-sv-field'} title={label}>
@@ -98,6 +102,7 @@ function NumberField({ id, value, label, unit, line, onChange }: { id: string; v
           aria-label={unit ? `${label}, ${unit}` : label}
           aria-invalid={wrong || undefined}
           value={value}
+          placeholder={hint}
           onChange={(e) => onChange(e.target.value)}
         />
         {unit ? <span className="fr-sv-unit">{unit}</span> : null}
@@ -116,14 +121,18 @@ export function NextBlastRail({ part, ...props }: RailProps & { part: MinePart }
 const REPORTED: Record<Reported, Bi> = {
   size: { en: 'Its mean size', es: 'Su tamaño medio' },
   share: { en: 'Percent under one size', es: 'Porcentaje bajo un tamaño' },
+  curve: { en: 'Its size curve', es: 'Su curva de tamaños' },
 };
 
-function BlastsRail({ sel, report, shares, state, onState }: RailProps) {
+function BlastsRail({ sel, report, shares, curves, state, onState }: RailProps) {
   const lang = useShellLang();
-  const share = state.reports === 'share';
-  const alike = share ? shareExampleState(shares, 'shares-alike') : exampleState(report, 'three-alike');
-  const differ = share ? shareExampleState(shares, 'shares-that-differ') : exampleState(report, 'three-that-differ');
-  const keys = [...PATTERN_KEYS, RESULT_KEY[state.reports]] as const;
+  const from = { mines: report, shares, curves };
+  const has: Record<Reported, boolean> = { size: true, share: !!shares, curve: !!curves };
+  const alike = exampleOf(state.reports, 'alike', from);
+  const differ = exampleOf(state.reports, 'differ', from);
+  const keys = ROW_KEYS[state.reports];
+  // The two outer sizes of a curve are headed by the percent the reader gives them.
+  const head: Partial<Record<(typeof keys)[number], string>> = { fine_cm: `${state.finePct.trim() || '?'} %`, coarse_cm: `${state.coarsePct.trim() || '?'} %` };
   const here = caseState(report, sel.artifact.blasts, sel.blast);
   const button = (id: string, label: Bi, next: MineState | null, why?: Bi) => (
     <button type="button" className="fr-sv-btn" data-mine-action={id} disabled={!next} title={next ? undefined : (why?.[lang] ?? notAvailable(lang))} aria-pressed={!!next && state.loaded !== null && state.loaded === next.loaded} onClick={() => next && onState(next)}>
@@ -141,22 +150,29 @@ function BlastsRail({ sel, report, shares, state, onState }: RailProps) {
     <div className="fr-sv-rail" data-mine-rail="blasts">
       <label className="fr-pick">
         <span>{t(lang, 'What each blast reports', 'Qué informa cada voladura')}</span>
-        <WholeSelect control="mine-reports" value={state.reports} shown={REPORTED[state.reports][lang]} onChange={(v) => onState(reporting(state, v as Reported, report, shares))}>
-          <option value="size">{REPORTED.size[lang]}</option>
-          <option value="share" disabled={!shares}>{shares ? REPORTED.share[lang] : `${REPORTED.share[lang]}: ${notAvailable(lang)}`}</option>
+        <WholeSelect control="mine-reports" value={state.reports} shown={REPORTED[state.reports][lang]} onChange={(v) => onState(reporting(state, v as Reported, from))}>
+          {(Object.keys(REPORTED) as Reported[]).map((id) => (
+            <option key={id} value={id} disabled={!has[id]}>{has[id] ? REPORTED[id][lang] : `${REPORTED[id][lang]}: ${notAvailable(lang)}`}</option>
+          ))}
         </WholeSelect>
       </label>
-      {share ? <NumberField id="sieve" value={state.sieveCm} label={t(lang, 'Under which size', 'Bajo qué tamaño')} unit="cm" line onChange={(sieveCm) => onState(edited(state, { sieveCm }))} /> : null}
+      {state.reports === 'share' ? <NumberField id="sieve" value={state.sieveCm} label={t(lang, 'Under which size', 'Bajo qué tamaño')} unit="cm" line onChange={(sieveCm) => onState(edited(state, { sieveCm }))} /> : null}
+      {state.reports === 'curve' ? (
+        <div className="fr-sv-fields">
+          <NumberField id="fine_pct" value={state.finePct} label={t(lang, 'A percent under half', 'Un porcentaje bajo la mitad')} unit="%" onChange={(finePct) => onState(edited(state, { finePct }))} />
+          <NumberField id="coarse_pct" value={state.coarsePct} label={t(lang, 'A percent over half', 'Un porcentaje sobre la mitad')} unit="%" onChange={(coarsePct) => onState(edited(state, { coarsePct }))} />
+        </div>
+      ) : null}
       <div className="fr-nb-actions">
         {button('alike', { en: 'Three that agree', es: 'Tres que coinciden' }, alike)}
         {button('differ', { en: 'Three that differ', es: 'Tres que difieren' }, differ)}
         {button('case', { en: 'This case', es: 'Este caso' }, here, { en: 'This case has no mine with a pattern in metres', es: 'Este caso no tiene una mina con malla en metros' })}
         {button('clear', { en: 'Clear', es: 'Borrar' }, emptyMine(state.reports))}
       </div>
-      <div className="fr-nb-grid" role="group" aria-label={t(lang, 'Measured blasts', 'Voladuras medidas')}>
+      <div className={keys.length === 4 ? 'fr-nb-grid fr-nb-four' : 'fr-nb-grid'} role="group" aria-label={t(lang, 'Measured blasts', 'Voladuras medidas')}>
         {keys.map((k) => (
           <span key={k} className="fr-nb-head" title={`${INPUT[k].label[lang]}, ${INPUT[k].unit}`}>
-            {INPUT[k].head}
+            {head[k] ?? INPUT[k].head}
             <small>{INPUT[k].unit}</small>
           </span>
         ))}
@@ -222,11 +238,21 @@ function MineRail({ report, state, onState }: RailProps) {
         </WholeSelect>
       </label>
       <div className="fr-sv-fields">
+        {/* A mine that reports curves types its pattern once, here; its rows hold the powder factor and the sizes. */}
+        {state.reports === 'curve'
+          ? LENGTH_KEYS.map((k) => (
+              <NumberField key={k} id={`mine_${k}`} value={state.pattern[k]} label={INPUT[k].label[lang]} unit={INPUT[k].unit} onChange={(text) => onState(edited(state, { pattern: { ...state.pattern, [k]: text } }))} />
+            ))
+          : null}
         {ROCK_KEYS.map((k) => (
           <NumberField key={k} id={k} value={state.rock[k]} label={INPUT[k].label[lang]} unit={INPUT[k].unit} onChange={(text) => onState(edited(state, { rock: { ...state.rock, [k]: text } }))} />
         ))}
       </div>
-      <p className="fr-fine">{t(lang, 'These four may stay empty.', 'Estos cuatro pueden quedar vacíos.')}</p>
+      <p className="fr-fine">
+        {state.reports === 'curve'
+          ? t(lang, 'The pattern of the measured blasts. All seven may stay empty while one length is known.', 'La malla de las voladuras medidas. Los siete pueden quedar vacíos si se conoce una longitud.')
+          : t(lang, 'These four may stay empty.', 'Estos cuatro pueden quedar vacíos.')}
+      </p>
     </div>
   );
 }
@@ -237,10 +263,15 @@ function PlanRail({ state, onState }: RailProps) {
     <div className="fr-sv-rail" data-mine-rail="plan">
       <div className="fr-sv-fields">
         {PATTERN_KEYS.map((k) => (
-          <NumberField key={k} id={k} value={state.plan[k]} label={INPUT[k].label[lang]} unit={INPUT[k].unit} onChange={(text) => onState(edited(state, { plan: { ...state.plan, [k]: text } }))} />
+          <NumberField key={k} id={k} value={state.plan[k]} label={INPUT[k].label[lang]} unit={INPUT[k].unit} hint={state.reports === 'curve' && k !== 'powder_factor_kg_m3' ? state.pattern[k] || undefined : undefined} onChange={(text) => onState(edited(state, { plan: { ...state.plan, [k]: text } }))} />
         ))}
         {/* The target asks a question of the answer and changes none of it, so it leaves the example or the case loaded. */}
-        {state.reports === 'share' ? (
+        {state.reports === 'curve' ? (
+          <>
+            <NumberField id="curve_pct" value={state.curvePct} label={t(lang, 'This percent of the pile', 'Este porcentaje de la pila')} unit="%" onChange={(curvePct) => onState({ ...state, curvePct })} />
+            <NumberField id="curve_cm" value={state.curveCm} label={t(lang, 'should pass this size', 'debe pasar este tamaño')} unit="cm" onChange={(curveCm) => onState({ ...state, curveCm })} />
+          </>
+        ) : state.reports === 'share' ? (
           <NumberField id="target_pct" value={state.targetPct} label={t(lang, 'Smallest percent you accept', 'Menor porcentaje que acepta')} unit="%" onChange={(targetPct) => onState({ ...state, targetPct })} />
         ) : (
           <NumberField id="target" value={state.targetCm} label={t(lang, 'Largest mean size you accept', 'Mayor tamaño medio que acepta')} unit="cm" onChange={(targetCm) => onState({ ...state, targetCm })} />
@@ -260,14 +291,15 @@ interface ViewProps {
   sel: Selection;
   report: MineHypothesesReport | null | undefined;
   shares: ShareReport | null | undefined;
+  curves: CurveReport | null | undefined;
   state: MineState;
 }
 
-export function NextBlastView({ sel, report, shares, state }: ViewProps) {
+export function NextBlastView({ sel, report, shares, curves, state }: ViewProps) {
   const lang = useShellLang();
   const inputs = useMemo(() => readMine(state), [state]);
   const answers = useMemo(() => {
-    if (!report || !inputs.plan || state.reports === 'share') return null;
+    if (!report || !inputs.plan || state.reports !== 'size') return null;
     return { own: predictNext(report.prior, inputs.facts, inputs.plan, inputs.measured), none: predictNext(report.prior, inputs.facts, inputs.plan, []) };
   }, [report, inputs, state.reports]);
   if (report === undefined) {
@@ -284,8 +316,9 @@ export function NextBlastView({ sel, report, shares, state }: ViewProps) {
       </p>
     );
   }
-  // The percent can only be chosen where the benchmark carries what it needs.
+  // A percent or a curve can only be chosen where the benchmark carries what it needs.
   if (state.reports === 'share' && shares) return <NextShareView sel={sel} report={report} shares={shares} state={state} inputs={inputs} lang={lang} />;
+  if (state.reports === 'curve' && curves) return <NextCurveView sel={sel} report={report} curves={curves} state={state} lang={lang} />;
   // The measured size of the open case's blast stands beside its prediction only while the case is loaded untouched.
   const fired = state.loaded === 'case' && sel.blast.x50_measured_m ? sel.blast.x50_measured_m : null;
   return (

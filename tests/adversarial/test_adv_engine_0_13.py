@@ -23,8 +23,8 @@ SHARES = "share_passing"
 
 GATES: dict[str, tuple[str, ...]] = {
     "SH-001": (
-        ENGINE + "test_the_engine_is_pinned_to_0_13_0_in_the_precompute_and_notebook_requirements",
-        NEW + "test_every_artifact_carries_the_engine_stamp_0_13_000",
+        ENGINE + "test_the_engine_is_pinned_to_0_14_0_in_the_precompute_and_notebook_requirements",
+        NEW + "test_every_artifact_carries_the_stamp_of_the_pinned_engine",
     ),
     "SH-002": (NEW + "test_the_line_and_the_test_are_the_engines",),
     "SH-003": (NEW + "test_every_share_fixture_is_the_engines_answer_and_every_branch_has_one",),
@@ -47,8 +47,8 @@ def test_every_engine_0_13_gate_passes_on_the_clean_copy(repo: Path) -> None:
     assert not failing, f"{failing}\n{out[-2500:]}"
 
 
-def test_sh_001_an_engine_pin_that_is_not_0_13_0_is_found(repo: Path) -> None:
-    edit(repo, "requirements-precompute.txt", "blastfrag==0.13.0", "blastfrag==0.12.0")
+def test_sh_001_an_engine_pin_that_is_not_the_release_s_is_found(repo: Path) -> None:
+    edit(repo, "requirements-precompute.txt", "blastfrag==0.14.0", "blastfrag==0.12.0")
     _refuse(repo, "SH-001", "requirements-precompute.txt")
 
 

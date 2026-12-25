@@ -486,6 +486,13 @@ test('every field in every shipped artifact is named in the generated TypeScript
     // Engine 0.13.0, the mine that measures only the percent under one size: the maps keyed by a country, a family or a method of its test.
     'benchmark.share_passing.test.declared.test.countries', 'benchmark.share_passing.test.errors', 'benchmark.share_passing.test.crps',
     'benchmark.share_passing.test.declared.test.deposits', 'benchmark.share_passing.test.by_site.error',
+    // Engine 0.14.0, the whole size curve: the maps keyed by a country, a family or a method of its test.
+    'benchmark.size_curve.test.declared.test.countries', 'benchmark.size_curve.test.declared.test.deposits', 'benchmark.size_curve.test.error',
+    'benchmark.size_curve.test.crps', 'benchmark.size_curve.test.coverage', 'benchmark.size_curve.test.by_site.error', 'benchmark.size_curve.test.by_site.crps',
+    'benchmark.size_curve.test.after_the_test.groups.error', 'benchmark.size_curve.test.after_the_test.groups.crps',
+    'benchmark.size_curve.test.after_the_test.fourth_practice.comparisons.crps', 'benchmark.size_curve.test.after_the_test.fourth_practice.where_the_method_was_chosen.crps',
+    'benchmark.size_curve.test.first_run.outcomes', 'benchmark.size_curve.test.first_run.outcomes_by_paper',
+    ...['crps', 'error', 'coverage', 'by_site.crps'].map((k) => `benchmark.size_curve.test.after_the_test.fourth_practice.at_sieved_quarries.${k}`),
     // Engine 0.10.0, the published models fitted on sieved blasts: the maps keyed by an input (a meta key of the blast).
     'benchmark.published_sieved.sites.derived', 'benchmark.published_sieved.arms.corpus.missing_inputs',
     'benchmark.published_sieved.fixtures.meta',

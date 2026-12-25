@@ -1,6 +1,6 @@
 """XGBoost as the 2025 study configured it, its gain importance, and why a port must round to 32 bits.
 
-    pip install "blastfrag[learned]==0.13.0"
+    pip install "blastfrag[learned]==0.14.0"
     python docs/frameworks/03_xgboost/example.py
 """
 

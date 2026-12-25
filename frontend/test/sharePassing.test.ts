@@ -22,6 +22,7 @@ const DERIVED = join(process.cwd(), '..', 'data', 'derived');
 const benchmark = JSON.parse(readFileSync(join(DERIVED, 'benchmark.json'), 'utf8')) as BenchmarkArtifact;
 const mines = benchmark.mine_hypotheses as MineHypothesesReport;
 const report = benchmark.share_passing as ShareReport;
+const from = { mines, shares: report, curves: benchmark.size_curve };
 const { line } = report;
 const TOL = 1e-9;
 const rel = (got: number, want: number) => Math.abs(got - want) / Math.max(Math.abs(want), 1e-12);
@@ -113,27 +114,27 @@ test('adversarial: a percent takes both ends and a decimal comma, and nothing ou
 
 test('changing what the blasts report keeps what was typed and swaps an untouched example', () => {
   const sizes = exampleState(mines, 'three-that-differ') as MineState;
-  const swapped = reporting(sizes, 'share', mines, report);
+  const swapped = reporting(sizes, 'share', from);
   assert.equal(swapped.loaded, 'shares-that-differ');
-  assert.equal(reporting(swapped, 'size', mines, report).loaded, 'three-that-differ');
-  assert.equal(reporting(sizes, 'size', mines, report), sizes);
+  assert.equal(reporting(swapped, 'size', from).loaded, 'three-that-differ');
+  assert.equal(reporting(sizes, 'size', from), sizes);
   const typed = edited(sizes, { targetCm: '35' });
-  const asked = reporting(typed, 'share', mines, report);
+  const asked = reporting(typed, 'share', from);
   assert.equal(asked.loaded, null);
   assert.deepEqual([asked.plan, asked.blasts, asked.targetCm], [typed.plan, typed.blasts, '35']);
   const shares = edited(asked, { sieveCm: '60', blasts: asked.blasts.map((b) => ({ ...b, passing_pct: '80' })) });
   assert.deepEqual(readMine(shares).passing, [0.8, 0.8, 0.8]);
-  const back = reporting(shares, 'size', mines, report);
+  const back = reporting(shares, 'size', from);
   assert.deepEqual(back.blasts.map((b) => b.x50_cm), sizes.blasts.map((b) => b.x50_cm), 'the sizes are still there');
   assert.deepEqual(back.blasts.map((b) => b.passing_pct), ['80', '80', '80'], 'and so are the percents');
 });
 
 test('adversarial: the choice moved there and back leaves every cell as it was', () => {
   const typed = edited(exampleState(mines, 'three-that-differ') as MineState, { targetCm: '35' });
-  const back = reporting(reporting(typed, 'share', mines, report), 'size', mines, report);
+  const back = reporting(reporting(typed, 'share', from), 'size', from);
   assert.deepEqual(back, typed);
   const shares = edited(example(), { sieveCm: '75' });
-  assert.deepEqual(reporting(reporting(shares, 'size', mines, report), 'share', mines, report), shares);
+  assert.deepEqual(reporting(reporting(shares, 'size', from), 'share', from), shares);
 });
 
 test('every step of the crosshair reads a percent of its own', () => {

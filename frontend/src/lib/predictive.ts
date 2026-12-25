@@ -100,16 +100,16 @@ export function gainSplit(b: BenchmarkArtifact, ext: PredictiveExtension): GainS
 
 /**
  * The proposed methods whose outcome the benchmark carries under `verdict.proposed_methods`; the two forms of the shrunk anchor are
- * one method. The mine hypotheses and the percent under one size are counted apart: they are no arms, and the outcome of each is a
- * declared test, in `mine_hypotheses` and in `share_passing`.
+ * one method. The mine hypotheses, the percent under one size and the whole size curve are counted apart: they are no arms, and the
+ * outcome of each is a declared test, in `mine_hypotheses`, in `share_passing` and in `size_curve`.
  */
 const METHOD_IDS = ['pooled-rock-factor', 'site-centred-residual', 'shrunk-anchor', 'scale-free-anchor', 'shrunk-anchor-imputed', PREDICTIVE_ID] as const;
 
 /** How many methods this product proposes, counted from the outcomes the artifact carries (all of them when there is no artifact yet). */
 export function proposedMethodCount(b: BenchmarkArtifact | null | undefined): number {
   const pm = b?.verdict.proposed_methods;
-  if (!b) return METHOD_IDS.length + 2;
-  return METHOD_IDS.filter((id) => !!pm?.[id]).length + (b.mine_hypotheses ? 1 : 0) + (b.share_passing ? 1 : 0);
+  if (!b) return METHOD_IDS.length + 3;
+  return METHOD_IDS.filter((id) => !!pm?.[id]).length + (b.mine_hypotheses ? 1 : 0) + (b.share_passing ? 1 : 0) + (b.size_curve ? 1 : 0);
 }
 
 const WORDS = {

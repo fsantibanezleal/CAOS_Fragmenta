@@ -794,7 +794,7 @@ export interface components {
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.9.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method. share_passing (2.9.0) is the same for a mine that measures only the share of its pile passing one size.
+         * @description Contract 2 (artifact), catalog row benchmark 2.10.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method. share_passing (2.9.0) is the same for a mine that measures only the share of its pile passing one size. size_curve (2.10.0) is the same for a mine that measures the size curve of its blasts.
          */
         Benchmark: {
             /** @constant */
@@ -1045,6 +1045,8 @@ export interface components {
             mine_hypotheses?: components["schemas"]["mineReport"];
             /** @description The next blast of a mine that measures only the share of its pile passing one size: the engine's line, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.13.0 has none. */
             share_passing?: components["schemas"]["shareReport"];
+            /** @description The next blast of a mine that measures the size curve of its blasts: the engine's two spreads, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.14.0 has none. */
+            size_curve?: components["schemas"]["curveReport"];
         };
         /**
          * Readiness
@@ -3329,6 +3331,483 @@ export interface components {
             test: components["schemas"]["shareTest"];
             /** @description Predictions of the engine the port reproduces. */
             fixtures: components["schemas"]["shareFixture"][];
+        };
+        /** @description What the other mines say of one side's spread of the size curve, the slope of ln x_p against g(p) = ln(-ln(1 - p) / ln 2). */
+        curveSpread: {
+            /** @description Mean of the spread over the mines. */
+            mean: number;
+            /** @description Its variance between mines. */
+            between: number;
+            /** @description Its variance between the blasts of one mine. */
+            within: number;
+            /** @description Its covariance with the logarithm of the mean size of the same blast. */
+            covariance: number;
+        };
+        /** @description How a mean size becomes a size curve: ln x_p = ln x50 + v g(p), with one spread v over half the pile and one under it. */
+        curveShape: {
+            /** @description The spread over half the pile, from 61 mines. */
+            coarse: components["schemas"]["curveSpread"];
+            /** @description The spread under half the pile, from 55 mines. */
+            fine: components["schemas"]["curveSpread"];
+            /** @description The shares a measured curve is read at and the test was scored at; the method answers from the first to the last. */
+            shares: number[];
+            /** @description The ends of the points of a measured curve that are read. */
+            read: [
+                number,
+                number
+            ];
+        };
+        /** @description The ratios that fill a length of the pattern nobody wrote down: medians over the mines the prior learned from. */
+        curveUsual: {
+            /** @description Spacing over burden. */
+            spacing_over_burden: number;
+            /** @description Bench height over burden. */
+            bench_height_over_burden: number;
+            /** @description Burden over hole diameter, both in metres. */
+            burden_over_diameter: number;
+            /** @description Stemming over burden. */
+            stemming_over_burden: number;
+            /** @description The burden, in metres, taken with a lone stemming or bench height. */
+            burden_m: number;
+        };
+        /** @description One comparison of the declared test, with the rule it had to meet. */
+        curveComparison: {
+            /**
+             * @description The mean absolute error of the logarithm of the size, or the continuous ranked probability score of it.
+             * @enum {unknown}
+             */
+            score: "error" | "crps";
+            /** @description The method compared with. */
+            method: string;
+            /**
+             * @description The declared rule.
+             * @enum {unknown}
+             */
+            rule: "interval below zero" | "difference below zero";
+            /** @description This method minus the other, averaged over mines; below zero is better. */
+            difference: number;
+            /** @description Its 90 percent interval with mines resampled. */
+            interval: [
+                number,
+                number
+            ];
+            /** @description Its 90 percent interval with papers resampled, the two of one author together. */
+            interval_by_paper: [
+                number,
+                number
+            ];
+            /** @description Mines where this method scored lower. */
+            lower_at: number;
+            /** @description Mines compared. */
+            sites: number;
+            /** @description Whether the rule was met with mines resampled. */
+            holds: boolean;
+        };
+        /** @description One claim of the declared test, with its outcome. */
+        curveClaim: {
+            /**
+             * @description predictive: the size at every share with its uncertainty, the main claim; size: the size itself; coarse-end: the first at 80 and 90 percent alone.
+             * @enum {unknown}
+             */
+            id: "predictive" | "size" | "coarse-end";
+            /**
+             * @description The outcome with mines resampled, the declared one.
+             * @enum {unknown}
+             */
+            outcome: "supported" | "partial" | "not supported";
+            /**
+             * @description The outcome with papers resampled.
+             * @enum {unknown}
+             */
+            outcome_by_paper: "supported" | "partial" | "not supported";
+            /** @description Share of the sizes inside the stated 90 percent intervals. */
+            coverage?: number;
+            /** @description The range the coverage had to fall in. */
+            coverage_rule?: [
+                number,
+                number
+            ];
+            /** @description Every comparison of the claim. */
+            comparisons: components["schemas"]["curveComparison"][];
+        };
+        /** @description One score of one method. */
+        curveScore: {
+            /** @description Its mean over the shares of each blast and over mines. */
+            curve: number;
+            /** @description The same at each share, over the mines that measured it. */
+            by_share: number[];
+        };
+        /** @description One mine of the declared test. */
+        curveSite: {
+            /** @description The mine as the list of the test names it. */
+            site: string;
+            /** @description Its deposit family. */
+            deposit: string | null;
+            /** @description Its country. */
+            country: string | null;
+            /** @description Its measured blasts. */
+            blasts: number;
+            /** @description Whether one share per blast of it had been scored by another test the same day. */
+            one_share_scored_before: boolean;
+            /** @description Whether a length of its pattern is not printed and was filled. */
+            design_filled: boolean;
+            /** @description Mean absolute error of the logarithm of the size, by method. */
+            error: {
+                [key: string]: number;
+            };
+            /** @description Continuous ranked probability score, by method. */
+            crps: {
+                [key: string]: number;
+            };
+            /** @description Share of its sizes inside the intervals of the method. */
+            coverage: number;
+        };
+        /** @description The scores of the test on a part of it, computed once the outcomes were known. No part of a claim. */
+        curveGroup: {
+            /**
+             * @description The part.
+             * @enum {unknown}
+             */
+            id: "one-curve" | "two-curves" | "three-curves" | "not-opened" | "one-share-before" | "design-printed" | "design-filled";
+            /** @description The part in words. */
+            what: string;
+            /** @description Its mines. */
+            sites: number;
+            /** @description Mean absolute error by method. */
+            error: {
+                [key: string]: number;
+            };
+            /** @description Continuous ranked probability score by method. */
+            crps: {
+                [key: string]: number;
+            };
+            /** @description Share of the sizes inside the intervals of the method. */
+            coverage: number;
+        };
+        /** @description One comparison with the fourth practice, scored after the test. */
+        curveRival: {
+            /**
+             * @description whole: every share; coarse: 80 and 90 percent alone.
+             * @enum {unknown}
+             */
+            id: "whole" | "coarse";
+            /** @constant */
+            score: "crps";
+            /** @description The score of each of the two. */
+            crps: {
+                [key: string]: number;
+            };
+            /** @description This method minus the practice; below zero is better. */
+            difference: number;
+            /** @description Its 90 percent interval with mines resampled. */
+            interval: [
+                number,
+                number
+            ];
+            /** @description Its 90 percent interval with papers resampled. */
+            interval_by_paper: [
+                number,
+                number
+            ];
+            /** @description Mines where this method scored lower. */
+            lower_at: number;
+            /** @description Mines compared. */
+            sites: number;
+        };
+        /** @description The same comparison at the quarries that sieved their fines. No declared test: they were scored after it. */
+        curveSieved: {
+            /** @description What they are and which prior scored them. */
+            what: string;
+            /** @description Quarries. */
+            sites: number;
+            /** @description Blasts. */
+            blasts: number;
+            /** @description Numbers of measured curves averaged. */
+            measured: number[];
+            /** @description Shares passing that were scored. */
+            shares: number[];
+            /** @description Mean absolute error by method. */
+            error: {
+                [key: string]: number;
+            };
+            /** @description Continuous ranked probability score by method. */
+            crps: {
+                [key: string]: number;
+            };
+            /** @description Share of the sizes inside the intervals, by method. */
+            coverage: {
+                [key: string]: number;
+            };
+            /** @description Quarries where this method scored lower than the fourth practice. */
+            lower_at: number;
+            /** @description Every quarry. */
+            by_site: {
+                /** @description Its name in the corpus of the engine. */
+                site: string;
+                /** @description Its blasts. */
+                blasts: number;
+                /** @description DOI of the paper that prints its curves. */
+                doi: string;
+                /** @description Its score by method. */
+                crps: {
+                    [key: string]: number;
+                };
+            }[];
+        };
+        /** @description What was computed once the outcomes were known. None of it is a claim. */
+        curveAfter: {
+            /** @description What it is. */
+            what: string;
+            /** @description The scores by part of the test. */
+            groups: components["schemas"]["curveGroup"][];
+            /** @description The practice the declaration names for its size alone, scored as a distribution. */
+            fourth_practice: {
+                /** @constant */
+                id: "mean-rock-factor";
+                /** @description The practice in words. */
+                what: string;
+                /** @description Share of the sizes inside its intervals. */
+                coverage: number;
+                /** @description At the mines of the test. */
+                comparisons: components["schemas"]["curveRival"][];
+                /** @description At the mines the method was chosen on, each predicted from the others. */
+                where_the_method_was_chosen: components["schemas"]["curveRival"];
+                /** @description At quarries that sieved their fines. */
+                at_sieved_quarries: components["schemas"]["curveSieved"];
+            };
+            /** @description The upper bounds under other seeds. */
+            bounds_below_zero: {
+                /**
+                 * @description The claim.
+                 * @enum {unknown}
+                 */
+                claim: "predictive" | "size" | "coarse-end";
+                /** @description The method compared with. */
+                method: string;
+                /** @description Seeds of the resampling tried. */
+                seeds: number;
+                /** @description Seeds whose upper bound lies below zero, by what is resampled. */
+                below_zero: {
+                    /** @description Mines. */
+                    mines: number;
+                    /** @description Papers, the two of one author together. */
+                    clusters: number;
+                    /** @description Papers one by one. */
+                    papers: number;
+                };
+            }[];
+            /** @description The curve in three parts. */
+            ends: {
+                /**
+                 * @description The part of the curve.
+                 * @enum {unknown}
+                 */
+                id: "fines" | "middle" | "coarse";
+                /** @description The shares of the pile, 0 to 1, in order. */
+                shares: number[];
+                /** @description The comparisons. */
+                comparisons: components["schemas"]["curveComparison"][];
+            }[];
+        };
+        /** @description The engine's document of the declared test (blastfrag.curve-test/v1), copied: 19 mines the prior had not seen. */
+        curveTest: {
+            /** @constant */
+            schema: "blastfrag.curve-test/v1";
+            /** @description What was fixed before any curve was scored. */
+            declared: {
+                /** @description The day. */
+                on: string;
+                /** @description SHA-256 of the declaration. */
+                sha256: components["schemas"]["sha256"];
+                /** @description The prior that was tested. */
+                prior: string;
+                /** @description The mines of the test. */
+                test: {
+                    /** @description Mines. */
+                    sites: number;
+                    /** @description Blasts. */
+                    blasts: number;
+                    /** @description Papers they come from. */
+                    papers: number;
+                    /** @description What is resampled as papers: the two of one author count as one. */
+                    clusters: number;
+                    /** @description Mines of which one share per blast had been scored by another test the same day. */
+                    one_share_scored_before: number;
+                    /** @description Mines with a length of the pattern filled. */
+                    design_partly_filled: number;
+                    /** @description Mines per country. */
+                    countries: {
+                        [key: string]: number;
+                    };
+                    /** @description Mines per deposit family. */
+                    deposits: {
+                        [key: string]: number;
+                    };
+                };
+                /** @description Draws of the measured blasts per mine and number. */
+                draws: number;
+                /** @description Resamples of each interval. */
+                resamples: number;
+                /** @description Level of the intervals. */
+                level: number;
+            };
+            /** @description The same test as it ran first, with six mean sizes read otherwise than the declaration states. */
+            first_run: {
+                /** @description What differed. */
+                what: string;
+                /** @description Blasts read otherwise. */
+                blasts_read_otherwise: number;
+                /** @description Largest change of the logarithm of a mean size. */
+                largest_change_of_ln_x50: number;
+                /** @description Its outcomes with mines resampled. */
+                outcomes: {
+                    [key: string]: "supported" | "partial" | "not supported";
+                };
+                /** @description Its outcomes with papers resampled. */
+                outcomes_by_paper: {
+                    [key: string]: "supported" | "partial" | "not supported";
+                };
+                /** @description Its comparison with the mean of the measured curves. */
+                main_comparison: components["schemas"]["curveComparison"];
+            };
+            /** @description The shares of the pile, 0 to 1, in order. */
+            shares: number[];
+            /** @description Mines that measured each share. */
+            sites_by_share: number[];
+            /** @description Mean absolute error of the logarithm of the size, by method. */
+            error: {
+                [key: string]: components["schemas"]["curveScore"];
+            };
+            /** @description Continuous ranked probability score, by method. */
+            crps: {
+                [key: string]: components["schemas"]["curveScore"];
+            };
+            /** @description Share of the sizes inside the 90 percent intervals, by method. */
+            coverage: {
+                [key: string]: components["schemas"]["curveScore"];
+            };
+            /** @description The three claims. */
+            claims: components["schemas"]["curveClaim"][];
+            /** @description Every mine of the test. */
+            by_site: components["schemas"]["curveSite"][];
+            after_the_test: components["schemas"]["curveAfter"];
+        };
+        /** @description A design whose lengths may be null: one nobody wrote down. */
+        curvePlan: {
+            /** @description Burden, in metres. */
+            burden_m: number | null;
+            /** @description Spacing, in metres. */
+            spacing_m: number | null;
+            /** @description Bench height, in metres. */
+            bench_height_m: number | null;
+            /** @description Powder factor, in kg/m3. */
+            powder_factor_kg_m3: number;
+            /** @description Hole diameter, in millimetres. */
+            hole_diameter_mm: number | null;
+            /** @description Stemming length, in metres. */
+            stemming_m: number | null;
+            /** @description In-situ block size, in metres. */
+            in_situ_block_m: number | null;
+            /** @description Young's modulus, in GPa. */
+            E_GPa: number | null;
+        };
+        /** @description One measured blast of a mine that reports its size curve; a null length is one nobody wrote down. */
+        curveBlast: {
+            /** @description Burden, in metres. */
+            burden_m: number | null;
+            /** @description Spacing, in metres. */
+            spacing_m: number | null;
+            /** @description Bench height, in metres. */
+            bench_height_m: number | null;
+            /** @description Powder factor, in kg/m3. */
+            powder_factor_kg_m3: number;
+            /** @description Hole diameter, in millimetres. */
+            hole_diameter_mm: number | null;
+            /** @description Stemming length, in metres. */
+            stemming_m: number | null;
+            /** @description In-situ block size, in metres. */
+            in_situ_block_m: number | null;
+            /** @description Young's modulus, in GPa. */
+            E_GPa: number | null;
+            /** @description Its curve, in order of share. */
+            curve: [
+                number,
+                number
+            ][];
+        };
+        /** @description One prediction of the engine: the mine, its measured curves, the plan and the answer. The browser port must reproduce it. */
+        curveFixture: {
+            /** @description The fixture's name; the first two are the examples of the App. */
+            name: string;
+            /** @description What the mine works: a family of the prior, or null. */
+            deposit: string | null;
+            /** @description Its country in English, or null when nobody gave one. */
+            country: string | null;
+            /**
+             * @description How its piles are measured.
+             * @enum {unknown}
+             */
+            size_class: "photographs" | "fines-counted";
+            /** @description The measured blasts. */
+            measured: components["schemas"]["curveBlast"][];
+            /** @description The planned blast. */
+            plan: components["schemas"]["curvePlan"];
+            /** @description What the engine answers. */
+            answer: {
+                /** @description The inputs that were filled in each measured blast and, last, in the plan. */
+                filled: ("burden" | "S_over_B" | "H_over_B" | "B_over_D" | "T_over_B")[][];
+                /** @description The shares of the pile, 0 to 1, in order. */
+                shares: number[];
+                /** @description The size each share passes, in metres. */
+                size_m: number[];
+                /** @description Its 90 percent interval at each share. */
+                interval_90_m: [
+                    number,
+                    number
+                ][];
+                /** @description The spread over half the pile. */
+                coarse: {
+                    /** @description The spread. */
+                    value: number;
+                    /** @description The variance of the next blast's around it. */
+                    variance: number;
+                    /** @description Measured curves that say something of it. */
+                    curves: number;
+                };
+                /** @description The spread under half the pile. */
+                fine: {
+                    /** @description The spread. */
+                    value: number;
+                    /** @description The variance of the next blast's around it. */
+                    variance: number;
+                    /** @description Measured curves that say something of it. */
+                    curves: number;
+                };
+                /** @description Chances. */
+                chance: {
+                    /** @description The share. */
+                    share: number;
+                    /** @description The size, in metres. */
+                    size_m: number;
+                    /** @description The chance. */
+                    chance: number;
+                }[];
+            };
+        };
+        /** @description The next blast of a mine that measures the size curve of its blasts: the numbers the browser reads a curve with, the declared test of the method and the fixtures that hold the port to the engine. The prior is the one of mine_hypotheses. The product computes no score of it. */
+        curveReport: {
+            /** @constant */
+            schema: "fragmenta.size-curve/v1";
+            /** @description Version of the engine that wrote the numbers, the test and the answers. */
+            engine_version: components["schemas"]["version"];
+            /** @description How a mean size becomes a curve. */
+            shape: components["schemas"]["curveShape"];
+            /** @description What fills a length nobody wrote down. */
+            usual: components["schemas"]["curveUsual"];
+            /** @description What the declared test found. */
+            test: components["schemas"]["curveTest"];
+            /** @description Predictions of the engine the port reproduces. */
+            fixtures: components["schemas"]["curveFixture"][];
         };
         entry: {
             /** @description The catalog row id. */

@@ -53,6 +53,24 @@ const SHARED_CITATIONS: Citation[] = [
     doi: '10.1007/s00603-016-1131-9',
   },
   {
+    id: 'ouchterlony2017',
+    label: 'Ouchterlony et al. 2017',
+    citation:
+      'Ouchterlony, F., Sanchidrián, J. A. and Moser, P. (2017). Percentile fragment size predictions for blasted rock and ' +
+      'the fragmentation-energy fan. Rock Mechanics and Rock Engineering 50:751-779. Open access, CC BY 4.0. The sieved ' +
+      'sizes, geometry and rock of the Barap, Vandle and Långåsen blasts.',
+    doi: '10.1007/s00603-016-1094-x',
+  },
+  {
+    id: 'sanchidrian2022',
+    label: 'Sanchidrián et al. 2022',
+    citation:
+      'Sanchidrián, J. A., Segarra, P., Ouchterlony, F. and Gómez, S. (2022). The influential role of powder factor vs. ' +
+      'delay in full-scale blasting: a perspective through the fragment size-energy fan. Rock Mechanics and Rock ' +
+      'Engineering 55:4209-4236. Open access, CC BY 4.0. The eleven El Aljibe blasts of 2022.',
+    doi: '10.1007/s00603-022-02856-1',
+  },
+  {
     id: 'kulatilake2012',
     label: 'Kulatilake et al. 2012',
     citation:

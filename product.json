@@ -81,7 +81,10 @@
     "blastfrag.load_mine_hypotheses_test",
     "blastfrag.minehypotheses.design_term",
     "blastfrag.predict_passing",
-    "blastfrag.load_passing_test"
+    "blastfrag.load_passing_test",
+    "blastfrag.predict_curve",
+    "blastfrag.blasts_from_partial_dimensions",
+    "blastfrag.load_curve_test"
   ],
   "showcase": {
     "story_routes": [

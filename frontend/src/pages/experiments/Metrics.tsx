@@ -126,8 +126,8 @@ export function Metrics({ es, b }: TopicProps) {
       </Callout>
       <Callout variant="note" title={t('What a curve would need', 'Lo que una curva necesitaría')}>
         {t(
-          'For full distributions, the metric would be the mean absolute deviation of the passing fraction over a shared logarithmic grid and the error at P20, P50 and P80. It is not computed because no available set carries a measured curve.',
-          'Para las distribuciones completas, la métrica sería la desviación absoluta media de la fracción pasante sobre un enrejado logarítmico común y el error en P20, P50 y P80. No se calcula porque ningún conjunto disponible trae una curva medida.',
+          'For full distributions, the metric would be the mean absolute deviation of the passing fraction over a shared logarithmic grid and the error at P20, P50 and P80. It is not computed because the corpus prints no size curve.',
+          'Para las distribuciones completas, la métrica sería la desviación absoluta media de la fracción pasante sobre un enrejado logarítmico común y el error en P20, P50 y P80. No se calcula porque el corpus no imprime ninguna curva de tamaños.',
         )}
       </Callout>
     </DocSection>

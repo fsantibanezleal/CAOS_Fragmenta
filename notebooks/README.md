@@ -3,13 +3,13 @@
 Didactic notebooks for the blast-fragmentation test bench, in two trees that hold the same notebooks: [`en/`](en/README.md) in English and
 [`es/`](es/README.md) in Spanish. They teach, step by step and on the product's own data, how the engine's methods work, where each stands against the
 published methods, and what the product adds beyond them. The methods live in the engine, the PyPI package
-[`blastfrag`](https://pypi.org/project/blastfrag/) (pinned `0.13.0`), and in the named pipeline `data-pipeline/`; a notebook imports them and never
+[`blastfrag`](https://pypi.org/project/blastfrag/) (pinned `0.14.0`), and in the named pipeline `data-pipeline/`; a notebook imports them and never
 re-implements them.
 
 Los notebooks didácticos del banco de pruebas de fragmentación por voladura, en dos árboles que contienen los mismos notebooks: [`en/`](en/README.md) en inglés y
 [`es/`](es/README.md) en español. Enseñan, paso a paso y sobre los datos del propio producto, cómo funcionan los métodos del motor, dónde está cada uno
 frente a los métodos publicados y qué aporta el producto más allá de ellos. Los métodos viven en el motor, el paquete de PyPI
-[`blastfrag`](https://pypi.org/project/blastfrag/) (fijado en `0.13.0`), y en el pipeline `data-pipeline/`; un notebook los importa y nunca los reimplementa.
+[`blastfrag`](https://pypi.org/project/blastfrag/) (fijado en `0.14.0`), y en el pipeline `data-pipeline/`; un notebook los importa y nunca los reimplementa.
 
 ## What the set covers
 

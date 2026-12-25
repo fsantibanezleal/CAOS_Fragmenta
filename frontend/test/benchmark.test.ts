@@ -23,6 +23,7 @@ import { inputLabel, SIEVED_KEYS } from '../src/engine/sieved';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
 import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { compared, COMPARED, QUESTIONS, question, testStatement } from '../src/lib/mineText';
+import { CURVE_CLAIMS, curveClaim, curveCompared, curveOutcomeText, curveStatement, gap } from '../src/lib/curveText';
 import { points, SHARE_QUESTIONS, shareCompared, shareQuestion, shareStatement } from '../src/lib/shareText';
 import { gainSplit, siteCoverage } from '../src/lib/predictive';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
@@ -883,6 +884,7 @@ const methodBlock = (method: string, lang: Lang, b: BenchmarkArtifact = benchmar
 
 const mineBlock = (lang: Lang, b?: BenchmarkArtifact): string => methodBlock('mine-hypotheses', lang, b);
 const shareBlock = (lang: Lang, b?: BenchmarkArtifact): string => methodBlock('share-passing', lang, b);
+const curveBlock = (lang: Lang, b?: BenchmarkArtifact): string => methodBlock('size-curve', lang, b);
 
 test('the mine section states every question with both outcomes from the benchmark', () => {
   const { test: declared } = benchmark.mine_hypotheses!;
@@ -998,6 +1000,82 @@ test('adversarial: a planted outcome turns every sentence of the share section, 
   const { test: declared } = benchmark.share_passing!;
   const figures = [declared.error, ...declared.questions.flatMap((q) => q.comparisons.map((c) => Math.abs(c.difference))), declared.questions[1].coverage as number, ...declared.after_the_test.where.map((w) => w.coverage)];
   for (const v of figures) for (const d of [1, 2]) assert.ok(!source.includes(` ${(v * 100).toFixed(d)} `), `the figure ${(v * 100).toFixed(d)} is typed`);
+});
+
+/* The declared test of the whole size curve (docs/design/features/size-curve/)                    */
+
+test('the size curve section states the three claims with both outcomes, the second scoring and the practice scored afterwards', () => {
+  const report = benchmark.size_curve!;
+  const { test: declared } = report;
+  for (const lang of ['en', 'es'] as const) {
+    const html = curveBlock(lang);
+    const text = textOf(html);
+    const fmt = (v: number) => gap(v, lang);
+    assert.ok(text.includes(curveStatement(report, lang)), `${lang}: the statement`);
+    assert.ok(html.includes('data-outcomes="supported supported partial"'), lang);
+    const rows = [...html.matchAll(/<tr data-curve-claim="([a-z-]+)">([\s\S]*?)<\/tr>/g)];
+    for (const { id, title } of CURVE_CLAIMS) {
+      const q = curveClaim(declared, id);
+      const own = rows.filter((r) => r[1] === id);
+      assert.equal(own.length, q.comparisons.length, `${lang} ${id}: every comparison, not only the ones that decide`);
+      assert.ok(textOf(own[0][2]).includes(title[lang]) && own[0][2].includes(`data-outcome="${q.outcome}"`) && own[0][2].includes(`data-outcome-by-paper="${q.outcome_by_paper}"`), `${lang} ${id}`);
+      for (const [i, c] of q.comparisons.entries()) {
+        const cell = textOf(own[i][2]);
+        assert.ok(cell.includes(curveCompared(c.method, lang)) && curveCompared(c.method, lang) !== c.method, `${lang} ${id}: ${c.method} has a name`);
+        for (const v of [c.difference, c.interval[0], c.interval[1], c.interval_by_paper[1]]) assert.ok(cell.includes(fmt(v)), `${lang} ${id} ${c.method}: ${fmt(v)} in ${cell}`);
+      }
+    }
+    assert.ok(text.includes(declared.declared.sha256), 'the digest of the declaration');
+    // The interval that decides the main claim shows on which side of zero it ends, with mines and with papers.
+    const [near] = curveClaim(declared, 'predictive').comparisons;
+    assert.deepEqual([near.interval[1], near.interval_by_paper[1]].map((v) => Number(gap(v, 'en')) < 0), [true, false]);
+    // The main claim is told with both resamplings, never with the one it holds in alone.
+    const main = curveClaim(declared, 'predictive');
+    assert.notEqual(main.outcome, main.outcome_by_paper);
+    assert.ok(text.includes(curveOutcomeText(main, lang)), lang);
+    // What the first run read otherwise, and what it changed.
+    assert.match(text, lang === 'es' ? /Un resultado cambió/ : /One outcome changed/);
+    assert.ok(text.includes(lang === 'es' ? `la primera corrida leyó ${declared.first_run.blasts_read_otherwise} de los ${declared.declared.test.blasts}` : `the first run read ${declared.first_run.blasts_read_otherwise} of the ${declared.declared.test.blasts}`), lang);
+    // The practice scored after the test is level, and the page says why it was not in it.
+    assert.ok(html.includes('data-fourth-practice="level"'), lang);
+    assert.match(text, lang === 'es' ? /debió nombrarse con su incertidumbre/ : /should have been named with its uncertainty/);
+    // A score a percent, and one a number of measured curves.
+    assert.equal((html.slice(html.indexOf('data-table="curve-by-share"'), html.indexOf('data-table="curve-by-number"')).match(/<tr>/g) ?? []).length, declared.shares.length + 1, lang);
+    assert.deepEqual([...html.matchAll(/data-curves="(\d)"/g)].map((m) => m[1]), ['1', '2', '3'], lang);
+    assert.match(text, lang === 'es' ? /No está en los finos/ : /It is not in the fines/);
+  }
+});
+
+test('adversarial: planted outcomes turn every sentence of the size curve section, and without the report it claims nothing', () => {
+  const planted = structuredClone(benchmark);
+  const other = planted.size_curve!.test;
+  for (const q of other.claims) q.outcome = q.outcome_by_paper = 'not supported';
+  other.first_run.outcomes_by_paper.predictive = 'not supported';
+  const rival = other.after_the_test.fourth_practice.comparisons.find((c) => c.id === 'whole')!;
+  rival.interval = [-0.03, -0.01];
+  const bare = structuredClone(benchmark);
+  delete bare.size_curve;
+  const files = ['pages/benchmark/CurveVerdict.tsx', 'pages/methodology/SizeCurve.tsx', 'lib/curveText.ts', 'workbench/nextCurve.tsx'];
+  const source = files.map((p) => readFileSync(join(FRONTEND, 'src', p), 'utf8')).join('\n');
+  for (const lang of ['en', 'es'] as const) {
+    const real = textOf(curveBlock(lang));
+    const html = curveBlock(lang, planted);
+    const turned = textOf(html);
+    const gain = lang === 'es' ? /su puntaje de error, donde menos es mejor, queda un \d+ por ciento por debajo/ : /its error score, where less is better, is \d+ percent below/;
+    assert.match(real, gain);
+    assert.doesNotMatch(turned, gain);
+    assert.match(turned, lang === 'es' ? /no sostenida, se remuestreen minas o artículos/ : /not supported, whether mines or papers are resampled/);
+    assert.match(turned, lang === 'es' ? /Ningún resultado cambió/ : /No outcome changed/);
+    assert.ok(html.includes('data-fourth-practice="behind"'), lang);
+    assert.doesNotMatch(turned, lang === 'es' ? /queda a la par en esas minas/ : /is level with it at those mines/);
+    const without = curveBlock(lang, bare);
+    assert.match(textOf(without), lang === 'es' ? /no trae la prueba declarada de la curva/ : /carries no declared test of the size curve/);
+    assert.doesNotMatch(without, /<table|\d[.,]\d/);
+    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|\bNaN\b|undefined|\$\{/i);
+  }
+  const { test: declared } = benchmark.size_curve!;
+  const figures = [declared.error['size-curve'].curve, declared.crps['size-curve'].curve, ...declared.claims.flatMap((q) => q.comparisons.map((c) => Math.abs(c.difference))).filter((v) => v >= 0.01)];
+  for (const v of figures) for (const d of [3, 4]) assert.ok(!source.includes(v.toFixed(d)), `the figure ${v.toFixed(d)} is typed`);
 });
 
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {

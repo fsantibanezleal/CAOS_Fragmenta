@@ -24,6 +24,7 @@ import { ImputedVerdict } from './ImputedVerdict';
 import { MineVerdict } from './MineVerdict';
 import { PredictiveVerdict } from './PredictiveVerdict';
 import { ScaleFreeVerdict } from './ScaleFreeVerdict';
+import { CurveVerdict } from './CurveVerdict';
 import { ShareVerdict } from './ShareVerdict';
 
 /** The two forms of the shrunk Kuznetsov anchor, in the order the page lists them (engine 0.6.0). */
@@ -147,6 +148,7 @@ export function ProposedMethods({ b }: { b: BenchmarkArtifact }) {
           <PredictiveVerdict b={b} />
           <MineVerdict b={b} />
           <ShareVerdict b={b} />
+          <CurveVerdict b={b} />
           {pooled ? (
             <>
               <h4>{label('pooled-rock-factor', lang)}</h4>

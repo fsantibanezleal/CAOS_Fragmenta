@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark.schema.json",
   "title": "Benchmark",
-  "description": "Contract 2 (artifact), catalog row benchmark 2.9.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method. share_passing (2.9.0) is the same for a mine that measures only the share of its pile passing one size.",
+  "description": "Contract 2 (artifact), catalog row benchmark 2.10.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method. share_passing (2.9.0) is the same for a mine that measures only the share of its pile passing one size. size_curve (2.10.0) is the same for a mine that measures the size curve of its blasts.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -1068,6 +1068,10 @@
     "share_passing": {
       "$ref": "#/$defs/shareReport",
       "description": "The next blast of a mine that measures only the share of its pile passing one size: the engine's line, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.13.0 has none."
+    },
+    "size_curve": {
+      "$ref": "#/$defs/curveReport",
+      "description": "The next blast of a mine that measures the size curve of its blasts: the engine's two spreads, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.14.0 has none."
     }
   },
   "$defs": {
@@ -8416,6 +8420,1453 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/shareFixture"
+          },
+          "minItems": 1,
+          "description": "Predictions of the engine the port reproduces."
+        }
+      }
+    },
+    "curveSpread": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the other mines say of one side's spread of the size curve, the slope of ln x_p against g(p) = ln(-ln(1 - p) / ln 2).",
+      "required": [
+        "mean",
+        "between",
+        "within",
+        "covariance"
+      ],
+      "properties": {
+        "mean": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Mean of the spread over the mines."
+        },
+        "between": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Its variance between mines."
+        },
+        "within": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Its variance between the blasts of one mine."
+        },
+        "covariance": {
+          "type": "number",
+          "description": "Its covariance with the logarithm of the mean size of the same blast."
+        }
+      }
+    },
+    "curveShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How a mean size becomes a size curve: ln x_p = ln x50 + v g(p), with one spread v over half the pile and one under it.",
+      "required": [
+        "coarse",
+        "fine",
+        "shares",
+        "read"
+      ],
+      "properties": {
+        "coarse": {
+          "$ref": "#/$defs/curveSpread",
+          "description": "The spread over half the pile, from 61 mines."
+        },
+        "fine": {
+          "$ref": "#/$defs/curveSpread",
+          "description": "The spread under half the pile, from 55 mines."
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "A share."
+          },
+          "minItems": 1,
+          "description": "The shares a measured curve is read at and the test was scored at; the method answers from the first to the last."
+        },
+        "read": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The ends of the points of a measured curve that are read."
+        }
+      }
+    },
+    "curveUsual": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The ratios that fill a length of the pattern nobody wrote down: medians over the mines the prior learned from.",
+      "required": [
+        "spacing_over_burden",
+        "bench_height_over_burden",
+        "burden_over_diameter",
+        "stemming_over_burden",
+        "burden_m"
+      ],
+      "properties": {
+        "spacing_over_burden": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Spacing over burden."
+        },
+        "bench_height_over_burden": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Bench height over burden."
+        },
+        "burden_over_diameter": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Burden over hole diameter, both in metres."
+        },
+        "stemming_over_burden": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Stemming over burden."
+        },
+        "burden_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The burden, in metres, taken with a lone stemming or bench height."
+        }
+      }
+    },
+    "curveComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One comparison of the declared test, with the rule it had to meet.",
+      "required": [
+        "score",
+        "method",
+        "rule",
+        "difference",
+        "interval",
+        "interval_by_paper",
+        "lower_at",
+        "sites",
+        "holds"
+      ],
+      "properties": {
+        "score": {
+          "enum": [
+            "error",
+            "crps"
+          ],
+          "description": "The mean absolute error of the logarithm of the size, or the continuous ranked probability score of it."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The method compared with."
+        },
+        "rule": {
+          "enum": [
+            "interval below zero",
+            "difference below zero"
+          ],
+          "description": "The declared rule."
+        },
+        "difference": {
+          "type": "number",
+          "description": "This method minus the other, averaged over mines; below zero is better."
+        },
+        "interval": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Its 90 percent interval with mines resampled."
+        },
+        "interval_by_paper": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Its 90 percent interval with papers resampled, the two of one author together."
+        },
+        "lower_at": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Mines where this method scored lower."
+        },
+        "sites": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Mines compared."
+        },
+        "holds": {
+          "type": "boolean",
+          "description": "Whether the rule was met with mines resampled."
+        }
+      }
+    },
+    "curveClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One claim of the declared test, with its outcome.",
+      "required": [
+        "id",
+        "outcome",
+        "outcome_by_paper",
+        "comparisons"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "predictive",
+            "size",
+            "coarse-end"
+          ],
+          "description": "predictive: the size at every share with its uncertainty, the main claim; size: the size itself; coarse-end: the first at 80 and 90 percent alone."
+        },
+        "outcome": {
+          "enum": [
+            "supported",
+            "partial",
+            "not supported"
+          ],
+          "description": "The outcome with mines resampled, the declared one."
+        },
+        "outcome_by_paper": {
+          "enum": [
+            "supported",
+            "partial",
+            "not supported"
+          ],
+          "description": "The outcome with papers resampled."
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the sizes inside the stated 90 percent intervals."
+        },
+        "coverage_rule": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "The range the coverage had to fall in."
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveComparison"
+          },
+          "minItems": 1,
+          "description": "Every comparison of the claim."
+        }
+      }
+    },
+    "curveScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One score of one method.",
+      "required": [
+        "curve",
+        "by_share"
+      ],
+      "properties": {
+        "curve": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Its mean over the shares of each blast and over mines."
+        },
+        "by_share": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "The same at each share, over the mines that measured it."
+        }
+      }
+    },
+    "curveSite": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One mine of the declared test.",
+      "required": [
+        "site",
+        "deposit",
+        "country",
+        "blasts",
+        "one_share_scored_before",
+        "design_filled",
+        "error",
+        "crps",
+        "coverage"
+      ],
+      "properties": {
+        "site": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The mine as the list of the test names it."
+        },
+        "deposit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Its deposit family."
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Its country."
+        },
+        "blasts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Its measured blasts."
+        },
+        "one_share_scored_before": {
+          "type": "boolean",
+          "description": "Whether one share per blast of it had been scored by another test the same day."
+        },
+        "design_filled": {
+          "type": "boolean",
+          "description": "Whether a length of its pattern is not printed and was filled."
+        },
+        "error": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Mean absolute error of the logarithm of the size, by method."
+        },
+        "crps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Continuous ranked probability score, by method."
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of its sizes inside the intervals of the method."
+        }
+      }
+    },
+    "curveGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The scores of the test on a part of it, computed once the outcomes were known. No part of a claim.",
+      "required": [
+        "id",
+        "what",
+        "sites",
+        "error",
+        "crps",
+        "coverage"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "one-curve",
+            "two-curves",
+            "three-curves",
+            "not-opened",
+            "one-share-before",
+            "design-printed",
+            "design-filled"
+          ],
+          "description": "The part."
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The part in words."
+        },
+        "sites": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Its mines."
+        },
+        "error": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Mean absolute error by method."
+        },
+        "crps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Continuous ranked probability score by method."
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the sizes inside the intervals of the method."
+        }
+      }
+    },
+    "curveRival": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One comparison with the fourth practice, scored after the test.",
+      "required": [
+        "id",
+        "score",
+        "crps",
+        "difference",
+        "interval",
+        "interval_by_paper",
+        "lower_at",
+        "sites"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "whole",
+            "coarse"
+          ],
+          "description": "whole: every share; coarse: 80 and 90 percent alone."
+        },
+        "score": {
+          "const": "crps"
+        },
+        "crps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "The score of each of the two."
+        },
+        "difference": {
+          "type": "number",
+          "description": "This method minus the practice; below zero is better."
+        },
+        "interval": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Its 90 percent interval with mines resampled."
+        },
+        "interval_by_paper": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Its 90 percent interval with papers resampled."
+        },
+        "lower_at": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Mines where this method scored lower."
+        },
+        "sites": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Mines compared."
+        }
+      }
+    },
+    "curveSieved": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The same comparison at the quarries that sieved their fines. No declared test: they were scored after it.",
+      "required": [
+        "what",
+        "sites",
+        "blasts",
+        "measured",
+        "shares",
+        "error",
+        "crps",
+        "coverage",
+        "lower_at",
+        "by_site"
+      ],
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they are and which prior scored them."
+        },
+        "sites": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Quarries."
+        },
+        "blasts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Blasts."
+        },
+        "measured": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "description": "Numbers of measured curves averaged."
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "description": "Shares passing that were scored."
+        },
+        "error": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Mean absolute error by method."
+        },
+        "crps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Continuous ranked probability score by method."
+        },
+        "coverage": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "Share of the sizes inside the intervals, by method."
+        },
+        "lower_at": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Quarries where this method scored lower than the fourth practice."
+        },
+        "by_site": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "One quarry.",
+            "required": [
+              "site",
+              "blasts",
+              "doi",
+              "crps"
+            ],
+            "properties": {
+              "site": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Its name in the corpus of the engine."
+              },
+              "blasts": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Its blasts."
+              },
+              "doi": {
+                "type": "string",
+                "minLength": 1,
+                "description": "DOI of the paper that prints its curves."
+              },
+              "crps": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "description": "Its score by method."
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "Every quarry."
+        }
+      }
+    },
+    "curveAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What was computed once the outcomes were known. None of it is a claim.",
+      "required": [
+        "what",
+        "groups",
+        "fourth_practice",
+        "bounds_below_zero",
+        "ends"
+      ],
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveGroup"
+          },
+          "minItems": 1,
+          "description": "The scores by part of the test."
+        },
+        "fourth_practice": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The practice the declaration names for its size alone, scored as a distribution.",
+          "required": [
+            "id",
+            "what",
+            "coverage",
+            "comparisons",
+            "where_the_method_was_chosen",
+            "at_sieved_quarries"
+          ],
+          "properties": {
+            "id": {
+              "const": "mean-rock-factor"
+            },
+            "what": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The practice in words."
+            },
+            "coverage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Share of the sizes inside its intervals."
+            },
+            "comparisons": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/curveRival"
+              },
+              "minItems": 1,
+              "description": "At the mines of the test."
+            },
+            "where_the_method_was_chosen": {
+              "$ref": "#/$defs/curveRival",
+              "description": "At the mines the method was chosen on, each predicted from the others."
+            },
+            "at_sieved_quarries": {
+              "$ref": "#/$defs/curveSieved",
+              "description": "At quarries that sieved their fines."
+            }
+          }
+        },
+        "bounds_below_zero": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "How firm the upper bound of one comparison is.",
+            "required": [
+              "claim",
+              "method",
+              "seeds",
+              "below_zero"
+            ],
+            "properties": {
+              "claim": {
+                "enum": [
+                  "predictive",
+                  "size",
+                  "coarse-end"
+                ],
+                "description": "The claim."
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The method compared with."
+              },
+              "seeds": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Seeds of the resampling tried."
+              },
+              "below_zero": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Seeds whose upper bound lies below zero, by what is resampled.",
+                "required": [
+                  "mines",
+                  "clusters",
+                  "papers"
+                ],
+                "properties": {
+                  "mines": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Mines."
+                  },
+                  "clusters": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Papers, the two of one author together."
+                  },
+                  "papers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Papers one by one."
+                  }
+                }
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "The upper bounds under other seeds."
+        },
+        "ends": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The comparisons at a part of the curve.",
+            "required": [
+              "id",
+              "shares",
+              "comparisons"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "fines",
+                  "middle",
+                  "coarse"
+                ],
+                "description": "The part of the curve."
+              },
+              "shares": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "description": "The shares of the pile, 0 to 1, in order."
+              },
+              "comparisons": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/curveComparison"
+                },
+                "minItems": 1,
+                "description": "The comparisons."
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "The curve in three parts."
+        }
+      }
+    },
+    "curveTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The engine's document of the declared test (blastfrag.curve-test/v1), copied: 19 mines the prior had not seen.",
+      "required": [
+        "schema",
+        "declared",
+        "first_run",
+        "shares",
+        "sites_by_share",
+        "error",
+        "crps",
+        "coverage",
+        "claims",
+        "by_site",
+        "after_the_test"
+      ],
+      "properties": {
+        "schema": {
+          "const": "blastfrag.curve-test/v1"
+        },
+        "declared": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What was fixed before any curve was scored.",
+          "required": [
+            "on",
+            "sha256",
+            "prior",
+            "test",
+            "draws",
+            "resamples",
+            "level"
+          ],
+          "properties": {
+            "on": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "The day."
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256",
+              "description": "SHA-256 of the declaration."
+            },
+            "prior": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The prior that was tested."
+            },
+            "test": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The mines of the test.",
+              "required": [
+                "sites",
+                "blasts",
+                "papers",
+                "clusters",
+                "one_share_scored_before",
+                "design_partly_filled",
+                "countries",
+                "deposits"
+              ],
+              "properties": {
+                "sites": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Mines."
+                },
+                "blasts": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Blasts."
+                },
+                "papers": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Papers they come from."
+                },
+                "clusters": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "What is resampled as papers: the two of one author count as one."
+                },
+                "one_share_scored_before": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Mines of which one share per blast had been scored by another test the same day."
+                },
+                "design_partly_filled": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Mines with a length of the pattern filled."
+                },
+                "countries": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "description": "Mines per country."
+                },
+                "deposits": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "description": "Mines per deposit family."
+                }
+              }
+            },
+            "draws": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Draws of the measured blasts per mine and number."
+            },
+            "resamples": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Resamples of each interval."
+            },
+            "level": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1,
+              "description": "Level of the intervals."
+            }
+          }
+        },
+        "first_run": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The same test as it ran first, with six mean sizes read otherwise than the declaration states.",
+          "required": [
+            "what",
+            "blasts_read_otherwise",
+            "largest_change_of_ln_x50",
+            "outcomes",
+            "outcomes_by_paper",
+            "main_comparison"
+          ],
+          "properties": {
+            "what": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What differed."
+            },
+            "blasts_read_otherwise": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Blasts read otherwise."
+            },
+            "largest_change_of_ln_x50": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Largest change of the logarithm of a mean size."
+            },
+            "outcomes": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "enum": [
+                  "supported",
+                  "partial",
+                  "not supported"
+                ]
+              },
+              "description": "Its outcomes with mines resampled."
+            },
+            "outcomes_by_paper": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "enum": [
+                  "supported",
+                  "partial",
+                  "not supported"
+                ]
+              },
+              "description": "Its outcomes with papers resampled."
+            },
+            "main_comparison": {
+              "$ref": "#/$defs/curveComparison",
+              "description": "Its comparison with the mean of the measured curves."
+            }
+          }
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "description": "The shares of the pile, 0 to 1, in order."
+        },
+        "sites_by_share": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1,
+          "description": "Mines that measured each share."
+        },
+        "error": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/curveScore"
+          },
+          "description": "Mean absolute error of the logarithm of the size, by method."
+        },
+        "crps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/curveScore"
+          },
+          "description": "Continuous ranked probability score, by method."
+        },
+        "coverage": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/curveScore"
+          },
+          "description": "Share of the sizes inside the 90 percent intervals, by method."
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveClaim"
+          },
+          "minItems": 1,
+          "description": "The three claims."
+        },
+        "by_site": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveSite"
+          },
+          "minItems": 1,
+          "description": "Every mine of the test."
+        },
+        "after_the_test": {
+          "$ref": "#/$defs/curveAfter"
+        }
+      }
+    },
+    "curvePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A design whose lengths may be null: one nobody wrote down.",
+      "required": [
+        "burden_m",
+        "spacing_m",
+        "bench_height_m",
+        "powder_factor_kg_m3",
+        "hole_diameter_mm",
+        "stemming_m",
+        "in_situ_block_m",
+        "E_GPa"
+      ],
+      "properties": {
+        "burden_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Burden, in metres."
+        },
+        "spacing_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Spacing, in metres."
+        },
+        "bench_height_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Bench height, in metres."
+        },
+        "powder_factor_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Powder factor, in kg/m3."
+        },
+        "hole_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Hole diameter, in millimetres."
+        },
+        "stemming_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Stemming length, in metres."
+        },
+        "in_situ_block_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "In-situ block size, in metres."
+        },
+        "E_GPa": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Young's modulus, in GPa."
+        }
+      }
+    },
+    "curveBlast": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One measured blast of a mine that reports its size curve; a null length is one nobody wrote down.",
+      "required": [
+        "burden_m",
+        "spacing_m",
+        "bench_height_m",
+        "powder_factor_kg_m3",
+        "hole_diameter_mm",
+        "stemming_m",
+        "in_situ_block_m",
+        "E_GPa",
+        "curve"
+      ],
+      "properties": {
+        "burden_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Burden, in metres."
+        },
+        "spacing_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Spacing, in metres."
+        },
+        "bench_height_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Bench height, in metres."
+        },
+        "powder_factor_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Powder factor, in kg/m3."
+        },
+        "hole_diameter_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Hole diameter, in millimetres."
+        },
+        "stemming_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Stemming length, in metres."
+        },
+        "in_situ_block_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "In-situ block size, in metres."
+        },
+        "E_GPa": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "description": "Young's modulus, in GPa."
+        },
+        "curve": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "A share of the pile, 0 to 1, and the size it passes, in metres."
+          },
+          "minItems": 2,
+          "description": "Its curve, in order of share."
+        }
+      }
+    },
+    "curveFixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One prediction of the engine: the mine, its measured curves, the plan and the answer. The browser port must reproduce it.",
+      "required": [
+        "name",
+        "deposit",
+        "country",
+        "size_class",
+        "measured",
+        "plan",
+        "answer"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The fixture's name; the first two are the examples of the App."
+        },
+        "deposit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the mine works: a family of the prior, or null."
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Its country in English, or null when nobody gave one."
+        },
+        "size_class": {
+          "enum": [
+            "photographs",
+            "fines-counted"
+          ],
+          "description": "How its piles are measured."
+        },
+        "measured": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveBlast"
+          },
+          "description": "The measured blasts."
+        },
+        "plan": {
+          "$ref": "#/$defs/curvePlan",
+          "description": "The planned blast."
+        },
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What the engine answers.",
+          "required": [
+            "filled",
+            "shares",
+            "size_m",
+            "interval_90_m",
+            "coarse",
+            "fine",
+            "chance"
+          ],
+          "properties": {
+            "filled": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "burden",
+                    "S_over_B",
+                    "H_over_B",
+                    "B_over_D",
+                    "T_over_B"
+                  ]
+                },
+                "description": "Its filled inputs."
+              },
+              "minItems": 1,
+              "description": "The inputs that were filled in each measured blast and, last, in the plan."
+            },
+            "shares": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "description": "The shares of the pile, 0 to 1, in order."
+            },
+            "size_m": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 1,
+              "description": "The size each share passes, in metres."
+            },
+            "interval_90_m": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "One interval, in metres."
+              },
+              "minItems": 1,
+              "description": "Its 90 percent interval at each share."
+            },
+            "coarse": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The spread over half the pile.",
+              "required": [
+                "value",
+                "variance",
+                "curves"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "description": "The spread."
+                },
+                "variance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The variance of the next blast's around it."
+                },
+                "curves": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Measured curves that say something of it."
+                }
+              }
+            },
+            "fine": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The spread under half the pile.",
+              "required": [
+                "value",
+                "variance",
+                "curves"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "description": "The spread."
+                },
+                "variance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The variance of the next blast's around it."
+                },
+                "curves": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Measured curves that say something of it."
+                }
+              }
+            },
+            "chance": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The chance that a share or more passes a size.",
+                "required": [
+                  "share",
+                  "size_m",
+                  "chance"
+                ],
+                "properties": {
+                  "share": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "The share."
+                  },
+                  "size_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "The size, in metres."
+                  },
+                  "chance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "The chance."
+                  }
+                }
+              },
+              "minItems": 1,
+              "description": "Chances."
+            }
+          }
+        }
+      }
+    },
+    "curveReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The next blast of a mine that measures the size curve of its blasts: the numbers the browser reads a curve with, the declared test of the method and the fixtures that hold the port to the engine. The prior is the one of mine_hypotheses. The product computes no score of it.",
+      "required": [
+        "schema",
+        "engine_version",
+        "shape",
+        "usual",
+        "test",
+        "fixtures"
+      ],
+      "properties": {
+        "schema": {
+          "const": "fragmenta.size-curve/v1"
+        },
+        "engine_version": {
+          "$ref": "#/$defs/version",
+          "description": "Version of the engine that wrote the numbers, the test and the answers."
+        },
+        "shape": {
+          "$ref": "#/$defs/curveShape",
+          "description": "How a mean size becomes a curve."
+        },
+        "usual": {
+          "$ref": "#/$defs/curveUsual",
+          "description": "What fills a length nobody wrote down."
+        },
+        "test": {
+          "$ref": "#/$defs/curveTest",
+          "description": "What the declared test found."
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveFixture"
           },
           "minItems": 1,
           "description": "Predictions of the engine the port reproduces."

@@ -13,11 +13,12 @@
  *
  * Units, as in the engine: metres, millimetres for the hole, kg/m3, GPa; sizes in metres.
  *
- * The state of the sub-tab is here too, for both things a mine can report of a blast: its mean size, or the percent of its
- * pile under one size, which `./sharePassing` answers (docs/design/features/share-passing/).
+ * The state of the sub-tab is here too, for the three things a mine can report of a blast: its mean size; the percent of its
+ * pile under one size, which `./sharePassing` answers (docs/design/features/share-passing/); or three sizes of its curve, which
+ * `./sizeCurve` answers (docs/design/features/size-curve/).
  */
 
-import type { MineHypothesesReport, MinePrior, ShareReport } from '../lib/contract.types';
+import type { CurveReport, MineHypothesesReport, MinePrior, ShareReport } from '../lib/contract.types';
 import { isPlausible, PLAUSIBLE_X50_M } from './live';
 
 /** One blast as the engine's `blast_from_dimensions` takes it; what is not known is null and stays unknown. */
@@ -31,6 +32,8 @@ export interface MineBlast {
   in_situ_block_m: number | null;
   E_GPa: number | null;
   x50_m: number | null;
+  /** The inputs that were filled because nobody wrote them down (`./sizeCurve`): used in the design term, never read as measured. */
+  imputed?: readonly string[];
 }
 
 export type SizeClass = 'photographs' | 'fines-counted';
@@ -181,12 +184,13 @@ function row(prior: MinePrior, b: MineBlast, facts: MineFacts): Row {
   const H = b.bench_height_m / b.burden_m;
   const kz = -0.8 * Math.log(b.powder_factor_kg_m3) + Math.log(b.powder_factor_kg_m3 * b.burden_m ** 3 * S * H) / 6;
   const z = kz - prior.kz_mean;
+  const written = (name: string, v: number) => (b.imputed?.includes(name) ? Number.NaN : v);
   const inputs = [
-    ln(b.burden_m),
-    ln(S),
-    ln(H),
-    known(b.hole_diameter_mm) ? ln((1000 * b.burden_m) / b.hole_diameter_mm) : Number.NaN,
-    known(b.stemming_m) ? ln(b.stemming_m / b.burden_m) : Number.NaN,
+    written('burden', ln(b.burden_m)),
+    written('S_over_B', ln(S)),
+    written('H_over_B', ln(H)),
+    known(b.hole_diameter_mm) ? written('B_over_D', ln((1000 * b.burden_m) / b.hole_diameter_mm)) : Number.NaN,
+    known(b.stemming_m) ? written('T_over_B', ln(b.stemming_m / b.burden_m)) : Number.NaN,
     ln(b.powder_factor_kg_m3),
     ln(b.in_situ_block_m),
     ln(b.E_GPa),
@@ -314,30 +318,43 @@ export function predictNext(prior: MinePrior, facts: MineFacts, plan: MineBlast,
 /** The four inputs every blast needs, and the four facts of the mine that may stay unknown. */
 export const PATTERN_KEYS = ['burden_m', 'spacing_m', 'bench_height_m', 'powder_factor_kg_m3'] as const;
 export type PatternKey = (typeof PATTERN_KEYS)[number];
+export const LENGTH_KEYS = ['burden_m', 'spacing_m', 'bench_height_m'] as const;
+export type LengthKey = (typeof LENGTH_KEYS)[number];
 export const ROCK_KEYS = ['hole_diameter_mm', 'stemming_m', 'in_situ_block_m', 'E_GPa'] as const;
 export type RockKey = (typeof ROCK_KEYS)[number];
 /** The most measured blasts the sub-tab holds; the engine takes any number. */
 export const MOST_BLASTS = 8;
 
-/** What each measured blast of the mine reports: its mean size, or the percent of its pile under one size. */
-export type Reported = 'size' | 'share';
-/** The field that holds it, in the units a planner types: centimetres, or percent. */
-export const RESULT_KEY = { size: 'x50_cm', share: 'passing_pct' } as const satisfies Record<Reported, string>;
-export type ResultKey = (typeof RESULT_KEY)[Reported];
+/** What each measured blast of the mine reports: its mean size, the percent of its pile under one size, or three sizes of its curve. */
+export type Reported = 'size' | 'share' | 'curve';
+/** The fields that hold it, in the units a planner types: centimetres, or percent. */
+export type ResultKey = 'x50_cm' | 'passing_pct' | 'fine_cm' | 'coarse_cm';
+/** The columns of the table of blasts. A mine that reports curves types its pattern once, so its rows hold the powder factor and the sizes. */
+export const ROW_KEYS = {
+  size: [...PATTERN_KEYS, 'x50_cm'],
+  share: [...PATTERN_KEYS, 'passing_pct'],
+  curve: ['powder_factor_kg_m3', 'fine_cm', 'x50_cm', 'coarse_cm'],
+} as const satisfies Record<Reported, readonly (PatternKey | ResultKey)[]>;
 
-/** One measured blast as typed: its pattern, and what it reports. Both columns are kept, so changing the choice loses nothing. */
+/** One measured blast as typed: its pattern, and what it reports. Every column is kept, so changing the choice loses nothing. */
 export type BlastText = Record<PatternKey | ResultKey, string>;
 
 export type SizeExample = 'three-alike' | 'three-that-differ';
 export type ShareExample = 'shares-alike' | 'shares-that-differ';
+export type CurveExample = 'curves-alike' | 'curves-that-differ';
 
 /** Everything the reader typed, as typed, so a half-typed number is not rewritten under the cursor. */
 export interface MineState {
   /** Which example or blast is loaded and untouched; null once the reader edits anything. */
-  loaded: SizeExample | ShareExample | 'case' | null;
+  loaded: SizeExample | ShareExample | CurveExample | 'case' | null;
   reports: Reported;
   /** The size the percents are of, in centimetres: the crusher's opening, or what the loader takes. */
   sieveCm: string;
+  /** The two percents, besides half the pile, a mine that reports curves gives a size for. */
+  finePct: string;
+  coarsePct: string;
+  /** The pattern of its measured blasts, typed once; what stays blank is filled and named. */
+  pattern: Record<LengthKey, string>;
   /** Some of these numbers still come from an example, whose blasts are invented; Clear, a case or a paste over every row ends it. */
   invented: boolean;
   deposit: string;
@@ -349,15 +366,21 @@ export interface MineState {
   /** The largest mean size the reader accepts, and the smallest percent under the size. */
   targetCm: string;
   targetPct: string;
+  /** The percent of the pile a mine that reports curves asks for, and the size it should pass. */
+  curvePct: string;
+  curveCm: string;
 }
 
 const blankPattern = (): Record<PatternKey, string> => ({ burden_m: '', spacing_m: '', bench_height_m: '', powder_factor_kg_m3: '' });
-export const blankBlast = (): BlastText => ({ ...blankPattern(), x50_cm: '', passing_pct: '' });
+export const blankBlast = (): BlastText => ({ ...blankPattern(), x50_cm: '', passing_pct: '', fine_cm: '', coarse_cm: '' });
 
 export const emptyMine = (reports: Reported = 'size'): MineState => ({
   loaded: null,
   reports,
   sieveCm: '',
+  finePct: '20',
+  coarsePct: '80',
+  pattern: { burden_m: '', spacing_m: '', bench_height_m: '' },
   invented: false,
   deposit: '',
   country: '',
@@ -367,13 +390,15 @@ export const emptyMine = (reports: Reported = 'size'): MineState => ({
   blasts: [blankBlast()],
   targetCm: '',
   targetPct: '',
+  curvePct: '80',
+  curveCm: '',
 });
 
 /** A number as a field shows it: at most four significant decimals, no trailing zeros. */
 const shown = (v: number | null | undefined, decimals = 3): string => (known(v) ? String(Number(v.toFixed(decimals))) : '');
 
-type Fixture = Pick<MineHypothesesReport['fixtures'][number], 'deposit' | 'country' | 'size_class' | 'plan'>;
-const patternText = (b: MineBlast) => Object.fromEntries(PATTERN_KEYS.map((k) => [k, shown(b[k])])) as Record<PatternKey, string>;
+type Fixture = { deposit: string | null; country: string | null; size_class: SizeClass; plan: Record<PatternKey | RockKey, number | null> };
+const patternText = (b: Record<PatternKey, number | null>) => Object.fromEntries(PATTERN_KEYS.map((k) => [k, shown(b[k])])) as Record<PatternKey, string>;
 /** The mine and the plan of a fixture, as the fields show them. */
 const fixtureMine = (f: Fixture) => ({
   invented: true,
@@ -400,17 +425,52 @@ export function shareExampleState(report: ShareReport | null | undefined, name: 
   return { ...emptyMine('share'), ...fixtureMine(f), loaded: name, sieveCm: shown(f.size_m * 100, 1), blasts, targetPct: '80' };
 }
 
-const TWIN: Record<SizeExample, ShareExample> = { 'three-alike': 'shares-alike', 'three-that-differ': 'shares-that-differ' };
+/** The same for a mine that reports three sizes of its curves; its pattern is that of the plan. */
+export function curveExampleState(report: CurveReport | null | undefined, name: CurveExample): MineState | null {
+  const f = report?.fixtures.find((x) => x.name === name);
+  if (!f) return null;
+  const at = (curve: readonly (readonly number[])[], share: number) => shown((curve.find(([p]) => p === share)?.[1] ?? 0) * 100, 1);
+  const lengths = Object.fromEntries(LENGTH_KEYS.map((k) => [k, shown(f.plan[k])])) as Record<LengthKey, string>;
+  const blasts = f.measured.map((b) => ({ ...blankBlast(), powder_factor_kg_m3: shown(b.powder_factor_kg_m3), fine_cm: at(b.curve, 0.2), x50_cm: at(b.curve, 0.5), coarse_cm: at(b.curve, 0.8) }));
+  return { ...emptyMine('curve'), ...fixtureMine(f), loaded: name, pattern: lengths, blasts, curveCm: '80' };
+}
+
+export interface Reports {
+  mines: MineHypothesesReport | null | undefined;
+  shares: ShareReport | null | undefined;
+  curves: CurveReport | null | undefined;
+}
+
+/** The two examples of each kind: three blasts that agree, and three that differ. */
+export const EXAMPLES = {
+  size: { alike: 'three-alike', differ: 'three-that-differ' },
+  share: { alike: 'shares-alike', differ: 'shares-that-differ' },
+  curve: { alike: 'curves-alike', differ: 'curves-that-differ' },
+} as const satisfies Record<Reported, Record<'alike' | 'differ', string>>;
+
+/** The example of one kind, or null where the benchmark carries none. */
+export function exampleOf(reports: Reported, which: 'alike' | 'differ', from: Reports): MineState | null {
+  if (reports === 'share') return shareExampleState(from.shares, EXAMPLES.share[which]);
+  if (reports === 'curve') return curveExampleState(from.curves, EXAMPLES.curve[which]);
+  return exampleState(from.mines, EXAMPLES.size[which]);
+}
+
+/** The lengths every typed blast shares, for the pattern a mine that reports curves types once. */
+function sharedPattern(state: MineState): Record<LengthKey, string> {
+  if (LENGTH_KEYS.some((k) => state.pattern[k].trim() !== '')) return state.pattern;
+  const typed = (k: LengthKey) => [...new Set(state.blasts.map((b) => b[k].trim()).filter((v) => v !== ''))];
+  return Object.fromEntries(LENGTH_KEYS.map((k) => [k, typed(k).length === 1 ? typed(k)[0] : ''])) as Record<LengthKey, string>;
+}
 
 /**
  * The reader says what their blasts report. An example nobody touched gives way to the example of the other kind; anything the
  * reader typed stays, the patterns with it, and each kind of number keeps its own column.
  */
-export function reporting(state: MineState, reports: Reported, mines: MineHypothesesReport | null | undefined, shares: ShareReport | null | undefined): MineState {
+export function reporting(state: MineState, reports: Reported, from: Reports): MineState {
   if (state.reports === reports) return state;
-  const pair = Object.entries(TWIN).find((names) => names.includes(state.loaded as string)) as [SizeExample, ShareExample] | undefined;
-  const example = pair && (reports === 'share' ? shareExampleState(shares, pair[1]) : exampleState(mines, pair[0]));
-  return example ?? edited(state, { reports });
+  const which = (['alike', 'differ'] as const).find((w) => Object.values(EXAMPLES).some((names) => names[w] === state.loaded));
+  const example = which && exampleOf(reports, which, from);
+  return example ?? edited(state, { reports, ...(reports === 'curve' ? { pattern: sharedPattern(state) } : {}) });
 }
 
 interface CaseBlast {
@@ -465,7 +525,7 @@ export function percent(text: string): number | null {
   return text.trim() !== '' && Number.isFinite(v) && v >= 0 && v <= 100 ? v / 100 : null;
 }
 
-const PERCENTS = new Set<string>(['passing_pct', 'target_pct']);
+const PERCENTS = new Set<string>(['passing_pct', 'target_pct', 'fine_pct', 'coarse_pct', 'curve_pct']);
 /** Whether a field holds something it cannot take, so the reader is told instead of the value being dropped. */
 export const isWrong = (text: string, key = ''): boolean => text.trim() !== '' && (PERCENTS.has(key) ? percent(text) : positive(text)) === null;
 
@@ -502,7 +562,7 @@ export function readMine(state: MineState): MineInputs {
   const passing: number[] = [];
   const incomplete: MineInputs['incomplete'] = [];
   const share = state.reports === 'share';
-  const keys = [...PATTERN_KEYS, RESULT_KEY[state.reports]];
+  const keys = share ? ROW_KEYS.share : ROW_KEYS.size;
   const value = (b: BlastText, k: PatternKey | ResultKey) => (k === 'passing_pct' ? percent(b[k]) : positive(b[k]));
   state.blasts.forEach((b, i) => {
     if (keys.every((k) => b[k].trim() === '')) return;
@@ -554,16 +614,14 @@ export const withPasted = (state: MineState, i: number, rows: readonly BlastText
 export const provenanceOfMine = (state: MineState, measured: number): 'real' | 'synthetic' => (!state.invented && measured > 0 ? 'real' : 'synthetic');
 
 /**
- * Rows pasted from a spreadsheet: one blast per line, its five values split by tabs, semicolons or spaces, the fifth being what
- * the mine reports; null when the text is one value.
+ * Rows pasted from a spreadsheet: one blast per line, its values split by tabs, semicolons or spaces, in the order of the columns;
+ * null when the text is one value.
  */
 export function pastedBlasts(text: string, reports: Reported = 'size'): BlastText[] | null {
   const lines = text.trim().split(/\r?\n/).filter((l) => l.trim() !== '');
   const cells = lines.map((l) => l.trim().split(/\t|;|\s+/).filter((c) => c !== ''));
   if (lines.length === 1 && cells[0].length === 1) return null;
-  return cells.slice(0, MOST_BLASTS).map(([burden_m = '', spacing_m = '', bench_height_m = '', powder_factor_kg_m3 = '', result = '']) => ({
-    ...blankBlast(), burden_m, spacing_m, bench_height_m, powder_factor_kg_m3, [RESULT_KEY[reports]]: result,
-  }));
+  return cells.slice(0, MOST_BLASTS).map((row) => ({ ...blankBlast(), ...Object.fromEntries(ROW_KEYS[reports].map((k, i) => [k, row[i] ?? ''])) }));
 }
 
 export { PLAUSIBLE_X50_M };
