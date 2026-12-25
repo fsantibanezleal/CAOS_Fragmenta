@@ -134,7 +134,7 @@ const heldWide = (html: string, css: string): string[] => {
   const rule = (selector: string, declaration: string) => phone.split('}').some((r) => r.includes(selector) && r.includes(declaration));
   const out = [...html.matchAll(/<td(?: class="([^"]*)")?>not available<\/td>/g)].filter((m) => !(m[1] ?? '').includes('fr-na')).map(() => 'a score that is not available keeps one line');
   if (!rule('.fr-na', 'white-space: normal')) out.push('no phone rule lets "not available" wrap');
-  if (!rule('.caos-col-text', 'min-width: 0')) out.push('no phone rule releases the width of the names');
+  if (!rule('td:first-child', 'min-width: 0')) out.push('no phone rule releases the width of the names');
   return out;
 };
 

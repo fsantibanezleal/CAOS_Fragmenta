@@ -1097,7 +1097,8 @@
   }
 
   /* A site whose scores run to three digits needs the room the shell keeps for the names, and "not available" on two lines. */
-  .fr-armtable .fr-table .caos-col-text {
+  .fr-armtable .fr-table th:first-child,
+  .fr-armtable .fr-table td:first-child {
     min-width: 0;
   }
 
