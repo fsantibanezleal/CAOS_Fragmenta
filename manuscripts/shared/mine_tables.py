@@ -83,5 +83,13 @@ def macros(mine: dict) -> dict[str, str]:
         out[f"MineZero{stem}"] = number(test["errors"][method][0])
     one = test["measured"].index(1)
     out["MineReleasedOne"], out["MineReleasedMeanOne"] = (number(released["crps"][m][one]) for m in METHODS[:2])
+    out["MineReleasedOneSites"], out["MineReleasedFiveSites"] = (str(released["sites"][test["measured"].index(k)]) for k in (1, 5))
+    rows = [s for s in test["by_site"] if s["size"] == 50 and "after_1" in s]
+    if len(rows) != test["sites"][one]:
+        raise SystemExit(f"{len(rows)} sites with one measured blast in by_site, {test['sites'][one]} in the table")
+    out["MineZeroSame"] = number(sum(s["nothing_measured"] for s in rows) / len(rows))
+    out["MineOne"] = number(test["errors"]["mine-hypotheses"][one])
+    own = {c["method"]: c["difference"] for q in test["questions"] if q["id"] == "many" for c in q["comparisons"]}
+    out["MineOwnForest"], out["MineOwnProcess"] = (number(own[m]) for m in ("random-forest-own-blasts", "gaussian-process-own-blasts"))
     out["MineReleasedInside"] = number(min(released["coverage"])) + " to " + number(max(released["coverage"]))
     return out
