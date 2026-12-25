@@ -198,7 +198,7 @@ The declaration has the SHA-256 digest `d98e06c5b72f420770285c9882f75455e6437c58
 | the mines of the test, whole curve | 19 | 0.246 | 0.249 | -0.002 | -0.012 to 0.008 | 10 of 19 |
 | the mines of the test, at 80 and 90 percent | 16 | 0.206 | 0.209 | -0.003 | -0.014 to 0.009 | 8 of 16 |
 | the mines the method was chosen on, each predicted from the others | 61 | 0.215 | 0.240 | -0.025 | -0.034 to -0.017 | 43 of 61 |
-| the quarries that sieved their fines, 20 to 80 percent, one or two curves | 4 | 0.163 | 0.141 | 0.022 | not computed on 4 | 1 of 4 |
+| the quarries that sieved their fines, 20 to 80 percent, one or two curves, the scatter of the practice from the other three | 4 | 0.163 | 0.141 | 0.022 | not computed on 4 | 1 of 4 |
 
 CRPS, scored after the test. The intervals of the fourth practice held 90 percent of the sizes at the mines of the test.
 
@@ -210,6 +210,8 @@ CRPS, scored after the test. The intervals of the fourth practice held 90 percen
 | this method | 0.190 | 0.130 | 0.134 | 0.197 | 0.163 |
 | the mean of the measured curves | 0.155 | 0.137 | 0.158 | 0.285 | 0.184 |
 | the same rock factor with the mean shape of the measured curves | 0.155 | 0.142 | 0.096 | 0.169 | 0.141 |
+
+Error of the logarithm of the size, averaged over the quarries: this method 0.234, the mean of the measured curves 0.250, the same rock factor with the mean shape of the measured curves 0.197.
 
 ## The whole size curve, by group of mines
 

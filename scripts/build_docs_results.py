@@ -562,13 +562,14 @@ def curve_blocks(b: dict) -> dict[str, str]:
         rows.append(f"| {name} | {c['sites']} | {printed(c['crps']['size-curve'])} | {printed(c['crps']['mean-rock-factor'])} | {printed(c['difference'])} | {span(c['interval'])} | {c['lower_at']} of {c['sites']} |")
     q = fourth["at_sieved_quarries"]
     mine, theirs = q["crps"]["size-curve"], q["crps"]["mean-rock-factor"]
-    rows.append(f"| the quarries that sieved their fines, 20 to 80 percent, one or two curves | {q['sites']} | {printed(mine)} | {printed(theirs)} | {printed(round(mine - theirs, 5))} | not computed on {q['sites']} | {q['lower_at']} of {q['sites']} |")
+    rows.append(f"| the quarries that sieved their fines, 20 to 80 percent, one or two curves, the scatter of the practice from the other three | {q['sites']} | {printed(mine)} | {printed(theirs)} | {printed(round(mine - theirs, 5))} | not computed on {q['sites']} | {q['lower_at']} of {q['sites']} |")
     out["curve-fourth"] = "\n".join([*rows, "", f"CRPS, scored after the test. The intervals of the fourth practice held {percent(fourth['coverage'])} percent of the sizes at the mines of the test."])
     names = {"Barap": "B\u00e5rarp", "Vandle": "V\u00e4ndle", "Langasen": "L\u00e5ng\u00e5sen", "ElAljibe2022": "El Aljibe"}
     shown_here = ("size-curve", "mean-of-measured-curves", "mean-rock-factor")
     out["curve-sieved"] = "\n".join(["| CRPS | " + " | ".join(names[s["site"]] for s in q["by_site"]) + " | mean |", "|---|" + "---|" * (len(q["by_site"]) + 1),
         "| blasts | " + " | ".join(str(s["blasts"]) for s in q["by_site"]) + f" | {q['blasts']} in all |",
-        *(f"| {CURVE_METHODS[m]} | {cells(s['crps'][m] for s in q['by_site'])} | {printed(q['crps'][m])} |" for m in shown_here)])
+        *(f"| {CURVE_METHODS[m]} | {cells(s['crps'][m] for s in q['by_site'])} | {printed(q['crps'][m])} |" for m in shown_here),
+        "", "Error of the logarithm of the size, averaged over the quarries: " + ", ".join(f"{CURVE_METHODS[m]} {printed(q['error'][m])}" for m in shown_here) + "."])
     return out
 
 

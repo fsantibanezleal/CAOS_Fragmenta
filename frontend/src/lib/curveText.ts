@@ -91,12 +91,12 @@ export function curveTestSentence(report: CurveReport, n: number, lang: Lang): s
       : '';
   const second = size.outcome === 'supported' ? '' : es ? ' Que el tamaño mismo quede más cerca solo se sostuvo en parte, y no al remuestrear artículos.' : ' That the size itself is closer was supported only in part, and not with papers resampled.';
   const sieved = test.after_the_test.fourth_practice.at_sieved_quarries;
-  const ahead = sieved.crps['mean-rock-factor'] < sieved.crps['size-curve'];
+  const ahead = sieved.error['mean-rock-factor'] < sieved.error['size-curve'];
   const third =
     rival && rival.interval[1] >= 0
       ? es
-        ? ` Puntuada después, una cuarta práctica queda a la par en esas minas${ahead ? ` y anduvo mejor en ${sieved.sites} canteras que tamizaron sus finos` : ''}: el factor de roca despejado de sus voladuras con la forma media de sus curvas.`
-        : ` Scored afterwards, a fourth practice is level with it at those mines${ahead ? ` and did better at ${sieved.sites} quarries that sieved their fines` : ''}: the rock factor solved from your blasts with the mean shape of their curves.`
+        ? ` Puntuada después, una cuarta práctica queda a la par en esas minas${ahead ? `, y sus tamaños quedaron más cerca en ${sieved.sites} canteras que tamizaron sus finos` : ''}: el factor de roca despejado de sus voladuras con la forma media de sus curvas.`
+        : ` Scored afterwards, a fourth practice is level with it at those mines${ahead ? `, and its sizes came closer at ${sieved.sites} quarries that sieved their fines` : ''}: the rock factor solved from your blasts with the mean shape of their curves.`
       : '';
   return `${first}${papers}${second}${third}`;
 }
@@ -175,7 +175,7 @@ export function curveStatement(report: CurveReport, lang: Lang): string {
       : '';
   const level = rival && rival.interval[0] < 0 && rival.interval[1] >= 0;
   const sieved = test.after_the_test.fourth_practice.at_sieved_quarries;
-  const ahead = sieved.crps['mean-rock-factor'] < sieved.crps['size-curve'];
+  const ahead = sieved.error['mean-rock-factor'] < sieved.error['size-curve'];
   return (
     es
       ? [
@@ -183,14 +183,14 @@ export function curveStatement(report: CurveReport, lang: Lang): string {
           `Lo mismo solo en 80 y 90 por ciento quedó ${curveOutcomeText(coarse, lang)}.`,
           `El tamaño mismo, sin su incertidumbre, quedó ${curveOutcomeText(size, lang)}.`,
           `Sus intervalos de 90 por ciento contuvieron el ${held(whole.coverage as number, lang)} por ciento de los tamaños.`,
-          level ? `Una cuarta práctica, puntuada como distribución solo después de la prueba, queda a la par en esas minas${ahead ? `, y anduvo mejor en ${sieved.sites} canteras que tamizaron sus finos` : ''}: el factor de roca despejado de las voladuras medidas con la forma media de sus curvas.` : '',
+          level ? `Una cuarta práctica, puntuada como distribución solo después de la prueba, queda a la par en esas minas${ahead ? `, y sus tamaños quedaron más cerca en ${sieved.sites} canteras que tamizaron sus finos` : ''}: el factor de roca despejado de las voladuras medidas con la forma media de sus curvas.` : '',
         ]
       : [
           `In a test declared before it was scored, on ${blasts} blasts of ${sites} mines of ${countries(test)} countries the method had not seen, the size it predicts at every percent with its uncertainty, after one to three measured curves and against three usual practices, was ${curveOutcomeText(whole, lang)}${gain}.`,
           `The same at 80 and 90 percent alone was ${curveOutcomeText(coarse, lang)}.`,
           `The size itself, without its uncertainty, was ${curveOutcomeText(size, lang)}.`,
           `Its 90 percent intervals held ${held(whole.coverage as number, lang)} percent of the sizes.`,
-          level ? `A fourth practice, scored as a distribution only after the test, is level with it at those mines${ahead ? `, and did better at ${sieved.sites} quarries that sieved their fines` : ''}: the rock factor solved from the measured blasts with the mean shape of their curves.` : '',
+          level ? `A fourth practice, scored as a distribution only after the test, is level with it at those mines${ahead ? `, and its sizes came closer at ${sieved.sites} quarries that sieved their fines` : ''}: the rock factor solved from the measured blasts with the mean shape of their curves.` : '',
         ]
   )
     .filter(Boolean)

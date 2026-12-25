@@ -119,8 +119,8 @@ The criterion has the SHA-256 digest `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e
 - **A mine that keeps the size curves of its piles gets the whole curve of the next one, as a distribution that scored a little better than
   the usual practices.** In a declared test at 19 mines of six countries, after one to three measured curves, the error score of the size at every percent with its uncertainty was 5 percent lower than that of the mean of the measured curves, and lower is better.
   The claim is supported when mines are resampled and not when papers are; at 80 and 90 percent of the pile it holds under both. The size alone was supported only in part, the fines gain nothing, the 90 percent intervals held 84 percent where those of the practices held 88 to 90,
-  and a practice scored after the test, the rock factor solved from the measured blasts with the mean shape of their curves, does as well at those mines and
-  better at four quarries that sieved their fines ([the whole size curve](docs/methods/25_whole-size-curve.md)).
+  and a practice scored after the test, the rock factor solved from the measured blasts with the mean shape of their curves, does as well at those mines, and
+  its sizes came closer at four quarries that sieved their fines ([the whole size curve](docs/methods/25_whole-size-curve.md)).
 - **Each arm is also scored on the rows every size-predicting arm answers**, so two arms can be
   compared on the same blasts. That score is reported beside the arm's own and never decides the
   verdict, because those rows are selected by the arms' own refusals

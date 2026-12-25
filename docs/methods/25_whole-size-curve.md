@@ -158,14 +158,14 @@ other three. Given a normal in the same way after the test, it is level with thi
 | the mines of the test, whole curve | 19 | 0.246 | 0.249 | -0.002 | -0.012 to 0.008 | 10 of 19 |
 | the mines of the test, at 80 and 90 percent | 16 | 0.206 | 0.209 | -0.003 | -0.014 to 0.009 | 8 of 16 |
 | the mines the method was chosen on, each predicted from the others | 61 | 0.215 | 0.240 | -0.025 | -0.034 to -0.017 | 43 of 61 |
-| the quarries that sieved their fines, 20 to 80 percent, one or two curves | 4 | 0.163 | 0.141 | 0.022 | not computed on 4 | 1 of 4 |
+| the quarries that sieved their fines, 20 to 80 percent, one or two curves, the scatter of the practice from the other three | 4 | 0.163 | 0.141 | 0.022 | not computed on 4 | 1 of 4 |
 
 CRPS, scored after the test. The intervals of the fourth practice held 90 percent of the sizes at the mines of the test.
 <!-- /facts -->
 
 At the 61 mines the two spreads came from it is clearly behind, but the method was chosen there, so that evidence is weaker. Which of the two is better is open. Mines whose curves nobody on this project has read have to settle it, and the next declaration names this practice first.
 
-**At four quarries that sieved their fines the practice did better.** They print the curve of every blast and none of those curves is behind the two spreads. They are no test: they were scored after it, and their mean sizes are in the prior of the engine, so each one was scored with a prior that leaves it out.
+**At four quarries that sieved their fines the sizes of the practice came closer.** They print the curve of every blast and none of those curves is behind the two spreads. They are no test: they were scored after it, and their mean sizes are in the prior of the engine, so each one was scored with a prior that leaves it out.
 
 <!-- facts:curve-sieved -->
 | CRPS | Bårarp | Vändle | Långåsen | El Aljibe | mean |
@@ -174,7 +174,11 @@ At the 61 mines the two spreads came from it is clearly behind, but the method w
 | this method | 0.190 | 0.130 | 0.134 | 0.197 | 0.163 |
 | the mean of the measured curves | 0.155 | 0.137 | 0.158 | 0.285 | 0.184 |
 | the same rock factor with the mean shape of the measured curves | 0.155 | 0.142 | 0.096 | 0.169 | 0.141 |
+
+Error of the logarithm of the size, averaged over the quarries: this method 0.234, the mean of the measured curves 0.250, the same rock factor with the mean shape of the measured curves 0.197.
 <!-- /facts -->
+
+Part of the lead in the table is the width each rule was given. The normal of the practices is as wide as their errors scatter inside the other three quarries, which sieve, while the spreads of this method come from mines that photograph. With the scatter it has inside those 61 mines, which is what it was given in the test, the practice has a CRPS of 0.159, level with the 0.163 of this method (notebook 07-07 computes both widths). Its size stays closer whatever the width.
 
 Their mean sizes follow Kuznetsov's equation, so the practice is ahead at half the pile too, where the shape plays no part. And at two of them the fines have a longer tail than photographs show: the mean spreads are 1.2 to 1.5, where the 61 mines average 0.72. The method moves the spreads of a mine towards those of mines that photograph, and here that is the wrong way. A mine that sieves its piles
 should score both on its own blasts before it relies on this one. Notebook 07-07 does it step by step.
@@ -214,7 +218,7 @@ Against the mean of the measured curves, the gain is in the first curve; against
 
 ## 7. Limits
 
-- **It predicts what the photographs will say.** All the mines of the test measured with image analysis, which misses the fines and what lies under the surface of the pile. None sieved, and at four quarries that did a simpler rule scored better (section 5).
+- **It predicts what the photographs will say.** All the mines of the test measured with image analysis, which misses the fines and what lies under the surface of the pile. None sieved, and at four quarries that did, the sizes of a simpler rule came closer (section 5).
 - **The mines of the test.** Eight are in Indonesia, three in Turkey, three in Portugal, two in Nigeria, two in Ghana and one in Algeria. None is in an altered deposit such as a porphyry.
 - **One percent per blast had been scored at seven of them the same day,** in the test of [the percent under one size](24_share-passing-one-size.md).
 - **From 10 to 90 percent, after one to three curves.** The engine refuses other percents. It answers with nothing measured and with more curves, where no declared test covers it, and the App says so.

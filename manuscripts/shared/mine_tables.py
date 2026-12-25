@@ -297,6 +297,7 @@ def curve_macros(report: dict) -> dict[str, str]:
         "CurveFourth": printed(whole["crps"][rule], 4), "CurveLessFourth": printed(whole["difference"], 4), "CurveLessFourthInterval": ends(whole["interval"]),
         "CurveOpen": printed(chosen["crps"][own]), "CurveOpenFourth": printed(chosen["crps"][rule]),
         "CurveLessOpen": printed(chosen["difference"], 4), "CurveLessOpenInterval": ends(chosen["interval"]),
+        "CurveSievedError": printed(sieved["error"][own]), "CurveSievedFourthError": printed(sieved["error"][rule]),
         "CurveSieved": printed(sieved["crps"][own]), "CurveSievedFourth": printed(sieved["crps"][rule]), "CurveSievedMean": printed(sieved["crps"]["mean-of-measured-curves"]),
         "CurveSievedSites": str(sieved["sites"]), "CurveSievedBlasts": str(sieved["blasts"]), "CurveSievedBehind": str(sieved["sites"] - sieved["lower_at"]),
         "CurveThreeSites": str(groups["three-curves"]["sites"]), "CurveCoverageRivals": f"{held[0]} to {held[-1]}",
