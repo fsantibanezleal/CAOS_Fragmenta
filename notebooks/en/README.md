@@ -5,7 +5,7 @@ down. The Spanish counterpart of every notebook is at the same path under [`../e
 [`../README.md`](../README.md).
 
 Levels: 1 fundamentals, 2 the method in practice, 3 comparison with published methods, 4 evidence for the product's own method. Every notebook reads its numbers from the
-committed artifacts or from the engine `blastfrag` 0.12.0 in the run, and ends with its references.
+committed artifacts or from the engine `blastfrag` 0.13.0 in the run, and ends with its references.
 
 ## Topics
 

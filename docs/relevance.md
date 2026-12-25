@@ -60,6 +60,7 @@ campaigns ([results/03](results/03_protocol-sensitivity.md)).
 | Outlier screen and importance | describe the corpus and what each model relies on | diagnostics |
 | Live lanes and portable models | let a user test a design on every arm, with parity to the bake | instrument |
 | Mine hypotheses | how sure to be about the next blast of a mine, from its first measured blasts and from other mines | method of the product, outside the three protocols |
+| Percent under one size | the same question for a mine that measures only the percent its crusher or its loader takes | method of the product, outside the three protocols |
 
 ### 2.1 Classical mean size, site factor (`kuznetsov`)
 
@@ -336,6 +337,20 @@ than the mean of the measured blasts. Most of the gain comes from what the other
 ([methods/23](methods/23_mine-hypotheses.md), section 6), so a mine unlike them, underground or with holes under 38 mm, is outside
 what the test covers; and three blasts that agree by luck at a mine that scatters give an interval that is too narrow.
 
+### 2.16 Percent under one size
+
+**Role.** Answer the same question at a mine that never reports a mean size: what percent of the next pile will its crusher or
+its loader take, and how likely is it to reach a target. Every other tool here asks for mean sizes.
+
+**Evidence.** A declared test at mines none of which helped to learn the method, scored once:
+
+<!-- facts:share-questions -->
+<!-- /facts -->
+
+**Holds / does not hold.** The predicted percent is the part to use: it is closer than both usual practices. The interval that was tested was too narrow; the
+one that answers now is wider and has no declared test ([methods/24](methods/24_share-passing-one-size.md), section 5). Almost all of the test is
+from Indonesian coal and quarry blasts measured on photographs, and none of it from a metal mine.
+
 ## 3. What would change these verdicts
 
 - **More sites.** With ten campaigns no non-in-sample arm separates from the corpus mean. Each added
@@ -346,7 +361,8 @@ what the test covers; and three blasts that agree by luck at a mine that scatter
 - **Joint data.** Rock-mass descriptions and joint spacing and orientation per blast would let the
   rating schemes be scored instead of only compared.
 - **More mines with their first blasts measured.** The mine hypotheses can only be tested again on sites it has not learned
-  from, and every transcribed site is now in its prior.
+  from, and every transcribed site is now in its prior. The wider interval of the percent under one size needs the same: mines
+  that print that percent, outside Indonesia, and metal mines among them.
 - **A mechanistic tier.** No discrete-element or hybrid stress engine was available for this work; one
   with reference output would add the only arm that does not learn from these rows at all.
 

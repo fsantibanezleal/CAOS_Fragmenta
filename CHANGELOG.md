@@ -2,6 +2,21 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.17.000] - 2026-12-25
+
+### Added
+
+- The next blast of a mine that measures only the percent of its pile under one size, its crusher's opening or what its loader takes (#130). In "The next blast" the reader says what each blast reports; with a percent, the view asks for that size once and answers with the percent the next blast will give, its 90 percent interval, the chance of at least the percent the reader needs, the mean of the measured percents and the mean size it implies, beside the same answer with nothing measured. The chart draws the chance of at least each percent. The answer is computed in the browser by a port held to the engine by six fixtures.
+- The benchmark carries what that needs (`share_passing`, contract 2.9.0): the line between a percent and a size, the declared test of 2026-12-25 with its two outcomes and what was measured after it, and the fixtures. On 20 mines the method had not seen, 18 of them in Indonesia, the predicted percent is supported (10.7 points of error, 1.6 below the mean of the measured percents and 0.7 below a rock factor solved from them). The interval of that day is refuted: it held 73.5 percent of the blasts. The one that answers is wider and has no declared test, and every page says so.
+- The method on the Introduction, in the Methodology and on the Benchmark, method page 24 with its figures rendered from the benchmark, and notebook 07-06 in both languages.
+- Manuscripts: the percent under one size in the technical report and in the proposed-methods manuscript, with the declared test in tables generated from the benchmark. Nothing is published on Zenodo by this release.
+- The browser gate walks the new mode: both examples, eight blasts, a missing size and an empty table, in both languages, themes and font sets.
+
+### Changed
+
+- The engine is `blastfrag` 0.13.0 (stamp 0.13.000). No score or prediction of an earlier field moved. The notebooks were run again on it.
+- Blasts that are left out for the same reason are named in one sentence.
+
 ## [0.16.000] - 2026-12-24
 
 ### Added

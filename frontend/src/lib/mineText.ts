@@ -4,7 +4,7 @@
  * Every outcome and every figure is read from the benchmark's `mine_hypotheses.test`; none is written here.
  */
 
-import { type Beliefs, type PatternKey, type RockKey } from '../engine/mineHypotheses';
+import { type Beliefs, type PatternKey, type ResultKey, type RockKey } from '../engine/mineHypotheses';
 import type { Lang, MineHypothesesReport, MinePrior, MineQuestion, MineTest } from './contract.types';
 import { num } from './format';
 
@@ -37,12 +37,13 @@ export const countriesOf = (prior: MinePrior, lang: Lang): string[] =>
   prior.groups.filter(([kind]) => kind === 'country').map(([, name]) => name).sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang));
 
 /** What a reader calls an input, its unit and its short head in the table of blasts. */
-export const INPUT: Record<PatternKey | RockKey | 'x50_cm', { label: Bi; unit: string; head: string }> = {
+export const INPUT: Record<PatternKey | RockKey | ResultKey, { label: Bi; unit: string; head: string }> = {
   burden_m: { label: { en: 'Burden', es: 'Bordo' }, unit: 'm', head: 'B' },
   spacing_m: { label: { en: 'Spacing', es: 'Espaciamiento' }, unit: 'm', head: 'S' },
   bench_height_m: { label: { en: 'Bench height', es: 'Altura de banco' }, unit: 'm', head: 'H' },
   powder_factor_kg_m3: { label: { en: 'Powder factor', es: 'Factor de carga' }, unit: 'kg/m³', head: 'q' },
   x50_cm: { label: { en: 'Measured mean size', es: 'Tamaño medio medido' }, unit: 'cm', head: 'x50' },
+  passing_pct: { label: { en: 'Percent under the size', es: 'Porcentaje bajo el tamaño' }, unit: '%', head: 'p' },
   hole_diameter_mm: { label: { en: 'Hole diameter', es: 'Diámetro del barreno' }, unit: 'mm', head: 'D' },
   stemming_m: { label: { en: 'Stemming', es: 'Taco' }, unit: 'm', head: 'T' },
   in_situ_block_m: { label: { en: 'In-situ block', es: 'Bloque in situ' }, unit: 'm', head: 'XB' },
@@ -57,7 +58,7 @@ export function listed(names: readonly string[], lang: Lang): string {
   const and = lang === 'es' ? (/^h?i(?!e)/i.test(last) ? 'e' : 'y') : 'and';
   return `${low.slice(0, -1).join(', ')} ${and} ${last}`;
 }
-export const lacksText = (keys: readonly (PatternKey | 'x50_cm')[], lang: Lang): string => listed(keys.map((k) => INPUT[k].label[lang]), lang);
+export const lacksText = (keys: readonly (PatternKey | ResultKey)[], lang: Lang): string => listed(keys.map((k) => INPUT[k].label[lang]), lang);
 
 /** One line of what the measured blasts say of the mine: a figure in words, and its value under a set of beliefs. */
 export interface MineReading {

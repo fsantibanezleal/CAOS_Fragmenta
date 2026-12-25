@@ -483,6 +483,9 @@ test('every field in every shipped artifact is named in the generated TypeScript
     'benchmark.mine_hypotheses.sites', 'benchmark.mine_hypotheses.test.errors', 'benchmark.mine_hypotheses.test.crps',
     'benchmark.mine_hypotheses.test.by_site.after_1', 'benchmark.mine_hypotheses.test.by_site.after_5',
     'benchmark.mine_hypotheses.test.released_prior.errors', 'benchmark.mine_hypotheses.test.released_prior.crps',
+    // Engine 0.13.0, the mine that measures only the percent under one size: the maps keyed by a country, a family or a method of its test.
+    'benchmark.share_passing.test.declared.test.countries', 'benchmark.share_passing.test.errors', 'benchmark.share_passing.test.crps',
+    'benchmark.share_passing.test.declared.test.deposits', 'benchmark.share_passing.test.by_site.error',
     // Engine 0.10.0, the published models fitted on sieved blasts: the maps keyed by an input (a meta key of the blast).
     'benchmark.published_sieved.sites.derived', 'benchmark.published_sieved.arms.corpus.missing_inputs',
     'benchmark.published_sieved.fixtures.meta',

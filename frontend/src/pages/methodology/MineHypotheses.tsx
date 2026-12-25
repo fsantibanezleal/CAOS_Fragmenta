@@ -2,7 +2,7 @@
  * The mine hypotheses, the seventh method this product proposes (engine 0.12.0): the next blast of a mine from its measured blasts,
  * with an uncertainty those blasts decide. The weights, the fixtures that show how the measured blasts move them and the outcome of
  * the declared test come from the benchmark's `mine_hypotheses`; the App's "The next blast" view runs the method on the reader's own
- * blasts. One `method` section of the pooling topic, its last part.
+ * blasts. One `method` section of the pooling topic, its seventh part.
  */
 
 import { Callout, Cite, Equation, useShellLang } from '@fasl-work/caos-app-shell';

@@ -194,12 +194,12 @@ test('a topic with several methods is one method section with one headed part ea
       es: ['La red neuronal publicada', 'Regresión por procesos gaussianos', 'Potenciación por gradiente cuantílica'],
     },
     pooling: {
-      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors', 'mine hypotheses'],
-      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas', 'hipótesis de mina'],
+      en: ['partially pooled rock factor', 'site-centred residual', 'shrunk kuznetsov anchor', 'calibrating a new mine with its first blasts', 'scale-free kuznetsov anchor', 'shrunk kuznetsov anchor with an imputed diameter', 'censored predictive of the shrunk anchors', 'mine hypotheses', 'percent under one size'],
+      es: ['factor de roca parcialmente agrupado', 'residuo centrado', 'ancla de kuznetsov contraída', 'calibración de una mina nueva con sus primeras voladuras', 'ancla de kuznetsov sin escala', 'ancla de kuznetsov contraída con diámetro imputado', 'predictivo censurado de las anclas contraídas', 'hipótesis de mina', 'porcentaje bajo un tamaño'],
     },
   };
   for (const lang of ['en', 'es'] as const) {
-    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 7]] as const) {
+    for (const [id, parts] of [['mean-size', 3], ['learned', 4], ['pooling', 8]] as const) {
       const { html } = topicHtml(id, lang);
       assert.equal(count(html, /data-area="method"/g), 1, `${id} (${lang}): one method section`);
       assert.equal(count(html, /<h3\b/g), parts, `${id} (${lang}): ${parts} headed parts`);
@@ -304,6 +304,14 @@ test('the calibration by the first blasts states the weight the fit gives it, in
   assert.ok(es.includes(`ya es ${weight(1).replace('.', ',')} con una voladura revelada, y ${weight(5).replace('.', ',')} con cinco`));
 });
 
+/** One headed part of a topic, up to the next heading of its level. */
+const partOf = (html: string, heading: string): string => {
+  const from = html.indexOf(heading);
+  assert.ok(from > 0, `${heading}: the part is on the page`);
+  const next = html.indexOf('<h3', from + 1);
+  return html.slice(from, next < 0 ? undefined : next);
+};
+
 test('the mine hypotheses part states the covariance, the weights and the mixture, in both languages', () => {
   const report = benchmark.mine_hypotheses!;
   const { prior } = report;
@@ -311,8 +319,7 @@ test('the mine hypotheses part states the covariance, the weights and the mixtur
   assert.equal(combinations, 450);
   for (const lang of ['en', 'es'] as const) {
     const html = topicHtml('pooling', lang).html;
-    const part = html.slice(html.indexOf(lang === 'es' ? '<h3>Las hipótesis de mina' : '<h3>The mine hypotheses'));
-    assert.ok(part.length < html.length, `${lang}: the part is on the page`);
+    const part = partOf(html, lang === 'es' ? '<h3>Las hipótesis de mina' : '<h3>The mine hypotheses');
     for (const piece of ['\\sigma_a^2+\\sigma_s^2 z_i z_j', 'w^{(h)}\\propto\\pi^{(h)}', '\\sum_h w^{(h)}']) assert.ok(part.includes(piece), `${lang}: ${piece}`);
     assert.equal(count(part, /class="equation"/g), 2, lang);
     const text = textOf(part);
@@ -344,6 +351,32 @@ test('adversarial: a planted prior and a planted answer turn the mine hypotheses
   assert.match(without, /the benchmark carries nothing learned from other mines/);
 });
 
+test('the share part states the line, the added variance and the limits, in both languages', () => {
+  const report = benchmark.share_passing!;
+  const { line } = report;
+  for (const lang of ['en', 'es'] as const) {
+    const part = partOf(topicHtml('pooling', lang).html, lang === 'es' ? '<h3>El porcentaje bajo un tamaño' : '<h3>The percent under one size');
+    for (const piece of ['\\ln x_{50}=\\ln s-v\\,g(p)', '\\sigma_b^2+\\sigma_w^2', 'g(\\hat p)^2']) assert.ok(part.includes(piece), `${lang}: ${piece}`);
+    assert.equal(count(part, /class="equation"/g), 2, lang);
+    const text = textOf(part);
+    const fmt = (v: number, d: number) => (lang === 'es' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+    for (const v of [fmt(line.spread, 3), fmt(line.spread_sd_between_mines, 2), fmt(line.spread_sd_within_a_mine, 2)]) assert.ok(text.includes(v), `${lang}: ${v}`);
+    for (const name of ['shares-alike', 'shares-that-differ']) assert.ok(text.includes(fmt(report.fixtures.find((x) => x.name === name)!.answer.passing * 100, 1)), `${lang}: the answer of ${name}`);
+    // What the spread adds, read off the engine's own numbers: nothing at half the pile, 0.23 at 80 percent.
+    const added = [...part.matchAll(/<td>(\d[.,]\d\d)<\/td>/g)].map((m) => Number(m[1].replace(',', '.')));
+    assert.deepEqual(added.slice(0, 6), [0, 0.15, 0.23, 0.32, 0.4, 0.51], lang);
+    assert.match(text, lang === 'es' ? /no ven los finos/ : /miss the fines/);
+    assert.match(text, lang === 'es' ? /ninguna prueba declarada lo cubre/ : /no declared test covers it/);
+    assert.doesNotMatch(text, /NaN|undefined/);
+  }
+  assert.deepEqual(SECTION_REFS['m-share'], ['amoako2022', 'kuznetsov1973', 'gneiting2007']);
+  const bare = structuredClone(benchmark);
+  delete bare.share_passing;
+  const without = textOf(partOf(topicHtml('pooling', 'en', { b: bare, corpus }).html, '<h3>The percent under one size'));
+  assert.doesNotMatch(without, /NaN|undefined|supported/);
+  assert.match(without, /carries no line between a percent and a size/);
+});
+
 test('the references: every id a topic lists is defined, each topic lists at least one, and no topic lists the old protocols key', () => {
   const defined = new Set(CITATIONS.map((c) => c.id));
   for (const t of TOPICS) {
@@ -368,7 +401,7 @@ test('every inline Cite in a topic file is among that topic\'s references', () =
     distributions: ['Distributions.tsx'],
     router: ['Router.tsx'],
     learned: ['Network.tsx', 'Ensembles.tsx', 'GaussianProcess.tsx', 'QuantileBoosting.tsx'],
-    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx', 'ImputedAnchor.tsx', 'AnchorPredictive.tsx', 'MineHypotheses.tsx'],
+    pooling: ['PooledRockFactor.tsx', 'SiteCentredResidual.tsx', 'ShrunkAnchor.tsx', 'ScaleFreeAnchor.tsx', 'ImputedAnchor.tsx', 'AnchorPredictive.tsx', 'MineHypotheses.tsx', 'SharePassing.tsx'],
   };
   assert.ok(readdirSync(dir).filter((f) => f.endsWith('.tsx')).length >= 10, 'one file per method section');
   for (const t of TOPICS) {

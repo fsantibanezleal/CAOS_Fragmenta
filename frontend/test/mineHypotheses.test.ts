@@ -117,8 +117,8 @@ test('adversarial: a negative number, a word or an empty cell is refused and nam
 test('rows pasted from a spreadsheet become blasts and one value stays a value', () => {
   assert.equal(pastedBlasts('3.5'), null);
   assert.deepEqual(pastedBlasts('3\t3.5\t10\t0.5\t30\r\n3\t3.5\t10\t0.55\t29\r\n'), [
-    { burden_m: '3', spacing_m: '3.5', bench_height_m: '10', powder_factor_kg_m3: '0.5', x50_cm: '30' },
-    { burden_m: '3', spacing_m: '3.5', bench_height_m: '10', powder_factor_kg_m3: '0.55', x50_cm: '29' },
+    { ...blankBlast(), burden_m: '3', spacing_m: '3.5', bench_height_m: '10', powder_factor_kg_m3: '0.5', x50_cm: '30' },
+    { ...blankBlast(), burden_m: '3', spacing_m: '3.5', bench_height_m: '10', powder_factor_kg_m3: '0.55', x50_cm: '29' },
   ]);
 });
 

@@ -23,6 +23,7 @@ import { inputLabel, SIEVED_KEYS } from '../src/engine/sieved';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
 import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { compared, COMPARED, QUESTIONS, question, testStatement } from '../src/lib/mineText';
+import { SHARE_QUESTIONS, shareCompared, shareQuestion, shareStatement } from '../src/lib/shareText';
 import { gainSplit, siteCoverage } from '../src/lib/predictive';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
@@ -871,14 +872,17 @@ test('adversarial: no score of the report is typed and no tier word reaches the 
 /* The declared test of the mine hypotheses (docs/design/features/next-blast/, NX-010 and NX-011)  */
 /* --------------------------------------------------------------------------------------------- */
 
-/** The block of the mine hypotheses on the verdicts topic: up to the next method's heading. */
-const mineBlock = (lang: Lang, b: BenchmarkArtifact = benchmark): string => {
+/** The block of a method on the verdicts topic: up to the next method's heading. */
+const methodBlock = (method: string, lang: Lang, b: BenchmarkArtifact = benchmark): string => {
   const html = topicHtml('verdict', lang, { b, corpus }).html;
-  const from = html.slice(html.indexOf('data-method="mine-hypotheses"'));
+  const from = html.slice(html.indexOf(`data-method="${method}"`));
   assert.ok(from.length < html.length, `${lang}: the block is on the page`);
   const next = from.indexOf('<h4', from.indexOf('<h4') + 1);
   return next < 0 ? from : from.slice(0, next);
 };
+
+const mineBlock = (lang: Lang, b?: BenchmarkArtifact): string => methodBlock('mine-hypotheses', lang, b);
+const shareBlock = (lang: Lang, b?: BenchmarkArtifact): string => methodBlock('share-passing', lang, b);
 
 test('the mine section states every question with both outcomes from the benchmark', () => {
   const { test: declared } = benchmark.mine_hypotheses!;
@@ -935,6 +939,65 @@ test('adversarial: a planted outcome turns every sentence of the mine section, a
     assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|NaN|undefined/i);
   }
   for (const q of benchmark.mine_hypotheses!.test.questions) for (const c of q.comparisons) assert.ok(!source.includes(Math.abs(c.difference).toFixed(4)), `the difference ${c.difference} is typed`);
+});
+
+/* The declared test of the percent under one size (docs/design/features/share-passing/, SH-013 and SH-014)  */
+
+test('the share section states both questions with their outcomes and keeps apart what was measured after the test', () => {
+  const { test: declared } = benchmark.share_passing!;
+  for (const lang of ['en', 'es'] as const) {
+    const html = shareBlock(lang);
+    const text = textOf(html);
+    const fmt = (share: number, d = 1) => (lang === 'es' ? (share * 100).toFixed(d).replace('.', ',') : (share * 100).toFixed(d));
+    assert.ok(text.includes(shareStatement(benchmark.share_passing!, lang)), `${lang}: the statement`);
+    assert.ok(html.includes('data-outcomes="supported refuted"'), lang);
+    const rows = [...html.matchAll(/<tr data-share-question="([a-z]+)">([\s\S]*?)<\/tr>/g)];
+    for (const { id, title } of SHARE_QUESTIONS) {
+      const q = shareQuestion(declared, id);
+      const own = rows.filter((r) => r[1] === id);
+      assert.equal(own.length, q.comparisons.length, `${lang} ${id}: every comparison, not only the ones that decide`);
+      assert.ok(textOf(own[0][2]).includes(title[lang]) && own[0][2].includes(`data-outcome="${q.outcome}"`) && own[0][2].includes(`data-outcome-by-cluster="${q.outcome_by_cluster}"`), `${lang} ${id}`);
+      for (const [i, c] of q.comparisons.entries()) {
+        const cell = textOf(own[i][2]);
+        assert.ok(cell.includes(shareCompared(c.method, lang)) && shareCompared(c.method, lang) !== c.method, `${lang} ${id}: ${c.method} has a name`);
+        for (const v of [c.difference, c.interval[0], c.interval[1], c.interval_by_cluster[1]]) assert.ok(cell.includes(fmt(v, 2)), `${lang} ${id} ${c.method}: ${fmt(v, 2)} in ${cell}`);
+      }
+    }
+    assert.ok(text.includes(declared.declared.sha256), 'the digest of the declaration');
+    // The figures of the wider interval stand in their own table, after a sentence that says they are not of the test.
+    const after = html.indexOf('data-table="share-after"');
+    assert.ok(after > html.indexOf('data-table="share-by-measured"'));
+    for (const w of declared.after_the_test.where) assert.ok(textOf(html.slice(after)).includes(fmt(w.coverage)), `${lang}: ${w.id}`);
+    assert.match(textOf(html.slice(after)), lang === 'es' ? /no es parte de ella/ : /not part of it/);
+    assert.match(text, lang === 'es' ? /ninguna de ellas metálica/ : /none of them a metal mine/);
+    assert.match(text, lang === 'es' ? /18 en Indonesia/ : /18 in Indonesia/);
+  }
+});
+
+test('adversarial: a planted outcome turns every sentence of the share section, and without the report it claims nothing', () => {
+  const planted = structuredClone(benchmark);
+  for (const q of planted.share_passing!.test.questions) {
+    q.outcome = q.outcome === 'supported' ? 'refuted' : 'supported';
+    q.outcome_by_cluster = q.outcome;
+  }
+  const bare = structuredClone(benchmark);
+  delete bare.share_passing;
+  const files = ['pages/benchmark/ShareVerdict.tsx', 'pages/methodology/SharePassing.tsx', 'lib/shareText.ts', 'workbench/nextShare.tsx'];
+  const source = files.map((p) => readFileSync(join(FRONTEND, 'src', p), 'utf8')).join('\n');
+  for (const lang of ['en', 'es'] as const) {
+    const real = textOf(shareBlock(lang));
+    const turned = textOf(shareBlock(lang, planted));
+    assert.match(real, lang === 'es' ? /quedó sostenida, se remuestreen minas o grupos de minas: yerra en/ : /was supported, whether mines or clusters of mines are resampled: it misses by/);
+    assert.match(turned, lang === 'es' ? /tras una a tres voladuras medidas quedó refutada/ : /after one to three measured blasts was refuted/);
+    assert.ok(!turned.includes(lang === 'es' ? 'yerra en' : 'it misses by'), turned.slice(0, 500));
+    const without = shareBlock(lang, bare);
+    assert.match(textOf(without), lang === 'es' ? /no trae la prueba declarada/ : /carries no declared test/);
+    assert.doesNotMatch(without, /<table|\d[.,]\d/);
+    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|NaN|undefined/i);
+  }
+  const { test: declared } = benchmark.share_passing!;
+  const figures = [declared.error, ...declared.questions.flatMap((q) => q.comparisons.map((c) => Math.abs(c.difference))), declared.questions[1].coverage as number, ...declared.after_the_test.where.map((w) => w.coverage)];
+  for (const v of figures) for (const d of [1, 2]) assert.ok(!source.includes(` ${(v * 100).toFixed(d)} `), `the figure ${(v * 100).toFixed(d)} is typed`);
 });
 
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {

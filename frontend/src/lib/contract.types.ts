@@ -85,6 +85,11 @@ export type MineHypothesesReport = Schemas['mineReport'];
 export type MinePrior = Schemas['minePrior'];
 export type MineTest = Schemas['mineTest'];
 export type MineQuestion = Schemas['mineQuestion'];
+/** The same for a mine that measures only the percent of its pile under one size (benchmark 2.9.0, optional). */
+export type ShareReport = Schemas['shareReport'];
+export type ShareLine = Schemas['shareLine'];
+export type ShareTest = Schemas['shareTest'];
+export type ShareQuestion = Schemas['shareQuestion'];
 
 type Reproduction = Schemas['Benchmark']['published_reproduction'];
 /**
