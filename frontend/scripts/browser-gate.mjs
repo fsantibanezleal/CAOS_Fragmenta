@@ -36,7 +36,8 @@
 //     another), and the App again at 390 and 768 px in both languages: no table cut, no text cut
 //     without a title, no label fault in a drawing (0.07.000);
 //   - the next blast of a mine: its example, three sizes that differ, the open case, eight blasts and nothing typed, each
-//     answered or refused as it must be and measured for its fit (0.16.000, docs/design/features/next-blast/);
+//     answered or refused as it must be and measured for its fit, and on the largest screen for how much of its card the
+//     answer covers (0.16.000, docs/design/features/next-blast/);
 //   - every text of every drawing in <main> drawn at 11 px or more, the documentation routes also at 390, 768, 1024
 //     and 1280 px, every value of a readout seen, no internal arm id printed, a value line of the histogram named under
 //     the pointer (0.15.000, docs/design/features/legible-drawings/).
@@ -1243,6 +1244,16 @@ for (const [w, h] of VIEWPORTS) {
           else if (alike.test !== '3' || alike.sentence < 80) fail(where, 'the sentence of the declared test is missing beside the answer');
           else pass(where, `two lines, three measured sizes, ${alike.x50} cm in ${alike.interval.join(' to ')}, and what the test found`);
           await fits('example');
+          // On the largest screen a short table can leave its tall card empty: the answer must cover the shell gate's floor (G6, 30 percent).
+          if (w >= 2400) {
+            const share = await page.evaluate(() => {
+              const table = document.querySelector('[data-mine-answer]')?.getBoundingClientRect();
+              const body = document.querySelector('[data-mine-answer]')?.closest('.caos-plot-body')?.getBoundingClientRect();
+              return table && body ? (table.width * table.height) / (body.width * body.height) : 0;
+            });
+            if (share < 0.3) fail(`${where} card`, `the answer covers ${(100 * share).toFixed(0)} percent of its card (floor 30)`);
+            else pass(`${where} card`, `the answer covers ${(100 * share).toFixed(0)} percent of its card`);
+          }
           await act('differ');
           const differ = await read();
           if (!(ratio(differ) > ratio(alike)) || !(differ.gap > alike.gap)) fail(`${where} differ`, `three sizes that differ leave the interval at ${differ.interval.join(' to ')} and the gap at ${differ.gap} percent, against ${alike.interval.join(' to ')} and ${alike.gap}`);

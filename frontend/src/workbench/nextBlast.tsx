@@ -367,7 +367,7 @@ function AnswerCard({ sel, report, state, inputs, own, none, fired, lang }: Card
     >
       <div className="fr-scrolly fr-sv-tablebox">
         {columns.length ? (
-          <table className="fr-table caos-table fr-sv-table" data-mine-answer={columns.length}>
+          <table className="fr-table caos-table fr-sv-table fr-nb-answer" data-mine-answer={columns.length}>
             <thead>
               <tr>
                 <th />

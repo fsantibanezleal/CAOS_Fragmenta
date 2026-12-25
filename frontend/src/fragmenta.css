@@ -1147,6 +1147,42 @@
   overflow-wrap: anywhere;
 }
 
+/* The answer of the next blast is a short table in a tall card: on a large screen its rows and its type grow with the card, so it
+ * reads from where such a screen is read and does not leave most of the card empty (ADR-0071 rule 8, the shell's G6). */
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .fr-nb-answer {
+    font-size: 1rem;
+  }
+
+  .fr-nb-answer th {
+    font-size: 0.9rem;
+  }
+
+  .fr-nb-answer td,
+  .fr-nb-answer th {
+    padding: 0.7rem 0.75rem;
+  }
+}
+
+@media (min-width: 2400px) and (min-height: 1300px) {
+  .fr-nb-answer {
+    font-size: 1.2rem;
+  }
+
+  .fr-nb-answer th {
+    font-size: 1rem;
+  }
+
+  .fr-nb-answer td,
+  .fr-nb-answer th {
+    padding: 1.2rem 1rem;
+  }
+
+  .fr-nb-answer ~ .fr-note {
+    font-size: 1rem;
+  }
+}
+
 .fr-sv-lacks {
   color: var(--color-fg-subtle);
 }
