@@ -1,10 +1,11 @@
 \begin{abstract}
 A new mine brings one number the blast design cannot supply: the rock factor of the Kuznetsov mean-size equation.
-On \NNBlasts{} published bench blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and the \NPubN{} published learned predictors score \NPubRndMin{} to \NPubRndMax{} under a random split but \NPubLsoMin{} to \NPubLsoMax{} when a whole site is held out.
-We propose site-level methods and test each on whole-site folds under criteria stated before the engine run (the anchors' after an exploration).
-A rock factor shrunk toward a line in Young's modulus covers \NPoolCov{} with its 90 percent intervals but scores \NPoolScore{} against \NTransferScore{} for a transferred line, and is refuted; a site-centred boosted correction scores \NResScore{} against \NResBest{} and is refuted.
-A shrunk Kuznetsov anchor with the site's half log hole diameter imputed where none is published answers every blast and scores 0.420 against 0.049 for the best transferable predictor that does (interval 0.197 to 0.846), and is supported.
-Its censored Student-$t$ predictive lowers the continuous ranked probability score of $\ln x_{50}$ from 0.354 for a Gaussian process to 0.247, but the interval of the difference reaches $+0.001$, and it is refuted at that boundary.
+On \NNBlasts{} published blasts from \NNAllSites{} sites, \NBetweenShare{} percent of the variance of $\ln x_{50}$ lies between sites, and \NPubN{} published learned predictors score \NPubRndMin{} to \NPubRndMax{} under a random split but \NPubLsoMin{} to \NPubLsoMax{} when a whole site is held out.
+We test site-level methods on whole-site folds under criteria stated before the engine run (the anchors' after exploration).
+Two are refuted: a rock factor shrunk toward a line in Young's modulus covers \NPoolCov{} with 90 percent intervals but scores \NPoolScore{} against \NTransferScore{} for a transferred line, and a site-centred boosted correction scores \NResScore{} against \NResBest{}.
+A shrunk Kuznetsov anchor with missing hole diameters imputed answers every blast, scores 0.420 against 0.049 for the best transferable predictor, and is supported.
+Its censored Student-$t$ predictive lowers the continuous ranked probability score from 0.354 for a Gaussian process to 0.247, but the interval of the difference reaches $+0.001$ (refuted).
 Nine sites bound these conclusions.
-A mixture over 450 descriptions of a mine, learned at \NMineTrainSites{} sites, scores a better distribution for the next blast of \NMinePredictiveSites{} unseen sites after one to three measured blasts than both usual practices (supported), and no better size than the mean of those blasts (refuted).
+A mixture over 450 descriptions of a mine, learned at \NMineTrainSites{} sites, gives the next blast of \NMinePredictiveSites{} unseen sites a better distribution after one to three measured blasts than both usual practices (supported) and no better size (refuted).
+At \NShareSites{} further mines that measure only the percent of the pile under one size it predicts that percent with \NShareError{} points of error against \NShareMeanError{} for the measured mean (supported); its intervals were too narrow (refuted).
 \end{abstract}

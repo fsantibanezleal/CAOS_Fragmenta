@@ -201,6 +201,11 @@ def _benchmark(source: dict, version: str) -> dict:
         # two examples the App opens with stay; the other fixtures and the per-site errors are cut.
         mines["fixtures"] = mines["fixtures"][:2]
         mines["test"]["by_site"] = mines["test"]["by_site"][:SITES_KEPT]
+    shares = b.get("share_passing")
+    if shares is not None:
+        # Engine 0.13.0: the line and the test's outcomes stay; the two examples stay with them.
+        shares["fixtures"] = shares["fixtures"][:2]
+        shares["test"]["by_site"] = shares["test"]["by_site"][:SITES_KEPT]
     b.pop("digest", None)
     b["digest"] = digest(b)
     return b

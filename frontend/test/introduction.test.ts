@@ -216,11 +216,11 @@ test('the count of proposed methods and the censored predictive block are read f
     const v = committed.verdict.proposed_methods!['anchor-predictive'] as { statement: Record<Lang, string> };
     assert.ok(text(html).includes(text(nameArms(v.statement[lang], lang))), 'the artifact statement of the predictive');
     assert.match(html, /data-method="anchor-predictive"/);
-    assert.ok(text(html).includes(lang === 'es' ? 'Los siete métodos que propone este producto' : 'The seven methods this product proposes'), 'seven, counted from the artifact');
+    assert.ok(text(html).includes(lang === 'es' ? 'Los ocho métodos que propone este producto' : 'The eight methods this product proposes'), 'eight, counted from the artifact');
     const planted = structuredClone(committed);
     delete (planted.verdict.proposed_methods as Record<string, unknown>)['anchor-predictive'];
     const without = render(lang, 'technical', planted);
-    assert.ok(text(without).includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'), 'six when the artifact has six outcomes');
+    assert.ok(text(without).includes(lang === 'es' ? 'Los siete métodos que propone este producto' : 'The seven methods this product proposes'), 'seven when the artifact has one outcome less');
     assert.ok(!text(without).includes(text(nameArms(v.statement[lang], lang))), 'the statement is the artifact’s: removed with it');
     // The mine hypotheses are counted from their own object, and their paragraph is what the declared test found.
     const found = testStatement(committed.mine_hypotheses!, lang);
@@ -228,8 +228,17 @@ test('the count of proposed methods and the censored predictive block are read f
     const noMines = structuredClone(committed);
     delete noMines.mine_hypotheses;
     const fewer = text(render(lang, 'technical', noMines));
-    assert.ok(fewer.includes(lang === 'es' ? 'Los seis métodos que propone este producto' : 'The six methods this product proposes'));
+    assert.ok(fewer.includes(lang === 'es' ? 'Los siete métodos que propone este producto' : 'The seven methods this product proposes'));
     assert.ok(!fewer.includes(found));
+    // And so is the percent under one size.
+    const share = shareStatement(committed.share_passing!, lang);
+    assert.match(html, /data-method="share-passing"/);
+    assert.ok(text(html).includes(share), share);
+    const noShares = structuredClone(committed);
+    delete noShares.share_passing;
+    const less = text(render(lang, 'technical', noShares));
+    assert.ok(less.includes(lang === 'es' ? 'Los siete métodos que propone este producto' : 'The seven methods this product proposes'));
+    assert.ok(!less.includes(share));
   }
 });
 
@@ -247,3 +256,4 @@ for (const lang of LANGS) {
 
 import { armSentence } from '../src/lib/external';
 import { testStatement } from '../src/lib/mineText';
+import { shareStatement } from '../src/lib/shareText';

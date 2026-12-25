@@ -79,7 +79,9 @@
     "blastfrag.learn_mine_prior",
     "blastfrag.load_mine_prior",
     "blastfrag.load_mine_hypotheses_test",
-    "blastfrag.minehypotheses.design_term"
+    "blastfrag.minehypotheses.design_term",
+    "blastfrag.predict_passing",
+    "blastfrag.load_passing_test"
   ],
   "showcase": {
     "story_routes": [

@@ -9,7 +9,7 @@ pip install -r requirements-precompute.txt      # scikit-learn==1.9.1 among the 
 or, outside this product, with the engine's extra:
 
 ```bash
-pip install "blastfrag[learned]==0.12.0"
+pip install "blastfrag[learned]==0.13.0"
 ```
 
 ```python

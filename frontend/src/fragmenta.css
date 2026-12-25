@@ -1308,9 +1308,25 @@
   color: var(--color-fg-faint);
 }
 
+/* Five characters, such as 3.125, show whole in the narrowest rail. */
 .fr-nb-cell {
   width: auto;
+  padding: 0 2px;
+  font-size: 11px;
   text-align: right;
+}
+
+/* A field on its own in the rail, the size the percents are of: its name and its number on one line. */
+.fr-sv-rail > label.fr-sv-field.fr-sv-line {
+  flex-direction: row;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--color-fg-subtle);
+}
+
+.fr-sv-line > .fr-sv-entry {
+  flex: 0 0 5.5rem;
+  line-height: 1.5;
 }
 
 .fr-sv-input[aria-invalid='true'] {

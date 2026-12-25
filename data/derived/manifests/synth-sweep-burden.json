@@ -1,5 +1,5 @@
 {
- "app_version": "0.16.000",
+ "app_version": "0.17.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 105704,
@@ -9,10 +9,10 @@
  "case_id": "synth-sweep-burden",
  "category": "parameter-sweep",
  "controls": {},
- "digest": "5cbe614d9c21d46d713fe52a9d9e3d620170ed1cc744162391f6c21ddf38ea6e",
+ "digest": "fa62a63926590a4df0d4ab6b2068dd22bfd81183624fc89b7986e7f0759bc183",
  "engine": {
   "package": "blastfrag",
-  "version": "0.12.000"
+  "version": "0.13.000"
  },
  "expected_band": {
   "en": "monotonic: coarser as the burden widens",

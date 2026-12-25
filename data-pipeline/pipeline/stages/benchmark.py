@@ -32,7 +32,7 @@ import blastfrag as bf
 from .. import __version__, reasons, verdict_texts
 from ..core import units_gate
 from ..core.jsonio import write_json
-from . import mine_hypotheses
+from . import mine_hypotheses, share_passing
 from .export import digest, validate_document
 
 __all__ = ["BENCHMARK_SCHEMA", "SITE_MEASUREMENT", "build", "write"]
@@ -276,6 +276,8 @@ def build(
         "external_methods": _external_methods(),
         # What the App computes the next blast of a mine with, and the declared test of it (engine 0.12.0).
         "mine_hypotheses": _serialisable(mine_hypotheses.document()),
+        # The same for a mine that measures only the percent under one size (engine 0.13.0).
+        "share_passing": _serialisable(share_passing.document()),
         "network_seed_sweep": _network_seed_sweep(corpus, n_seeds=n_seeds),
         # The published widths, reproduced under the source's protocol and held out by site (engine 0.4.0).
         "network_width_sweep": bf.network_width_sweep(corpus, bf.load_holdout(protocol="2012"), seed=seed),

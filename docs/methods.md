@@ -26,6 +26,7 @@ benchmark, and its sources.
 | 21 | [The two published models fitted on sieved blasts](methods/21_published-sieved-models.md) | `fan-energy-2023` (three parameter sets), `xp-frag-2017`, outside the benchmark's protocols |
 | 22 | [The product's predictors at five quarries whose fines were counted](methods/22_external-quarries.md) | every predictor above, outside the benchmark's protocols |
 | 23 | [The mine hypotheses](methods/23_mine-hypotheses.md) | the next blast of a mine that is in no table, from a few measured blasts or none; a declared test of its own |
+| 24 | [The percent under one size](methods/24_share-passing-one-size.md) | the next blast of a mine that measures only the percent of its pile under its crusher's or its loader's size; a declared test of its own |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure

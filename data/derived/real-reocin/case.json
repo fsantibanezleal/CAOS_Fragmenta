@@ -302,7 +302,7 @@
   }
  },
  "controls": {},
- "digest": "a0c8141d20948262d52c41045aa9e833824c29424b5137fe280ce60b22836421",
+ "digest": "1fbb59ac4a3a93ab25d29665035899372edb843e21790e157218e4c6a4472a96",
  "distributions": {
   "crush-zone": {
    "constants_published": false,
@@ -1825,7 +1825,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "68329ab7af8fbf25b84a5ed861d4cdf8383aa654077f6a49c925ec108345796a",
+  "digest": "30d7f36cc9ce29ae099cc91032420533b55447a69f00b46918f22e14f1380297",
   "path": "models/Reocin.json",
   "scope": "Reocin"
  },
@@ -4347,11 +4347,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.16.000",
+  "app_version": "0.17.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.12.000"
+   "version": "0.13.000"
   },
   "held_out_site": "Reocin",
   "leakage_note": "every learned arm on this case was trained WITHOUT any blast from Reocin",

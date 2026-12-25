@@ -24,6 +24,7 @@ import { caseAbsent, WORKBENCH_ROWS } from '../readiness/readiness';
 import { useReadiness } from '../readiness/useReadiness';
 import { DesignGroup } from './design';
 import { NextBlastRail, NextBlastView, shownMine, useMineReport, type MinePart } from './nextBlast';
+import { useShareReport } from './nextShare';
 import { useSievedReport } from './sieved';
 import {
   DEFAULT_ARM,
@@ -138,6 +139,7 @@ export default function Workbench() {
   // the group or the sub-tab changes and, unlike a blast of the case, while the case changes: it is the reader's own mine.
   const [mineEdit, setMineEdit] = useState<MineState | null>(null);
   const mineReport = useMineReport();
+  const shareReport = useShareReport();
   const mine = useMemo(() => shownMine(mineEdit, mineReport), [mineEdit, mineReport]);
 
   useEffect(() => {
@@ -262,7 +264,7 @@ export default function Workbench() {
     ) : null;
   if (openGroup === 'design' && designView === 'next') {
     // The next blast reads a mine and not a model of the case, so its three sections take the place of the model's.
-    const part = (id: MinePart) => (sel ? <Keyed sel={sel} render={(s) => <NextBlastRail part={id} sel={s} report={mineReport} state={mine} onState={setMineEdit} />} /> : null);
+    const part = (id: MinePart) => (sel ? <Keyed sel={sel} render={(s) => <NextBlastRail part={id} sel={s} report={mineReport} shares={shareReport} state={mine} onState={setMineEdit} />} /> : null);
     railSections.splice(
       0,
       1,
@@ -327,7 +329,8 @@ export default function Workbench() {
               }
             : undefined
         }
-        controls={{ arm: armId, blast: blast?.blast_id ?? null, ...controls, design: current?.design ?? null, hole: current?.holeMm ?? null }}
+        // What the reader typed is part of the selection too, so a card of an earlier mine or of earlier inputs is known as stale.
+        controls={{ arm: armId, blast: blast?.blast_id ?? null, ...controls, design: current?.design ?? null, hole: current?.holeMm ?? null, sieved: sievedEdit, mine: mineEdit }}
         rail={railSections}
         railLabel={{ en: 'Case, model and controls', es: 'Caso, modelo y controles' }}
         // Focus mode (ADR-0070, shell 0.14.0): the Focus button in the rail head opens the open group in the full viewport
@@ -360,7 +363,7 @@ export default function Workbench() {
             label: { en: 'Design', es: 'Diseño' },
             lane: 'live',
             provenance: 'synthetic',
-            content: <Keyed note sel={sel} render={(s) => <DesignGroup sel={s} view={designView} onView={setDesignView} onDesign={onDesign} sieved={sieved} next={<NextBlastView sel={s} report={mineReport} state={mine} />} />} />,
+            content: <Keyed note sel={sel} render={(s) => <DesignGroup sel={s} view={designView} onView={setDesignView} onDesign={onDesign} sieved={sieved} next={<NextBlastView sel={s} report={mineReport} shares={shareReport} state={mine} />} />} />,
           },
           {
             id: 'rock',

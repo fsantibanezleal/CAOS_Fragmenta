@@ -22,9 +22,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -375,6 +377,86 @@ def mine_blocks(b: dict) -> dict[str, str]:
     return out
 
 
+SHARE_QUESTIONS = {
+    "share": "the percent under the size, after 1 to 3 measured blasts",
+    "predictive": "the uncertainty as it was tested",
+}
+SHARE_METHODS = {
+    "mine-hypotheses": "this method",
+    "mean-of-measured": "the mean of the measured percents",
+    "back-solved-rock-factor": "a rock factor solved from them, on the same line",
+    "back-solved-rock-factor-cunningham": "the same rock factor with Cunningham's uniformity index",
+    "random-forest": "a random forest",
+    "random-forest-third": "a random forest that tries a third of the inputs per split",
+    "gradient-boosting": "gradient boosting",
+}
+SHARE_AFTER = {
+    "test": "the mines of the test",
+    "open-80": "mines the method learned from, at the size 80 percent of the pile is under",
+    "open-95": "those of them measured that far, at the size 95 percent is under",
+}
+
+
+def points(share: float, digits: int = 1) -> str:
+    """A share in points of percent, rounded from its printed decimals as the App rounds it (0.01105 is 1.11 and not 1.10)."""
+    return str((Decimal(str(share)) * 100).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))
+
+
+def share_blocks(b: dict) -> dict[str, str]:
+    """The mine that measures only the percent under one size (engine 0.13.0), every figure and outcome read from `share_passing`."""
+    report = b.get("share_passing")
+    if not report:
+        return {}
+    line, test = report["line"], report["test"]
+    declared = test["declared"]
+    low, high = line["readable"]
+    curves = next(w["sites"] for w in test["after_the_test"]["where"] if w["id"] == "open-80")
+    pts = points
+    pair = lambda v, d=1: f"{points(v[0], d)} to {points(v[1], d)}"  # noqa: E731
+    out = {"share-line": (
+        f"Every blast gets the mean of {curves} mines and quarries whose papers print two or more points of their curves, $`\\psi`$ = {f(line['spread'])}, a uniformity index of {f(1 / line['spread'], 2)}. "
+        f"Between those mines the spread has a standard deviation of {f(line['spread_sd_between_mines'], 2)}, and between the blasts of one mine {f(line['spread_sd_within_a_mine'], 2)}. "
+        f"A percent is read between {pts(low)} and {pts(high)}, because the line has no size for exactly 0 or 100.")}
+    at = (0.5, 0.7, 0.8, 0.9, 0.95, 0.99)
+    sd = math.hypot(line["spread_sd_between_mines"], line["spread_sd_within_a_mine"])
+    out["share-added"] = "\n".join([
+        "| predicted percent under the size | " + " | ".join(pts(p, 0) for p in at) + " |", "|---|" + "---|" * len(at),
+        "| standard deviation of the added error | " + " | ".join(f(sd * abs(math.log(-math.log1p(-p) / math.log(2))), 2) for p in at) + " |"])
+    rows = ["| percents measured | size, cm | percent predicted | 90 percent interval | chance of 80 percent or more |", "|---|---|---|---|---|"]
+    for name in ("shares-alike", "shares-that-differ", "nothing-measured"):
+        x = next(v for v in report["fixtures"] if v["name"] == name)
+        answer = x["answer"]
+        chance = answer["chance"][answer["at_least"].index(0.8)]
+        rows.append(f"| {', '.join(pts(m['passing'], 0) for m in x['measured']) or 'none'} | {f(x['size_m'] * 100, 0)} | {pts(answer['passing'])} | {pair(answer['interval_90'])} | {pts(chance, 0)} percent |")
+    out["share-examples"] = "\n".join(rows)
+    rows = ["| question | mines resampled | clusters resampled | against | score, points | difference | 90 percent interval, mines | 90 percent interval, clusters | lower at |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for q in test["questions"]:
+        for i, c in enumerate(q["comparisons"]):
+            first = f"| {SHARE_QUESTIONS[q['id']]} | {q['outcome']} | {q['outcome_by_cluster']} |" if i == 0 else "| | | |"
+            rows.append(f"{first} {SHARE_METHODS[c['method']]} | {'CRPS' if c['score'] == 'crps' else 'error'} | {pts(c['difference'], 2)} | "
+                        f"{pair(c['interval'], 2)} | {pair(c['interval_by_cluster'], 2)} | {c['lower_at']} of {declared['test']['sites']} |")
+    spread = next(q for q in test["questions"] if q["id"] == "predictive")
+    floor, ceiling = spread["coverage_rule"]
+    rows += ["", f"The error of the method is {pts(test['error'])} points, on {declared['test']['blasts']} blasts of {declared['test']['sites']} mines from {declared['test']['papers']} papers, in {declared['test']['clusters']} clusters. "
+             "The question on the percent is decided by its first two rows, whose intervals had to lie below zero; the other rows asked for a lower mean. The question on the uncertainty, the main claim of the declaration, asked for both of its intervals below zero and for "
+             f"stated 90 percent intervals that hold between {pts(floor, 0)} and {pts(ceiling, 0)} percent of the blasts; they held {pts(spread['coverage'])}.",
+             "", f"The declaration has the SHA-256 digest `{declared['sha256']}`."]
+    out["share-questions"] = "\n".join(rows)
+    k = test["measured"]
+    cells = lambda row: " | ".join(pts(v) for v in row)  # noqa: E731
+    out["share-by-measured"] = "\n".join([
+        "| measured blasts | " + " | ".join(str(n) for n in k) + " |", "|---|" + "---|" * len(k),
+        "| mines | " + " | ".join(str(n) for n in test["sites"]) + " |",
+        *(f"| error in points, {name} | {cells(test['errors'][key])} |" for key, name in SHARE_METHODS.items()),
+        *(f"| CRPS in points, {SHARE_METHODS[key]} | {cells(test['crps'][key])} |" for key in ("mine-hypotheses", "mean-of-measured", "back-solved-rock-factor")),
+        f"| percent of the blasts inside the tested interval | {cells(test['coverage'])} |"])
+    rows = ["| where | mines | held by the interval as tested, percent | held by the interval that answers now, percent | CRPS as tested, points | CRPS now, points |", "|---|---|---|---|---|---|"]
+    rows += [f"| {SHARE_AFTER[w['id']]} | {w['sites']} | {pts(w['coverage_as_tested'])} | {pts(w['coverage'])} | {pts(w['crps_as_tested'])} | {pts(w['crps'])} |" for w in test["after_the_test"]["where"]]
+    out["share-after"] = "\n".join([*rows, "", f"Measured after the test and no part of it. In both columns a pile entirely under the size is read as {pts(high)} percent. From 8 draws of the measured blasts per mine, where the test took 40."])
+    return out
+
+
 def proposed_blocks(b: dict) -> dict[str, str]:
     """The fact blocks of the proposed methods and the interval arms (engine 0.5.0)."""
     ext = _e(b)
@@ -473,6 +555,7 @@ def proposed_blocks(b: dict) -> dict[str, str]:
     if predictive:
         out["verdict-predictive"] = predictive
     out.update(mine_blocks(b))
+    out.update(share_blocks(b))
     return out
 
 
@@ -486,13 +569,17 @@ def proposed_page(b: dict, head: str) -> str:
              "The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval "
              "(for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are "
              "in the calibration table, and the predictive is judged below by the score of its distribution. "
-             "[The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms.", ""]
+             "[The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms, and so does that of "
+             "[the percent under one size](../methods/24_share-passing-one-size.md), which answers a mine that measures only that percent.", ""]
     for title, key in (("The partially pooled rock factor against its criterion", "verdict-pooled"),
                        ("The site-centred residual learner against its criterion", "verdict-residual"),
                        ("Calibration of the arms that return an interval", "interval-arms"),
                        ("The censored predictive of the shrunk anchors against its criterion", "verdict-predictive"),
                        ("The mine hypotheses against their declared test", "mine-questions"),
                        ("The mine hypotheses at the test sites, by number of measured blasts", "mine-by-measured"),
+                       ("The percent under one size against its declared test", "share-questions"),
+                       ("The percent under one size, by number of measured blasts", "share-by-measured"),
+                       ("The percent under one size, measured after the test", "share-after"),
                        ("The k-shot curve", "k-shot"),
                        ("The prior sweep", "prior-sweep"),
                        ("The predictive check", "ppc"),

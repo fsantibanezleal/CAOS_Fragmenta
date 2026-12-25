@@ -31,7 +31,7 @@ pinned versions for this release.
 
 | Library | Version | Where pinned |
 |---|---|---|
-| blastfrag | 0.12.0 | `requirements-precompute.txt` (exact) |
+| blastfrag | 0.13.0 | `requirements-precompute.txt` (exact) |
 | numpy | 2.5.4 | `requirements-precompute.txt` (exact) |
 | scikit-learn | 1.9.1 | `requirements-precompute.txt` (exact) |
 | xgboost | 3.4.1 | `requirements-precompute.txt` (exact) |

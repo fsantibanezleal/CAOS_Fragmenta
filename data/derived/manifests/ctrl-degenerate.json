@@ -1,5 +1,5 @@
 {
- "app_version": "0.16.000",
+ "app_version": "0.17.000",
  "arms_that_failed_to_fit": {},
  "artifact": {
   "bytes": 97014,
@@ -16,10 +16,10 @@
    "passed": true
   }
  },
- "digest": "454d074c74040962b39bf8c31e7403246b8908dd581238dbe7679544ad29ac5d",
+ "digest": "342ae852d9bd3357396ebade84bcc24acd05ed08e71d38b6696f6f3ea48b4bc8",
  "engine": {
   "package": "blastfrag",
-  "version": "0.12.000"
+  "version": "0.13.000"
  },
  "expected_band": {
   "en": "every arm abstains, with a reason",

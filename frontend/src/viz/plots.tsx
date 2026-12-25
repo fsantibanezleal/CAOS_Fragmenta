@@ -16,6 +16,7 @@ import { type ChartSeries, type ChartTick, tickLabelAt, UPlotChart, type UPlotCh
 import { useEffect, useRef } from 'react';
 
 import { num } from '../lib/format';
+import { chanceReadout } from '../lib/shareText';
 
 /** The product's series colours, in the order its charts have always drawn them (the shell's own rotation differs). */
 export const SERIES_COLOURS = ['--color-accent', '--color-good', '--color-warn', '--color-bad', '--color-accent-2', '--color-magenta'] as const;
@@ -54,6 +55,8 @@ const AXES = {
   percentPassing: { en: 'percent passing', es: 'porcentaje pasante' },
   meanSize: { en: 'mean size', es: 'tamaño medio' },
   likelihood: { en: 'how likely', es: 'qué tan probable' },
+  shareUnder: { en: 'percent of the pile under the size', es: 'porcentaje de la pila bajo el tamaño' },
+  atLeast: { en: 'chance of that percent or more', es: 'probabilidad de ese porcentaje o más' },
 } as const;
 
 /** The box of a chart: the card the product has always drawn it in; filling, it takes the height its stage gives it. */
@@ -214,6 +217,66 @@ export function LikelihoodCurves({ sizesM, curves, below, measuredM, intervalM, 
         y={{ label: AXES.likelihood, range: [-0.05 * top, 1.05 * top], format: { decimals: 1 } }}
         series={series}
         marks={marks.map((m) => ({ x: m.sizeM * 100, label: m.label }))}
+        readout={readout}
+        hint={HINTS.curve}
+      />
+    </Box>
+  );
+}
+
+export interface ShareCurvesProps {
+  /** The shares of the pile, 0 to 1, the chance is drawn at. */
+  shares: number[];
+  /** The chance of each share or more, 0 to 1. */
+  curves: { id: string; label: BiText; values: number[]; dashed?: boolean }[];
+  /** The shares that were measured, drawn on the axis. */
+  measured: number[];
+  /** The 90 percent interval of the first curve, drawn as a bar along the axis. */
+  interval: [number, number];
+  /** The smallest share the reader accepts. */
+  target: number | null;
+  height: number | 'fill';
+}
+
+/** The chance that at least each percent of the pile is under the size: a share has an end, so a chance is drawn and not a density. */
+export function ShareCurves({ shares, curves, measured, interval, target, height }: ShareCurvesProps) {
+  const lang = useShellLang();
+  const host = useRef<HTMLDivElement | null>(null);
+  const series: ChartSeries[] = [
+    ...curves.map((c, i) => ({ id: c.id, label: c.label, values: c.values.map((v) => v * 100), ...styleOf(c.id === 'none' ? 1 : i, c.dashed) })),
+    {
+      id: 'interval',
+      label: { en: '90 percent interval', es: 'intervalo de 90 por ciento' },
+      values: shares.map((s) => (s >= interval[0] && s <= interval[1] ? 0 : null)),
+      width: 7,
+      color: styleOf(4).color,
+    },
+    ...(measured.length
+      ? [
+          {
+            id: 'measured',
+            label: { en: 'measured blasts', es: 'voladuras medidas' },
+            values: measured.map(() => 0),
+            x: measured.map((m) => m * 100),
+            mode: 'points' as const,
+            size: 9,
+            color: '--color-bad' as const,
+          },
+        ]
+      : []),
+  ];
+  useEffect(() => {
+    declare(host.current, 'share', { series: curves.length, points: shares.length, measured: measured.length, size_markers: target === null ? 0 : 1 });
+  }, [curves.length, shares.length, measured.length, target]);
+  const readout = (i: number) => chanceReadout(shares[i], curves[0].values[i], lang);
+  return (
+    <Box host={host}>
+      <UPlotChart
+        height={height}
+        x={{ values: shares.map((s) => s * 100), label: AXES.shareUnder, unit: '%', range: [0, 102], format: { decimals: 0 } }}
+        y={{ label: AXES.atLeast, unit: '%', range: [-3, 103], format: { decimals: 0 } }}
+        series={series}
+        marks={target === null ? [] : [{ x: target * 100, label: { en: 'your minimum', es: 'su mínimo' } }]}
         readout={readout}
         hint={HINTS.curve}
       />

@@ -169,7 +169,7 @@
    "unstamped": []
   }
  },
- "digest": "59ea8fe3f4630f4e3111a8294de0f2967f68e0ed19bea8d2091617f996d8005b",
+ "digest": "c156b67b63815cb04dd8f6a13830a3f9a42c79d1f657bac2f10f9e31fdc41b6a",
  "distributions": {},
  "geometry_report": {},
  "live_models": {
@@ -190,7 +190,7 @@
    "svr-rbf",
    "xgboost"
   ],
-  "digest": "47869114e8ba25b8e6147bf84c24b7b5f7e2f9b14772019d0533b8767c8bdd1b",
+  "digest": "1f3b8d1bb0cbae4f1cec5d6072621e0ec5f6d43331c1c12c17fac69fb981d495",
   "path": "models/corpus.json",
   "scope": "corpus"
  },
@@ -1552,11 +1552,11 @@
   }
  },
  "provenance": {
-  "app_version": "0.16.000",
+  "app_version": "0.17.000",
   "corpus_digest": "9a72094d641a2557be4f22a100f4103d466dfbfe3830172dcf4e631979c56073",
   "engine": {
    "package": "blastfrag",
-   "version": "0.12.000"
+   "version": "0.13.000"
   },
   "held_out_site": null,
   "leakage_note": "this case is not in the training corpus, so nothing was withheld",
