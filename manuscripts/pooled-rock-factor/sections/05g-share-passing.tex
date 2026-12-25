@@ -1,0 +1,142 @@
+\section{The share passing one size: a mine that never measures a mean size}\label{sec:share-passing}
+Every method so far needs a mean size.
+Many mines never report one.
+They report, for each blast, one number: the percent of the pile under the size their crusher or their loader takes, or the percent over it.
+This section reads that number at the blasts already measured and predicts it for the next one, with the mine hypotheses of Section~\ref{sec:mine-hypotheses} and nothing changed in them.
+What is new is the way in and the way out, and a declared test of its own at \NShareSites{} mines that none of the learning had used.
+
+\subsection{From a share to a size, and back}
+Write $p$ for the share of the pile that passes the size $x_c$.
+On a Rosin-Rammler curve the logarithm of the size is a straight line in a function of the share,
+\begin{equation}\label{eq:share-line}
+\ln x_c=\ln x_{50}+\psi\,\eta(p),\qquad \eta(p)=\ln\frac{-\ln(1-p)}{\ln 2},
+\end{equation}
+where the spread $\psi$ is the inverse of the uniformity index \citep{amoako2022} and the position $\eta$ is zero at one half.
+A share measured at a known size is therefore a mean size,
+\begin{equation}\label{eq:share-read}
+\ln x_{50,j}=\ln x_c-\psi\,\eta(p_j),
+\end{equation}
+as soon as $\psi$ is known, and one share does not tell it.
+Here $\psi=\NShareSpread{}$, a uniformity index of \NShareIndex{}: the mean over the \NShareCurves{} of the \NMinePriorSites{} mines behind the released prior whose papers print two or more points of their curves.
+Wherever a share enters $\eta$ it is held inside the range from 0.5 to \NShareReadAs{} percent, so a pile without a single block counts as one with half a percent of blocks.
+
+The measured shares enter \eqref{eq:mine-reweigh} and \eqref{eq:mine-condition} as the sizes of \eqref{eq:share-read}.
+The answer is the mixture \eqref{eq:mine-mixture} for the planned blast, and it goes back to a share at $x_c$ on the same line: with $\hat\mu$ the mean of the mixture,
+\begin{equation}\label{eq:share-back}
+\hat p=1-2^{-\exp(\hat\eta)},\qquad \hat\eta=\frac{\ln x_c-\hat\mu}{\psi},
+\end{equation}
+and every quantile goes back in the same way, the upper ones of the size to the lower ones of the share.
+The probability that the next blast passes at least a target share $p_0$, the question a planner asks, is that of a size at or below the one that $p_0$ implies,
+\begin{equation}\label{eq:share-chance}
+\Pr(p_*\ge p_0)=\sum_hw^{(h)}\,\Phi\Bigl(\frac{\ln x_c-\psi\,\eta(p_0)-\mu^{(h)}}{\sqrt{v^{(h)}}}\Bigr).
+\end{equation}
+The version that answers now puts the wider variance of \eqref{eq:share-widen} into the quantiles and into \eqref{eq:share-chance}.
+
+\subsection{What one share cannot say}\label{sec:share-steepness}
+No two curves are equally steep.
+If the curve of blast $j$ has the spread $\psi_j$, the size read from its share is off by $(\psi_j-\psi)\,\eta(p_j)$: nothing where half the pile passes and much where almost all of it does.
+At the \NShareCurves{} mines the spread has a standard deviation of $\sigma_{\psi\mathrm b}=\NShareSpreadBetween{}$ between mines and of $\sigma_{\psi\mathrm w}=\NShareSpreadWithin{}$ between the blasts of one mine.
+The version that answers now adds both to the variance of every hypothesis at the predicted share,
+\begin{equation}\label{eq:share-widen}
+v^{(h)}\leftarrow v^{(h)}+\bigl(\sigma_{\psi\mathrm b}^2+\sigma_{\psi\mathrm w}^2\bigr)\,\eta(\hat p)^2,
+\end{equation}
+which leaves $\hat p$ where it was and widens the interval.
+What is added is a variance: at 80 percent it is that of an error with a standard deviation of 0.23, about as much as the blasts of an ordinary mine scatter.
+The version that was tested did not have this term.
+
+The term is cautious in one part, and the reason can be written down.
+Let the mine have the spread $\psi_m$ in all its blasts.
+The sizes read from its measured shares are all off by $(\psi_m-\psi)\,\eta(p_j)$, and the share of the next blast is read through the same wrong line, so what is left of the error in the size that decides that share is
+\begin{equation}\label{eq:share-cancel}
+(\psi_m-\psi)\bigl(\eta(p_*)-\bar\eta\bigr),
+\end{equation}
+with $\bar\eta$ the mean of $\eta$ over the measured blasts, when these carry most of the weight.
+That is small when the measured shares are like the next one, and \eqref{eq:share-widen} adds the whole $\sigma_{\psi\mathrm b}^2\,\eta(\hat p)^2$.
+
+\subsection{Criterion}\label{sec:share-criterion}
+The method, the prior, the list of mines, two questions and their rules were fixed and hashed on 25 December 2026 (SHA-256 beginning \texttt{\NShareDigest}), before any share was scored, and the test was run once.
+The mines come from openly published papers and none is behind the prior; to find them, 42 texts already collected and never sorted before were read, and four new papers.
+A mine is admitted with three blasts or more that print the pattern, the powder factor or the charge, and a measured share passing one size; shares computed with a formula stay out.
+The size $x_c$ of a mine is the one at which most of its blasts print a share; where several are printed by as many blasts, it is the one whose median share is nearest 80 percent, and at all \NShareSites{} mines the share is printed at that size and not read between two points of a curve.
+There are \NShareBlasts{} blasts from \NSharePapers{} papers, and five quarries of one district count as one cluster, which leaves \NShareClusters{}.
+At two of the mines part of the data had been seen by mistake before the declaration, which says so; as a guard, the mean of every difference that decides a question must also be below zero without them.
+
+The score of a share is the mean absolute error in points of percent and that of a distribution the CRPS of the share, also in points, over the blasts not revealed in 40 draws, averaged per mine over one, two and three revealed blasts and then over mines; with one revealed blast every blast of the mine takes its turn.
+The two usual practices are the mean of the measured shares and the rock factor of the Kuznetsov equation solved from them with the spread of \eqref{eq:share-read}.
+Each gets a normal on $\eta(p)$, centred for the first on the mean of $\eta(p_j)$ over the $k$ measured blasts and for the second on the position its size gives.
+Its variance is $1+1/k$ times the mean variance inside the mines behind the prior, read at their 95 percent sizes when the measured shares average 90 percent or more and at their 80 percent sizes otherwise.
+
+The declaration asks two things: about the uncertainty, which it names as its main claim, and about the predicted share.
+The predicted share is supported if its error is below that of both practices with both 90 percent intervals below zero, and below the mean error of four further predictors: the solved rock factor with Cunningham's uniformity index \citep{amoako2022}, two random forests and gradient boosting, the learners trained on the mines behind the prior, told the rock and the country and moved by their mean error at the measured blasts.
+The stated uncertainty is supported if its CRPS is below that of both normals with both intervals below zero, and if its 90 percent interval holds between 0.80 and 0.97 of the blasts.
+A rehearsal on the mines behind the prior gave the uncertainty a probability of 0.81 of being supported if the gain at those mines were the true one, and the predicted share one of 0.28.
+So a refutation of the share would have said little, and one of the uncertainty says something.
+
+\subsection{Results}
+\begin{table}[t]
+\centering
+\caption{The declared test of the share passing one size, at \NShareSites{} mines the method had not learned from: differences in the error of the predicted share or in the CRPS, in points of percent (below zero the method is better), with 90 percent intervals from resampling mines and clusters of mines, and the outcome under each.}\label{tab:share-questions}
+\fittable{\input{generated/tab_share_questions.tex}}
+\end{table}
+
+Table~\ref{tab:share-questions} gives the outcomes: the main claim is refuted, and the other question is supported.
+
+The predicted share is supported, with mines and with clusters resampled.
+Its error is \NShareError{} points, \NShareLessMean{} against the mean of the measured shares (\NShareLessMeanInterval{}) and \NShareLessFactor{} against the rock factor solved from them (\NShareLessFactorInterval{}).
+The method is closer than the first at \NShareLessMeanAt{} of the \NShareSites{} mines and than the second at \NShareLessFactorAt{}.
+Against the solved rock factor with Cunningham's index the difference is \NShareLessIndex{} and its interval, \NShareLessIndexInterval{}, includes zero; the rule asked only for a lower mean there, so that gain is not established.
+The three learners do no better than the plain mean of the measured shares.
+
+The stated uncertainty is refuted.
+The CRPS of its distribution differs from that of a normal at either practice by \NShareCrpsMean{} and \NShareCrpsFactor{} points, with both intervals below zero, but the 90 percent interval held only \NShareCoverage{} percent of the blasts, under the 80 that the rule asked.
+The guard held for both questions: at the \NShareUnseen{} mines of which nothing had been seen the error is \NShareUnseenMean{} points against the mean of the measured shares and \NShareUnseenFactor{} against the solved rock factor, and the CRPS is below that of both normals too.
+
+\begin{table}[t]
+\centering
+\caption{The share passing one size by number of measured blasts of the new mine: mean absolute error and CRPS in points of percent, and the percent of the blasts inside the 90 percent interval as it was tested. Two mines have too few blasts for more than one measured.}\label{tab:share-measured}
+\fittable{\input{generated/tab_share_measured.tex}}
+\end{table}
+
+Table~\ref{tab:share-measured} follows a mine as it measures.
+The method has the lowest error at one, two and three measured blasts.
+The gain over a practice that costs nothing is between one and two points where the error itself is ten to twelve.
+At single mines the error runs from \NShareErrorLow{} to \NShareErrorHigh{} points.
+
+\subsection{Why the interval was too narrow}
+Two causes were found on the same mines once they were open.
+Seven of them print piles without a single block, 28 blasts in all.
+No continuous distribution of the share reaches 100 percent, so the test counted each of those blasts as outside at any width.
+Counted as \NShareReadAs{} percent, which is how the method itself reads them, the tested interval holds \NShareTestedAgain{} percent.
+The second cause is the steepness of Section~\ref{sec:share-steepness}, which the tested version ignored.
+
+\begin{table}[t]
+\centering
+\caption{The interval as it was tested and with the term of \eqref{eq:share-widen}, both after the test and with a pile without blocks counted as \NShareReadAs{} percent: the percent of the blasts inside and the CRPS in points of percent. From 8 draws of the measured blasts per mine, where the test took 40.}\label{tab:share-after}
+\fittable{\input{generated/tab_share_after.tex}}
+\end{table}
+
+Table~\ref{tab:share-after} shows what the term does.
+At the mines of the test the interval holds \NShareWidened{} percent of the blasts, and at the \NShareCurves{} mines with printed curves, each predicted from the mines of the other papers, \NShareWidenedOpen{} percent near the 80 percent size.
+At the \NShareHighMines{} of them whose curves reach the 95 percent size it holds \NShareWidenedHigh{} percent there.
+The CRPS hardly moves, so the term buys coverage and not a sharper answer.
+The two standard deviations were read at those same \NShareCurves{} mines, so what the interval holds there is no independent check; they were not read at the mines of the test, but the decision to add the term was taken after seeing the test, and no declared test covers the interval that answers now.
+
+A simulation shows where that interval departs from the model behind it.
+Take an andesite quarry in Indonesia with a pattern of 3.0 by 3.5~m, a bench of 6~m, a size of 60~cm, three blasts of 0.30, 0.33 and 0.36~kg/m$^3$ and a plan of 0.33.
+Of ten million mines drawn from the released prior, each with a spread of its own and each pile with another around it, those whose first three blasts come within three points of 78, 80 and 82 percent have a fourth between 66.3 and 96.3 percent nine times in ten.
+The method states 58.9 to 94.6 for those three blasts.
+For 55, 93 and 76 percent the simulated range is 49.8 to 99.1 and the stated one 44.5 to 98.9.
+The lower end is five to seven points too low, which is the term that \eqref{eq:share-cancel} says is counted twice.
+The upper end is too low as well, by up to two points, and that term does not explain it.
+The chance of 80 percent or more is stated as 0.50 where the simulation gives 0.53, and as 0.54 where it gives 0.46.
+A version without the repeated term was scored after the test: it holds 87.1 percent of the blasts at the mines of the test where the wider one holds \NShareWidened{}, with the same CRPS, so the wider one is the one that answers.
+The simulation is in the product's notebook on the percent under one size; neither it nor the score of that version is in the benchmark document.
+
+\subsection{Limits}
+The evidence is narrow in place.
+Of the \NShareSites{} mines \NShareCountrySites{} are in Indonesia, nine of them coal overburden and the others quarries of andesite and limestone, and thirteen of the \NSharePapers{} papers come from the journal of one university.
+None is a metal mine.
+At all but one the share was read on photographs of the pile, which miss fines and what lies under the surface, so the method predicts what such photographs will say.
+It was tested after one to three measured blasts; it also answers with none and with more, and nothing has tested that.
+The measured shares and the answer belong to the same size, and a mine that reports two sizes per blast knows the steepness of its curves, which this method does not read.
+The gain comes mostly from what the other mines teach, as the ablation of Section~\ref{sec:mine-hypotheses} shows for mean sizes; it was not measured again for shares.

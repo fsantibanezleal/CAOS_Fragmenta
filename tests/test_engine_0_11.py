@@ -180,7 +180,7 @@ def _lacking(english: str, spanish: str) -> list[str]:
 
 
 def test_every_artifact_carries_the_stamp_of_the_pinned_engine(benchmark):
-    # The release of this feature was on engine 0.11.0; the pin has since moved on (0.12.0).
+    # The release of this feature was on engine 0.11.0; the pin has since moved on (0.13.0).
     stamp = bf.__version__
     assert benchmark["engine_version"] == stamp
     assert benchmark[EXTERNAL]["engine_version"] == stamp
@@ -262,7 +262,7 @@ def test_the_benchmark_contract_is_2_7_0_with_external_methods_typed_optional_an
 ):
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert EXTERNAL in schema["properties"] and EXTERNAL not in schema["required"]
-    # 2.7.0 added the object; the contract has since moved on (2.8.0, engine 0.12.0), so the gate holds the
+    # 2.7.0 added the object; the contract has since moved on (2.9.0, engine 0.13.0), so the gate holds the
     # version that added it, not the current one.
     assert "external_methods (2.7.0)" in schema["description"]
     block = schema["$defs"]["externalReport"]

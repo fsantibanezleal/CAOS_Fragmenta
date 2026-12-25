@@ -38,6 +38,9 @@
 //   - the next blast of a mine: its example, three sizes that differ, the open case, eight blasts and nothing typed, each
 //     answered or refused as it must be and measured for its fit, and on the largest screen for how much of its card the
 //     answer covers (0.16.000, docs/design/features/next-blast/);
+//   - the same view for a mine that measures only the percent of its pile under one size: the two examples, a percent that is
+//     not one, eight blasts, the size left out and nothing typed, and every value of the rail's fields seen whole
+//     (0.17.000, docs/design/features/share-passing/);
 //   - every text of every drawing in <main> drawn at 11 px or more, the documentation routes also at 390, 768, 1024
 //     and 1280 px, every value of a readout seen, no internal arm id printed, a value line of the histogram named under
 //     the pointer (0.15.000, docs/design/features/legible-drawings/).
@@ -467,6 +470,11 @@ async function inspect(page) {
         const lowest = Math.max(...controls.map((el) => el.getBoundingClientRect().bottom));
         return Math.max(0, Math.round(lowest - window.innerHeight));
       })(),
+      // A typed number the reader cannot read whole: a field narrower than its own text (0.17.000: one shrank to a sliver).
+      fieldsCut: [...document.querySelectorAll('[data-rail] input[type="text"]')]
+        .filter((el) => el.getClientRects().length && (el.clientWidth < 16 || el.scrollWidth > el.clientWidth + 1))
+        .map((el) => `${el.getAttribute('aria-label') || el.name || '?'} "${el.value}" in ${el.clientWidth}px`)
+        .slice(0, 6),
       // Rule 7: a categorised one-of-N choice is a select with optgroups, not N buttons.
       caseSelectOptgroups: document.querySelector('select[data-control="case"]')?.querySelectorAll('optgroup').length ?? null,
       // ADR-0017 rule 1: the shell owns the width. A page root that is not `.page-body` has picked
@@ -1228,6 +1236,7 @@ for (const [w, h] of VIEWPORTS) {
             if (info.tablesCut.length) fail(`${where} ${state} fit`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
             else if (info.truncated.length) fail(`${where} ${state} fit`, `text cut with no title: ${info.truncated.join(' | ')}`);
             else if (info.railControlsBelowFold > 0) fail(`${where} ${state} fit`, `${info.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else if (info.fieldsCut.length) fail(`${where} ${state} fit`, `a field does not show its whole value: ${info.fieldsCut.join(' | ')}`);
             else if (answered && (chart?.drawn !== '1' || chart.cut !== '0' || chart.repeat !== '0')) fail(`${where} ${state} fit`, `the chart declares ${JSON.stringify(chart)}: not drawn, or tick labels cut or repeated`);
             else pass(`${where} ${state} fit`, answered ? 'tables, text, rail and the axes of the chart fit' : 'text and rail fit');
           };
@@ -1302,6 +1311,133 @@ for (const [w, h] of VIEWPORTS) {
         }
       } catch (err) {
         fail(`${w}x${h} ${theme} ${lang} next blast`, `the walk of the sub-tab stopped: ${String(err?.message ?? err).split('\n')[0]}`);
+      }
+
+      // SH-007 to SH-012 (features/share-passing): the same view for a mine that measures only the percent of its pile under one
+      // size. Percents that differ must widen the interval; a percent over 100 is not used; with no size nothing is answered.
+      try {
+        const where = `${w}x${h} ${theme} ${lang} percent`;
+        const reports = page.locator('select[data-control="mine-reports"]');
+        if (!(await reports.count())) {
+          fail(where, 'the next blast does not ask what each blast reports');
+        } else {
+          const selection = () => page.evaluate(() => document.querySelector('[data-case-workbench]')?.getAttribute('data-state-key') ?? null);
+          const keyBefore = await selection();
+          await reports.selectOption('share');
+          await page.waitForTimeout(700);
+          const keyAfter = await selection();
+          if (!keyAfter || keyAfter === keyBefore) fail(`${where} selection`, `the selection key stays ${keyBefore} when the blasts report a percent`);
+          else pass(`${where} selection`, 'what the blasts report is part of the selection');
+          const steps = await page.evaluate(async () => {
+            const host = document.querySelector('[data-chart="next-share"] .caos-chart');
+            const stop = host?.querySelector('[data-chart-focus]');
+            const read = [];
+            for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'ArrowRight']) {
+              stop?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+              await new Promise((r) => setTimeout(r, 80));
+              read.push((host?.querySelector('.caos-chart-readout')?.textContent ?? '').trim());
+            }
+            return read;
+          });
+          if (steps.some((s) => !s) || new Set(steps).size !== steps.length) fail(`${where} crosshair`, `the arrow keys read the same percent twice: ${steps.join(' | ')}`);
+          else pass(`${where} crosshair`, 'each arrow key reads another percent');
+          const read = () =>
+            page.evaluate(() => {
+              const chart = document.querySelector('[data-chart="next-share"]');
+              const n = (el, name) => (el ? Number(el.getAttribute(name)) : null);
+              const numbers = (cell) => (document.querySelector(`[data-share-cell="${cell}"]`)?.textContent ?? '').replace(/,/g, '.').match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
+              return {
+                lines: n(chart, 'data-lines'),
+                measured: n(chart, 'data-measured'),
+                share: numbers('passing own')[0],
+                interval: numbers('interval own'),
+                open: numbers('interval none'),
+                chance: numbers('chance own')[0],
+                sentence: (document.querySelector('[data-share-test]')?.textContent ?? '').length,
+                example: !!document.querySelector('[data-mine-example]'),
+                rows: document.querySelectorAll('[data-mine-key="passing_pct"]').length,
+                sizes: document.querySelectorAll('[data-mine-key="x50_cm"]').length,
+                incomplete: document.querySelectorAll('[data-mine-incomplete]').length,
+                refusal: !!document.querySelector('[data-mine-none]') && !!document.querySelector('[data-mine-waiting]'),
+                answers: document.querySelectorAll('[data-share-answer], [data-mine-answer]').length,
+              };
+            });
+          const fits = async (state, answered = true) => {
+            const info = await inspect(page);
+            const chart = await page.evaluate(() => {
+              const el = document.querySelector('[data-chart="next-share"] .caos-chart');
+              return el && { drawn: el.getAttribute('data-drawn'), cut: el.getAttribute('data-ticks-cut'), repeat: el.getAttribute('data-ticks-repeat') };
+            });
+            if (info.tablesCut.length) fail(`${where} ${state} fit`, `a table is wider than its container: ${info.tablesCut.join(' | ')}`);
+            else if (info.truncated.length) fail(`${where} ${state} fit`, `text cut with no title: ${info.truncated.join(' | ')}`);
+            else if (info.railControlsBelowFold > 0) fail(`${where} ${state} fit`, `${info.railControlsBelowFold}px of rail controls below the fold (ADR-0071 rule 6)`);
+            else if (info.fieldsCut.length) fail(`${where} ${state} fit`, `a field does not show its whole value: ${info.fieldsCut.join(' | ')}`);
+            else if (answered && (chart?.drawn !== '1' || chart.cut !== '0' || chart.repeat !== '0')) fail(`${where} ${state} fit`, `the chart declares ${JSON.stringify(chart)}: not drawn, or tick labels cut or repeated`);
+            else pass(`${where} ${state} fit`, answered ? 'tables, text, fields, rail and the axes of the chart fit' : 'text, fields and rail fit');
+          };
+          const act = async (id) => {
+            await page.locator(`[data-mine-action="${id}"]`).click();
+            await page.waitForTimeout(500);
+          };
+          const wide = (r) => r.interval[1] - r.interval[0];
+          const alike = await read();
+          if (alike.lines !== 2 || alike.measured !== 3 || alike.answers !== 1 || alike.sizes !== 0) fail(where, `the example draws ${alike.lines} lines and ${alike.measured} measured percents, with ${alike.answers} answers and ${alike.sizes} size cells, not 2, 3, 1 and 0`);
+          else if (!(alike.interval[0] < alike.share && alike.share < alike.interval[1] && alike.interval[1] <= 100)) fail(where, `the percent ${alike.share} is outside its own interval ${alike.interval.join(' to ')}`);
+          else if (!(wide(alike) < alike.open[1] - alike.open[0])) fail(where, 'three measured percents that agree leave the interval as wide as none');
+          else if (!(alike.chance > 0 && alike.chance < 100)) fail(where, `the chance of the percent the reader needs reads ${alike.chance}`);
+          else if (!alike.example) fail(where, 'nothing says that the numbers of the example are invented');
+          else if (alike.sentence < 80) fail(where, 'the sentence of the declared test is missing beside the answer');
+          else pass(where, `two lines, three measured percents, ${alike.share} percent in ${alike.interval.join(' to ')}, and what the test found`);
+          await fits('example');
+          if (w >= 2400) {
+            const cover = await page.evaluate(() => {
+              const table = document.querySelector('[data-share-answer]')?.getBoundingClientRect();
+              const body = document.querySelector('[data-share-answer]')?.closest('.caos-plot-body')?.getBoundingClientRect();
+              return table && body ? (table.width * table.height) / (body.width * body.height) : 0;
+            });
+            if (cover < 0.3) fail(`${where} card`, `the answer covers ${(100 * cover).toFixed(0)} percent of its card (floor 30)`);
+            else pass(`${where} card`, `the answer covers ${(100 * cover).toFixed(0)} percent of its card`);
+          }
+          await act('differ');
+          const differ = await read();
+          if (!(wide(differ) > wide(alike))) fail(`${where} differ`, `three percents that differ leave the interval at ${differ.interval.join(' to ')}, against ${alike.interval.join(' to ')}`);
+          else pass(`${where} differ`, `the interval widens from ${alike.interval.join(' to ')} to ${differ.interval.join(' to ')}`);
+          await fits('differ');
+          const last = page.locator('[data-mine-blast="2"][data-mine-key="passing_pct"]');
+          await last.fill('140');
+          await page.waitForTimeout(500);
+          const refused = await read();
+          if (refused.measured !== 2 || !refused.incomplete || (await last.getAttribute('aria-invalid')) !== 'true') fail(`${where} over 100`, `a percent of 140 leaves ${refused.measured} blasts in use, not 2, or the field is not marked`);
+          else pass(`${where} over 100`, 'a percent of 140 is marked, named and not used');
+          await act('alike');
+          for (let i = 3; i < 8; i++) await act('add');
+          for (let i = 3; i < 8; i++)
+            for (const [key, value] of Object.entries({ burden_m: '3.125', spacing_m: '3.625', bench_height_m: '11.75', powder_factor_kg_m3: '0.415', passing_pct: `${80 + i}.25` })) await page.locator(`[data-mine-blast="${i}"][data-mine-key="${key}"]`).fill(value);
+          await page.waitForTimeout(500);
+          const eight = await read();
+          if (eight.rows !== 8 || eight.measured !== 8 || eight.incomplete !== 0) fail(`${where} eight`, `${eight.measured} of ${eight.rows} whole blasts are used`);
+          else pass(`${where} eight`, 'eight blasts are used');
+          await fits('eight');
+          const sieve = page.locator('[data-mine-input="sieve"]');
+          await sieve.fill('');
+          await page.waitForTimeout(500);
+          const bare = await read();
+          if (bare.lines !== 0 || bare.answers !== 0 || !bare.refusal) fail(`${where} no size`, `with no size the view still draws ${bare.lines} lines and gives ${bare.answers} answers`);
+          else pass(`${where} no size`, 'with no size nothing is answered, and the view says what it needs');
+          await fits('no size', false);
+          await act('clear');
+          const cleared = await read();
+          if (cleared.lines !== 0 || cleared.answers !== 0 || !cleared.refusal || (await reports.inputValue()) !== 'share') fail(`${where} clear`, `Clear left ${cleared.lines} lines and ${cleared.answers} answers, or changed what the blasts report`);
+          else pass(`${where} clear`, 'with nothing typed nothing is answered, and the blasts still report a percent');
+          await act('alike');
+          await reports.selectOption('size');
+          await page.waitForTimeout(500);
+          const back = await page.evaluate(() => ({ own: document.querySelectorAll('[data-mine-answer]').length, share: document.querySelectorAll('[data-share-answer], [data-chart="next-share"]').length }));
+          if (back.own !== 1 || back.share !== 0) fail(`${where} back`, `going back to mean sizes shows ${back.own} answers in size and ${back.share} pieces of the other view`);
+          else pass(`${where} back`, 'going back to mean sizes gives the size again');
+        }
+      } catch (err) {
+        fail(`${w}x${h} ${theme} ${lang} percent`, `the walk of the percent reading stopped: ${String(err?.message ?? err).split('\n')[0]}`);
       }
 
       // Idle at rest: nothing may redraw while nobody is touching the page. Measured on the response surface, the App's 2D canvas:

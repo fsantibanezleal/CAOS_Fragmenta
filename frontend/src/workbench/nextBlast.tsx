@@ -4,7 +4,8 @@
  * The reader gives the mine, up to eight measured blasts and the plan; the browser answers with the mean size, its 90 percent
  * interval and the whole distribution (`src/engine/mineHypotheses.ts`, a port held to the engine by the benchmark's
  * fixtures), beside the same answer with nothing measured, so that what the measured blasts are worth can be seen. What the
- * declared test supports of it, and what it does not, is read from the benchmark and stands beside the answer.
+ * declared test supports of it, and what it does not, is read from the benchmark and stands beside the answer. A mine that
+ * reports the percent of its pile under one size says so at the head of its blasts, and `./nextShare.tsx` answers.
  */
 
 import { PlotCard, Stage, useShellLang, ViewsRow } from '@fasl-work/caos-app-shell';
@@ -24,27 +25,30 @@ import {
   MOST_BLASTS,
   pastedBlasts,
   PATTERN_KEYS,
-  PLAUSIBLE_X50_M,
   predictNext,
   provenanceOfMine,
   readMine,
+  reporting,
+  RESULT_KEY,
   ROCK_KEYS,
+  shareExampleState,
   withPasted,
   type BlastText,
-  type MineInputs,
   type MineState,
   type NextBlast,
+  type Reported,
 } from '../engine/mineHypotheses';
 import { loadBenchmark } from '../lib/artifacts';
-import type { Lang, MineHypothesesReport } from '../lib/contract.types';
+import type { Lang, MineHypothesesReport, ShareReport } from '../lib/contract.types';
 import { notAvailable, num } from '../lib/format';
-import { type Bi, countriesOf, countryName, FAMILIES, familiesOf, INPUT, lacksText, NO_COUNTRY, NO_FAMILY, readings, testSentence } from '../lib/mineText';
+import { type Bi, countriesOf, countryName, FAMILIES, familiesOf, INPUT, NO_COUNTRY, NO_FAMILY, readings, testSentence } from '../lib/mineText';
 import { WholeSelect } from '../lib/WholeSelect';
 import { LikelihoodCurves } from '../viz/plots';
 import type { Selection } from './model';
+import { type CardProps, LeftOut, noAnswer, NOTHING, withBlasts } from './nextParts';
+import { NextShareView } from './nextShare';
 
 const t = (lang: Lang, en: string, es: string) => (lang === 'es' ? es : en);
-const BLAST_KEYS = [...PATTERN_KEYS, 'x50_cm'] as const;
 const cm = (m: number, lang: Lang) => num(m * 100, 1, lang);
 
 /** The benchmark's object for this view: undefined while it loads, null where this build has none. */
@@ -75,14 +79,15 @@ export type MinePart = 'blasts' | 'mine' | 'plan';
 interface RailProps {
   sel: Selection;
   report: MineHypothesesReport | null | undefined;
+  shares: ShareReport | null | undefined;
   state: MineState;
   onState: (next: MineState) => void;
 }
 
-function NumberField({ id, value, label, unit, onChange }: { id: string; value: string; label: string; unit: string; onChange: (text: string) => void }) {
-  const wrong = isWrong(value);
+function NumberField({ id, value, label, unit, line, onChange }: { id: string; value: string; label: string; unit: string; line?: boolean; onChange: (text: string) => void }) {
+  const wrong = isWrong(value, id);
   return (
-    <label className="fr-sv-field" title={label}>
+    <label className={line ? 'fr-sv-field fr-sv-line' : 'fr-sv-field'} title={label}>
       <span>{label}</span>
       <span className="fr-sv-entry">
         <input
@@ -107,10 +112,18 @@ export function NextBlastRail({ part, ...props }: RailProps & { part: MinePart }
   return <BlastsRail {...props} />;
 }
 
-function BlastsRail({ sel, report, state, onState }: RailProps) {
+/** What a mine measures at each blast. */
+const REPORTED: Record<Reported, Bi> = {
+  size: { en: 'Its mean size', es: 'Su tamaño medio' },
+  share: { en: 'Percent under one size', es: 'Porcentaje bajo un tamaño' },
+};
+
+function BlastsRail({ sel, report, shares, state, onState }: RailProps) {
   const lang = useShellLang();
-  const alike = exampleState(report, 'three-alike');
-  const differ = exampleState(report, 'three-that-differ');
+  const share = state.reports === 'share';
+  const alike = share ? shareExampleState(shares, 'shares-alike') : exampleState(report, 'three-alike');
+  const differ = share ? shareExampleState(shares, 'shares-that-differ') : exampleState(report, 'three-that-differ');
+  const keys = [...PATTERN_KEYS, RESULT_KEY[state.reports]] as const;
   const here = caseState(report, sel.artifact.blasts, sel.blast);
   const button = (id: string, label: Bi, next: MineState | null, why?: Bi) => (
     <button type="button" className="fr-sv-btn" data-mine-action={id} disabled={!next} title={next ? undefined : (why?.[lang] ?? notAvailable(lang))} aria-pressed={!!next && state.loaded !== null && state.loaded === next.loaded} onClick={() => next && onState(next)}>
@@ -119,28 +132,36 @@ function BlastsRail({ sel, report, state, onState }: RailProps) {
   );
   const set = (i: number, patch: Partial<BlastText>) => onState(edited(state, { blasts: state.blasts.map((b, j) => (j === i ? { ...b, ...patch } : b)) }));
   const paste = (e: ClipboardEvent<HTMLInputElement>, i: number) => {
-    const rows = pastedBlasts(e.clipboardData.getData('text'));
+    const rows = pastedBlasts(e.clipboardData.getData('text'), state.reports);
     if (!rows) return;
     e.preventDefault();
     onState(withPasted(state, i, rows));
   };
   return (
     <div className="fr-sv-rail" data-mine-rail="blasts">
+      <label className="fr-pick">
+        <span>{t(lang, 'What each blast reports', 'Qué informa cada voladura')}</span>
+        <WholeSelect control="mine-reports" value={state.reports} shown={REPORTED[state.reports][lang]} onChange={(v) => onState(reporting(state, v as Reported, report, shares))}>
+          <option value="size">{REPORTED.size[lang]}</option>
+          <option value="share" disabled={!shares}>{shares ? REPORTED.share[lang] : `${REPORTED.share[lang]}: ${notAvailable(lang)}`}</option>
+        </WholeSelect>
+      </label>
+      {share ? <NumberField id="sieve" value={state.sieveCm} label={t(lang, 'Under which size', 'Bajo qué tamaño')} unit="cm" line onChange={(sieveCm) => onState(edited(state, { sieveCm }))} /> : null}
       <div className="fr-nb-actions">
         {button('alike', { en: 'Three that agree', es: 'Tres que coinciden' }, alike)}
         {button('differ', { en: 'Three that differ', es: 'Tres que difieren' }, differ)}
         {button('case', { en: 'This case', es: 'Este caso' }, here, { en: 'This case has no mine with a pattern in metres', es: 'Este caso no tiene una mina con malla en metros' })}
-        {button('clear', { en: 'Clear', es: 'Borrar' }, emptyMine())}
+        {button('clear', { en: 'Clear', es: 'Borrar' }, emptyMine(state.reports))}
       </div>
       <div className="fr-nb-grid" role="group" aria-label={t(lang, 'Measured blasts', 'Voladuras medidas')}>
-        {BLAST_KEYS.map((k) => (
+        {keys.map((k) => (
           <span key={k} className="fr-nb-head" title={`${INPUT[k].label[lang]}, ${INPUT[k].unit}`}>
             {INPUT[k].head}
             <small>{INPUT[k].unit}</small>
           </span>
         ))}
         {state.blasts.map((b, i) =>
-          BLAST_KEYS.map((k) => (
+          keys.map((k) => (
             <input
               key={`${i}-${k}`}
               type="text"
@@ -149,7 +170,7 @@ function BlastsRail({ sel, report, state, onState }: RailProps) {
               data-mine-blast={i}
               data-mine-key={k}
               aria-label={`${t(lang, 'Blast', 'Voladura')} ${i + 1}: ${INPUT[k].label[lang]}, ${INPUT[k].unit}`}
-              aria-invalid={isWrong(b[k]) || undefined}
+              aria-invalid={isWrong(b[k], k) || undefined}
               value={b[k]}
               onPaste={(e) => paste(e, i)}
               onChange={(e) => set(i, { [k]: e.target.value })}
@@ -219,7 +240,11 @@ function PlanRail({ state, onState }: RailProps) {
           <NumberField key={k} id={k} value={state.plan[k]} label={INPUT[k].label[lang]} unit={INPUT[k].unit} onChange={(text) => onState(edited(state, { plan: { ...state.plan, [k]: text } }))} />
         ))}
         {/* The target asks a question of the answer and changes none of it, so it leaves the example or the case loaded. */}
-        <NumberField id="target" value={state.targetCm} label={t(lang, 'Largest mean size you accept', 'Mayor tamaño medio que acepta')} unit="cm" onChange={(targetCm) => onState({ ...state, targetCm })} />
+        {state.reports === 'share' ? (
+          <NumberField id="target_pct" value={state.targetPct} label={t(lang, 'Smallest percent you accept', 'Menor porcentaje que acepta')} unit="%" onChange={(targetPct) => onState({ ...state, targetPct })} />
+        ) : (
+          <NumberField id="target" value={state.targetCm} label={t(lang, 'Largest mean size you accept', 'Mayor tamaño medio que acepta')} unit="cm" onChange={(targetCm) => onState({ ...state, targetCm })} />
+        )}
       </div>
     </div>
   );
@@ -231,13 +256,20 @@ function PlanRail({ state, onState }: RailProps) {
 
 type Answered = Extract<NextBlast, { ok: true }>;
 
-export function NextBlastView({ sel, report, state }: { sel: Selection; report: MineHypothesesReport | null | undefined; state: MineState }) {
+interface ViewProps {
+  sel: Selection;
+  report: MineHypothesesReport | null | undefined;
+  shares: ShareReport | null | undefined;
+  state: MineState;
+}
+
+export function NextBlastView({ sel, report, shares, state }: ViewProps) {
   const lang = useShellLang();
   const inputs = useMemo(() => readMine(state), [state]);
   const answers = useMemo(() => {
-    if (!report || !inputs.plan) return null;
+    if (!report || !inputs.plan || state.reports === 'share') return null;
     return { own: predictNext(report.prior, inputs.facts, inputs.plan, inputs.measured), none: predictNext(report.prior, inputs.facts, inputs.plan, []) };
-  }, [report, inputs]);
+  }, [report, inputs, state.reports]);
   if (report === undefined) {
     return (
       <p className="caos-pending" data-state="loading">
@@ -252,6 +284,8 @@ export function NextBlastView({ sel, report, state }: { sel: Selection; report: 
       </p>
     );
   }
+  // The percent can only be chosen where the benchmark carries what it needs.
+  if (state.reports === 'share' && shares) return <NextShareView sel={sel} report={report} shares={shares} state={state} inputs={inputs} lang={lang} />;
   // The measured size of the open case's blast stands beside its prediction only while the case is loaded untouched.
   const fired = state.loaded === 'case' && sel.blast.x50_measured_m ? sel.blast.x50_measured_m : null;
   return (
@@ -262,32 +296,9 @@ export function NextBlastView({ sel, report, state }: { sel: Selection; report: 
   );
 }
 
-const withBlasts = (n: number): Bi =>
-  n === 1 ? { en: 'with your measured blast', es: 'con su voladura medida' } : { en: `with your ${n} measured blasts`, es: `con sus ${n} voladuras medidas` };
-const NOTHING: Bi = { en: 'nothing measured', es: 'sin nada medido' };
+type SizeCardProps = CardProps<NextBlast> & { state: MineState; fired: number | null };
 
-/** Why there is no answer: the plan lacks an input, or the size leaves the range of a blast. */
-function noAnswer(inputs: MineInputs, own: NextBlast | null, lang: Lang): string {
-  if (inputs.planLacks.length) return t(lang, `The plan still lacks: ${lacksText(inputs.planLacks, lang)}. Fill it in the rail, under Plan.`, `Al plan aún le falta: ${lacksText(inputs.planLacks, lang)}. Complételo en el panel, en Plan.`);
-  const value = own && !own.ok ? num(own.value_m, 3, lang) : '';
-  return t(
-    lang,
-    `The method returns ${value} m, outside the range a mean size can have (${num(PLAUSIBLE_X50_M[0], 3, lang)} to ${num(PLAUSIBLE_X50_M[1], 0, lang)} m), so it gives no answer.`,
-    `El método devuelve ${value} m, fuera del rango que puede tener un tamaño medio (${num(PLAUSIBLE_X50_M[0], 3, lang)} a ${num(PLAUSIBLE_X50_M[1], 0, lang)} m), así que no da respuesta.`,
-  );
-}
-
-interface CardProps {
-  sel: Selection;
-  state: MineState;
-  inputs: MineInputs;
-  own: NextBlast | null;
-  none: NextBlast | null;
-  fired: number | null;
-  lang: Lang;
-}
-
-function SizesCard({ sel, state, inputs, own, none, fired, lang }: CardProps) {
+function SizesCard({ sel, state, inputs, own, none, fired, lang }: SizeCardProps) {
   const title: Bi = { en: 'The mean size the next blast can have', es: 'El tamaño medio que puede tener la próxima voladura' };
   const both = own?.ok && none?.ok ? { own, none } : null;
   const drawn = useMemo(() => {
@@ -347,7 +358,7 @@ function SizesCard({ sel, state, inputs, own, none, fired, lang }: CardProps) {
   );
 }
 
-function AnswerCard({ sel, report, state, inputs, own, none, fired, lang }: CardProps & { report: MineHypothesesReport }) {
+function AnswerCard({ sel, report, state, inputs, own, none, fired, lang }: SizeCardProps & { report: MineHypothesesReport }) {
   const title: Bi = { en: 'The answer, and what it rests on', es: 'La respuesta y en qué se apoya' };
   const n = inputs.measured.length;
   const mean = meanMeasuredM(inputs.measured);
@@ -414,11 +425,7 @@ function AnswerCard({ sel, report, state, inputs, own, none, fired, lang }: Card
             {t(lang, 'The answer appears here once the plan has its four values. Measured blasts are optional: with none, it rests on the other mines alone.', 'La respuesta aparece aquí cuando el plan tiene sus cuatro valores. Las voladuras medidas son opcionales: sin ellas, se apoya solo en las otras minas.')}
           </p>
         )}
-        {inputs.incomplete.map((r) => (
-          <p key={r.row} className="fr-note fr-note-warn" data-mine-incomplete={r.row}>
-            {t(lang, `Blast ${r.row} is not used: it lacks ${lacksText(r.lacks, lang)}.`, `La voladura ${r.row} no se usa: le falta ${lacksText(r.lacks, lang)}.`)}
-          </p>
-        ))}
+        <LeftOut inputs={inputs} lang={lang} />
         {own?.ok ? <p className="fr-note" data-mine-test={n}>{testSentence(report, n, lang)}</p> : null}
         {state.loaded === 'case' ? (
           <p className="fr-note" data-mine-seen>

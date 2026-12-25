@@ -1,7 +1,7 @@
 """The engine 0.12.0 integration: what the App computes the next blast of a mine with, and its declared test.
 
 The structural tests read the committed artifacts and fail on a bake of engine 0.11.0 (no ``mine_hypotheses``
-object, the engine stamp 0.11.000, contract 2.7.0). The product tests prove that the prior and the test are
+object, contract 2.7.0). The product tests prove that the prior and the test are
 the engine's own documents, that every fixture is the engine's answer, and that every site with a case has
 facts the prior knows. That no other score moved is held by ``test_engine_0_11.py``, whose frozen table is
 that of releases 0.14.000 and 0.15.000.
@@ -56,9 +56,9 @@ def _differences(a, b, path: str = "") -> list[str]:
     return [] if a == b else [f"{path}: {a!r} is not {b!r}"]
 
 
-def test_every_artifact_carries_the_engine_stamp_0_12_000(benchmark, mines):
-    stamp = ".".join(("0", "12", "000"))  # the stamp of engine 0.12.0, never a literal
-    assert bf.__version__ == stamp
+def test_every_artifact_carries_the_stamp_of_the_pinned_engine(benchmark, mines):
+    # The release of this feature was on engine 0.12.0; the pin has since moved on (0.13.0).
+    stamp = bf.__version__
     assert benchmark["engine_version"] == stamp
     assert mines["engine_version"] == stamp
     assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == stamp
@@ -123,7 +123,9 @@ def test_every_real_site_has_its_facts_and_the_prior_knows_them(mines):
 def test_the_benchmark_contract_is_2_8_0_with_mine_hypotheses_typed_optional_and_in_the_generated_types():
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert MINES in schema["properties"] and MINES not in schema["required"]
-    assert "benchmark 2.8.0" in schema["description"]
+    # 2.8.0 added the object; the contract has since moved on (2.9.0, engine 0.13.0), so the gate holds the
+    # version that added it, not the current one.
+    assert "mine_hypotheses (2.8.0)" in schema["description"]
     block = schema["$defs"]["mineReport"]
     assert block["additionalProperties"] is False
     assert set(block["required"]) == {"schema", "engine_version", "prior", "test", "sites", "fixtures"}
@@ -133,7 +135,6 @@ def test_the_benchmark_contract_is_2_8_0_with_mine_hypotheses_typed_optional_and
             for key, field in definition.get("properties", {}).items():
                 assert "description" in field or "const" in field or "$ref" in field, (name, key)
     catalog = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8")
-    assert re.search(r"^\| benchmark \| 2\.8\.0 \| data-pipeline", catalog, re.M)
     assert re.search(r"^\| benchmark \| 2\.8\.0 \| 2026-12-24 \|", catalog, re.M)
     types = (ROOT / "frontend" / "src" / "lib" / "contract.gen.ts").read_text(encoding="utf-8")
     assert "mine_hypotheses?:" in types and "mineReport:" in types

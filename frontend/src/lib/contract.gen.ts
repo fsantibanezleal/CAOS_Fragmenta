@@ -794,7 +794,7 @@ export interface components {
         };
         /**
          * Benchmark
-         * @description Contract 2 (artifact), catalog row benchmark 2.8.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method.
+         * @description Contract 2 (artifact), catalog row benchmark 2.9.0: the cross-case evidence every documentation page and the Benchmark page read, written by data-pipeline/pipeline/stages/benchmark.py to data/derived/benchmark.json (schema id fragmenta.benchmark/v3). digest is the SHA-256 of the canonical serialisation of the rest of the payload. published_sieved (2.6.0) is the engine's report of the two published models fitted on sieved blasts, copied with every reason in both languages. The verdict is a measurement over the row set; the kill criterion text is in the document. Rules the schema cannot state, checked by tests/contracts/test_documents.py: the digest, the corpus digest equal to the index's, every site in site_meta, the sizes of the row arrays. external_methods (2.7.0) is the engine's report of every benchmark predictor on the same external sites. mine_hypotheses (2.8.0) is what the App computes the next blast of a mine with, and the declared test of that method. share_passing (2.9.0) is the same for a mine that measures only the share of its pile passing one size.
          */
         Benchmark: {
             /** @constant */
@@ -1043,6 +1043,8 @@ export interface components {
             external_methods?: components["schemas"]["externalReport"];
             /** @description The next blast of a mine with its uncertainty: the engine's prior, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.12.0 has none. */
             mine_hypotheses?: components["schemas"]["mineReport"];
+            /** @description The next blast of a mine that measures only the share of its pile passing one size: the engine's line, the declared test and the fixtures of the browser port. Optional: a benchmark baked before engine 0.13.0 has none. */
+            share_passing?: components["schemas"]["shareReport"];
         };
         /**
          * Readiness
@@ -3073,6 +3075,260 @@ export interface components {
             };
             /** @description Predictions of the engine the port reproduces. */
             fixtures: components["schemas"]["mineFixture"][];
+        };
+        /** @description The Rosin-Rammler line that turns a share passing one size into a mean size and back: ln x50 = ln s - spread g(p), with g(p) = ln(-ln(1 - p) / ln 2). */
+        shareLine: {
+            /** @description The spread of the line, the inverse of the uniformity index: the mean over 61 mines of the mean slope of their printed curves. */
+            spread: number;
+            /** @description Standard deviation of that slope between those mines. */
+            spread_sd_between_mines: number;
+            /** @description Standard deviation of the slope between the blasts of one mine. */
+            spread_sd_within_a_mine: number;
+            /** @description The ends a share is read at: one outside them counts as the nearer end, so a pile without blocks is read as the upper one. */
+            readable: [
+                number,
+                number
+            ];
+        };
+        /** @description One comparison of the declared test, with the rule it had to meet. */
+        shareComparison: {
+            /**
+             * @description The mean absolute error of the share, or the continuous ranked probability score.
+             * @enum {unknown}
+             */
+            score: "error" | "crps";
+            /** @description The method compared with. */
+            method: string;
+            /**
+             * @description The declared rule.
+             * @enum {unknown}
+             */
+            rule: "interval below zero" | "difference below zero";
+            /** @description This method minus the other, averaged over mines, in shares of the pile; below zero is better. */
+            difference: number;
+            /** @description Its 90 percent interval with mines resampled. */
+            interval: [
+                number,
+                number
+            ];
+            /** @description Its 90 percent interval with clusters of mines resampled. */
+            interval_by_cluster: [
+                number,
+                number
+            ];
+            /** @description Mines where this method scored lower. */
+            lower_at: number;
+            /** @description Whether the rule was met. */
+            holds: boolean;
+        };
+        /** @description One question of the declared test, with its outcome. */
+        shareQuestion: {
+            /**
+             * @description share: the predicted share after one to three measured blasts; predictive: the stated uncertainty of the method as it was tested.
+             * @enum {unknown}
+             */
+            id: "share" | "predictive";
+            /**
+             * @description The outcome with mines resampled, the declared one.
+             * @enum {unknown}
+             */
+            outcome: "supported" | "partial" | "refuted";
+            /**
+             * @description The outcome with clusters of mines resampled.
+             * @enum {unknown}
+             */
+            outcome_by_cluster: "supported" | "partial" | "refuted";
+            /** @description Share of the blasts inside the stated 90 percent intervals. */
+            coverage?: number;
+            /** @description The range the coverage had to fall in. */
+            coverage_rule?: [
+                number,
+                number
+            ];
+            /** @description Every comparison of the question. */
+            comparisons: components["schemas"]["shareComparison"][];
+        };
+        /** @description One mine of the declared test. */
+        shareSite: {
+            /** @description The mine as the list of the test names it. */
+            site: string;
+            /** @description Its deposit family. */
+            deposit: string | null;
+            /** @description Its country. */
+            country: string | null;
+            /** @description Its measured blasts. */
+            blasts: number;
+            /** @description Whether a part of its data had been seen before the declaration. */
+            partly_read: boolean;
+            /** @description Mean absolute error of the share by method, over one to three measured blasts. */
+            error: {
+                [key: string]: number;
+            };
+            /** @description Share of its blasts inside the intervals as tested. */
+            coverage: number;
+        };
+        /** @description What the interval that ships held on one set of mines, measured after the test. It carries no outcome. */
+        shareAfter: {
+            /**
+             * @description test: the mines of the test, already opened; open-80 and open-95: mines the prior learned from, each predicted from the mines of the other papers, at the size 80 or 95 percent of their piles passes.
+             * @enum {unknown}
+             */
+            id: "test" | "open-80" | "open-95";
+            /** @description The set in words. */
+            what: string;
+            /** @description Its mines. */
+            sites: number;
+            /** @description Share of the blasts inside the intervals of the test, a pile without blocks read as the line reads it. */
+            coverage_as_tested: number;
+            /** @description Share of the blasts inside the interval that ships. */
+            coverage: number;
+            /** @description Continuous ranked probability score of the distribution as tested, in shares. */
+            crps_as_tested: number;
+            /** @description The same of the distribution that ships. */
+            crps: number;
+        };
+        /** @description The engine's document of the declared test (blastfrag.passing-test/v1), copied: run once on 20 mines the prior had not seen. */
+        shareTest: {
+            /** @constant */
+            schema: "blastfrag.passing-test/v1";
+            /** @description What was fixed before any share was scored. */
+            declared: {
+                /** @description The day. */
+                on: string;
+                /** @description SHA-256 of the declaration. */
+                sha256: components["schemas"]["sha256"];
+                /** @description The prior that was tested. */
+                prior: string;
+                /** @description The mines of the test. */
+                test: {
+                    /** @description Mines. */
+                    sites: number;
+                    /** @description Blasts. */
+                    blasts: number;
+                    /** @description Papers they come from. */
+                    papers: number;
+                    /** @description Clusters of mines that share a district or a company. */
+                    clusters: number;
+                    /** @description Mines where a part of the data had been seen before the declaration. */
+                    sites_partly_read: number;
+                    /** @description Mines per country. */
+                    countries: {
+                        [key: string]: number;
+                    };
+                    /** @description Mines per deposit family. */
+                    deposits: {
+                        [key: string]: number;
+                    };
+                };
+                /** @description Draws of the measured blasts per mine. */
+                draws: number;
+                /** @description Resamples behind each interval. */
+                resamples: number;
+                /** @description Level of the intervals. */
+                level: number;
+            };
+            /** @description The numbers of measured blasts scored. */
+            measured: number[];
+            /** @description Mines at each of them. */
+            sites: number[];
+            /** @description Mean absolute error of the share, by method: mine-hypotheses (this method), mean-of-measured (the mean of the shares measured), back-solved-rock-factor (the factor solved backwards from them on the same line) and, in the errors, back-solved-rock-factor-cunningham (the same with Cunningham's uniformity index) and the learners told the same facts and moved by their mean error at the measured blasts. */
+            errors: {
+                [key: string]: number[];
+            };
+            /** @description Continuous ranked probability score of the share, by method: mine-hypotheses (this method), mean-of-measured (the mean of the shares measured), back-solved-rock-factor (the factor solved backwards from them on the same line) and, in the errors, back-solved-rock-factor-cunningham (the same with Cunningham's uniformity index) and the learners told the same facts and moved by their mean error at the measured blasts. */
+            crps: {
+                [key: string]: number[];
+            };
+            /** @description Coverage of the 90 percent interval as tested, at each number of measured blasts. */
+            coverage: number[];
+            /** @description This method's mean absolute error over one to three measured blasts, the figure the first question compares. */
+            error: number;
+            /** @description The two declared questions. */
+            questions: [
+                components["schemas"]["shareQuestion"],
+                components["schemas"]["shareQuestion"]
+            ];
+            /** @description Every mine scored. */
+            by_site: components["schemas"]["shareSite"][];
+            /** @description What was measured after the test, on the interval that ships. It is no part of the test. */
+            after_the_test: {
+                /** @description What was changed, and how a pile without blocks was counted. */
+                what: string;
+                /** @description By set of mines. */
+                where: components["schemas"]["shareAfter"][];
+            };
+        };
+        /** @description One measured blast of a mine that reports the share of the pile passing one size; a null input is one nobody gave. The mean size is null: nobody measured it. */
+        shareBlast: {
+            /** @description Burden, in metres. */
+            burden_m: number;
+            /** @description Spacing, in metres. */
+            spacing_m: number;
+            /** @description Bench height, in metres. */
+            bench_height_m: number;
+            /** @description Powder factor, in kg/m3. */
+            powder_factor_kg_m3: number;
+            /** @description Hole diameter, in millimetres. */
+            hole_diameter_mm: number | null;
+            /** @description Stemming length, in metres. */
+            stemming_m: number | null;
+            /** @description In-situ block size, in metres. */
+            in_situ_block_m: number | null;
+            /** @description Young's modulus, in GPa. */
+            E_GPa: number | null;
+            /** @description Always null. */
+            x50_m: null;
+            /** @description The share of its pile that passed the size, 0 to 1. */
+            passing: number;
+        };
+        /** @description One prediction of the engine: the mine, its measured blasts, the plan and the answer. The browser port must reproduce it. */
+        shareFixture: {
+            /** @description The fixture's name; the first two are the examples of the App. */
+            name: string;
+            /** @description The size the shares are measured at and predicted for, in metres. */
+            size_m: number;
+            /** @description What the mine works: a family of the prior, or null. */
+            deposit: string | null;
+            /** @description Its country in English, or null when nobody gave one. */
+            country: string | null;
+            /**
+             * @description How its piles are measured.
+             * @enum {unknown}
+             */
+            size_class: "photographs" | "fines-counted";
+            /** @description The measured blasts. */
+            measured: components["schemas"]["shareBlast"][];
+            /** @description The planned blast. */
+            plan: components["schemas"]["mineBlast"];
+            /** @description What the engine answers. */
+            answer: {
+                /** @description The predicted share. */
+                passing: number;
+                /** @description Its 90 percent interval. */
+                interval_90: [
+                    number,
+                    number
+                ];
+                /** @description The mean size the predicted share implies on the line, in metres. */
+                x50_m: number;
+                /** @description Shares. */
+                at_least: number[];
+                /** @description The chance of each of them or more. */
+                chance: number[];
+            };
+        };
+        /** @description The next blast of a mine that measures only the share of its pile passing one size: the line the browser reads it with, the declared test of the method and the fixtures that hold the port to the engine. The prior is the one of mine_hypotheses. The product computes no score of it. */
+        shareReport: {
+            /** @constant */
+            schema: "fragmenta.share-passing/v1";
+            /** @description Version of the engine that wrote the line, the test and the answers. */
+            engine_version: components["schemas"]["version"];
+            /** @description How a share is read as a mean size. */
+            line: components["schemas"]["shareLine"];
+            /** @description What the declared test found. */
+            test: components["schemas"]["shareTest"];
+            /** @description Predictions of the engine the port reproduces. */
+            fixtures: components["schemas"]["shareFixture"][];
         };
         entry: {
             /** @description The catalog row id. */

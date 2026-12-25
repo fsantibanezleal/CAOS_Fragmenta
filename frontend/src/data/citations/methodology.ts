@@ -99,4 +99,5 @@ export const METHODOLOGY_REFS: Record<string, string[]> = {
   'm-imputed': ['kuznetsov1973', 'hudaverdi2010', 'gelman2006'],
   'm-predictive': ['gneiting2007', 'satterthwaite1946'],
   'm-mines': ['kuznetsov1973', 'dempster1977', 'gneiting2007'],
+  'm-share': ['amoako2022', 'kuznetsov1973', 'gneiting2007'],
 };

@@ -718,8 +718,9 @@ NEEDS_BROWSER = pytest.mark.skipif(
 )
 
 
-def browser_gate(root: Path, port: int) -> subprocess.CompletedProcess:
-    """Build the copy and run the browser gate against ``vite preview`` of it; the server is always stopped."""
+def browser_gate(root: Path, port: int, part: str) -> subprocess.CompletedProcess:
+    """Build the copy and run one part of the browser gate (`1/4`: every route at each viewport, in one theme and language) against
+    ``vite preview`` of it; the server is always stopped. The whole gate takes over ten minutes and is run on the clean build."""
     frontend = root / "frontend"
     # The steps of `npm run build` a data plant needs, on the linked dependencies: copy the data, bundle, write the routes. The
     # contract-type check is left out, because the codegen adapter refuses a linked node_modules (template 0.15.018) and a
@@ -733,7 +734,7 @@ def browser_gate(root: Path, port: int) -> subprocess.CompletedProcess:
     try:
         subprocess.run([NODE, str(frontend / "node_modules" / "wait-on" / "bin" / "wait-on"), f"http-get://localhost:{port}/", "--timeout", "30000"],
                        check=True, capture_output=True, cwd=frontend, timeout=60)
-        return subprocess.run([NODE, "scripts/browser-gate.mjs", "--url", f"http://localhost:{port}"], capture_output=True,
+        return subprocess.run([NODE, "scripts/browser-gate.mjs", "--url", f"http://localhost:{port}", "--part", part], capture_output=True,
                               encoding="utf-8", errors="replace", cwd=frontend, timeout=1500,
                               env={**os.environ, "PLAYWRIGHT_BROWSERS_PATH": BROWSERS})
     finally:
@@ -757,7 +758,7 @@ def test_en008_a_benchmark_page_that_draws_no_width_sweep_fails_the_browser_gate
     mutate(repo, BENCHMARK, plant)
     link_node_modules(repo / "frontend")
     try:
-        r = browser_gate(repo, 4190)
+        r = browser_gate(repo, 4190, "1/4")
     finally:
         unlink_node_modules(repo / "frontend")
     assert r.returncode != 0 and "width sweep" in r.stdout + r.stderr, (r.stdout + r.stderr)[-3000:]

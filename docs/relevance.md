@@ -60,6 +60,7 @@ campaigns ([results/03](results/03_protocol-sensitivity.md)).
 | Outlier screen and importance | describe the corpus and what each model relies on | diagnostics |
 | Live lanes and portable models | let a user test a design on every arm, with parity to the bake | instrument |
 | Mine hypotheses | how sure to be about the next blast of a mine, from its first measured blasts and from other mines | method of the product, outside the three protocols |
+| Percent under one size | the same question for a mine that measures only the percent its crusher or its loader takes | method of the product, outside the three protocols |
 
 ### 2.1 Classical mean size, site factor (`kuznetsov`)
 
@@ -336,6 +337,34 @@ than the mean of the measured blasts. Most of the gain comes from what the other
 ([methods/23](methods/23_mine-hypotheses.md), section 6), so a mine unlike them, underground or with holes under 38 mm, is outside
 what the test covers; and three blasts that agree by luck at a mine that scatters give an interval that is too narrow.
 
+### 2.16 Percent under one size
+
+**Role.** Answer the same question at a mine that never reports a mean size: what percent of the next pile will its crusher or
+its loader take, and how likely is it to reach a target. Every other tool here asks for mean sizes.
+
+**Evidence.** A declared test at mines none of which helped to learn the method, scored once:
+
+<!-- facts:share-questions -->
+| question | mines resampled | clusters resampled | against | score, points | difference | 90 percent interval, mines | 90 percent interval, clusters | lower at |
+|---|---|---|---|---|---|---|---|---|
+| the percent under the size, after 1 to 3 measured blasts | supported | supported | the mean of the measured percents | error | -1.59 | -2.49 to -0.78 | -2.30 to -0.66 | 15 of 20 |
+| | | | a rock factor solved from them, on the same line | error | -0.67 | -1.24 to -0.16 | -1.35 to -0.19 | 13 of 20 |
+| | | | the same rock factor with Cunningham's uniformity index | error | -0.46 | -1.17 to 0.19 | -1.32 to 0.14 | 11 of 20 |
+| | | | a random forest | error | -1.64 | -2.45 to -0.86 | -2.39 to -0.82 | 16 of 20 |
+| | | | a random forest that tries a third of the inputs per split | error | -1.59 | -2.27 to -0.92 | -2.22 to -0.89 | 16 of 20 |
+| | | | gradient boosting | error | -1.78 | -2.67 to -0.98 | -2.70 to -1.02 | 17 of 20 |
+| the uncertainty as it was tested | refuted | refuted | the mean of the measured percents | CRPS | -1.11 | -1.71 to -0.54 | -1.59 to -0.46 | 13 of 20 |
+| | | | a rock factor solved from them, on the same line | CRPS | -0.49 | -0.86 to -0.15 | -0.90 to -0.19 | 14 of 20 |
+
+The error of the method is 10.7 points, on 181 blasts of 20 mines from 20 papers, in 16 clusters. The question on the percent is decided by its first two rows, whose intervals had to lie below zero; the other rows asked for a lower mean. The question on the uncertainty, the main claim of the declaration, asked for both of its intervals below zero and for stated 90 percent intervals that hold between 80 and 97 percent of the blasts; they held 73.5.
+
+The declaration has the SHA-256 digest `7a991b04dfe78ca5a165e61add09f2beedefbadb6472f83d81f12079e112775f`.
+<!-- /facts -->
+
+**Holds / does not hold.** The predicted percent is the part to use: it is closer than both usual practices. The interval that was tested was too narrow; the
+one that answers now is wider and has no declared test ([methods/24](methods/24_share-passing-one-size.md), section 5). Almost all of the test is
+from Indonesian coal and quarry blasts measured on photographs, and none of it from a metal mine.
+
 ## 3. What would change these verdicts
 
 - **More sites.** With ten campaigns no non-in-sample arm separates from the corpus mean. Each added
@@ -346,7 +375,8 @@ what the test covers; and three blasts that agree by luck at a mine that scatter
 - **Joint data.** Rock-mass descriptions and joint spacing and orientation per blast would let the
   rating schemes be scored instead of only compared.
 - **More mines with their first blasts measured.** The mine hypotheses can only be tested again on sites it has not learned
-  from, and every transcribed site is now in its prior.
+  from, and every transcribed site is now in its prior. The wider interval of the percent under one size needs the same: mines
+  that print that percent, outside Indonesia, and metal mines among them.
 - **A mechanistic tier.** No discrete-element or hybrid stress engine was available for this work; one
   with reference output would add the only arm that does not learn from these rows at all.
 

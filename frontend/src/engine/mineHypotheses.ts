@@ -12,9 +12,12 @@
  * no artifact.
  *
  * Units, as in the engine: metres, millimetres for the hole, kg/m3, GPa; sizes in metres.
+ *
+ * The state of the sub-tab is here too, for both things a mine can report of a blast: its mean size, or the percent of its
+ * pile under one size, which `./sharePassing` answers (docs/design/features/share-passing/).
  */
 
-import type { MineHypothesesReport, MinePrior } from '../lib/contract.types';
+import type { MineHypothesesReport, MinePrior, ShareReport } from '../lib/contract.types';
 import { isPlausible, PLAUSIBLE_X50_M } from './live';
 
 /** One blast as the engine's `blast_from_dimensions` takes it; what is not known is null and stays unknown. */
@@ -316,13 +319,25 @@ export type RockKey = (typeof ROCK_KEYS)[number];
 /** The most measured blasts the sub-tab holds; the engine takes any number. */
 export const MOST_BLASTS = 8;
 
-/** One measured blast as typed: its pattern and its mean size in centimetres. */
-export type BlastText = Record<PatternKey | 'x50_cm', string>;
+/** What each measured blast of the mine reports: its mean size, or the percent of its pile under one size. */
+export type Reported = 'size' | 'share';
+/** The field that holds it, in the units a planner types: centimetres, or percent. */
+export const RESULT_KEY = { size: 'x50_cm', share: 'passing_pct' } as const satisfies Record<Reported, string>;
+export type ResultKey = (typeof RESULT_KEY)[Reported];
+
+/** One measured blast as typed: its pattern, and what it reports. Both columns are kept, so changing the choice loses nothing. */
+export type BlastText = Record<PatternKey | ResultKey, string>;
+
+export type SizeExample = 'three-alike' | 'three-that-differ';
+export type ShareExample = 'shares-alike' | 'shares-that-differ';
 
 /** Everything the reader typed, as typed, so a half-typed number is not rewritten under the cursor. */
 export interface MineState {
   /** Which example or blast is loaded and untouched; null once the reader edits anything. */
-  loaded: 'three-alike' | 'three-that-differ' | 'case' | null;
+  loaded: SizeExample | ShareExample | 'case' | null;
+  reports: Reported;
+  /** The size the percents are of, in centimetres: the crusher's opening, or what the loader takes. */
+  sieveCm: string;
   /** Some of these numbers still come from an example, whose blasts are invented; Clear, a case or a paste over every row ends it. */
   invented: boolean;
   deposit: string;
@@ -331,14 +346,18 @@ export interface MineState {
   rock: Record<RockKey, string>;
   plan: Record<PatternKey, string>;
   blasts: BlastText[];
+  /** The largest mean size the reader accepts, and the smallest percent under the size. */
   targetCm: string;
+  targetPct: string;
 }
 
 const blankPattern = (): Record<PatternKey, string> => ({ burden_m: '', spacing_m: '', bench_height_m: '', powder_factor_kg_m3: '' });
-export const blankBlast = (): BlastText => ({ ...blankPattern(), x50_cm: '' });
+export const blankBlast = (): BlastText => ({ ...blankPattern(), x50_cm: '', passing_pct: '' });
 
-export const emptyMine = (): MineState => ({
+export const emptyMine = (reports: Reported = 'size'): MineState => ({
   loaded: null,
+  reports,
+  sieveCm: '',
   invented: false,
   deposit: '',
   country: '',
@@ -347,27 +366,51 @@ export const emptyMine = (): MineState => ({
   plan: blankPattern(),
   blasts: [blankBlast()],
   targetCm: '',
+  targetPct: '',
 });
 
 /** A number as a field shows it: at most four significant decimals, no trailing zeros. */
 const shown = (v: number | null | undefined, decimals = 3): string => (known(v) ? String(Number(v.toFixed(decimals))) : '');
 
+type Fixture = Pick<MineHypothesesReport['fixtures'][number], 'deposit' | 'country' | 'size_class' | 'plan'>;
+const patternText = (b: MineBlast) => Object.fromEntries(PATTERN_KEYS.map((k) => [k, shown(b[k])])) as Record<PatternKey, string>;
+/** The mine and the plan of a fixture, as the fields show them. */
+const fixtureMine = (f: Fixture) => ({
+  invented: true,
+  deposit: f.deposit ?? '',
+  country: f.country ?? '',
+  sizeClass: f.size_class,
+  rock: Object.fromEntries(ROCK_KEYS.map((k) => [k, shown(f.plan[k])])) as Record<RockKey, string>,
+  plan: patternText(f.plan),
+});
+
 /** An example of the benchmark's fixtures, or null where the benchmark carries none. */
-export function exampleState(report: MineHypothesesReport | null | undefined, name: 'three-alike' | 'three-that-differ'): MineState | null {
+export function exampleState(report: MineHypothesesReport | null | undefined, name: SizeExample): MineState | null {
   const f = report?.fixtures.find((x) => x.name === name);
   if (!f) return null;
-  const pattern = (b: MineBlast) => Object.fromEntries(PATTERN_KEYS.map((k) => [k, shown(b[k])])) as Record<PatternKey, string>;
-  return {
-    loaded: name,
-    invented: true,
-    deposit: f.deposit ?? '',
-    country: f.country ?? '',
-    sizeClass: f.size_class,
-    rock: Object.fromEntries(ROCK_KEYS.map((k) => [k, shown(f.plan[k])])) as Record<RockKey, string>,
-    plan: pattern(f.plan),
-    blasts: f.measured.map((b) => ({ ...pattern(b), x50_cm: shown((b.x50_m ?? 0) * 100, 1) })),
-    targetCm: '40',
-  };
+  const blasts = f.measured.map((b) => ({ ...blankBlast(), ...patternText(b), x50_cm: shown((b.x50_m ?? 0) * 100, 1) }));
+  return { ...emptyMine('size'), ...fixtureMine(f), loaded: name, blasts, targetCm: '40' };
+}
+
+/** The same for a mine that reports the percent under one size. */
+export function shareExampleState(report: ShareReport | null | undefined, name: ShareExample): MineState | null {
+  const f = report?.fixtures.find((x) => x.name === name);
+  if (!f) return null;
+  const blasts = f.measured.map((b) => ({ ...blankBlast(), ...patternText(b), passing_pct: shown(b.passing * 100, 1) }));
+  return { ...emptyMine('share'), ...fixtureMine(f), loaded: name, sieveCm: shown(f.size_m * 100, 1), blasts, targetPct: '80' };
+}
+
+const TWIN: Record<SizeExample, ShareExample> = { 'three-alike': 'shares-alike', 'three-that-differ': 'shares-that-differ' };
+
+/**
+ * The reader says what their blasts report. An example nobody touched gives way to the example of the other kind; anything the
+ * reader typed stays, the patterns with it, and each kind of number keeps its own column.
+ */
+export function reporting(state: MineState, reports: Reported, mines: MineHypothesesReport | null | undefined, shares: ShareReport | null | undefined): MineState {
+  if (state.reports === reports) return state;
+  const pair = Object.entries(TWIN).find((names) => names.includes(state.loaded as string)) as [SizeExample, ShareExample] | undefined;
+  const example = pair && (reports === 'share' ? shareExampleState(shares, pair[1]) : exampleState(mines, pair[0]));
+  return example ?? edited(state, { reports });
 }
 
 interface CaseBlast {
@@ -395,11 +438,10 @@ export function caseState(report: MineHypothesesReport | null | undefined, blast
   });
   const others = blasts.filter((b) => b.blast_id !== selected.blast_id && b.site === selected.site && b.pattern && known(b.x50_measured_m));
   return {
+    ...emptyMine('size'),
     loaded: 'case',
-    invented: false,
     deposit: facts.deposit ?? '',
     country: facts.country ?? '',
-    sizeClass: 'photographs',
     rock: {
       hole_diameter_mm: three(selected.pattern.hole_diameter_mm),
       stemming_m: three(selected.pattern.stemming_m),
@@ -407,8 +449,7 @@ export function caseState(report: MineHypothesesReport | null | undefined, blast
       E_GPa: shown(selected.features.E_GPa),
     },
     plan: pattern(selected),
-    blasts: others.slice(0, MOST_BLASTS).map((b) => ({ ...pattern(b), x50_cm: shown((b.x50_measured_m as number) * 100, 1) })),
-    targetCm: '',
+    blasts: others.slice(0, MOST_BLASTS).map((b) => ({ ...blankBlast(), ...pattern(b), x50_cm: shown((b.x50_measured_m as number) * 100, 1) })),
   };
 }
 
@@ -418,18 +459,31 @@ export function positive(text: string): number | null {
   return text.trim() !== '' && Number.isFinite(v) && v > 0 ? v : null;
 }
 
-/** Whether a field holds something that is not a positive number, so the reader is told instead of the value being dropped. */
-export const isWrong = (text: string): boolean => text.trim() !== '' && positive(text) === null;
+/** A percent as a share, 0 to 1; both ends are answers, a pile without blocks and one of blocks alone. Null when it is no percent. */
+export function percent(text: string): number | null {
+  const v = Number(text.trim().replace(',', '.'));
+  return text.trim() !== '' && Number.isFinite(v) && v >= 0 && v <= 100 ? v / 100 : null;
+}
+
+const PERCENTS = new Set<string>(['passing_pct', 'target_pct']);
+/** Whether a field holds something it cannot take, so the reader is told instead of the value being dropped. */
+export const isWrong = (text: string, key = ''): boolean => text.trim() !== '' && (PERCENTS.has(key) ? percent(text) : positive(text)) === null;
 
 export interface MineInputs {
   facts: MineFacts;
   plan: MineBlast | null;
   /** The keys the plan still lacks. */
   planLacks: PatternKey[];
+  /** The whole blasts; a mean size is null where the mine reports the percent under one size. */
   measured: MineBlast[];
+  /** The share of each of those piles under the size, in the same order; empty where the mine reports mean sizes. */
+  passing: number[];
   /** The rows that hold something but not everything, with what each lacks: they are not used. */
-  incomplete: { row: number; lacks: (PatternKey | 'x50_cm')[] }[];
+  incomplete: { row: number; lacks: (PatternKey | ResultKey)[] }[];
+  /** The size the percents are of, in metres; null until it is typed. */
+  sieveM: number | null;
   targetM: number | null;
+  targetShare: number | null;
 }
 
 /** The typed state as the method takes it. A row is used only when it is whole; nothing is filled in for the reader. */
@@ -445,22 +499,34 @@ export function readMine(state: MineState): MineInputs {
   });
   const planLacks = PATTERN_KEYS.filter((k) => positive(state.plan[k]) === null);
   const measured: MineBlast[] = [];
+  const passing: number[] = [];
   const incomplete: MineInputs['incomplete'] = [];
+  const share = state.reports === 'share';
+  const keys = [...PATTERN_KEYS, RESULT_KEY[state.reports]];
+  const value = (b: BlastText, k: PatternKey | ResultKey) => (k === 'passing_pct' ? percent(b[k]) : positive(b[k]));
   state.blasts.forEach((b, i) => {
-    const keys = [...PATTERN_KEYS, 'x50_cm'] as const;
     if (keys.every((k) => b[k].trim() === '')) return;
-    const lacks = keys.filter((k) => positive(b[k]) === null);
+    const lacks = keys.filter((k) => value(b, k) === null);
     if (lacks.length) incomplete.push({ row: i + 1, lacks });
-    else measured.push(blast(b, (positive(b.x50_cm) as number) / 100));
+    else {
+      measured.push(blast(b, share ? null : (positive(b.x50_cm) as number) / 100));
+      if (share) passing.push(percent(b.passing_pct) as number);
+    }
   });
-  const target = positive(state.targetCm);
+  const inMetres = (text: string) => {
+    const cm = positive(text);
+    return cm === null ? null : cm / 100;
+  };
   return {
     facts: { deposit: state.deposit || null, country: state.country || null, size_class: state.sizeClass },
     plan: planLacks.length ? null : blast(state.plan, null),
     planLacks,
     measured,
+    passing,
     incomplete,
-    targetM: target === null ? null : target / 100,
+    sieveM: inMetres(state.sieveCm),
+    targetM: inMetres(state.targetCm),
+    targetShare: percent(state.targetPct),
   };
 }
 
@@ -487,13 +553,16 @@ export const withPasted = (state: MineState, i: number, rows: readonly BlastText
 /** Whose numbers the answer rests on: measured blasts of a case or of the reader are observed; an example's are invented, and a plan alone is not a blast. */
 export const provenanceOfMine = (state: MineState, measured: number): 'real' | 'synthetic' => (!state.invented && measured > 0 ? 'real' : 'synthetic');
 
-/** Rows pasted from a spreadsheet: one blast per line, its five values split by tabs, semicolons or spaces; null when the text is one value. */
-export function pastedBlasts(text: string): BlastText[] | null {
+/**
+ * Rows pasted from a spreadsheet: one blast per line, its five values split by tabs, semicolons or spaces, the fifth being what
+ * the mine reports; null when the text is one value.
+ */
+export function pastedBlasts(text: string, reports: Reported = 'size'): BlastText[] | null {
   const lines = text.trim().split(/\r?\n/).filter((l) => l.trim() !== '');
   const cells = lines.map((l) => l.trim().split(/\t|;|\s+/).filter((c) => c !== ''));
   if (lines.length === 1 && cells[0].length === 1) return null;
-  return cells.slice(0, MOST_BLASTS).map(([burden_m = '', spacing_m = '', bench_height_m = '', powder_factor_kg_m3 = '', x50_cm = '']) => ({
-    burden_m, spacing_m, bench_height_m, powder_factor_kg_m3, x50_cm,
+  return cells.slice(0, MOST_BLASTS).map(([burden_m = '', spacing_m = '', bench_height_m = '', powder_factor_kg_m3 = '', result = '']) => ({
+    ...blankBlast(), burden_m, spacing_m, bench_height_m, powder_factor_kg_m3, [RESULT_KEY[reports]]: result,
   }));
 }
 

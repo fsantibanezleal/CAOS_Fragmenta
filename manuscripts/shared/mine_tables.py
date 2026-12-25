@@ -1,10 +1,12 @@
-"""The tables and number macros of the mine hypotheses, the same in both manuscripts.
+"""The tables and number macros of the mine hypotheses and of the percent under one size, the same in both manuscripts.
 
-Read from the ``mine_hypotheses`` object of ``data/derived/benchmark.json``. Each manuscript's ``make_tables.py``
+Read from the ``mine_hypotheses`` and ``share_passing`` objects of ``data/derived/benchmark.json``. Each manuscript's ``make_tables.py``
 writes them with its own file names; nothing is typed.
 """
 
 from __future__ import annotations
+
+from decimal import ROUND_HALF_UP, Decimal
 
 AGAINST = {
     "mean-of-measured": "the mean of the measured sizes",
@@ -92,4 +94,104 @@ def macros(mine: dict) -> dict[str, str]:
     own = {c["method"]: c["difference"] for q in test["questions"] if q["id"] == "many" for c in q["comparisons"]}
     out["MineOwnForest"], out["MineOwnProcess"] = (number(own[m]) for m in ("random-forest-own-blasts", "gaussian-process-own-blasts"))
     out["MineReleasedInside"] = number(min(released["coverage"])) + " to " + number(max(released["coverage"]))
+    return out
+
+
+# ---- the percent under one size: the ``share_passing`` object of the same document, in points of percent
+
+SHARE_AGAINST = {
+    "mean-of-measured": "the mean of the measured percents",
+    "back-solved-rock-factor": "the rock factor solved from them",
+    "back-solved-rock-factor-cunningham": "the same with Cunningham's uniformity index",
+    "random-forest": "a random forest",
+    "random-forest-third": "a random forest, a third of the inputs per split",
+    "gradient-boosting": "gradient boosting",
+}
+SHARE_ROWS = {"mine-hypotheses": "the method", **SHARE_AGAINST}
+SHARE_WHERE = {
+    "test": "the mines of the test",
+    "open-80": "mines the method learned from, near 80 percent",
+    "open-95": "those of them read near 95 percent",
+}
+
+
+def points(share: float, digits: int = 1) -> str:
+    """A share in points of percent, rounded from its printed decimals (0.01105 is 1.11 and not 1.10)."""
+    value = (Decimal(str(share)) * 100).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP)
+    return number(float(value), digits)
+
+
+def spanned(pair: list[float], digits: int = 2) -> str:
+    return f"{points(pair[0], digits)} to {points(pair[1], digits)}"
+
+
+def share_tables(report: dict) -> dict[str, tuple[str, list[str], list[list[str]]]]:
+    """Name of the table -> its column specification, its header and its rows."""
+    test = report["test"]
+    titles = {"share": "The percent after one to three measured blasts", "predictive": "The uncertainty as it was tested"}
+    questions = []
+    for q in test["questions"]:
+        title = (f"{titles[q['id']]}: {OUTCOMES[q['outcome']]} with mines resampled, "
+                 f"{OUTCOMES[q['outcome_by_cluster']]} with clusters")
+        questions.append([f"\\multicolumn{{5}}{{l}}{{\\emph{{{title}}}}}"])
+        for c in q["comparisons"]:
+            questions.append(["\\quad " + SHARE_AGAINST[c["method"]], "CRPS" if c["score"] == "crps" else "error",
+                              points(c["difference"], 2), spanned(c["interval"]), spanned(c["interval_by_cluster"])])
+    measured = [["mines", *(str(n) for n in test["sites"])]]
+    measured += [[f"error, {SHARE_ROWS[m]}", *(points(v) for v in test["errors"][m])] for m in SHARE_ROWS]
+    measured += [[f"CRPS, {SHARE_ROWS[m]}", *(points(v) for v in test["crps"][m])] for m in METHODS]
+    measured.append(["blasts inside the tested interval, percent", *(points(v) for v in test["coverage"])])
+    after = [[SHARE_WHERE[w["id"]], str(w["sites"]), points(w["coverage_as_tested"]), points(w["coverage"]),
+              points(w["crps_as_tested"], 2), points(w["crps"], 2)] for w in test["after_the_test"]["where"]]
+    return {
+        "share_questions": ("llrll", ["Against", "Score", "Difference", "Interval, mines", "Interval, clusters"], questions),
+        "share_measured": ("l" + "r" * len(test["measured"]), ["Measured blasts", *(str(k) for k in test["measured"])], measured),
+        "share_after": ("lrrrrr", ["Where", "Mines", "Inside, tested", "Inside, widened", "CRPS, tested", "CRPS, widened"], after),
+    }
+
+
+def share_macros(report: dict) -> dict[str, str]:
+    """The numbers the prose quotes, by a letters-only stem that starts with ``Share``."""
+    line, test = report["line"], report["test"]
+    declared = test["declared"]["test"]
+    errors = [s["error"]["mine-hypotheses"] for s in test["by_site"]]
+    where = {w["id"]: w for w in test["after_the_test"]["where"]}
+    out = {
+        "ShareSites": str(declared["sites"]), "ShareBlasts": str(declared["blasts"]), "SharePapers": str(declared["papers"]),
+        "ShareClusters": str(declared["clusters"]), "ShareCountrySites": str(max(declared["countries"].values())),
+        "ShareDigest": test["declared"]["sha256"][:16], "ShareError": points(test["error"]),
+        "ShareErrorLow": points(min(errors)), "ShareErrorHigh": points(max(errors)),
+        "ShareSpread": number(line["spread"]), "ShareIndex": number(1 / line["spread"], 2),
+        "ShareSpreadBetween": number(line["spread_sd_between_mines"], 2),
+        "ShareSpreadWithin": number(line["spread_sd_within_a_mine"], 2), "ShareCurves": str(where["open-80"]["sites"]),
+        "ShareReadAs": points(line["readable"][1]),
+        "ShareTestedAgain": points(where["test"]["coverage_as_tested"]), "ShareWidened": points(where["test"]["coverage"]),
+        "ShareWidenedOpen": points(where["open-80"]["coverage"]), "ShareWidenedHigh": points(where["open-95"]["coverage"]),
+        "ShareHighMines": str(where["open-95"]["sites"]),
+    }
+    three = [sum(test["errors"][m]) / len(test["measured"]) for m in ("mean-of-measured",)]
+    questions = {q["id"]: q for q in test["questions"]}
+    share = {c["method"]: c for c in questions["share"]["comparisons"]}
+    out["ShareMeanError"] = points(round(test["error"] - share["mean-of-measured"]["difference"], 5))
+    if abs(three[0] - (test["error"] - share["mean-of-measured"]["difference"])) > 0.005:
+        raise SystemExit("the error of the mean of the measured percents does not follow from the test's difference")
+    out["ShareCoverage"] = points(questions["predictive"]["coverage"])
+    unseen = [s["error"] for s in test["by_site"] if not s["partly_read"]]
+    out["ShareUnseen"] = str(len(unseen))
+    for stem, method in (("Mean", "mean-of-measured"), ("Factor", "back-solved-rock-factor")):
+        out[f"ShareUnseen{stem}"] = points(sum(e["mine-hypotheses"] - e[method] for e in unseen) / len(unseen), 2)
+    for stem, c in (("Mean", share["mean-of-measured"]), ("Factor", share["back-solved-rock-factor"]),
+                    ("Index", share["back-solved-rock-factor-cunningham"])):
+        out[f"ShareLess{stem}"] = points(c["difference"], 2)
+        out[f"ShareLess{stem}Interval"] = spanned(c["interval"])
+        out[f"ShareLess{stem}Clusters"] = spanned(c["interval_by_cluster"])
+        out[f"ShareLess{stem}At"] = str(c["lower_at"])
+    for stem, c in zip(("Mean", "Factor"), questions["predictive"]["comparisons"], strict=True):
+        out[f"ShareCrps{stem}"] = points(c["difference"], 2)
+        out[f"ShareCrps{stem}Interval"] = spanned(c["interval"])
+    fixtures = {f["name"]: f["answer"] for f in report["fixtures"]}
+    for stem, name in (("Alike", "shares-alike"), ("Differ", "shares-that-differ"), ("Nothing", "nothing-measured")):
+        out[f"Share{stem}"] = points(fixtures[name]["passing"])
+        out[f"Share{stem}Interval"] = spanned(fixtures[name]["interval_90"], 1)
+        out[f"Share{stem}Chance"] = points(fixtures[name]["chance"][fixtures[name]["at_least"].index(0.8)], 0)
     return out
