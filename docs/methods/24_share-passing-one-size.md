@@ -101,6 +101,11 @@ Two causes were found on the same mines once they were open.
 <!-- facts:share-after -->
 <!-- /facts -->
 
+A simulation says on which side it errs. Of ten million mines drawn from the same prior, each with a steepness of its own, those that show 78, 80 and 82 percent as
+our first example of [notebook 07-06](../../notebooks/en/07-learning-at-a-new-mine/06-the-percent-under-one-size.ipynb) have a fourth pile between 66.3 and 96.3 percent nine times in ten;
+the method states 58.9 to 94.6. What is steady in the steepness of a mine is already in its measured percents and cancels on the way back, and the formula adds it again. So the lower end is
+cautious, by 5 to 7 points in the two examples.
+
 **No declared test covers the interval that answers now.** It was measured at the mines of the test after they were opened. The widening buys coverage and not a better score.
 
 ## 6. Limits
@@ -122,5 +127,5 @@ Two causes were found on the same mines once they were open.
 - C. V. B. Cunningham (1983). The Kuz-Ram model for prediction of fragmentation from blasting. *Proceedings of the 1st International Symposium on Rock Fragmentation by Blasting*, Lulea, 439-453.
 - T. Gneiting and A. E. Raftery (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American
   Statistical Association* 102(477), 359-378. [doi:10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437)
-- The method in the engine: [blastfrag, the share of the pile passing one size](https://github.com/fsantibanezleal/CAOS_BlastFrag/blob/main/docs/methods/22_share-passing.md), and
+- The method in the engine: [blastfrag, the share of the pile passing one size](https://github.com/fsantibanezleal/CAOS_BlastFrag/blob/main/docs/methods/22_share-passing-one-size.md), and
   [the papers of the test](https://github.com/fsantibanezleal/CAOS_BlastFrag/blob/main/docs/data/05_share-passing-sources.md).

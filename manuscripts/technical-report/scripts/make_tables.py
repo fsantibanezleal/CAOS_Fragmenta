@@ -851,10 +851,11 @@ def main() -> None:
     m("externalSites", str(len(ext["sites"])))
     m("externalArms", str(len(cases["printed"]["arms"])))
 
-    # ---------------------------------------------------------------- the mine hypotheses and their declared test
-    for name, (columns, header, rows) in mine_tables.tables(b["mine_hypotheses"]).items():
+    # ---------------------------------------------------------------- the mine hypotheses and the percent under one size, each with its declared test
+    mines, shares = b["mine_hypotheses"], b["share_passing"]
+    for name, (columns, header, rows) in (mine_tables.tables(mines) | mine_tables.share_tables(shares)).items():
         write(f"{name}.tex", tabular(columns, header, rows))
-    for name, value in mine_tables.macros(b["mine_hypotheses"]).items():
+    for name, value in (mine_tables.macros(mines) | mine_tables.share_macros(shares)).items():
         m(name[0].lower() + name[1:], value)
 
     # ---------------------------------------------------------------- numbers.tex

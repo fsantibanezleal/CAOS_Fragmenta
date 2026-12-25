@@ -114,7 +114,7 @@ export function ShareVerdict({ b, under = false }: { b: BenchmarkArtifact; under
       <p>
         {t(
           `A coloured interval decides its question; against the other methods the rule asked only for a lower mean. The second question had one more rule, that the stated 90 percent intervals hold between ${p(rule[0], 0)} and ${p(rule[1], 0)} percent of the blasts, and they held ${p(spread.coverage as number)}.`,
-          `Un intervalo en color decide su pregunta; frente a los demás métodos la regla pedía solo una media menor. La segunda pregunta tenía una regla más, que los intervalos declarados de 90 por ciento contuvieran entre el ${p(rule[0], 0)} y el ${p(rule[1], 0)} por ciento de las voladuras, y contuvieron el ${p(spread.coverage as number)}.`,
+          `Un intervalo en color decide su pregunta; frente a los demás métodos la regla pedía solo una media menor. La segunda pregunta tenía una regla más, que los intervalos declarados de 90 por ciento contuvieran entre el ${p(rule[0], 0)} y el ${p(rule[1], 0)} por ciento de las voladuras, y contuvieron ${p(spread.coverage as number)} por ciento.`,
         )}
       </p>
       <div className="fr-scroll-x" data-table="share-by-measured">

@@ -26,6 +26,7 @@ import math
 import os
 import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -396,6 +397,11 @@ SHARE_AFTER = {
 }
 
 
+def points(share: float, digits: int = 1) -> str:
+    """A share in points of percent, rounded from its printed decimals as the App rounds it (0.01105 is 1.11 and not 1.10)."""
+    return str((Decimal(str(share)) * 100).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))
+
+
 def share_blocks(b: dict) -> dict[str, str]:
     """The mine that measures only the percent under one size (engine 0.13.0), every figure and outcome read from `share_passing`."""
     report = b.get("share_passing")
@@ -405,8 +411,8 @@ def share_blocks(b: dict) -> dict[str, str]:
     declared = test["declared"]
     low, high = line["readable"]
     curves = next(w["sites"] for w in test["after_the_test"]["where"] if w["id"] == "open-80")
-    pts = lambda v, d=1: f(v * 100, d)  # noqa: E731
-    pair = lambda v, d=1: iv([x * 100 for x in v], d)  # noqa: E731
+    pts = points
+    pair = lambda v, d=1: f"{points(v[0], d)} to {points(v[1], d)}"  # noqa: E731
     out = {"share-line": (
         f"Every blast gets the mean of {curves} mines and quarries whose papers print two or more points of their curves, $`v`$ = {f(line['spread'])}, a uniformity index of {f(1 / line['spread'], 2)}. "
         f"Between those mines the spread has a standard deviation of {f(line['spread_sd_between_mines'], 2)}, and between the blasts of one mine {f(line['spread_sd_within_a_mine'], 2)}. "

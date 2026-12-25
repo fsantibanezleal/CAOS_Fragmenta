@@ -128,6 +128,21 @@ test('changing what the blasts report keeps what was typed and swaps an untouche
   assert.deepEqual(back.blasts.map((b) => b.passing_pct), ['80', '80', '80'], 'and so are the percents');
 });
 
+test('adversarial: the choice moved there and back leaves every cell as it was', () => {
+  const typed = edited(exampleState(mines, 'three-that-differ') as MineState, { targetCm: '35' });
+  const back = reporting(reporting(typed, 'share', mines, report), 'size', mines, report);
+  assert.deepEqual(back, typed);
+  const shares = edited(example(), { sieveCm: '75' });
+  assert.deepEqual(reporting(reporting(shares, 'size', mines, report), 'share', mines, report), shares);
+});
+
+test('adversarial: nine pasted rows of percents give eight blasts', () => {
+  const rows = pastedBlasts(Array.from({ length: 9 }, (_, i) => `3;3,5;10;0,${41 + i};${80 + i},5`).join('\n'), 'share') ?? [];
+  assert.equal(rows.length, 8);
+  assert.deepEqual([rows[0].passing_pct, rows[7].passing_pct].map((v) => percent(v)), [0.805, 0.875]);
+  assert.ok(rows.every((r) => r.x50_cm === ''), 'a percent never lands in the column of the sizes');
+});
+
 test('rows pasted from a spreadsheet put their last value where the mine reports it', () => {
   const [row] = pastedBlasts('3\t3.5\t10\t0.5\t100', 'share') ?? [];
   assert.deepEqual(row, { ...blankBlast(), burden_m: '3', spacing_m: '3.5', bench_height_m: '10', powder_factor_kg_m3: '0.5', passing_pct: '100' });

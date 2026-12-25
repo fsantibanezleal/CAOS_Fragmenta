@@ -23,7 +23,7 @@ import { inputLabel, SIEVED_KEYS } from '../src/engine/sieved';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
 import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
 import { compared, COMPARED, QUESTIONS, question, testStatement } from '../src/lib/mineText';
-import { SHARE_QUESTIONS, shareCompared, shareQuestion, shareStatement } from '../src/lib/shareText';
+import { points, SHARE_QUESTIONS, shareCompared, shareQuestion, shareStatement } from '../src/lib/shareText';
 import { gainSplit, siteCoverage } from '../src/lib/predictive';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
@@ -948,7 +948,7 @@ test('the share section states both questions with their outcomes and keeps apar
   for (const lang of ['en', 'es'] as const) {
     const html = shareBlock(lang);
     const text = textOf(html);
-    const fmt = (share: number, d = 1) => (lang === 'es' ? (share * 100).toFixed(d).replace('.', ',') : (share * 100).toFixed(d));
+    const fmt = (share: number, d = 1) => points(share, lang, d);
     assert.ok(text.includes(shareStatement(benchmark.share_passing!, lang)), `${lang}: the statement`);
     assert.ok(html.includes('data-outcomes="supported refuted"'), lang);
     const rows = [...html.matchAll(/<tr data-share-question="([a-z]+)">([\s\S]*?)<\/tr>/g)];

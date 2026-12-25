@@ -370,6 +370,18 @@ test('the share part states the line, the added variance and the limits, in both
     assert.doesNotMatch(text, /NaN|undefined/);
   }
   assert.deepEqual(SECTION_REFS['m-share'], ['amoako2022', 'kuznetsov1973', 'gneiting2007']);
+});
+
+test('adversarial: a planted line turns the share part, and without the report it claims nothing', () => {
+  const planted = structuredClone(benchmark);
+  planted.share_passing!.line.spread = 0.987;
+  planted.share_passing!.line.spread_sd_within_a_mine = 0.29;
+  planted.share_passing!.fixtures.find((f) => f.name === 'shares-alike')!.answer.passing = 0.4567;
+  for (const lang of ['en', 'es'] as const) {
+    const text = textOf(partOf(topicHtml('pooling', lang, { b: planted, corpus }).html, lang === 'es' ? '<h3>El porcentaje bajo un tamaño' : '<h3>The percent under one size'));
+    for (const piece of ['0.987', '0.29', '45.7']) assert.ok(text.includes(lang === 'es' ? piece.replace('.', ',') : piece), `${lang}: ${piece}`);
+    assert.ok(!text.includes(lang === 'es' ? '0,723' : '0.723'), lang);
+  }
   const bare = structuredClone(benchmark);
   delete bare.share_passing;
   const without = textOf(partOf(topicHtml('pooling', 'en', { b: bare, corpus }).html, '<h3>The percent under one size'));
