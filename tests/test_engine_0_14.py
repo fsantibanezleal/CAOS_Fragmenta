@@ -130,7 +130,8 @@ def test_every_curve_fixture_is_the_engines_answer_and_every_branch_has_one(curv
     assert {"coarse", "fine"} <= set(silent), "no fixture of a curve that says nothing of one side"
     assert any(f["country"] is None for f in fixtures), "no fixture of a country the prior has not seen"
     assert any(f["deposit"] is None for f in fixtures), "no fixture of a mine of no family"
-    assert {0, 1, 2, 3} <= {len(f["measured"]) for f in fixtures}, "a number of measured curves has no fixture"
+    counts = {len(f["measured"]) for f in fixtures}
+    assert {0, 1, 2, 3} <= counts, "a number of measured curves has no fixture"
 
 
 def test_the_two_objects_the_curve_stands_beside_did_not_move_from_release_0_17_000(benchmark):
