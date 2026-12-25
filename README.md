@@ -104,8 +104,8 @@ The criterion has the SHA-256 digest `bd8c58ad1809a3deb118fb0da92e4ade752b55cf3e
   (Gaussian process, quantile boosting) scored under the same coverage.
 - **After one to three measured blasts of a new mine, the mine hypotheses state a better uncertainty than the usual
   practices, and not a better size.** This method of the product learned from 139 mines and quarries, and it is not an arm
-  of the three protocols. Its declared test used 37 sites outside its training data, scored once. The distribution of the
-  next blast scored better than the mean of the measured sizes and than a rock factor solved from them, each with a
+  of the three protocols. Its declared test used 37 sites outside its training data, scored once. At the 25 of them with
+  three blasts or more, the distribution of the next blast scored better than the mean of the measured sizes and than a rock factor solved from them, each with a
   normal spread, and its 90 percent intervals held 0.885 of the blasts. Both questions on the size were refuted. What the rock and the
   country add with nothing measured holds with sites resampled and not with papers resampled. Most of the gain comes
   from the other mines and little from the reweighing by the measured blasts, and no test covers the prior that

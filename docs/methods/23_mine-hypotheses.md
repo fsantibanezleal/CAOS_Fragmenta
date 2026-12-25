@@ -23,8 +23,8 @@ of the sizes of its blasts are jointly Gaussian,
 ```
 
 with $`q`$ the powder factor, $`B`$ the burden, $`S`$ the spacing and $`H`$ the bench height, so that $`k_i`$ is the design
-part of the [Kuznetsov equation](02_classical-mean-size.md) and $`\bar k`$ its mean over the mines the prior was learned
-from.
+part of the [Kuznetsov equation](02_classical-mean-size.md) and $`\bar k`$ its mean over the blasts the prior was learned
+from. The powder factor is in kg/m³ and every length in metres.
 
 | Term | What it is | Values its scale can take |
 |---|---|---|
@@ -35,7 +35,8 @@ from.
 
 Three levels, three strengths, ten choices of like design and five scatters make the 450. $`\mathbf d`$ holds the
 logarithms of the eight inputs: burden, $`S/B`$, $`H/B`$, $`B/D`$, $`T/B`$, powder factor, in-situ block size and
-Young's modulus, each less its mean over the mines of the prior and not scaled. The covariance of the blasts of a mine under $`h`$ is
+Young's modulus, each less its mean over the blasts of the prior that give it, and not scaled; an input nobody gave is
+zero there. The covariance of the blasts of a mine under $`h`$ is
 
 ```math
 K^{(h)}_{ij}=\sigma_a^2+\sigma_s^2z_iz_j+\sigma_g^2\,e^{-\lVert\mathbf d_i-\mathbf d_j\rVert^2/2\ell^2}+\sigma_e^2\,\delta_{ij}.
@@ -44,7 +45,8 @@ K^{(h)}_{ij}=\sigma_a^2+\sigma_s^2z_iz_j+\sigma_g^2\,e^{-\lVert\mathbf d_i-\math
 What all mines share is $`\mathbf f^\top\boldsymbol\beta`$: a mean; a level for sizes whose fines were counted by sieving;
 a slope on $`z`$ for each of the two ways of measuring; slopes on the block size and the modulus; slopes on the four
 pattern ratios for sizes read on photographs; a level for what the mine works and one for its country. The last two are
-the two facts a planner always knows.
+the two facts a planner always knows. In $`\mathbf f`$ the block size, the modulus and the ratios are divided by their
+standard deviation over the same blasts.
 
 ## 2. What is learned
 
@@ -58,12 +60,24 @@ w^{(h)}_m\;\propto\;\pi^{(h)}\,\big|K^{(h)}_m\big|^{-1/2}\exp\!\Big(-\tfrac12\,\
 ```
 
 takes the tables again as the mean of those probabilities with one count added per entry, and solves
-$`\boldsymbol\beta`$ by generalised least squares under a weak Gaussian prior. Twelve rounds run without the two facts and
-twelve with them. The covariance $`V`$ of $`\boldsymbol\beta`$ stays in the prediction.
+$`\boldsymbol\beta`$ by generalised least squares under a weak Gaussian prior: a mean of 1 for the two slopes on $`z`$ and 0 for the
+rest, with standard deviations of 2 for the mean, 1 for the level of fines-counted sizes, 0.6 for the two slopes and 0.2 for
+the other six. Twelve rounds run without the two facts and twelve with them. The levels of the families and of the countries
+have mean 0 and a spread that starts at 0.4 and is estimated in the second twelve,
+
+```math
+\tau^2=\frac{2\cdot0.4^2+\sum_{g}\big(\beta_g^2+V_{gg}\big)}{2+n},
+```
+
+over the $`n`$ families, or the $`n`$ countries. The covariance $`V`$ of $`\boldsymbol\beta`$ stays in the prediction.
 
 <!-- facts:mine-prior -->
 The prior that answers in the application was learned on 2026-12-24 from 1058 blasts of 139 mines and quarries. The test was run before that, with a prior of 768 blasts of 97 sites, on 264 blasts of 37 other sites from 22 papers. No test covers the released prior.
 <!-- /facts -->
+
+Not everything was printed. At 8 of the 97 sites of the tested prior, 107 of its 768 blasts, the papers give the 80 percent
+size only, and it was turned into a mean size with a Rosin-Rammler curve of uniformity 1.33. In-situ blocks are missing for
+551 of the 768 blasts, Young's modulus for 555 and the stemming for 201; each then sits at its mean.
 
 The papers the blasts were read from are listed in
 [the engine's repository](https://github.com/fsantibanezleal/CAOS_BlastFrag/blob/main/docs/data/04_mine-hypotheses-sources.md); their rows are not shipped, only what was learned from them. That prior is an object of the benchmark artifact
@@ -72,7 +86,8 @@ The papers the blasts were read from are listed in
 ## 3. The prediction
 
 With the measured blasts $`R`$ of the new mine and a planned blast $`*`$, let $`C^{(h)}=K^{(h)}+FVF^\top+\upsilon^2`$,
-where $`\upsilon^2`$ is the variance of a family or a country nobody has seen. The measured blasts do two things. They
+where $`\upsilon^2`$, added to every entry, is the variance $`\tau^2`$ of a family or a country nobody has seen, the sum of the two
+when both are new, and zero otherwise. The measured blasts do two things. They
 reweigh the hypotheses,
 
 ```math
@@ -88,7 +103,7 @@ v^{(h)}=C^{(h)}_{**}-C^{(h)}_{*R}\big(C^{(h)}_{RR}\big)^{-1}C^{(h)}_{R*}.
 ```
 
 The answer is the mixture $`\sum_h w^{(h)}N(\mu^{(h)},v^{(h)})`$ of $`\ln x_{50}`$. The size is the exponential of its
-mean and the interval its 5 and 95 percent quantiles.
+mean and the interval its 5 and 95 percent quantiles. Hypotheses with a weight under 0.0001 are dropped before that.
 
 **What the reweighing does.** Take three blasts of like design at a limestone quarry in Turkey that measured 30, 29 and
 31 cm, and a plan with a little more powder. The answer is 28.5 cm with an interval from 22.0 to 36.7 cm. Had they measured
@@ -144,9 +159,12 @@ What this supports, and what it does not:
 
 - **The stated uncertainty is supported.** After one to three measured blasts the distribution scores better than a
   normal at the mean of the measured sizes and than a normal at the rock factor solved from them, each with the variance
-  of the training sites, whether sites or papers are resampled.
+  of the training sites, whether sites or papers are resampled. It was asked at the 25 of the 37 sites with three blasts or
+  more; the other 12 could answer only the question with nothing measured.
 - **The size is not shown to be better than the mean of the measured blasts.** Both questions on the size are refuted. A
-  reader with measured blasts gets from this method an interval, not a better number.
+  reader with measured blasts gets from this method an interval, not a better number. After five or more, a random forest and
+  a Gaussian process that also trained on the mine's own blasts had errors 0.007 and 0.006 lower, inside the margin of 0.02
+  declared for them.
 - **The two facts help when nothing is measured, and only with sites resampled.** With papers resampled the interval of
   the difference reaches zero. Other methods told the same two facts did better:
 
@@ -154,12 +172,17 @@ What this supports, and what it does not:
 With nothing measured the method has an error of 0.467, and 5 of the entries told the same two facts had a lower one: a random forest (0.418), a random forest that tries a third of the inputs per split (0.418), gradient boosting (0.431), a Gaussian process (0.437), the mean rock factor of the other mines (0.457).
 <!-- /facts -->
 
-At five of the test sites the sizes of two blasts each had been printed in transcription notes before the declaration.
+At five of the test sites the sizes of two blasts each had been printed in transcription notes before the
+declaration. The other 32 were also read alone: the two differences in the stated uncertainty are -0.0159 and -0.0206 there,
+both intervals below zero, and the gain over the shrunk anchor with nothing measured is not resolved (-0.0588, -0.1250 to
+0.0017).
 
 ## 5. The prior learned again
 
-After the test the method was learned again with the test sites among its mines, and that is what the App runs. No test
-covers it. Predicting each site from the mines of the other papers gives the figures below. The form of the method was
+After the test the method was learned again with the test sites among its mines, and that is what the App runs. Two details
+were corrected with it: where a missing input sits in the distance between two designs, and the hole diameters of the ten
+corpus sites, which the tested table lacked. No test
+covers this version. Predicting each site from the mines of the other papers gives the figures below. The form of the method was
 chosen on most of these sites, so they flatter it, and the test of section 4 is the one to quote.
 
 <!-- facts:mine-released -->
@@ -179,8 +202,8 @@ chosen on most of these sites, so they flatter it, and the test of section 4 is 
 
 The declared test compared the method with the usual practices, not with itself without its new part. An ablation did that
 after the test, on the 129 sites of section 5, each predicted from the mines of the other papers. Two comparators share the
-prior, the shared part and the conditioning on the measured blasts, and differ from the method in the weights only: the same
-mixture with the weights of the prior, never revised, and one average mine whose four variances are the means of the prior.
+prior, the shared part and the conditioning on the measured blasts: the same mixture with the weights of the prior, never
+revised, and a single Gaussian, one average mine whose four variances are the means of the prior.
 The figures are differences in the CRPS, with 90 percent intervals from resampling sites; below zero the method is better.
 
 | difference | 1 to 3 measured, 97 sites | 5 or more, 48 sites | 1 to 3 measured, the 25 sites of the declared test |
@@ -188,14 +211,15 @@ The figures are differences in the CRPS, with 90 percent intervals from resampli
 | the method less the weights never revised | -0.0007 (-0.0018 to +0.0003) | -0.0038 (-0.0062 to -0.0015) | +0.0003 (-0.0025 to +0.0026) |
 | the method less one average mine | -0.0029 (-0.0054 to -0.0007) | -0.0071 (-0.0101 to -0.0041) | +0.0014 (-0.0023 to +0.0050) |
 | one average mine less the mean of the measured sizes | -0.0222 (-0.0297 to -0.0153) | -0.0146 (-0.0214 to -0.0082) | -0.0188 (-0.0319 to -0.0076) |
+| one average mine less the rock factor solved from them | -0.0224 (-0.0297 to -0.0155) | -0.0276 (-0.0384 to -0.0175) | -0.0227 (-0.0398 to -0.0078) |
 
 So the gain over the usual practices comes from what the other mines teach: the shared part, the two facts, and how large the
 level, the slope, the likeness and the scatter usually are. After one to three measured blasts the reweighing changes the
 interval of a single mine and does not improve the average score. After five or more it brings a small gain. The outcome
 of section 4 is about the method as a whole and says nothing about this part.
 
-It can also mislead: at a mine that scatters, three blasts that agree by luck are read as a quiet mine, and the interval is
-too narrow. The ten campaigns of the corpus show it, each with a prior learned from the other nine and three blasts revealed
+It can also mislead: three blasts that agree by luck are read as a quiet mine, and the interval is too narrow. The ten
+campaigns of the corpus show it, each with a prior learned from the other nine and three blasts revealed
 120 times. The table keeps the draws in which the largest of the three sizes was less than 1.25 times the smallest, and
 compares the method with the same mixture with its weights never revised.
 
@@ -212,7 +236,8 @@ compares the method with the same mixture with its weights never revised.
 | Dongri-Buzurg | 0.35 | 13 | 0.77 | 0.83 | +0.0064 |
 | Miami | 0.63 | 37 | 0.67 | 0.67 | +0.0053 |
 
-In those draws the reweighing helps at two campaigns and costs at eight. Ten campaigns teach a prior much less than 139
+In those draws the interval held fewer blasts than with the weights never revised at eight campaigns and as many at two, and
+the CRPS is better at two and worse at eight. Ten campaigns teach a prior much less than 139
 mines, so the shipped prior may do better; nobody has measured it. If a pit is known to vary, two or three more measured
 blasts are worth more than a narrow interval.
 
