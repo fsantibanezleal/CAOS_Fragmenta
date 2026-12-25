@@ -1,0 +1,183 @@
+\section{The mine hypotheses: the next blast of a mine, learned at many mines}\label{sec:mine-hypotheses}
+The predictive of Section~\ref{sec:anchor-predictive} gives every new site the same variance.
+It cannot tell a mine whose blasts repeat from one whose blasts scatter, and the variance between sites that it uses is itself estimated from eight or nine sites.
+Both limits belong to the corpus more than to the anchor.
+This section leaves the corpus and asks a planner's question: a mine has measured a few blasts, or none; what mean size will its next blast give, and how sure is that answer?
+
+The method rests on three ideas.
+A mine is not described by one set of variances but by a weighted list of possible ones.
+The weights are learned at other mines.
+The measured blasts of the new mine then do two things: they move the prediction, and they change the weights.
+The method is not scored on the whole-site folds of the other sections, because it learned from many more mines than the corpus holds and the corpus is among them.
+It has a test of its own, declared before any size of the test sites was scored.
+
+\subsection{Data}
+The blasts come from openly published papers and theses that print, for each blast, the burden, the spacing, the bench height or the hole depth, the powder factor or the charge, and a measured size: the median or the mean size, or two points of the measured curve.
+Sizes computed by a model were left out, as were small-scale blasts and, the corpus aside, underground ones.
+The papers are listed in the repository of the numerical library; their rows are not redistributed, only what was learned from them.
+The version that was tested learned from \NMineTrainBlasts{} blasts of \NMineTrainSites{} sites, the sites of the corpus included.
+The test sites are \NMineTestSites{} other mines and quarries with \NMineTestBlasts{} blasts, from \NMineTestPapers{} papers.
+An input that a paper does not print is set to its mean over the training mines.
+Two facts about a mine are used besides the design of its blasts: the family of its deposit or rock (altered, carbonate, clastic, crystalline or iron ore) and its country, the two facts a planner always knows.
+
+\subsection{A mine as a weighted list of hypotheses}
+Let blast $i$ of a mine have powder factor $q_i$, burden $B_i$, spacing $S_i$ and bench height $H_i$.
+The design enters through the logarithm of the design part of the Kuznetsov equation \citep{kuznetsov1973},
+\begin{equation}\label{eq:mine-design}
+\zeta_i=-0.8\,\ln q_i+\tfrac16\ln\bigl(q_iB_iS_iH_i\bigr),\qquad z_i=\zeta_i-\bar\zeta ,
+\end{equation}
+with $\bar\zeta$ its mean over the training mines, so that $z_i$ is how much coarser than average the equation expects the blast to be, rock apart.
+Under a hypothesis $h$ the measured sizes of a mine are jointly Gaussian in logarithms,
+\begin{equation}\label{eq:mine-model}
+\ln x_{50,i}=\mathbf f_i^\top\boldsymbol\beta+a+s\,z_i+g(\mathbf d_i)+e_i ,
+\end{equation}
+where $a\sim\mathcal N(0,\sigma_a^2)$ is the level of the mine, $s\sim\mathcal N(0,\sigma_s^2)$ is how far its response to the design departs from the shared slope, $g$ is what blasts of like design share beyond that, and $e_i\sim\mathcal N(0,\sigma_e^2)$ is the scatter of single blasts.
+The vector $\mathbf d_i$ holds the logarithms of the eight inputs (burden, $S/B$, $H/B$, $B/D$, $T/B$, powder factor, in-situ block size and Young's modulus), each less its mean over the training mines.
+The covariance of two blasts of the mine is then
+\begin{equation}\label{eq:mine-cov}
+K^{(h)}_{ij}=\sigma_a^2+\sigma_s^2\,z_iz_j+\sigma_g^2\exp\!\Bigl(-\frac{\lVert\mathbf d_i-\mathbf d_j\rVert^2}{2\ell^2}\Bigr)+\sigma_e^2\,\delta_{ij}.
+\end{equation}
+A hypothesis is one choice of the four scales.
+The level takes $\sigma_a\in\{0.25,0.5,1.0\}$, the response $\sigma_s\in\{0.05,0.35,0.9\}$, the scatter $\sigma_e\in\{0.05,0.1,0.18,0.3,0.6\}$, and the likeness is either absent or one of the nine pairs of $\sigma_g\in\{0.1,0.22,0.45\}$ and $\ell\in\{0.05,0.2,0.7\}$.
+Three levels, three responses, ten likenesses and five scatters make 450 hypotheses.
+The prior weight of a hypothesis is the product of one entry from each of four tables,
+\begin{equation}\label{eq:mine-prior}
+\pi^{(h)}=\pi_a(h)\,\pi_s(h)\,\pi_g(h)\,\pi_e(h),
+\end{equation}
+which leaves 21 weights to learn, not 450.
+What all mines share is $\mathbf f_i^\top\boldsymbol\beta$: a mean; a level for sizes whose fines were counted by sieving; a slope on $z$ for each of the two ways of measuring; slopes on the block size and the modulus; slopes on the four pattern ratios for sizes read on photographs; and one level for the family of the deposit and one for the country.
+
+\subsection{Learning the weights at other mines}
+The weights and $\boldsymbol\beta$ are learned by expectation maximisation \citep{dempster1977} over the training mines.
+With $\mathbf y_m$ the logarithms of the measured sizes of mine $m$, $F_m$ its matrix of shared terms and $\mathbf r_m=\mathbf y_m-F_m\boldsymbol\beta$, a round first computes how probable each hypothesis is at each mine,
+\begin{equation}\label{eq:mine-estep}
+w^{(h)}_m\propto\pi^{(h)}\,\bigl|K^{(h)}_m\bigr|^{-1/2}\exp\!\Bigl(-\tfrac12\,\mathbf r_m^\top\bigl(K^{(h)}_m\bigr)^{-1}\mathbf r_m\Bigr),\qquad \sum_hw^{(h)}_m=1 ,
+\end{equation}
+and then takes each table again as the mean of those probabilities with one count added per entry.
+For the table of the scatter, with $M$ training mines and five entries,
+\begin{equation}\label{eq:mine-mstep}
+\pi_e(v)=\frac{1+\sum_{m=1}^{M}\ \sum_{h:\,\sigma_e(h)=v}w^{(h)}_m}{5+M},
+\end{equation}
+and the other three tables follow in the same way.
+The added count keeps every entry possible: a scale that no training mine shows keeps a small weight, so a new mine unlike the others can still be recognised from its own blasts.
+The shared part is solved by generalised least squares under a weak Gaussian prior with mean $\mathbf b_0$ and precision $\Lambda$,
+\begin{equation}\label{eq:mine-shared}
+\boldsymbol\beta=V\Bigl(\Lambda\mathbf b_0+\sum_mF_m^\top P_m\mathbf y_m\Bigr),\qquad
+V=\Bigl(\Lambda+\sum_mF_m^\top P_mF_m\Bigr)^{-1},\qquad
+P_m=\sum_hw^{(h)}_m\bigl(K^{(h)}_m\bigr)^{-1}.
+\end{equation}
+Twelve rounds run without the levels of the family and the country and twelve with them, and in the second pass the spread of those levels is estimated too.
+The covariance $V$ is kept: it stays in the prediction as the uncertainty of what all mines share.
+
+\subsection{Prediction at a new mine}
+Let $R$ be the measured blasts of the new mine, possibly none, and $*$ a planned blast.
+With $C^{(h)}=K^{(h)}+FVF^\top+\upsilon^2$, where $\upsilon^2$ is the variance of a family or a country that no training mine has and zero otherwise, the measured blasts reweigh the hypotheses,
+\begin{equation}\label{eq:mine-reweigh}
+w^{(h)}\propto\pi^{(h)}\,\mathcal N\bigl(\mathbf y_R;\,F_R\boldsymbol\beta,\,C^{(h)}_{RR}\bigr),
+\end{equation}
+and condition each of them \citep{rasmussen2006},
+\begin{equation}\label{eq:mine-condition}
+\begin{aligned}
+\mu^{(h)}&=\mathbf f_*^\top\boldsymbol\beta+C^{(h)}_{*R}\bigl(C^{(h)}_{RR}\bigr)^{-1}\bigl(\mathbf y_R-F_R\boldsymbol\beta\bigr),\\
+v^{(h)}&=C^{(h)}_{**}-C^{(h)}_{*R}\bigl(C^{(h)}_{RR}\bigr)^{-1}C^{(h)}_{R*}.
+\end{aligned}
+\end{equation}
+The predictive of the next blast is the mixture
+\begin{equation}\label{eq:mine-mixture}
+p\bigl(\ln x_{50,*}\mid\mathbf y_R\bigr)=\sum_hw^{(h)}\,\mathcal N\bigl(\mu^{(h)},v^{(h)}\bigr).
+\end{equation}
+The size reported is the exponential of its mean and the 90 percent interval its 5 and 95 percent quantiles.
+With nothing measured the weights are those of the prior, and the same formula answers, so one method covers a mine from its first plan to its twentieth measured blast.
+
+An invented example shows what the reweighing does.
+Three blasts of like design at a limestone quarry in Turkey measured 30, 29 and 31~cm, and the plan has a little more powder: the answer is 28.5~cm with an interval from 22.0 to 36.7~cm.
+Had they measured 18, 52 and 27~cm the size would be almost the same, 29.1~cm, and the interval would run from 13.1 to 63.4~cm.
+Both are three blasts of like design, and the second set says that the blasts of this mine differ.
+Every step is a small linear system, solved once per hypothesis, so the answer needs no sampling and can be computed in a browser.
+
+\subsection{Criterion}\label{sec:mine-criterion}
+Four questions, their comparators, their rules and the list of the test sites were fixed and hashed on 24 December 2026 (SHA-256 beginning \texttt{\NMineDigest}), before any size of the test sites was scored, and the test was run once.
+At five of the sites the sizes of two blasts each had been read in transcription notes before the declaration; no computation had used them.
+The score of a point is the mean absolute error of $\ln x_{50}$ over the blasts not revealed, and the score of a distribution is the CRPS of \eqref{eq:pred-crps} \citep{gneiting2007}, over 40 draws of the revealed blasts, averaged for each site and then over sites.
+Each interval is a 90 percent interval from 10,000 resamples of the sites, and the same with papers resampled is given beside it, because sites of one paper share their authors, their instruments and often their rock.
+
+After one to three measured blasts two practices are the usual ones: to expect the mean of the measured sizes, and to solve the rock factor of the Kuznetsov equation from them.
+The stated uncertainty is supported if the CRPS is below that of a normal at each of the two, each with the variance of the training sites, with both intervals below zero, and if the 90 percent intervals hold between 0.80 and 0.97 of the blasts.
+The size, after one to three and after five to twenty measured blasts, is supported if its error is below that of both practices with both intervals below zero, and if it also passes weaker rules against the learned predictors.
+It is supported in part if every mean difference is below zero (below 0.02 against the two learners trained on the mine's own blasts) and one of the two intervals is.
+What the family and the country add when nothing is measured is supported if the error is below that of the same method without them and below that of the shrunk anchor with an imputed diameter, both intervals below zero.
+
+\subsection{Results}
+\begin{table}[t]
+\centering
+\caption{The declared test of the mine hypotheses on \NMineTestSites{} sites it had not learned from: the comparisons that decide each question, with the difference in the error or in the CRPS of $\ln x_{50}$ (below zero the method is better), its 90 percent intervals with sites and with papers resampled, and the outcome under each.}\label{tab:mine-questions}
+\fittable{\input{generated/tab_mine_questions.tex}}
+\end{table}
+
+Table~\ref{tab:mine-questions} gives the outcomes.
+The stated uncertainty is supported.
+After one to three measured blasts the CRPS is \NMinePredictiveFirst{} against the mean of the measured sizes (\NMinePredictiveFirstInterval{}) and \NMinePredictiveSecond{} against the rock factor solved from them (\NMinePredictiveSecondInterval{}), and both intervals stay below zero when papers are resampled.
+The 90 percent intervals held \NMinePredictiveCoverage{} of the blasts.
+The size is not shown to be better than the mean of the measured sizes.
+After one to three blasts the difference is \NMineFewFirst{} with an interval from \NMineFewFirstInterval{}, and after five or more it is \NMineManyFirst{}, from \NMineManyFirstInterval{}; both questions are refuted, and both come out as supported in part when papers are resampled.
+A planner with measured blasts therefore gets an interval from this method, and not a better number.
+What the family and the country add is supported with sites resampled and refuted with papers resampled, where the upper end of the first interval is 0.0004.
+
+\begin{table}[t]
+\centering
+\caption{The mine hypotheses at the test sites by number of measured blasts of the new mine: mean absolute error and CRPS of $\ln x_{50}$ beside the two usual practices, and the share of the blasts inside the 90 percent interval. Fewer sites have enough blasts as the number grows.}\label{tab:mine-measured}
+\fittable{\input{generated/tab_mine_measured.tex}}
+\end{table}
+
+Table~\ref{tab:mine-measured} follows a mine as it measures.
+The error falls most with the first measured blast, from \NMineZero{} on all the sites to 0.298 on those with enough blasts to measure one, and the share of blasts inside the interval stays between 0.87 and 0.91 at every number of measured blasts.
+With nothing measured the error is \NMineZero{}, against \NMineZeroPlain{} without the two facts and \NMineZeroAnchor{} for the shrunk anchor.
+Other methods told the same two facts did better there: two random forests (\NMineZeroForest{} each), gradient boosting (\NMineZeroBoosting{}), a Gaussian process (\NMineZeroProcess{}) and the mean rock factor of the training mines (\NMineZeroFactor{}).
+The method is thus not the one to prefer at a mine that has measured nothing.
+
+After the test the method was learned again with the test sites among its mines, \NMinePriorBlasts{} blasts of \NMinePriorSites{} sites, and that version is the one the product runs.
+No test covers it.
+Each of \NMineReleasedSites{} of those sites, predicted from the mines of the other papers, gives a CRPS of \NMineReleasedOne{} after one measured blast against \NMineReleasedMeanOne{} for the mean of the measured size, with a share inside the interval from \NMineReleasedInside{} over the numbers of measured blasts.
+The form of the method was chosen on most of these sites, so these figures flatter it and the declared test is the one to quote.
+
+\subsection{What the reweighing is worth}
+The test compares the method with the usual practices and not with itself without its new part.
+An ablation did that after the test, on the \NMineReleasedSites{} sites.
+Two comparators keep the shared part, the learned tables and the conditioning, and differ in the weights only: the same mixture with the weights of the prior, never revised by \eqref{eq:mine-reweigh}, and one average mine whose four variances are the means of the prior.
+
+\begin{table}[t]
+\centering
+\caption{Ablation of the reweighing, made after the declared test: differences in the CRPS of $\ln x_{50}$ with 90 percent intervals from resampling sites, each site predicted from the mines of the other papers; below zero the first of the two is better.}\label{tab:mine-ablation}
+\small
+\fittable{\begin{tabular}{lrrr}
+\toprule
+Measured blasts & 1 to 3 & 5 or more & 1 to 3 \\
+Sites & 97 & 48 & 25, the test sites \\
+\midrule
+The method less the weights never revised & $-$0.0007 & $-$0.0038 & 0.0003 \\
+ & ($-$0.0018 to 0.0003) & ($-$0.0062 to $-$0.0015) & ($-$0.0025 to 0.0026) \\
+The method less one average mine & $-$0.0029 & $-$0.0071 & 0.0014 \\
+ & ($-$0.0054 to $-$0.0007) & ($-$0.0101 to $-$0.0041) & ($-$0.0023 to 0.0050) \\
+One average mine less the measured mean & $-$0.0222 & $-$0.0146 & $-$0.0188 \\
+ & ($-$0.0297 to $-$0.0153) & ($-$0.0214 to $-$0.0082) & ($-$0.0319 to $-$0.0076) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:mine-ablation} says where the gain comes from.
+Most of it is what the other mines teach: the shared part, the two facts, and how large the level, the response, the likeness and the scatter usually are.
+After one to three measured blasts the reweighing changes the interval of a single mine and does not improve the average score, and after five or more it brings a small gain.
+The outcome of the declared test is about the method as a whole and says nothing about this part.
+
+The reweighing can also mislead.
+At a mine that scatters, three blasts that agree by luck are read as a quiet mine and the interval is too narrow.
+The ten campaigns of the corpus show it, each with a prior learned from the other nine, over the draws in which the largest of three revealed sizes was less than 1.25 times the smallest: at Reocin the 90 percent interval then held 0.43 of the remaining blasts, against 0.86 with the weights never revised, and over the ten campaigns the reweighing lowered the CRPS of those draws at two and raised it at eight.
+Ten campaigns teach a prior much less than 139 sites, so the version that the product runs may do better; that was not measured.
+
+\subsection{Limits}
+The method answers for the kind of mine it has seen: almost all surface blasts, with holes of 38~mm or more, and sizes read mostly on photographs of the muckpile, which miss fines.
+Of the \NMineTestSites{} test sites 23 are in carbonate rock and 20 are in Turkey, so the test says most about such quarries and little about copper and gold mines.
+Its coverage is an average over mines, and at a single mine the interval may hold fewer blasts.
+The interval is that of one blast and not of the mean of a month of blasts.
+More than half of the countries are represented by one site, so the level of such a country is mostly the level of that site, and most of the altered deposits are in Peru, so neither level is an effect of its own.
+An input left empty sits at the mean of the training mines and the interval does not grow for it, which understates the uncertainty of a plan with missing inputs.

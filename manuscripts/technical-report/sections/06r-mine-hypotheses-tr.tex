@@ -1,0 +1,57 @@
+\subsection{The mine hypotheses}\label{sec:mine-hypotheses-method}
+The last method proposed here answers a planner's question that the corpus alone cannot: a mine has measured a few blasts, or none, and plans the next one.
+It learned from \minePriorBlasts{} published blasts of \minePriorSites{} mines and quarries, the corpus among them, so it is not an arm of the ladder and is not scored under the protocols of Section~\ref{sec:protocol}; it has a declared test of its own.
+
+A mine is one of 450 hypotheses $h$.
+Under each the logarithms of its sizes are jointly Gaussian around a part that all mines share,
+\begin{equation}\label{eq:mine-tr-model}
+\begin{aligned}
+&\ln x_{50,i}=\mathbf f_i^\top\boldsymbol\beta+a+s\,z_i+g(\mathbf d_i)+e_i,\qquad
+z_i=\zeta_i-\bar\zeta,\quad \zeta_i=-0.8\ln q_i+\tfrac16\ln(q_iB_iS_iH_i),\\
+&K^{(h)}_{ij}=\sigma_a^2+\sigma_s^2z_iz_j+\sigma_g^2\exp\bigl(-\lVert\mathbf d_i-\mathbf d_j\rVert^2/2\ell^2\bigr)+\sigma_e^2\delta_{ij},
+\end{aligned}
+\end{equation}
+with $\zeta$ the design part of the Kuznetsov law, $\mathbf d$ the centred logarithms of the eight inputs, and four scales: how far the level of a mine sits from the others ($\sigma_a$, three values), how much its response to the design departs from the shared slope ($\sigma_s$, three), what blasts of like design share ($\sigma_g$ and $\ell$, ten choices) and the scatter of single blasts ($\sigma_e$, five).
+The shared part holds a mean, a level for sizes whose fines were counted, slopes on the design, and a level for the family of the deposit and for the country.
+The weight of a hypothesis is the product of one entry from each of four tables, learned with $\boldsymbol\beta$ by expectation maximisation \citep{dempster1977} over the mines.
+
+At a new mine with measured blasts $R$ and a planned blast $*$ the measured sizes reweigh the hypotheses and condition each of them,
+\begin{equation}\label{eq:mine-tr-predict}
+\begin{aligned}
+w^{(h)}&\propto\pi^{(h)}\,\mathcal N\bigl(\mathbf y_R;F_R\boldsymbol\beta,C^{(h)}_{RR}\bigr),\qquad C^{(h)}=K^{(h)}+FVF^\top+\upsilon^2,\\
+\mu^{(h)}&=\mathbf f_*^\top\boldsymbol\beta+C^{(h)}_{*R}\bigl(C^{(h)}_{RR}\bigr)^{-1}(\mathbf y_R-F_R\boldsymbol\beta),\qquad
+v^{(h)}=C^{(h)}_{**}-C^{(h)}_{*R}\bigl(C^{(h)}_{RR}\bigr)^{-1}C^{(h)}_{R*},
+\end{aligned}
+\end{equation}
+with $V$ the covariance of $\boldsymbol\beta$ and $\upsilon^2$ the variance of a family or a country no mine of the prior has.
+The answer is the mixture
+\begin{equation}\label{eq:mine-tr-mixture}
+p(\ln x_{50,*}\mid\mathbf y_R)=\sum_hw^{(h)}\,\mathcal N\bigl(\mu^{(h)},v^{(h)}\bigr):
+\end{equation}
+the size is the exponential of its mean, and the 90 percent interval its 5 and 95 percent quantiles.
+The learned prior travels in the benchmark artifact and the browser computes the answer from the reader's own numbers; the port reproduces the fixtures that the engine writes to a relative $10^{-9}$.
+
+The test was fixed and hashed on 24 December 2026, before any size of its sites was scored, with a prior learned from \mineTrainBlasts{} blasts of \mineTrainSites{} sites, and it was run once on \mineTestBlasts{} blasts of \mineTestSites{} other sites from \mineTestPapers{} papers.
+At five of those sites the sizes of two blasts each had been printed in transcription notes before the declaration.
+Errors are absolute errors of $\ln x_{50}$ and the CRPS is that of Section~\ref{sec:protocol}, over the blasts not revealed in 40 draws, averaged per site and then over sites.
+
+\begin{table}[tbp]\centering
+\caption{The declared test of the mine hypotheses: the comparisons that decide each of its four questions, the difference in the error or in the CRPS of $\ln x_{50}$ (below zero the method is better), its 90 percent intervals with sites and with papers resampled, and the outcome under each.}\label{tab:mine-tr-questions}
+\fittable{\input{generated/mine_questions.tex}}
+\end{table}
+
+Table~\ref{tab:mine-tr-questions} gives the outcomes.
+The stated uncertainty after one to three measured blasts is supported, with sites and with papers resampled, and the 90 percent intervals held \minePredictiveCoverage{} of the blasts.
+What the family of the deposit and the country add when nothing is measured is supported with sites resampled and refuted with papers resampled.
+Both questions on the size are refuted: the method is not shown to give a better number than the mean of the measured blasts, after one to three or after five to twenty of them.
+
+\begin{table}[tbp]\centering
+\caption{The mine hypotheses at the test sites by number of measured blasts of the new mine: mean absolute error and CRPS of $\ln x_{50}$ beside the two usual practices, and the share of the blasts inside the 90 percent interval.}\label{tab:mine-tr-measured}
+\fittable{\input{generated/mine_measured.tex}}
+\end{table}
+
+Table~\ref{tab:mine-tr-measured} gives the scores as a mine measures its blasts.
+With nothing measured the error is \mineZero{}, and a random forest told the same two facts had \mineZeroForest{}, so the method is not the one to prefer there.
+An ablation made after the test, on \mineReleasedSites{} sites each predicted from the mines of the other papers, says that most of the gain over the usual practices comes from what the other mines teach: with the weights never revised the CRPS rises by 0.0007 after one to three measured blasts, with an interval that includes zero, and by 0.0038 after five or more.
+At a mine that scatters, three blasts that agree by luck are read as a quiet mine and the interval is too narrow.
+The prior that the product ships was learned again after the test with the test sites among its mines, and no test covers it.
