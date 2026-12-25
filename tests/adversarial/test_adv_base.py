@@ -608,8 +608,11 @@ def test_wb002_an_app_route_that_is_not_one_case_workbench_fails_the_shell_gate(
 
 @needs_gate
 def test_ev003_an_introduction_that_opens_on_the_technical_view_fails_the_shell_gate(structure_gate: str) -> None:
-    """(local-only: shares the build and the run of the plain App plant)"""
-    assert any('opened the Introduction on the "technical" view' in ln for ln in failures(structure_gate, "G4")), structure_gate[-2500:]
+    """(local-only: shares the build and the run of the plain App plant) The landing check of the shell reads the page before
+    it is drawn on a loaded machine and then names the view "none" (CAOS_APP_SHELL#310), so the view is read from the route's own
+    walk; the landing has to fail either way."""
+    assert any("the root opened the Introduction on the" in ln for ln in failures(structure_gate, "G4")), structure_gate[-2500:]
+    assert any('it opens on "technical"' in ln for ln in failures(structure_gate, "ADR-0017.2")), structure_gate[-2500:]
 
 
 @pytest.fixture(scope="module")
