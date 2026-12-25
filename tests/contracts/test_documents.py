@@ -319,10 +319,17 @@ def test_adversarial_every_object_level_rejects_a_planted_field(kind: str) -> No
 def test_adversarial_a_missing_or_retyped_top_level_field_is_rejected(kind: str) -> None:
     # The fields added in a minor version are optional by the contract (ADR-0080: a new required property is a
     # major bump); the benchmark 2.1.0 adds the engine schema stamp and the extensions of engine 0.5.0, and
-    # 2.6.0 the report of the published models fitted on sieved blasts and 2.7.0 the external report.
+    # 2.6.0 the report of the published models fitted on sieved blasts, 2.7.0 the external report and 2.8.0
+    # the mine hypotheses.
     optional = {
         "case-index": {"benchmark"},
-        "benchmark": {"engine_schema", "extensions", "published_sieved", "external_methods"},
+        "benchmark": {
+            "engine_schema",
+            "extensions",
+            "published_sieved",
+            "external_methods",
+            "mine_hypotheses",
+        },
     }.get(kind, set())
     name, doc = every_document(BAKE)[kind][0]
     for key in doc:

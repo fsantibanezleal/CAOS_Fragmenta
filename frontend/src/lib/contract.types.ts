@@ -80,6 +80,11 @@ export type ExternalArm = Schemas['externalArm'];
 export type ExternalArmSite = Schemas['externalArmSite'];
 export type ExternalBlast = Schemas['externalBlast'];
 export type ExternalCalibration = Schemas['externalCalibration'];
+/** The next blast of a mine: the prior, the declared test and the port's fixtures (benchmark 2.8.0, optional). */
+export type MineHypothesesReport = Schemas['mineReport'];
+export type MinePrior = Schemas['minePrior'];
+export type MineTest = Schemas['mineTest'];
+export type MineQuestion = Schemas['mineQuestion'];
 
 type Reproduction = Schemas['Benchmark']['published_reproduction'];
 /**

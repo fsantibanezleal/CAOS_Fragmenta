@@ -171,7 +171,7 @@ export function PredictGroup({
 }
 
 /** Every arm on this case at a glance, so the model picker is a filter rather than a hiding place. */
-function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; armId: string; onArm: (id: string) => void }) {
+export function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; armId: string; onArm: (id: string) => void }) {
   const lang = useShellLang();
   const scored = ARMS.filter((a) => artifact.scores[a.id]?.scoreable);
   // A curve-shape arm reuses another arm's mean size, so it scores identically and gets no row.
@@ -208,7 +208,8 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
             <th title={t(lang, 'Variance explained about the identity line', 'Varianza explicada respecto de la identidad')}>R²id</th>
             <th title={t(lang, 'Squared correlation, as the source papers report', 'Correlación al cuadrado, como la reportan las fuentes')}>r²</th>
             <th>RMSE</th>
-            <th title={t(lang, 'Blasts on which the model abstains', 'Voladuras en que el modelo se abstiene')}>{t(lang, 'abst.', 'abst.')}</th>
+            {/* A soft hyphen: on a phone the word breaks in two, and the table stays inside its card. */}
+            <th title={t(lang, 'Blasts on which the model abstains', 'Voladuras en que el modelo se abstiene')}>{t(lang, 'refus\u00adals', 'recha\u00adzos')}</th>
           </tr>
         </thead>
         <tbody>
@@ -222,7 +223,7 @@ function ArmComparison({ artifact, armId, onArm }: { artifact: CaseArtifact; arm
                   </button>
                 </td>
                 <td className={(score.r2_identity ?? 0) > 0 ? 'fr-ok' : 'fr-bad'}>{formatScore(score.r2_identity)}</td>
-                <td>{formatScore(score.pearson_r2)}</td>
+                <td className={score.pearson_r2 == null ? 'fr-na' : undefined}>{formatScore(score.pearson_r2)}</td>
                 <td>{formatSize(score.rmse_m)}</td>
                 <td>{score.n_abstained ?? 0}</td>
               </tr>
@@ -284,16 +285,17 @@ function RankingChart({ artifact, rows, selected }: { artifact: CaseArtifact; ro
   // slack. A name that does not fit whole on its one line is shown short, with the full one as its title.
   const names = rows.map((arm) => armLabelLines(arm, lang, Math.max(60, Math.round((W * 0.45 - 8) / 1.1)), px, 1));
   const left = Math.ceil(widestLabel(names.map((n) => n.lines[0]), px) * 1.1) + 8;
-  const H = rows.length * rowH + 26;
+  const H = rows.length * rowH + 42;
   // Clipped to [-1, 1]: a refit at -10^5 would flatten every other bar to nothing; its value is in the table.
   const x = (v: number) => left + ((Math.max(-1, Math.min(1, v)) + 1) / 2) * (W - left - 12);
   return (
     <div ref={ref} className="fr-ranking">
       <svg width={W} height={H} role="img" aria-label={t(lang, 'Variance explained per model', 'Varianza explicada por modelo')} data-chart="ranking" data-chart-bars={rows.length}>
-        <line x1={x(0)} y1={4} x2={x(0)} y2={H - 20} stroke="var(--color-fg-subtle)" />
+        <line x1={x(0)} y1={4} x2={x(0)} y2={H - 36} stroke="var(--color-fg-subtle)" />
         {[-1, -0.5, 0, 0.5, 1].map((v) => (
-          <text key={v} x={x(v)} y={H - 6} textAnchor="middle" fontSize={11} fill="var(--color-fg-faint)">{num(v, 1)}</text>
+          <text key={v} x={x(v)} y={H - 22} textAnchor="middle" fontSize={11} fill="var(--color-fg-faint)">{num(v, 1)}</text>
         ))}
+        <text x={W - 12} y={H - 5} textAnchor="end" fontSize={11} fill="var(--color-fg-subtle)" data-axis-title>{t(lang, 'variance explained, R²id', 'varianza explicada, R²id')}</text>
         {rows.map((arm, i) => {
           const value = artifact.scores[arm]?.r2_identity;
           const y = 4 + i * rowH;
@@ -691,7 +693,7 @@ export function RockGroup({ sel }: { sel: Selection }) {
             <th>{t(lang, 'scheme', 'esquema')}</th>
             <th title={t(lang, 'strength term', 'término de resistencia')}>{t(lang, 'strength', 'resistencia')}</th>
             <th title={t(lang, 'blastability index', 'índice de tronabilidad')}>{t(lang, 'index', 'índice')}</th>
-            <th title={t(lang, 'rock factor', 'factor de roca')}>A</th>
+            <th>{t(lang, 'factor', 'factor')}</th>
           </tr>
         </thead>
         <tbody>

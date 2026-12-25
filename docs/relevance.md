@@ -59,6 +59,7 @@ campaigns ([results/03](results/03_protocol-sensitivity.md)).
 | Null and oracle | protocol reference and harness proof | controls |
 | Outlier screen and importance | describe the corpus and what each model relies on | diagnostics |
 | Live lanes and portable models | let a user test a design on every arm, with parity to the bake | instrument |
+| Mine hypotheses | how sure to be about the next blast of a mine, from its first measured blasts and from other mines | method of the product, outside the three protocols |
 
 ### 2.1 Classical mean size, site factor (`kuznetsov`)
 
@@ -305,6 +306,36 @@ a relative 1e-12 ([architecture/05](architecture/05_portable-models.md)).
 **Holds / does not hold.** A live learned number is the fitted model's number; it is no more reliable
 outside the training envelope than the benchmark says the model is.
 
+### 2.15 Mine hypotheses
+
+**Role.** Answer the question a planner has once the first blasts of a mine are measured: what will the next one give, and
+how sure is that. No arm of the benchmark is asked it, because the three protocols hand a predictor no measured blast of the
+mine it predicts, except in the k-shot curves.
+
+**Evidence.** A declared test on 37 sites outside its training data, scored once:
+
+<!-- facts:mine-questions -->
+| question | sites | sites resampled | papers resampled | against | score | difference | 90 percent interval, sites | 90 percent interval, papers |
+|---|---|---|---|---|---|---|---|---|
+| the stated uncertainty, after 1 to 3 measured blasts | 25 | supported | supported | the mean of the measured sizes | CRPS | -0.0154 | -0.0299 to -0.0032 | -0.0302 to -0.0035 |
+| | | | | a rock factor solved from the measured blasts | CRPS | -0.0191 | -0.0364 to -0.0025 | -0.0321 to -0.0046 |
+| what the rock and the country add, nothing measured | 37 | supported | refuted | the same method without the rock and the country | error | -0.0492 | -0.1012 to -0.0040 | -0.1094 to 0.0004 |
+| | | | | the shrunk Kuznetsov anchor with an imputed diameter | error | -0.0626 | -0.1300 to -0.0032 | -0.1450 to 0.0159 |
+| the size, after 1 to 3 measured blasts | 25 | refuted | supported in part | the mean of the measured sizes | error | -0.0155 | -0.0355 to 0.0015 | -0.0353 to -0.0005 |
+| | | | | a rock factor solved from the measured blasts | error | -0.0199 | -0.0447 to 0.0027 | -0.0396 to 0.0012 |
+| the size, after 5 to 20 measured blasts | 14 | refuted | supported in part | the mean of the measured sizes | error | -0.0031 | -0.0156 to 0.0087 | -0.0182 to 0.0087 |
+| | | | | a rock factor solved from the measured blasts | error | -0.0279 | -0.0630 to 0.0026 | -0.0445 to -0.0058 |
+
+The intervals held 88.5 percent of the blasts after one to three measured ones. The two questions on the size carried 14 further comparisons with a weaker rule; none of them can turn a refuted question.
+
+The declaration has the SHA-256 digest `e000e3d7e125c1fbc45b6ebcb4b3be43434043321ba8ade50c68a552ebaa592d`.
+<!-- /facts -->
+
+**Holds / does not hold.** Its interval after one to three measured blasts is the part to use. Its size is not shown to be better
+than the mean of the measured blasts. Most of the gain comes from what the other mines teach
+([methods/23](methods/23_mine-hypotheses.md), section 6), so a mine unlike them, underground or with holes under 38 mm, is outside
+what the test covers; and three blasts that agree by luck at a mine that scatters give an interval that is too narrow.
+
 ## 3. What would change these verdicts
 
 - **More sites.** With ten campaigns no non-in-sample arm separates from the corpus mean. Each added
@@ -314,6 +345,8 @@ outside the training envelope than the benchmark says the model is.
   image-analysis curve would validate (or reject) the distribution shapes.
 - **Joint data.** Rock-mass descriptions and joint spacing and orientation per blast would let the
   rating schemes be scored instead of only compared.
+- **More mines with their first blasts measured.** The mine hypotheses can only be tested again on sites it has not learned
+  from, and every transcribed site is now in its prior.
 - **A mechanistic tier.** No discrete-element or hybrid stress engine was available for this work; one
   with reference output would add the only arm that does not learn from these rows at all.
 

@@ -2,6 +2,29 @@
 
 All notable changes to this project. Format follows Keep a Changelog; newest on top.
 
+## [0.16.000] - 2026-12-24
+
+### Added
+
+- The next blast of a mine, with an uncertainty that comes from other mines and from its own measured blasts (#125). In the Design group a reader gives the mine, up to eight measured blasts and the plan, and reads the mean size, its 90 percent interval, the chance of staying under a target and what the measured blasts said about the mine. The answer is computed in the browser by a port of the engine's mine hypotheses, held to it by eight fixtures.
+- The benchmark carries what that needs (`mine_hypotheses`, contract 2.8.0): what 139 other mines and quarries taught the method, without their rows, the declared test of 2026-12-24 with its four outcomes, and the fixtures.
+- Method page 23, with the test rendered from the benchmark and an ablation: most of the gain over the usual practices comes from the other mines, and the reweighing by the measured blasts adds a small gain only after five or more of them. Notebook 07-05, in both languages, takes the method apart and shows where three blasts that agree by luck mislead it.
+- Manuscripts: the mine hypotheses in the technical report (section 6r) and in the proposed-methods manuscript (section 5f), with the declared test in tables generated from the benchmark, the ablation and the limits; the introductions, abstracts and conclusions name the method. Nothing is published on Zenodo by this release.
+- The browser gate walks the next blast: the opening example, blasts that differ, a corpus case, eight blasts and an empty table, in both languages, themes and font sets.
+
+### Changed
+
+- The engine is `blastfrag` 0.12.0 (stamp 0.12.000). No score or prediction of an earlier field moved. The notebooks were run again on it.
+- The charts that rank the predictors, on the App and on Every arm, name their axis; the Rock card is titled "The rock factor", without the letter that also names a scheme; the column of refusals is headed by the word (#124).
+- The note of a design that was not fired says why it is marked synthetic. The mark stays: the design is one the reader made, also on a mine with measured blasts (#124).
+- The lists on the documentation pages are drawn at 14 px or more (#124).
+
+### Fixed
+
+- The Spanish verdict of the residual learner says its finding once and names its sets of blasts; the short description of the shrunk anchors says what the weight shrinks, the prediction of the whole site toward the mean of the others (#124).
+- On a phone the ranking of the predictors stays inside its card in every case. In 20 of the 24 pairs of case and language it was up to 46 px too wide with the runner's fonts; the browser gate now walks every case at that width.
+- The test of the portable models holds on any platform: a power law agrees with its portable form to 1e-12, not to the last bit, because exp and log differ in it between Windows and Linux.
+
 ## [0.15.000] - 2026-12-23
 
 ### Added

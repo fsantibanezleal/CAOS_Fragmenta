@@ -17,6 +17,7 @@
     "BS-3": "sec:shrunk-anchor",
     "BS-4": "sec:scale-free-anchor",
     "BS-5": "sec:imputed-anchor",
-    "BS-6": "sec:anchor-predictive"
+    "BS-6": "sec:anchor-predictive",
+    "BS-7": "sec:mine-hypotheses"
   }
 }

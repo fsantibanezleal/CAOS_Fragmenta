@@ -43,6 +43,12 @@ def _read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _settled(value: float | None) -> float | None:
+    """A recomputed prediction to 12 decimals: exp and log differ in the last bit between Windows and Linux,
+    and the tree has to come out the same, byte for byte, on both."""
+    return None if value is None else round(value, 12)
+
+
 def _models_document(source: dict, features: list[list[float]], blasts: list[dict], version: str) -> dict:
     """The Murgul models cut to a few trees and vectors, with fixtures recomputed by the portable reader."""
     import blastfrag as bf
@@ -68,7 +74,9 @@ def _models_document(source: dict, features: list[list[float]], blasts: list[dic
         ],
         "expected": {
             name: [
-                bf.predict_portable(arm_doc if name != "stacking" else _resolved(arms, arm_doc), f)[0]
+                _settled(
+                    bf.predict_portable(arm_doc if name != "stacking" else _resolved(arms, arm_doc), f)[0]
+                )
                 for f in features
             ]
             for name, arm_doc in arms.items()
@@ -157,6 +165,15 @@ def _benchmark(source: dict, version: str) -> dict:
     sweep = b["network_seed_sweep"]
     sweep["r2_identity"] = sweep["r2_identity"][:N_BLASTS]
     sweep["per_blast"] = dict(list(sweep["per_blast"].items())[:2])
+    twins = b.get("extensions", {}).get("twin_excluded")
+    if twins is not None:
+        # Every arm and key stay; the entries by site and by blast are cut like those of the protocols.
+        for arm in twins["arms"].values():
+            for key in ("per_site", "fit_summaries"):
+                if key in arm:
+                    arm[key] = {s: arm[key][s] for s in sites if s in arm[key]}
+            if "intervals_90_m" in arm:
+                arm["intervals_90_m"] = dict(list(arm["intervals_90_m"].items())[:N_BLASTS])
     sieved = b.get("published_sieved")
     if sieved is not None:
         # Engine 0.10.0: every key stays, so the block validates; the lists are cut like the rest.
@@ -178,6 +195,12 @@ def _benchmark(source: dict, version: str) -> dict:
                     site["blasts"] = site["blasts"][:N_BLASTS]
             for step in case["calibration"][0]["by_k"]:
                 step["sites"] = step["sites"][:SITES_KEPT]
+    mines = b.get("mine_hypotheses")
+    if mines is not None:
+        # Engine 0.12.0: the prior stays whole (a cut prior is no prior) and so do the test's outcomes. The
+        # two examples the App opens with stay; the other fixtures and the per-site errors are cut.
+        mines["fixtures"] = mines["fixtures"][:2]
+        mines["test"]["by_site"] = mines["test"]["by_site"][:SITES_KEPT]
     b.pop("digest", None)
     b["digest"] = digest(b)
     return b

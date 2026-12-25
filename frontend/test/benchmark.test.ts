@@ -22,6 +22,7 @@ import { BENCHMARK_REFS } from '../src/data/citations/benchmark';
 import { inputLabel, SIEVED_KEYS } from '../src/engine/sieved';
 import type { BenchmarkArtifact, GroupedArmBlock, ModelsFile } from '../src/lib/contract.types';
 import { agreement, fieldConfirmation } from '../src/lib/fieldConfirmation';
+import { compared, COMPARED, QUESTIONS, question, testStatement } from '../src/lib/mineText';
 import { gainSplit, siteCoverage } from '../src/lib/predictive';
 import { verdictText, verdictVariant } from '../src/pages/benchmark/shared';
 import type { TopicData } from '../src/pages/benchmark/shared';
@@ -864,6 +865,76 @@ test('adversarial: no score of the report is typed and no tier word reaches the 
     for (const sites of [inCase(benchmark, 0).sites, external().null.sites]) for (const s of sites) assert.ok(!source.includes(s.mae_log!.toFixed(2)), `${s.mae_log}`);
   }
   for (const lang of ['en', 'es'] as const) assert.doesNotMatch(textOf(externalSection(lang)), /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte/i);
+});
+
+/* --------------------------------------------------------------------------------------------- */
+/* The declared test of the mine hypotheses (docs/design/features/next-blast/, NX-010 and NX-011)  */
+/* --------------------------------------------------------------------------------------------- */
+
+/** The block of the mine hypotheses on the verdicts topic: up to the next method's heading. */
+const mineBlock = (lang: Lang, b: BenchmarkArtifact = benchmark): string => {
+  const html = topicHtml('verdict', lang, { b, corpus }).html;
+  const from = html.slice(html.indexOf('data-method="mine-hypotheses"'));
+  assert.ok(from.length < html.length, `${lang}: the block is on the page`);
+  const next = from.indexOf('<h4', from.indexOf('<h4') + 1);
+  return next < 0 ? from : from.slice(0, next);
+};
+
+test('the mine section states every question with both outcomes from the benchmark', () => {
+  const { test: declared } = benchmark.mine_hypotheses!;
+  for (const lang of ['en', 'es'] as const) {
+    const html = mineBlock(lang);
+    const text = textOf(html);
+    const fmt = (v: number, d: number) => (lang === 'es' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+    assert.ok(text.includes(testStatement(benchmark.mine_hypotheses!, lang)), `${lang}: the statement`);
+    assert.ok(html.includes(`data-outcomes="${QUESTIONS.map((x) => question(declared, x.id).outcome).join(' ')}"`), lang);
+    const rows = [...html.matchAll(/<tr data-question="([a-z]+)">([\s\S]*?)<\/tr>/g)];
+    assert.equal(rows.length, 8, 'the eight comparisons that decide the four questions');
+    for (const { id, title } of QUESTIONS) {
+      const q = question(declared, id);
+      const own = rows.filter((r) => r[1] === id);
+      assert.ok(textOf(own[0][2]).includes(title[lang]), `${lang} ${id}`);
+      assert.ok(own[0][2].includes(`data-outcome="${q.outcome}"`) && own[0][2].includes(`data-outcome-by-paper="${q.outcome_by_paper}"`), `${lang} ${id}: both outcomes`);
+      const deciding = q.comparisons.filter((c) => c.rule === 'interval below zero');
+      assert.equal(own.length, deciding.length);
+      for (const [i, c] of deciding.entries()) {
+        const cell = textOf(own[i][2]);
+        assert.ok(cell.includes(compared(c.method, lang)), `${lang} ${id}: ${c.method}`);
+        assert.ok(cell.includes(fmt(c.difference, 4)) && cell.includes(fmt(c.interval[1], 4)) && cell.includes(fmt(c.interval_by_paper[1], 4)), `${lang} ${id}: ${cell}`);
+      }
+    }
+    assert.ok(html.includes('data-table="mine-by-measured"'));
+    for (const v of declared.coverage) assert.ok(text.includes(fmt(v, 3)), `${lang}: coverage ${v}`);
+    assert.ok(text.includes(declared.declared.sha256), 'the digest of the declaration');
+    assert.ok(text.includes(lang === 'es' ? 'ninguna prueba cubre esa versión' : 'no test covers that version'));
+  }
+  const named = new Set(Object.keys(COMPARED));
+  for (const q of declared.questions) for (const c of q.comparisons) assert.ok(named.has(c.method), `${c.method} has no name`);
+});
+
+test('adversarial: a planted outcome turns every sentence of the mine section, and without the report it claims nothing', () => {
+  const planted = structuredClone(benchmark);
+  for (const q of planted.mine_hypotheses!.test.questions) {
+    q.outcome = q.outcome === 'supported' ? 'refuted' : 'supported';
+    q.outcome_by_paper = q.outcome;
+  }
+  const bare = structuredClone(benchmark);
+  delete bare.mine_hypotheses;
+  const source = ['pages/benchmark/MineVerdict.tsx', 'pages/methodology/MineHypotheses.tsx', 'lib/mineText.ts'].map((p) => readFileSync(join(FRONTEND, 'src', p), 'utf8')).join('\n');
+  for (const lang of ['en', 'es'] as const) {
+    const real = textOf(mineBlock(lang));
+    const turned = textOf(mineBlock(lang, planted));
+    assert.ok(real.includes(lang === 'es' ? 'sirve por su intervalo, no por su punto' : 'of use for its interval, not for its point'));
+    assert.ok(!turned.includes(lang === 'es' ? 'sirve por su intervalo' : 'of use for its interval'), turned.slice(0, 400));
+    const asked = benchmark.mine_hypotheses!.test.questions.find((q) => q.id === 'predictive')!.sites; // the sites that can answer the question, not all the sites of the test
+    assert.ok(real.includes(lang === 'es' ? `${asked} de ellas con las tres voladuras` : `${asked} of them with the three blasts`));
+    assert.match(turned, lang === 'es' ? /tras una a tres voladuras medidas quedó refutada/ : /after one to three measured blasts was refuted/);
+    const without = mineBlock(lang, bare);
+    assert.match(textOf(without), lang === 'es' ? /no trae la prueba declarada/ : /carries no declared test/);
+    assert.doesNotMatch(without, /<table|\d[.,]\d/);
+    assert.doesNotMatch(real, /state of the art|beyond|SOTA|BS-\d|classical|clásico|estado del arte|NaN|undefined/i);
+  }
+  for (const q of benchmark.mine_hypotheses!.test.questions) for (const c of q.comparisons) assert.ok(!source.includes(Math.abs(c.difference).toFixed(4)), `the difference ${c.difference} is typed`);
 });
 
 test('content standards: no em-dash, arrow or emoji, no internal reference, no raw toFixed in the page files', () => {

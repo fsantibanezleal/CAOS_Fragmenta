@@ -14,7 +14,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { ARMS } from '../src/lib/artifacts';
 import { DrawHistogram } from '../src/viz/Evidence';
+import type { CaseArtifact } from '../src/lib/contract.types';
 import { ArmPicker } from '../src/workbench/rail';
+import { ArmComparison } from '../src/workbench/views';
 import { chartHeight, FittedReadout, NARROW_PX, rowLayout, ScrollFigure, thinTicks } from '../src/viz/drawing';
 
 test('a narrow box puts each row label above its marks and gives the plot the whole width', () => {
@@ -124,4 +126,27 @@ test('adversarial: every value line of the histogram has a hit area and its own 
   for (const hit of hits) assert.ok(+(/stroke-width="([\d.]+)"/.exec(hit)?.[1] ?? 0) >= 10, hit);
   const readout = html.slice(html.indexOf('fr-readout-fitted'));
   for (const m of marks) assert.ok(readout.includes(m.label), m.label);
+});
+
+/** LD-010: the cells of a ranking that would hold it wider than a phone's card, and the rule that releases them. */
+const heldWide = (html: string, css: string): string[] => {
+  const phone = [...css.matchAll(/@media \(max-width: 480px\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
+  const rule = (selector: string, declaration: string) => phone.split('}').some((r) => r.includes(selector) && r.includes(declaration));
+  const out = [...html.matchAll(/<td(?: class="([^"]*)")?>not available<\/td>/g)].filter((m) => !(m[1] ?? '').includes('fr-na')).map(() => 'a score that is not available keeps one line');
+  if (!rule('.fr-na', 'white-space: normal')) out.push('no phone rule lets "not available" wrap');
+  if (!rule('td:first-child', 'min-width: 0')) out.push('no phone rule releases the width of the names');
+  return out;
+};
+
+test('adversarial: on a phone the ranking of a case with scores that are not available gives way', () => {
+  const read = (path: string) => readFileSync(join(import.meta.dirname, '..', '..', path), 'utf8').replaceAll('\r\n', '\n');
+  const artifact = JSON.parse(read('data/derived/real-miami/case.json')) as CaseArtifact;
+  const html = renderToStaticMarkup(createElement(ArmComparison, { artifact, armId: 'kuznetsov', onArm: () => undefined }));
+  const css = read('frontend/src/fragmenta.css');
+  assert.ok(html.includes('class="fr-na">not available<'), 'Miami has a score that is not available');
+  assert.deepEqual(heldWide(html, css), []);
+  // planted: one cell loses its class, then the styles lose each rule
+  assert.equal(heldWide(html.replace(' class="fr-na"', ''), css).length, 1);
+  assert.equal(heldWide(html, css.replace('white-space: normal;\n  }\n}', '}\n}')).length, 1);
+  assert.equal(heldWide(html, css.replace('min-width: 0;\n  }\n\n  .fr-armtable .fr-table td.fr-na', '}\n\n  .fr-armtable .fr-table td.fr-na')).length, 1);
 });

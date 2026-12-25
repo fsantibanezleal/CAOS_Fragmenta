@@ -22,7 +22,8 @@
     "BS-3": "sec:shrunk-anchor-method",
     "BS-4": "sec:scale-free-anchor-method",
     "BS-5": "sec:imputed-anchor-method",
-    "BS-6": "sec:anchor-predictive-method"
+    "BS-6": "sec:anchor-predictive-method",
+    "BS-7": "sec:mine-hypotheses-method"
   },
   "contracts": {
     "blast-record": "sec:data-blast-record",

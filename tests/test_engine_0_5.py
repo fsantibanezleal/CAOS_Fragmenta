@@ -56,13 +56,13 @@ def cases() -> dict[str, dict]:
 # ---------------------------------------------------------------------------------------------
 
 
-def test_the_engine_is_pinned_to_0_11_0_in_the_precompute_and_notebook_requirements():
+def test_the_engine_is_pinned_to_0_12_0_in_the_precompute_and_notebook_requirements():
     for name in ("requirements-precompute.txt", "notebooks/requirements.txt"):
-        assert re.search(r"^blastfrag==0\.11\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
+        assert re.search(r"^blastfrag==0\.12\.0\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M), name
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "11", "000"))  # the stamp of engine 0.11.0, never a literal
+    assert bf.__version__ == ".".join(("0", "12", "000"))  # the stamp of engine 0.12.0, never a literal
 
 
 def test_every_artifact_carries_the_new_engine_stamp(benchmark, cases):
@@ -245,6 +245,7 @@ def test_the_residual_statement_in_english_is_the_engines_text_and_every_reading
         pair = verdict_texts.render_residual(verdict)
         assert pair["en"] == engine_text, args
         assert "Hallazgo" in pair["es"] or verdict["finding"] is None, args
+        assert pair["es"].count(verdict_texts.TIE_FINDING_ES) <= 1, args  # said once, not once per row set
         both = verdict_texts.bilingual_verdict("site-centred-residual", verdict)
         for key, row in verdict["supports"].items():
             assert row["reading"] in verdict_texts._READINGS, args

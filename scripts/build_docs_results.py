@@ -306,6 +306,75 @@ def predictive_block(b: dict) -> str | None:
     return "\n".join(out)
 
 
+MINE_QUESTIONS = {
+    "predictive": "the stated uncertainty, after 1 to 3 measured blasts",
+    "none": "what the rock and the country add, nothing measured",
+    "few": "the size, after 1 to 3 measured blasts",
+    "many": "the size, after 5 to 20 measured blasts",
+}
+MINE_METHODS = {
+    "mine-hypotheses": "the mine hypotheses",
+    "mine-hypotheses-without-the-facts": "the same method without the rock and the country",
+    "mean-of-measured": "the mean of the measured sizes",
+    "back-solved-rock-factor": "a rock factor solved from the measured blasts",
+    "shrunk-anchor-imputed": "the shrunk Kuznetsov anchor with an imputed diameter",
+    "random-forest": "a random forest",
+    "random-forest-third": "a random forest that tries a third of the inputs per split",
+    "gradient-boosting": "gradient boosting",
+    "gaussian-process": "a Gaussian process",
+    "mean-rock-factor": "the mean rock factor of the other mines",
+}
+
+
+def mine_blocks(b: dict) -> dict[str, str]:
+    """The declared test of the mine hypotheses (engine 0.12.0), every figure and outcome read from `mine_hypotheses`."""
+    report = b.get("mine_hypotheses")
+    if not report:
+        return {}
+    test, prior = report["test"], report["prior"]["meta"]
+    declared = test["declared"]
+    words = {"supported": "supported", "refuted": "refuted", "partial": "supported in part"}
+    rows = ["| question | sites | sites resampled | papers resampled | against | score | difference | 90 percent interval, sites | 90 percent interval, papers |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    weaker = 0
+    for q in test["questions"]:
+        deciding = [c for c in q["comparisons"] if c["rule"] == "interval below zero"]
+        weaker += len(q["comparisons"]) - len(deciding)
+        for i, c in enumerate(deciding):
+            first = f"| {MINE_QUESTIONS[q['id']]} | {q['sites']} | {words[q['outcome']]} | {words[q['outcome_by_paper']]} |" if i == 0 else "| | | | |"
+            rows.append(f"{first} {MINE_METHODS[c['method']]} | {'CRPS' if c['score'] == 'crps' else 'error'} | {f(c['difference'], 4)} | "
+                        f"{iv(c['interval'], 4)} | {iv(c['interval_by_paper'], 4)} |")
+    coverage = next(q["coverage"] for q in test["questions"] if q["id"] == "predictive")
+    rows += ["", f"The intervals held {f(coverage * 100, 1)} percent of the blasts after one to three measured ones. The two questions on the size carried "
+             f"{weaker} further comparisons with a weaker rule; none of them can turn a refuted question.",
+             "", f"The declaration has the SHA-256 digest `{declared['sha256']}`."]
+    out = {"mine-questions": "\n".join(rows)}
+
+    def table(errors: dict, sites: list, cover: list, crps: dict | None) -> str:
+        names = ("mine-hypotheses", "mean-of-measured", "back-solved-rock-factor")
+        lines = ["| measured blasts | " + " | ".join(str(k) for k in test["measured"]) + " |", "|---|" + "---|" * len(test["measured"]),
+                 "| sites | " + " | ".join(str(n) for n in sites) + " |"]
+        cells = lambda row: " | ".join("" if v is None else f(v) for v in row)  # noqa: E731
+        lines += [f"| error, {MINE_METHODS[n]} | {cells(errors[n])} |" for n in names]
+        if crps:
+            lines += [f"| CRPS, {MINE_METHODS[n]} | {cells(crps[n])} |" for n in names]
+        return "\n".join([*lines, f"| share of the blasts inside the 90 percent interval | {cells(cover)} |"])
+
+    out["mine-by-measured"] = table(test["errors"], test["sites"], test["coverage"], test["crps"])
+    released = test["released_prior"]
+    out["mine-released"] = table(released["errors"], released["sites"], released["coverage"], released["crps"])
+    own = test["errors"]["mine-hypotheses"][0]
+    lower = sorted(((v[0], k) for k, v in test["errors"].items() if v[0] is not None and v[0] < own))
+    out["mine-nothing-measured"] = (
+        f"With nothing measured the method has an error of {f(own)}, and {len(lower)} of the entries told the same two facts had a lower one: "
+        + ", ".join(f"{MINE_METHODS[k]} ({f(v)})" for v, k in lower) + ".")
+    out["mine-prior"] = (
+        f"The prior that answers in the application was learned on {prior['learned']} from {prior['n_blasts']} blasts of {prior['n_mines']} mines and quarries. "
+        f"The test was run before that, with a prior of {declared['training']['blasts']} blasts of {declared['training']['sites']} sites, on "
+        f"{declared['test']['blasts']} blasts of {declared['test']['sites']} other sites from {declared['test']['papers']} papers. No test covers the released prior.")
+    return out
+
+
 def proposed_blocks(b: dict) -> dict[str, str]:
     """The fact blocks of the proposed methods and the interval arms (engine 0.5.0)."""
     ext = _e(b)
@@ -403,6 +472,7 @@ def proposed_blocks(b: dict) -> dict[str, str]:
     predictive = predictive_block(b)
     if predictive:
         out["verdict-predictive"] = predictive
+    out.update(mine_blocks(b))
     return out
 
 
@@ -415,11 +485,14 @@ def proposed_page(b: dict, head: str) -> str:
              "[the Gaussian process](../methods/15_gaussian-process.md) and [quantile boosting](../methods/16_quantile-boosting.md). "
              "The three shrunk Kuznetsov anchors, the scale-free anchor and the anchor with an imputed hole diameter also return a 90 percent interval "
              "(for the shrunk anchors the censored Student-t predictive of [the censored predictive](../methods/20_anchor-predictive.md)), so they are "
-             "in the calibration table, and the predictive is judged below by the score of its distribution.", ""]
+             "in the calibration table, and the predictive is judged below by the score of its distribution. "
+             "[The mine hypotheses](../methods/23_mine-hypotheses.md) are learned from many mines, outside these protocols, so their declared test stands apart from the tables of the arms.", ""]
     for title, key in (("The partially pooled rock factor against its criterion", "verdict-pooled"),
                        ("The site-centred residual learner against its criterion", "verdict-residual"),
                        ("Calibration of the arms that return an interval", "interval-arms"),
                        ("The censored predictive of the shrunk anchors against its criterion", "verdict-predictive"),
+                       ("The mine hypotheses against their declared test", "mine-questions"),
+                       ("The mine hypotheses at the test sites, by number of measured blasts", "mine-by-measured"),
                        ("The k-shot curve", "k-shot"),
                        ("The prior sweep", "prior-sweep"),
                        ("The predictive check", "ppc"),

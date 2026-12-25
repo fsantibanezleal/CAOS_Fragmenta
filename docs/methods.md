@@ -1,7 +1,7 @@
 # Methods
 
-Twenty predictors of the mean fragment size run in the benchmark beside two controls, and two published
-models fitted on sieved blasts run outside it. The published ones are transcribed from their primary source
+Twenty predictors of the mean fragment size run in the benchmark beside two controls. Two published
+models fitted on sieved blasts and one method for a new mine, learned from many others, run outside it. The published ones are transcribed from their primary source
 with every symbol defined and with what this product sets where the source is silent; each page says where
 its predictor fails on this corpus. Read in order; each page ends with its evidence, rendered from the committed
 benchmark, and its sources.
@@ -25,6 +25,7 @@ benchmark, and its sources.
 | 20 | [The censored predictive of the shrunk anchor](methods/20_anchor-predictive.md) | the interval of `shrunk-anchor`, `shrunk-anchor-transfer`, `shrunk-anchor-imputed` |
 | 21 | [The two published models fitted on sieved blasts](methods/21_published-sieved-models.md) | `fan-energy-2023` (three parameter sets), `xp-frag-2017`, outside the benchmark's protocols |
 | 22 | [The product's predictors at five quarries whose fines were counted](methods/22_external-quarries.md) | every predictor above, outside the benchmark's protocols |
+| 23 | [The mine hypotheses](methods/23_mine-hypotheses.md) | the next blast of a mine that is in no table, from a few measured blasts or none; a declared test of its own |
 
 The two controls, `null` (predict the training mean) and `oracle` (return the measurement), are
 defined with the protocols in [protocols/02](protocols/02_three-protocols.md), because they measure

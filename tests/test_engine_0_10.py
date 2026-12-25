@@ -133,7 +133,7 @@ def _carries(english: str, spanish: str) -> list[str]:
 
 
 def test_the_installed_engine_is_the_pinned_one():
-    assert bf.__version__ == ".".join(("0", "11", "000"))  # the stamp of engine 0.11.0, never a literal
+    assert bf.__version__ == ".".join(("0", "12", "000"))  # the stamp of engine 0.12.0, never a literal
 
 
 def test_every_artifact_carries_the_engine_stamp_of_the_pinned_engine(benchmark):
@@ -328,7 +328,7 @@ def test_the_benchmark_contract_is_2_6_0_with_published_sieved_typed_optional_an
 ):
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert SIEVED in schema["properties"] and SIEVED not in schema["required"]
-    # 2.6.0 added the object; the contract has since moved on (2.7.0, engine 0.11.0), so the gate holds the
+    # 2.6.0 added the object; the contract has since moved on (2.8.0, engine 0.12.0), so the gate holds the
     # version that added it, not the current one.
     assert "published_sieved (2.6.0)" in schema["description"]
     block = schema["$defs"]["sievedReport"]

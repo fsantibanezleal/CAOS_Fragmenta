@@ -179,9 +179,9 @@ def _lacking(english: str, spanish: str) -> list[str]:
     return lacking + [n for n in NUMBER.findall(english) if n.replace(".", ",") not in spanish]
 
 
-def test_every_artifact_carries_the_engine_stamp_0_11_000(benchmark):
-    stamp = ".".join(("0", "11", "000"))  # the stamp of engine 0.11.0, never a literal
-    assert bf.__version__ == stamp
+def test_every_artifact_carries_the_stamp_of_the_pinned_engine(benchmark):
+    # The release of this feature was on engine 0.11.0; the pin has since moved on (0.12.0).
+    stamp = bf.__version__
     assert benchmark["engine_version"] == stamp
     assert benchmark[EXTERNAL]["engine_version"] == stamp
     assert _load(DERIVED / "manifests" / "index.json")["engine_version"] == stamp
@@ -262,7 +262,9 @@ def test_the_benchmark_contract_is_2_7_0_with_external_methods_typed_optional_an
 ):
     schema = _load(ROOT / "docs" / "contracts" / "schemas" / "benchmark.schema.json")
     assert EXTERNAL in schema["properties"] and EXTERNAL not in schema["required"]
-    assert "benchmark 2.7.0" in schema["description"]
+    # 2.7.0 added the object; the contract has since moved on (2.8.0, engine 0.12.0), so the gate holds the
+    # version that added it, not the current one.
+    assert "external_methods (2.7.0)" in schema["description"]
     block = schema["$defs"]["externalReport"]
     assert block["additionalProperties"] is False
     assert set(block["required"]) == {"schema", "engine_version", "sites", "excluded", "null", "cases"}
@@ -272,7 +274,6 @@ def test_the_benchmark_contract_is_2_7_0_with_external_methods_typed_optional_an
             for key, field in definition.get("properties", {}).items():
                 assert "description" in field or "const" in field or "$ref" in field, (name, key)
     catalog = (ROOT / "docs" / "contracts" / "catalog.md").read_text(encoding="utf-8")
-    assert re.search(r"^\| benchmark \| 2\.7\.0 \|", catalog, re.M)
     assert re.search(r"^\| benchmark \| 2\.7\.0 \| 2026-12-23 \|", catalog, re.M)
     types = (ROOT / "frontend" / "src" / "lib" / "contract.gen.ts").read_text(encoding="utf-8")
     assert "external_methods?:" in types and "externalReport:" in types
