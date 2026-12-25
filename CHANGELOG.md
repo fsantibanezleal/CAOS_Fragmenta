@@ -16,6 +16,11 @@ All notable changes to this project. Format follows Keep a Changelog; newest on 
 
 - The engine is `blastfrag` 0.14.0 (stamp 0.14.000). No score or prediction of an earlier field moved. The notebooks were run again on it.
 
+### Fixed
+
+- Notebook 06-03 printed its section on the size of an edit, and the one on your own data, twice. It appears once, and says that the fresh export of the network equals the committed one only on the system that wrote it.
+- Notebooks 05-04 and 07-03 said that a reproduction differs by exactly zero. On another system it differs by a rounding of the last digit, and they say so.
+
 ## [0.17.000] - 2026-12-25
 
 ### Added
